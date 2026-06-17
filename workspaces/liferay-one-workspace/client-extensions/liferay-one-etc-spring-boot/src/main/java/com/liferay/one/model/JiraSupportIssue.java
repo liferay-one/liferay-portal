@@ -20,6 +20,14 @@ import org.json.JSONObject;
  */
 public class JiraSupportIssue {
 
+	public JiraSupportIssue(
+		JiraOrganization jiraOrganization, JSONObject jsonObject) {
+
+		this(jsonObject);
+
+		_jiraOrganization = jiraOrganization;
+	}
+
 	public JiraSupportIssue(JSONObject jsonObject) {
 		this(jsonObject, StringPool.BLANK, StringPool.BLANK, StringPool.BLANK);
 	}
@@ -28,10 +36,8 @@ public class JiraSupportIssue {
 		this(jsonObject, StringPool.BLANK, ticketURL, StringPool.BLANK);
 	}
 
-	public JiraSupportIssue(
-		JSONObject jsonObject, String organizationId, String workspaceId) {
-
-		this(jsonObject, organizationId, StringPool.BLANK, workspaceId);
+	public JiraOrganization getJiraOrganization() {
+		return _jiraOrganization;
 	}
 
 	public String getKey() {
@@ -40,10 +46,6 @@ public class JiraSupportIssue {
 
 	public String[] getLabels() {
 		return _labels;
-	}
-
-	public String getOrganizationId() {
-		return _organizationId;
 	}
 
 	public String getStatus() {
@@ -56,10 +58,6 @@ public class JiraSupportIssue {
 
 	public String getTicketURL() {
 		return _ticketURL;
-	}
-
-	public String getWorkspaceId() {
-		return _workspaceId;
 	}
 
 	public boolean isClosed() {
@@ -79,43 +77,11 @@ public class JiraSupportIssue {
 		);
 	}
 
-	private JiraSupportIssue(
-		JSONObject jsonObject, String organizationId, String ticketURL,
-		String workspaceId) {
-
-		_organizationId = organizationId;
-		_ticketURL = ticketURL;
-		_workspaceId = workspaceId;
-
-		_key = jsonObject.getString("key");
-
-		JSONObject fieldsJSONObject = jsonObject.getJSONObject("fields");
-
-		JSONArray labelsJSONArray = fieldsJSONObject.optJSONArray(
-			"labels", new JSONArray());
-
-		List<String> labels = new ArrayList<>();
-
-		for (int i = 0; i < labelsJSONArray.length(); i++) {
-			labels.add(labelsJSONArray.getString(i));
-		}
-
-		_labels = labels.toArray(new String[0]);
-
-		JSONObject statusJSONObject = fieldsJSONObject.optJSONObject(
-			"status", new JSONObject());
-
-		_status = statusJSONObject.optString("name");
-
-		_summary = fieldsJSONObject.optString("summary");
-	}
-
+	private JiraOrganization _jiraOrganization;
 	private final String _key;
 	private final String[] _labels;
-	private final String _organizationId;
 	private final String _status;
 	private final String _summary;
-	private final String _ticketURL;
-	private final String _workspaceId;
+	private String _ticketURL = StringPool.BLANK;
 
 }
