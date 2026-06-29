@@ -96,19 +96,14 @@
 			"roleType": "regular"
 		},
 		{
-			"externalReferenceCode": "C_PAAS_USER",
-			"name": "PaaS User",
+			"externalReferenceCode": "C_MEMBER",
+			"name": "Member",
 			"roleType": "account"
 		},
 		{
 			"externalReferenceCode": "C_PARTNER",
 			"name": "Partner",
 			"roleType": "regular"
-		},
-		{
-			"externalReferenceCode": "C_PARTNER_ACCOUNT_ADMIN",
-			"name": "Partner Account Admin",
-			"roleType": "account"
 		},
 		{
 			"externalReferenceCode": "C_PARTNER_MANAGER",

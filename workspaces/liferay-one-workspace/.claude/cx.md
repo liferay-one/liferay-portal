@@ -1,1 +1,1 @@
-../.agents/skills/liferay-managed-guided-client-extension/SKILL.md
+../.workspace-rules/skills/guided-client-extension/SKILL.md
