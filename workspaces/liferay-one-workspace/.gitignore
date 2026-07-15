@@ -7,6 +7,7 @@
 /playwright-liferay/playwright-report
 /playwright-liferay/test-results
 /client-extensions/liferay-one-etc-spring-boot/liferay-release-tool-ee
+/docker-compose.override.yaml
 /poshi/poshi-ext.properties
 /poshi/test-results
 /poshi/tests
