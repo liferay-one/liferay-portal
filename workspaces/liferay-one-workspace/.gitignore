@@ -2,6 +2,7 @@
 /.env
 /.env.local
 /.idea
+/.one-team
 /bundles
 /playwright-*/.env.local
 /playwright-liferay/playwright-report
