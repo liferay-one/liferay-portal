@@ -23,8 +23,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_APP_CATEGORY",
-			"multiValued": true,
-			"name": "marketplace-app-category",
+			"name": "Marketplace App Category",
 			"viewableBy": "Anyone"
 		},
 		{
@@ -39,8 +38,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_APP_TAGS",
-			"multiValued": true,
-			"name": "marketplace-app-tags",
+			"name": "Marketplace App Tags",
 			"viewableBy": "Anyone"
 		},
 		{
@@ -55,8 +53,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_AVAILABILITY",
-			"multiValued": true,
-			"name": "marketplace-availability",
+			"name": "Marketplace Availability",
 			"viewableBy": "Anyone"
 		},
 		{
@@ -71,8 +68,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_CATEGORY",
-			"multiValued": true,
-			"name": "marketplace-category",
+			"name": "Marketplace Category",
 			"viewableBy": "Anyone"
 		},
 		{
@@ -87,8 +83,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_LIFERAY_PLATFORM_OFFERING",
-			"multiValued": true,
-			"name": "marketplace-liferay-platform-offering",
+			"name": "Marketplace Liferay Platform Offering",
 			"viewableBy": "Anyone"
 		},
 		{
@@ -103,8 +98,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_LIFERAY_VERSION",
-			"multiValued": true,
-			"name": "marketplace-liferay-version",
+			"name": "Marketplace Liferay Version",
 			"viewableBy": "Anyone"
 		},
 		{
@@ -119,8 +113,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_PRODUCT_TYPE",
-			"multiValued": true,
-			"name": "marketplace-product-type",
+			"name": "Marketplace Product Type",
 			"viewableBy": "Anyone"
 		},
 		{
@@ -135,8 +128,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_SOLUTION_CATEGORY",
-			"multiValued": true,
-			"name": "marketplace-solution-category",
+			"name": "Marketplace Solution Category",
 			"viewableBy": "Anyone"
 		},
 		{
@@ -151,8 +143,7 @@
 				"en-US"
 			],
 			"externalReferenceCode": "MARKETPLACE_SOLUTION_TAGS",
-			"multiValued": true,
-			"name": "marketplace-solution-tags",
+			"name": "Marketplace Solution Tags",
 			"viewableBy": "Anyone"
 		}
 	]
