@@ -17,8 +17,8 @@
 		},
 		{
 			"accountEntryRestricted": true,
-			"accountEntryRestrictedObjectFieldName": "r_accountEntryToActivationKey_accountEntryId",
-			"externalReferenceCode": "C_ACTIVATION_KEY"
+			"accountEntryRestrictedObjectFieldName": "r_accountToAIHubApplication_accountEntryId",
+			"externalReferenceCode": "C_AI_HUB_APPLICATION"
 		},
 		{
 			"accountEntryRestricted": true,
