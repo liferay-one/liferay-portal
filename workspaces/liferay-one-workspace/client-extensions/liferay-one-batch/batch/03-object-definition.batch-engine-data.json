@@ -577,68 +577,44 @@
 		},
 		{
 			"active": true,
-			"className": "com.liferay.object.model.ObjectDefinition#C_ACTIVATION_KEY",
+			"className": "com.liferay.object.model.ObjectDefinition#C_AI_HUB_APPLICATION",
 			"enableCategorization": false,
-			"enableObjectEntryHistory": true,
-			"externalReferenceCode": "C_ACTIVATION_KEY",
+			"externalReferenceCode": "C_AI_HUB_APPLICATION",
 			"friendlyURLSeparator": "l",
 			"label": {
-				"en_US": "Activation Key"
+				"en_US": "AI Hub Application"
 			},
-			"name": "ActivationKey",
+			"name": "AIHubApplication",
 			"objectFields": [
 				{
-					"DBType": "Boolean",
-					"businessType": "Boolean",
-					"defaultValue": "true",
-					"externalReferenceCode": "C_ACTIVATION_KEY_ACTIVE",
+					"DBType": "Long",
+					"businessType": "LongInteger",
+					"externalReferenceCode": "C_AI_HUB_APPLICATION_ACCOUNT_ENTRY_ID",
 					"indexed": true,
 					"indexedAsKeyword": false,
 					"indexedLanguageId": "",
 					"label": {
-						"en_US": "Active"
+						"en_US": "AI Hub Account Entry ID"
 					},
-					"name": "active",
+					"name": "accountEntryId",
 					"objectFieldSettings": [
 					],
 					"required": false,
 					"state": false,
 					"system": false,
-					"type": "Boolean"
-				},
-				{
-					"DBType": "Date",
-					"businessType": "DateTime",
-					"externalReferenceCode": "C_ACTIVATION_KEY_END_DATE",
-					"indexed": true,
-					"indexedAsKeyword": false,
-					"indexedLanguageId": "",
-					"label": {
-						"en_US": "End Date"
-					},
-					"name": "endDate",
-					"objectFieldSettings": [
-						{
-							"name": "timeStorage",
-							"value": "convertToUTC"
-						}
-					],
-					"required": false,
-					"state": false,
-					"system": false,
-					"type": "Date"
+					"type": "Long"
 				},
 				{
 					"DBType": "String",
 					"businessType": "Text",
-					"externalReferenceCode": "C_ACTIVATION_KEY_LICENSE_KEY_FAMILY",
+					"externalReferenceCode": "C_AI_HUB_APPLICATION_ACCOUNT_NAME",
 					"indexed": true,
-					"indexedAsKeyword": true,
-					"indexedLanguageId": "",
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "en_US",
 					"label": {
-						"en_US": "License Key Family"
+						"en_US": "Account Name"
 					},
-					"name": "licenseKeyFamily",
+					"name": "accountName",
 					"objectFieldSettings": [
 					],
 					"required": false,
@@ -647,38 +623,16 @@
 					"type": "String"
 				},
 				{
-					"DBType": "Date",
-					"businessType": "DateTime",
-					"externalReferenceCode": "C_ACTIVATION_KEY_START_DATE",
-					"indexed": true,
-					"indexedAsKeyword": false,
-					"indexedLanguageId": "",
-					"label": {
-						"en_US": "Start Date"
-					},
-					"name": "startDate",
-					"objectFieldSettings": [
-						{
-							"name": "timeStorage",
-							"value": "convertToUTC"
-						}
-					],
-					"required": false,
-					"state": false,
-					"system": false,
-					"type": "Date"
-				},
-				{
 					"DBType": "String",
 					"businessType": "Text",
-					"externalReferenceCode": "C_ACTIVATION_KEY_TYPE",
+					"externalReferenceCode": "C_AI_HUB_APPLICATION_ADMINISTRATOR_EMAIL_ADDRESS",
 					"indexed": true,
 					"indexedAsKeyword": false,
-					"indexedLanguageId": "",
+					"indexedLanguageId": "en_US",
 					"label": {
-						"en_US": "Type"
+						"en_US": "Administrator Email Address"
 					},
-					"name": "type",
+					"name": "administratorEmailAddress",
 					"objectFieldSettings": [
 					],
 					"required": false,
@@ -698,7 +652,7 @@
 					"name": {
 						"en_US": "Default View"
 					},
-					"objectDefinitionExternalReferenceCode": "C_ACTIVATION_KEY",
+					"objectDefinitionExternalReferenceCode": "C_AI_HUB_APPLICATION",
 					"objectViewColumns": [
 						{
 							"label": {
@@ -709,38 +663,24 @@
 						},
 						{
 							"label": {
-								"en_US": "Type"
+								"en_US": "Account Name"
 							},
-							"objectFieldName": "type",
+							"objectFieldName": "accountName",
 							"priority": 1
 						},
 						{
 							"label": {
-								"en_US": "Active"
+								"en_US": "Administrator Email Address"
 							},
-							"objectFieldName": "active",
+							"objectFieldName": "administratorEmailAddress",
 							"priority": 2
-						},
-						{
-							"label": {
-								"en_US": "Start Date"
-							},
-							"objectFieldName": "startDate",
-							"priority": 3
-						},
-						{
-							"label": {
-								"en_US": "End Date"
-							},
-							"objectFieldName": "endDate",
-							"priority": 4
 						}
 					]
 				}
 			],
 			"panelCategoryKey": "applications_menu.applications.content",
 			"pluralLabel": {
-				"en_US": "Activation Keys"
+				"en_US": "AI Hub Applications"
 			},
 			"portlet": true,
 			"scope": "company",
@@ -749,7 +689,7 @@
 				"label": "approved",
 				"label_i18n": "Approved"
 			},
-			"titleObjectFieldName": "id"
+			"titleObjectFieldName": "accountName"
 		},
 		{
 			"active": true,
