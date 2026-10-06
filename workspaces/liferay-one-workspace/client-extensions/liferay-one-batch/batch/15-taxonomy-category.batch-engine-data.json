@@ -208,9 +208,9 @@
 			"viewableBy": "Anyone"
 		},
 		{
-			"description": "An app or solution leveraging a low code approach",
+			"description": "An app or solution leveraging a low-code approach",
 			"description_i18n": {
-				"en_US": "An app or solution leveraging a low code approach"
+				"en_US": "An app or solution leveraging a low-code approach"
 			},
 			"externalReferenceCode": "MARKETPLACE_APP_TAGS_LOW_CODE",
 			"name": "low-code",
@@ -260,9 +260,9 @@
 			"viewableBy": "Anyone"
 		},
 		{
-			"description": "A Style Book is a group of Styles (CSS rules) you can create using the Style editor UI. Style Books provide “design systems” for UX designers who want to create consistent user experiences across Pages, by leveraging reusable and sharable styles and style rules.",
+			"description": "A Style Book is a group of Styles (CSS rules) you can create using the Style editor UI. Style Books provide “design systems” for UX designers who want to create consistent user experiences across Pages, by leveraging re-usable and sharable styles and style rules.",
 			"description_i18n": {
-				"en_US": "A Style Book is a group of Styles (CSS rules) you can create using the Style editor UI. Style Books provide “design systems” for UX designers who want to create consistent user experiences across Pages, by leveraging reusable and sharable styles and style rules."
+				"en_US": "A Style Book is a group of Styles (CSS rules) you can create using the Style editor UI. Style Books provide “design systems” for UX designers who want to create consistent user experiences across Pages, by leveraging re-usable and sharable styles and style rules."
 			},
 			"externalReferenceCode": "MARKETPLACE_APP_TAGS_STYLE_BOOK",
 			"name": "style-book",
