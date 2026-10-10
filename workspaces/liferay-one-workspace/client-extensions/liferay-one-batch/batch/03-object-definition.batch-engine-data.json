@@ -2980,7 +2980,7 @@
 					"active": true,
 					"engine": "ddm",
 					"errorLabel": {
-						"en_US": "An Overage Rate requires an Overage SKU External Reference Code."
+						"en_US": "Overage Rate and Overage SKU External Reference Code must be set together or not at all."
 					},
 					"externalReferenceCode": "C_ENTITLEMENT_DEFINITION_OVERAGE_PRICING_PAIR",
 					"name": {
