@@ -31,11 +31,9 @@ function main {
 
 	workspace_name=$(basename "$(dirname "$(dirname "${PWD}")")")
 
-	local liferay_image=${LIFERAY_IMAGE:-liferay:local}
+	echo "Tagging ${workspace_name}-liferay:${version_tag} as ${LIFERAY_IMAGE_TAG}."
 
-	echo "Tagging ${workspace_name}-liferay:${version_tag} as ${liferay_image}."
-
-	docker tag "${workspace_name}-liferay:${version_tag}" "${liferay_image}"
+	docker tag "${workspace_name}-liferay:${version_tag}" "${LIFERAY_IMAGE_TAG}"
 
 	if [[ -f post-build.sh ]]
 	then
