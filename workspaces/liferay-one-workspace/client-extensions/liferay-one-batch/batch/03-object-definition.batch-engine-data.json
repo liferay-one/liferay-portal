@@ -5354,25 +5354,6 @@
 					"type": "String"
 				},
 				{
-					"DBType": "Boolean",
-					"businessType": "Boolean",
-					"defaultValue": "false",
-					"externalReferenceCode": "C_PRODUCT_VERSION_FREE_TIER",
-					"indexed": true,
-					"indexedAsKeyword": false,
-					"indexedLanguageId": "",
-					"label": {
-						"en_US": "Free Tier"
-					},
-					"name": "freeTier",
-					"objectFieldSettings": [
-					],
-					"required": false,
-					"state": false,
-					"system": false,
-					"type": "Boolean"
-				},
-				{
 					"DBType": "String",
 					"businessType": "Text",
 					"externalReferenceCode": "C_PRODUCT_VERSION_PRODUCT_GROUP",
@@ -5538,6 +5519,13 @@
 							},
 							"objectFieldName": "supported",
 							"priority": 5
+						},
+						{
+							"label": {
+								"en_US": "Bundle URL"
+							},
+							"objectFieldName": "bundleURL",
+							"priority": 6
 						}
 					]
 				}
