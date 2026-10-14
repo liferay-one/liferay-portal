@@ -3065,6 +3065,8 @@
 			"active": true,
 			"className": "com.liferay.object.model.ObjectDefinition#C_ENTITLEMENT_DEFINITION_SKU",
 			"enableCategorization": false,
+			"enableComments": false,
+			"enableObjectEntryHistory": false,
 			"externalReferenceCode": "C_ENTITLEMENT_DEFINITION_SKU",
 			"friendlyURLSeparator": "l",
 			"label": {
@@ -3126,12 +3128,14 @@
 				"en_US": "Entitlement Definition SKUs"
 			},
 			"portlet": true,
+			"restContextPath": "/o/c/entitlementdefinitionskus",
 			"scope": "company",
 			"status": {
 				"code": 0,
 				"label": "approved",
 				"label_i18n": "Approved"
 			},
+			"system": false,
 			"titleObjectFieldName": "skuExternalReferenceCode"
 		},
 		{
