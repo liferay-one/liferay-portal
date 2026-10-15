@@ -219,7 +219,7 @@
 			"type": "oneToMany"
 		},
 		{
-			"deletionType": "disassociate",
+			"deletionType": "cascade",
 			"externalReferenceCode": "R_CONTRACT_TO_ENTITLEMENT",
 			"label": {
 				"en_US": "Contract to Entitlement"
