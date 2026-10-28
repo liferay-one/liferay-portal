@@ -278,8 +278,7 @@
 					"type": "oneToMany"
 				}
 			],
-			"system": true,
-			"titleObjectFieldName": "id"
+			"system": true
 		},
 		{
 			"externalReferenceCode": "L_COMMERCE_PRODUCT_DEFINITION",
@@ -408,8 +407,7 @@
 					"type": "oneToMany"
 				}
 			],
-			"system": true,
-			"titleObjectFieldName": "name"
+			"system": true
 		},
 		{
 			"externalReferenceCode": "L_ORGANIZATION",
@@ -479,8 +477,7 @@
 					"type": "oneToMany"
 				}
 			],
-			"system": true,
-			"titleObjectFieldName": "name"
+			"system": true
 		},
 		{
 			"externalReferenceCode": "L_USER",
@@ -563,8 +560,7 @@
 					"type": "oneToMany"
 				}
 			],
-			"system": true,
-			"titleObjectFieldName": "emailAddress"
+			"system": true
 		},
 		{
 			"externalReferenceCode": "L_POSTAL_ADDRESS",
@@ -585,8 +581,7 @@
 			],
 			"objectRelationships": [
 			],
-			"system": true,
-			"titleObjectFieldName": "name"
+			"system": true
 		}
 	]
 }
