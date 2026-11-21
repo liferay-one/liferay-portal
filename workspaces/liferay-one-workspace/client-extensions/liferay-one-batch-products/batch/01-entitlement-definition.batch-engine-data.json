@@ -1028,7 +1028,7 @@
 			"name": "storage",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ1YAN",
 			"productOptions": "{\"machineType\": \"standard\"}",
-			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "storage-gb",
+			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-storage-monthly",
 			"unit": "TiB"
 		},
 		{
