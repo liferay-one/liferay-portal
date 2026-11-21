@@ -12371,6 +12371,25 @@
 					],
 					"required": false,
 					"skuContributor": true
+				},
+				{
+					"fieldType": "radio",
+					"key": "consumption-role",
+					"name": {
+						"en_US": "Consumption Role"
+					},
+					"optionExternalReferenceCode": "LO_OPTION_CONSUMPTION_ROLE",
+					"productOptionValues": [
+						{
+							"key": "allotment",
+							"name": {
+								"en_US": "Base Allotment"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
 				}
 			],
 			"productSpecifications": [
