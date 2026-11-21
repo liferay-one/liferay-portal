@@ -100,6 +100,23 @@ public class OktaService {
 				"okta-user-group-update"));
 	}
 
+	public void assignGroupToApplication(String appId, String groupId)
+		throws Exception {
+
+		_oktaPubsubPublisher.publish(
+			new Message(
+				null,
+				new JSONObject(
+				).put(
+					"action", "ASSIGN"
+				).put(
+					"appId", appId
+				).put(
+					"groupId", groupId
+				).toString(),
+				"okta-app-group-update"));
+	}
+
 	public void assignUserToApplication(String appId, String emailAddress)
 		throws Exception {
 
@@ -159,6 +176,29 @@ public class OktaService {
 				"okta-user-create"));
 	}
 
+	public void createGroup(
+			String accountKey, String appId, String applicationKey,
+			String description, String groupName)
+		throws Exception {
+
+		_oktaPubsubPublisher.publish(
+			new Message(
+				null,
+				new JSONObject(
+				).put(
+					"accountKey", accountKey
+				).put(
+					"appId", appId
+				).put(
+					"applicationKey", applicationKey
+				).put(
+					"description", description
+				).put(
+					"groupName", groupName
+				).toString(),
+				"okta-group-create"));
+	}
+
 	public void deleteApplication(String appId) throws Exception {
 		_oktaPubsubPublisher.publish(
 			new Message(
@@ -168,6 +208,17 @@ public class OktaService {
 					"appId", appId
 				).toString(),
 				"okta-app-delete"));
+	}
+
+	public void deleteGroup(String groupId) throws Exception {
+		_oktaPubsubPublisher.publish(
+			new Message(
+				null,
+				new JSONObject(
+				).put(
+					"groupId", groupId
+				).toString(),
+				"okta-group-delete"));
 	}
 
 	public OktaUser fetchContactByEmailAddress(String emailAddress)
@@ -352,6 +403,23 @@ public class OktaService {
 		_updateUserAccount(oktaUser, userAccount);
 
 		return oktaUser;
+	}
+
+	public void unassignGroupFromApplication(String appId, String groupId)
+		throws Exception {
+
+		_oktaPubsubPublisher.publish(
+			new Message(
+				null,
+				new JSONObject(
+				).put(
+					"action", "UNASSIGN"
+				).put(
+					"appId", appId
+				).put(
+					"groupId", groupId
+				).toString(),
+				"okta-app-group-update"));
 	}
 
 	public void unassignUserFromApplication(String appId, String emailAddress)
