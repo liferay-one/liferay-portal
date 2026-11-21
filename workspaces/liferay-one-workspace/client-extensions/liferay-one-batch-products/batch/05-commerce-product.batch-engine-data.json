@@ -17448,6 +17448,10 @@
 					"sku": "01tVO00000QYrkfYAD",
 					"skuOptions": [
 						{
+							"key": "consumption-role",
+							"value": "add-on"
+						},
+						{
 							"key": "paas-saas-experience-infrastructure-sizing",
 							"value": "01tvo00000qyrkfyad"
 						}
