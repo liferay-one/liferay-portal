@@ -376,6 +376,18 @@ const PUB_SUB_SAMPLES: Record<string, PubSubSample[]> = {
 		OKTA_USERS_SAMPLES,
 		'okta-users-subscription'
 	),
+	OktaGroupCreatedPubsubSubscriber: [
+		{
+			generate: () =>
+				toMessage({
+					accountKey: getSalesforceId('001'),
+					applicationKey: 'cd',
+					groupId: `00g${getRandomString(17)}`,
+					groupName: `cne-${getRandomString(8).toLowerCase()}-cd`,
+				}),
+			label: 'accountKey, applicationKey, groupId, groupName',
+		},
+	],
 	OktaUsersPubsubSubscriber: OKTA_USERS_SAMPLES,
 	SalesforceDeadLetterPubsubSubscriber: withDeadLetterAttributes(
 		[...SALESFORCE_OBJECT_SAMPLES, ...SALESFORCE_OPPORTUNITY_SAMPLES],
