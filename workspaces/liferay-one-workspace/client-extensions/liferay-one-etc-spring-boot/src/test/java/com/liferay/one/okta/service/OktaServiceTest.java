@@ -120,6 +120,23 @@ public class OktaServiceTest {
 	}
 
 	@Test
+	public void testAssignGroupToApplicationPublishesAnAssignMessage()
+		throws Exception {
+
+		OktaService oktaService = _createOktaService(
+			_BODY_NOT_FOUND, HttpStatus.NOT_FOUND);
+
+		oktaService.assignGroupToApplication(_APP_ID, _GROUP_ID);
+
+		JSONObject jsonObject = _getPublishedPayloadJSONObject(
+			"okta-app-group-update");
+
+		Assertions.assertEquals("ASSIGN", jsonObject.getString("action"));
+		Assertions.assertEquals(_APP_ID, jsonObject.getString("appId"));
+		Assertions.assertEquals(_GROUP_ID, jsonObject.getString("groupId"));
+	}
+
+	@Test
 	public void testCreateContactPublishesUserAccountDetails()
 		throws Exception {
 
@@ -164,6 +181,40 @@ public class OktaServiceTest {
 
 		Assertions.assertEquals(
 			_EXTERNAL_REFERENCE_CODE, jsonObject.getString("uuid"));
+	}
+
+	@Test
+	public void testCreateGroupPublishesGroupDetails() throws Exception {
+		OktaService oktaService = _createOktaService(
+			_BODY_NOT_FOUND, HttpStatus.NOT_FOUND);
+
+		oktaService.createGroup(
+			_EXTERNAL_REFERENCE_CODE, _APP_ID, "cd", "Continuous Delivery",
+			_GROUP_NAME);
+
+		JSONObject jsonObject = _getPublishedPayloadJSONObject(
+			"okta-group-create");
+
+		Assertions.assertEquals(
+			_EXTERNAL_REFERENCE_CODE, jsonObject.getString("accountKey"));
+		Assertions.assertEquals(_APP_ID, jsonObject.getString("appId"));
+		Assertions.assertEquals("cd", jsonObject.getString("applicationKey"));
+		Assertions.assertEquals(
+			"Continuous Delivery", jsonObject.getString("description"));
+		Assertions.assertEquals(_GROUP_NAME, jsonObject.getString("groupName"));
+	}
+
+	@Test
+	public void testDeleteGroupPublishesTheGroupId() throws Exception {
+		OktaService oktaService = _createOktaService(
+			_BODY_NOT_FOUND, HttpStatus.NOT_FOUND);
+
+		oktaService.deleteGroup(_GROUP_ID);
+
+		JSONObject jsonObject = _getPublishedPayloadJSONObject(
+			"okta-group-delete");
+
+		Assertions.assertEquals(_GROUP_ID, jsonObject.getString("groupId"));
 	}
 
 	@Test
@@ -446,6 +497,23 @@ public class OktaServiceTest {
 		);
 	}
 
+	@Test
+	public void testUnassignGroupFromApplicationPublishesAnUnassignMessage()
+		throws Exception {
+
+		OktaService oktaService = _createOktaService(
+			_BODY_NOT_FOUND, HttpStatus.NOT_FOUND);
+
+		oktaService.unassignGroupFromApplication(_APP_ID, _GROUP_ID);
+
+		JSONObject jsonObject = _getPublishedPayloadJSONObject(
+			"okta-app-group-update");
+
+		Assertions.assertEquals("UNASSIGN", jsonObject.getString("action"));
+		Assertions.assertEquals(_APP_ID, jsonObject.getString("appId"));
+		Assertions.assertEquals(_GROUP_ID, jsonObject.getString("groupId"));
+	}
+
 	private OktaService _createOktaService(
 		String body, HttpStatusCode httpStatusCode) {
 
@@ -556,6 +624,8 @@ public class OktaServiceTest {
 		);
 	}
 
+	private static final String _APP_ID = "0oa-app-1234";
+
 	private static final String _BODY_CONTACT =
 		"{\"profile\": {\"email\": \"jane@example.com\", \"firstName\": " +
 			"\"Jane\"}, \"status\": \"ACTIVE\"}";
@@ -569,6 +639,10 @@ public class OktaServiceTest {
 	private static final String _EMAIL_ADDRESS = "jane@example.com";
 
 	private static final String _EXTERNAL_REFERENCE_CODE = "erc-1234";
+
+	private static final String _GROUP_ID = "00g-group-1234";
+
+	private static final String _GROUP_NAME = "cne-abcdefgh-cd";
 
 	private static final String _KORONEIKI_UUID = "koroneiki-uuid-1234";
 
