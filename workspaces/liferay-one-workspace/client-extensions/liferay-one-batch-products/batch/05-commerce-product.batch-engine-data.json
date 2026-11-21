@@ -12472,6 +12472,10 @@
 					"sku": "01tVO00000QYrkoYAD",
 					"skuOptions": [
 						{
+							"key": "consumption-role",
+							"value": "allotment"
+						},
+						{
 							"key": "liferay-saas-experience",
 							"value": "01tvo00000qyrkoyad"
 						}
