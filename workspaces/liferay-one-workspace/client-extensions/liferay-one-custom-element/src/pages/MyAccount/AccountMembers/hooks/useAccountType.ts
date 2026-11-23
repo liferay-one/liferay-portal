@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {useAccountProducts} from '~/hooks/useProjectCommerce';
+import {
+	useAccountProducts,
+	useActiveSkuExternalReferenceCodes,
+} from '~/hooks/useProjectCommerce';
 import {
 	MANAGEABLE_ACCOUNT_ROLES,
 	PARTNER_ACCOUNT_ROLES,
@@ -16,6 +19,7 @@ const PARTNER_PRODUCT_SPECIFICATION_KEY = 'partner-product';
 
 type AccountType = {
 	error?: Error;
+	hasActivePartnerSubscription: boolean;
 	isHybrid: boolean;
 	isPartner: boolean;
 	isRestricted: boolean;
@@ -36,7 +40,13 @@ export function useAccountType(): AccountType {
 		products,
 	} = useAccountProducts();
 
-	const isPartner = products.some(
+	const {
+		activeSkuExternalReferenceCodesByProduct,
+		error: activeSkusError,
+		loading: activeSkusLoading,
+	} = useActiveSkuExternalReferenceCodes();
+
+	const partnerProducts = products.filter(
 		(product) =>
 			getProductSpecificationValue(
 				PARTNER_PRODUCT_SPECIFICATION_KEY,
@@ -44,11 +54,19 @@ export function useAccountType(): AccountType {
 			) === 'true'
 	);
 
+	const hasActivePartnerSubscription = partnerProducts.some((product) =>
+		activeSkuExternalReferenceCodesByProduct.has(
+			product.externalReferenceCode
+		)
+	);
+
+	const isPartner = Boolean(partnerProducts.length);
+
 	const isHybrid = isPartner && hasProject;
 
-	const error = projectsError ?? productsError;
+	const error = projectsError ?? productsError ?? activeSkusError;
 
-	const isRestricted = !error && !hasProject && !isPartner;
+	const isRestricted = !error && !hasProject && !hasActivePartnerSubscription;
 
 	let roleNames = STANDARD_ACCOUNT_ROLES;
 
@@ -61,10 +79,11 @@ export function useAccountType(): AccountType {
 
 	return {
 		error,
+		hasActivePartnerSubscription,
 		isHybrid,
 		isPartner,
 		isRestricted,
-		loading: productsLoading || projectsLoading,
+		loading: activeSkusLoading || productsLoading || projectsLoading,
 		roleNames,
 	};
 }
