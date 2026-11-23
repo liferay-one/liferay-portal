@@ -15,24 +15,33 @@ import {useAccountType} from './useAccountType';
 
 const mocks = vi.hoisted(() => ({
 	useAccountProducts: vi.fn(),
+	useActiveSkuExternalReferenceCodes: vi.fn(),
 	useHasProject: vi.fn(),
 }));
 
 vi.mock('~/hooks/useProjectCommerce', () => ({
 	useAccountProducts: mocks.useAccountProducts,
+	useActiveSkuExternalReferenceCodes:
+		mocks.useActiveSkuExternalReferenceCodes,
 }));
 
 vi.mock('~/pages/MyAccount/Projects/hooks/useHasProject', () => ({
 	useHasProject: mocks.useHasProject,
 }));
 
+const PARTNER_PRODUCT_EXTERNAL_REFERENCE_CODE = 'PRDCT-PARTNER';
+
 function partnerProduct(value: string) {
 	return {
+		externalReferenceCode: PARTNER_PRODUCT_EXTERNAL_REFERENCE_CODE,
 		productSpecifications: [{specificationKey: 'partner-product', value}],
 	};
 }
 
 function setUp({
+	activeProductExternalReferenceCodes = [] as string[],
+	activeSkusError = undefined as Error | undefined,
+	activeSkusLoading = false,
 	hasProject = false,
 	products = [] as object[],
 	productsError = undefined as Error | undefined,
@@ -50,11 +59,22 @@ function setUp({
 		loading: productsLoading,
 		products,
 	});
+	mocks.useActiveSkuExternalReferenceCodes.mockReturnValue({
+		activeSkuExternalReferenceCodesByProduct: new Map(
+			activeProductExternalReferenceCodes.map((externalReferenceCode) => [
+				externalReferenceCode,
+				['SKU-1'],
+			])
+		),
+		error: activeSkusError,
+		loading: activeSkusLoading,
+	});
 }
 
 describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTTYPE] useAccountType', () => {
 	beforeEach(() => {
 		mocks.useAccountProducts.mockReset();
+		mocks.useActiveSkuExternalReferenceCodes.mockReset();
 		mocks.useHasProject.mockReset();
 	});
 
@@ -64,6 +84,7 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTTYPE] useAccountType', () => 
 		const {result} = renderHook(() => useAccountType());
 
 		expect(result.current).toEqual({
+			hasActivePartnerSubscription: false,
 			isHybrid: false,
 			isPartner: false,
 			isRestricted: false,
@@ -73,11 +94,17 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTTYPE] useAccountType', () => 
 	});
 
 	it('is a partner account with the partner roles when a product carries the partner specification and no project exists', () => {
-		setUp({products: [{}, partnerProduct('true')]});
+		setUp({
+			activeProductExternalReferenceCodes: [
+				PARTNER_PRODUCT_EXTERNAL_REFERENCE_CODE,
+			],
+			products: [{}, partnerProduct('true')],
+		});
 
 		const {result} = renderHook(() => useAccountType());
 
 		expect(result.current).toEqual({
+			hasActivePartnerSubscription: true,
 			isHybrid: false,
 			isPartner: true,
 			isRestricted: false,
@@ -92,6 +119,7 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTTYPE] useAccountType', () => 
 		const {result} = renderHook(() => useAccountType());
 
 		expect(result.current).toEqual({
+			hasActivePartnerSubscription: false,
 			isHybrid: true,
 			isPartner: true,
 			isRestricted: false,
@@ -108,7 +136,16 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTTYPE] useAccountType', () => 
 		expect(result.current.isRestricted).toBe(true);
 	});
 
+	it('is restricted when the partner product has no active SKU and the account has no project', () => {
+		setUp({products: [partnerProduct('true')]});
+
+		const {result} = renderHook(() => useAccountType());
+
+		expect(result.current.isRestricted).toBe(true);
+	});
+
 	it.each([
+		['active SKUs', {activeSkusError: new Error('active SKUs')}],
 		['products', {productsError: new Error('products')}],
 		['projects', {projectsError: new Error('projects')}],
 	])(
@@ -123,13 +160,50 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTTYPE] useAccountType', () => 
 		}
 	);
 
+	it('has an active partner subscription when the partner product has an active SKU', () => {
+		setUp({
+			activeProductExternalReferenceCodes: [
+				PARTNER_PRODUCT_EXTERNAL_REFERENCE_CODE,
+			],
+			products: [partnerProduct('true')],
+		});
+
+		const {result} = renderHook(() => useAccountType());
+
+		expect(result.current.hasActivePartnerSubscription).toBe(true);
+		expect(result.current.isPartner).toBe(true);
+	});
+
+	it('has no active partner subscription when the partner product has no active SKU', () => {
+		setUp({products: [partnerProduct('true')]});
+
+		const {result} = renderHook(() => useAccountType());
+
+		expect(result.current.hasActivePartnerSubscription).toBe(false);
+		expect(result.current.isPartner).toBe(true);
+	});
+
+	it('has no active partner subscription when only a product that is not a partner product is active', () => {
+		setUp({
+			activeProductExternalReferenceCodes: [
+				PARTNER_PRODUCT_EXTERNAL_REFERENCE_CODE,
+			],
+			products: [partnerProduct('false')],
+		});
+
+		const {result} = renderHook(() => useAccountType());
+
+		expect(result.current.hasActivePartnerSubscription).toBe(false);
+	});
+
 	it.each([
-		[true, false],
-		[false, true],
+		[true, false, false],
+		[false, true, false],
+		[false, false, true],
 	])(
-		'combines the loading state when products loading is %s and projects loading is %s',
-		(productsLoading, projectsLoading) => {
-			setUp({productsLoading, projectsLoading});
+		'combines the loading state when products loading is %s, projects loading is %s, and active SKUs loading is %s',
+		(productsLoading, projectsLoading, activeSkusLoading) => {
+			setUp({activeSkusLoading, productsLoading, projectsLoading});
 
 			const {result} = renderHook(() => useAccountType());
 
