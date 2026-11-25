@@ -45,7 +45,13 @@ export default function ProjectMembers() {
 		accountId ? `/o/headless-admin-user/v1.0/accounts/${accountId}` : null
 	);
 
-	const {accountMemberOptions, loading, mutate, rows} = useProjectMembers();
+	const {
+		accountAdministratorNames,
+		accountMemberOptions,
+		loading,
+		mutate,
+		rows,
+	} = useProjectMembers();
 
 	const [expandedProjects, setExpandedProjects] = useState<Set<number>>(
 		new Set()
@@ -232,12 +238,21 @@ export default function ProjectMembers() {
 												</span>
 											)}
 
-											{!!project.members.length &&
+											{!canManageAllProjects &&
 												!project.hasProjectAdmin && (
 													<div className="mt-2 text-neutral-7">
-														{translate(
-															'if-there-is-no-project-admin-on-this-project-to-add-or-manage-team-members-contact-your-account-admin'
-														)}
+														{accountAdministratorNames.length
+															? i18n.sub(
+																	'there-is-no-project-admin-on-this-project-to-add-or-manage-team-members-contact-your-account-admin-x',
+																	[
+																		accountAdministratorNames.join(
+																			', '
+																		),
+																	]
+																)
+															: translate(
+																	'if-there-is-no-project-admin-on-this-project-to-add-or-manage-team-members-contact-your-account-admin'
+																)}
 													</div>
 												)}
 										</ClayTable.Cell>
