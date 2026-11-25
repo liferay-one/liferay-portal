@@ -1630,6 +1630,8 @@ export default {
 	'there-are-currently-no-open-tickets-under-this-project':
 		'現在、このプロジェクトで未解決のチケットはありません。',
 	'there-are-no-accounts-available-for': '利用可能なアカウントはありません：',
+	'there-is-no-project-admin-on-this-project-to-add-or-manage-team-members-contact-your-account-admin-x':
+		'このプロジェクトにはプロジェクト管理者がいません。チームメンバーを追加または管理するには、アカウント管理者にお問い合わせください: {0}。',
 	'there-was-an-unexpected-error-while-attempting-to-deactivate-the-key-please-try-again-in-a-few-moments':
 		'キーの無効化を試みている最中に予期しないエラーが発生しました。しばらくしてからもう一度お試しください。',
 	'this-account-has-no-default-billing-address-so-a-connected-dxp-cannot-install-products-for-it':

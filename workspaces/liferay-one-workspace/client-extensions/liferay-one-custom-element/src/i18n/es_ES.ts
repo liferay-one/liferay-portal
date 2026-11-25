@@ -1657,6 +1657,8 @@ export default {
 	'there-are-currently-no-open-tickets-under-this-project':
 		'No hay tickets abiertos actualmente en este proyecto.',
 	'there-are-no-accounts-available-for': 'No hay cuentas disponibles para',
+	'there-is-no-project-admin-on-this-project-to-add-or-manage-team-members-contact-your-account-admin-x':
+		'No hay ningún administrador de proyecto en este proyecto. Para añadir o gestionar miembros del equipo, contacta al administrador de tu cuenta: {0}.',
 	'there-was-an-unexpected-error-while-attempting-to-deactivate-the-key-please-try-again-in-a-few-moments':
 		'Se produjo un error inesperado al intentar desactivar la clave. Vuelve a intentarlo en unos instantes.',
 	'this-account-has-no-default-billing-address-so-a-connected-dxp-cannot-install-products-for-it':

@@ -9,7 +9,10 @@ import {useFetch} from '~/hooks/useFetch';
 import useObjectItems from '~/hooks/useObjectItems';
 import {useAccountProjectContactRoles} from '~/hooks/useProjectCommerce';
 import {useProjectOrders} from '~/hooks/useProjectOrders';
-import {canViewAllAccountProjects} from '~/pages/MyAccount/AccountMembers/accountRoles';
+import {
+	canViewAllAccountProjects,
+	hasAdministratorRole,
+} from '~/pages/MyAccount/AccountMembers/accountRoles';
 import {
 	PROJECT_ADMIN_ERC,
 	PROJECT_ROLE_ERCS,
@@ -128,6 +131,22 @@ export function useProjectMembers() {
 
 		return map;
 	}, [userAccounts]);
+
+	const accountAdministratorNames = useMemo(
+		() =>
+			(userAccounts ?? [])
+				.filter((userAccount) =>
+					hasAdministratorRole(
+						userAccount.accountBriefs?.find(
+							(accountBrief) =>
+								String(accountBrief.id) === String(accountId)
+						)?.roleBriefs
+					)
+				)
+				.map((userAccount) => userAccount.name)
+				.filter(Boolean),
+		[accountId, userAccounts]
+	);
 
 	const accountMemberOptions = useMemo<AccountMemberOption[]>(
 		() =>
@@ -300,6 +319,7 @@ export function useProjectMembers() {
 	};
 
 	return {
+		accountAdministratorNames,
 		accountMemberOptions,
 		loading:
 			accountRolesLoading ||
