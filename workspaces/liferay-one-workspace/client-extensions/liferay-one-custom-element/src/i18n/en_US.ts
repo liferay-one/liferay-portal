@@ -2018,6 +2018,8 @@ export default {
 		'There are no key activations available. Deactivate a key or contact the Provisioning team.',
 	'there-are-no-subscriptions-entitled-to-this-environment':
 		'There are no subscriptions entitled to this environment.',
+	'there-is-no-project-admin-on-this-project-to-add-or-manage-team-members-contact-your-account-admin-x':
+		'There is no Project Admin on this project. To add or manage team members, contact your Account Admin: {0}.',
 	'there-was-an-unexpected-error-while-attempting-to-deactivate-the-key-please-try-again-in-a-few-moments':
 		'There was an unexpected error while attempting to deactivate the key. Please try again in a few moments.',
 	'this-account-has-already-started-a-trial-of-this-product':

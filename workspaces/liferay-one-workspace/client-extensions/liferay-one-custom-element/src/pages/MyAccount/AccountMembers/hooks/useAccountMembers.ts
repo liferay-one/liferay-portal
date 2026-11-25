@@ -5,18 +5,24 @@
 
 import {useMemo} from 'react';
 import useSWR from 'swr';
+import {useOneContext} from '~/context/OneContextProvider';
 import {useFetch} from '~/hooks/useFetch';
 import useObjectItems from '~/hooks/useObjectItems';
+import {useOrganizationAccess} from '~/hooks/useOrganizationAccess';
 import {
+	canViewAllAccountProjects,
 	getMembershipRoleNames,
 	hasAdministratorRole,
 	sortRoleNames,
 } from '~/pages/MyAccount/AccountMembers/accountRoles';
+import getSharedProjectScope from '~/pages/MyAccount/AccountMembers/utils/getSharedProjectScope';
 import {getProjectRoleLabel} from '~/pages/MyAccount/ProjectMembers/projectRoles';
+import SearchBuilder from '~/services/fetcher/SearchBuilder';
 import {Liferay} from '~/services/liferay/liferay';
 import Accounts from '~/services/spring-boot/Accounts';
 
 import type {AccountMemberRow} from '~/pages/MyAccount/AccountMembers/types';
+import type {ProjectMembershipItem} from '~/pages/MyAccount/AccountMembers/utils/getSharedProjectScope';
 import type {Account, UserAccount} from '~/types/accounts';
 import type {APIResponse} from '~/types/api';
 
@@ -47,6 +53,14 @@ function getProjectRoleName(
 export function useAccountMembers() {
 	const accountId = Liferay.CommerceContext?.account?.accountId;
 	const currentUserId = Liferay.ThemeDisplay.getUserId();
+
+	const {userAccountModel} = useOneContext();
+
+	const {loading: organizationAccessLoading, organizationAccess} =
+		useOrganizationAccess();
+
+	const showAllAccountMembers =
+		canViewAllAccountProjects(userAccountModel) || organizationAccess;
 
 	const {
 		data: account,
@@ -94,6 +108,35 @@ export function useAccountMembers() {
 		}
 	);
 
+	const {
+		error: projectMembershipsError,
+		items: projectMemberships,
+		loading: projectMembershipsLoading,
+		revalidate: revalidateProjectMemberships,
+	} = useObjectItems<ProjectMembershipItem>(
+		accountId && !organizationAccessLoading && !showAllAccountMembers
+			? '/o/c/projectmemberships'
+			: null,
+		{
+			fields: 'r_projectToProjectMembership_c_projectERC,r_userToProjectMembership_userId,roleExternalReferenceCode',
+			filter: SearchBuilder.eq(
+				'r_accountEntryToProjectMembership_accountEntryId',
+				accountId ?? null
+			),
+		}
+	);
+
+	const sharedProjectScope = useMemo(
+		() =>
+			showAllAccountMembers
+				? null
+				: getSharedProjectScope(
+						projectMemberships ?? [],
+						Number(currentUserId)
+					),
+		[currentUserId, projectMemberships, showAllAccountMembers]
+	);
+
 	const projectNamesByExternalReferenceCode = useMemo(() => {
 		const map: Record<string, string> = {};
 
@@ -105,8 +148,13 @@ export function useAccountMembers() {
 	}, [projectData]);
 
 	const rows = useMemo<AccountMemberRow[]>(() => {
-		const memberRows = (userAccounts ?? []).map<AccountMemberRow>(
-			(userAccount) => {
+		const memberRows = (userAccounts ?? [])
+			.filter(
+				(userAccount) =>
+					!sharedProjectScope ||
+					sharedProjectScope.userIds.has(userAccount.id)
+			)
+			.map<AccountMemberRow>((userAccount) => {
 				const accountRoleBriefs =
 					userAccount.accountBriefs?.find(
 						(accountBrief) =>
@@ -125,8 +173,7 @@ export function useAccountMembers() {
 					roleNames: getMembershipRoleNames(accountRoleBriefs),
 					status: 'active',
 				};
-			}
-		);
+			});
 
 		const memberEmailAddresses = new Set(
 			memberRows.map((memberRow) => memberRow.email.toLowerCase())
@@ -137,6 +184,18 @@ export function useAccountMembers() {
 		(invitations ?? []).forEach((invitation) => {
 			const projectExternalReferenceCode =
 				invitation.projectExternalReferenceCode;
+
+			if (
+				sharedProjectScope &&
+				!(
+					projectExternalReferenceCode &&
+					sharedProjectScope.projectExternalReferenceCodes.has(
+						projectExternalReferenceCode
+					)
+				)
+			) {
+				return;
+			}
 
 			if (
 				!projectExternalReferenceCode &&
@@ -180,17 +239,31 @@ export function useAccountMembers() {
 		currentUserId,
 		invitations,
 		projectNamesByExternalReferenceCode,
+		sharedProjectScope,
 		userAccounts,
 	]);
 
 	const mutate = async () => {
-		await Promise.all([mutateInvitations(), revalidateUserAccounts()]);
+		await Promise.all([
+			mutateInvitations(),
+			revalidateProjectMemberships(),
+			revalidateUserAccounts(),
+		]);
 	};
 
 	return {
 		account,
-		error: accountError || userAccountsError || invitationsError,
-		loading: accountLoading || invitationsLoading || userAccountsLoading,
+		error:
+			accountError ||
+			invitationsError ||
+			projectMembershipsError ||
+			userAccountsError,
+		loading:
+			accountLoading ||
+			invitationsLoading ||
+			organizationAccessLoading ||
+			projectMembershipsLoading ||
+			userAccountsLoading,
 		mutate,
 		projectNamesByExternalReferenceCode,
 		rows,
