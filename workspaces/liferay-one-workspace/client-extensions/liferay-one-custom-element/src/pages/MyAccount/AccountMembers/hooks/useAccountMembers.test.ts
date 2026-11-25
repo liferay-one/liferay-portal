@@ -18,6 +18,13 @@ type FetchResult = {
 const mocks = vi.hoisted(() => ({
 	fetchResults: {} as Record<string, FetchResult>,
 	getInvitations: vi.fn(),
+	oneContext: {
+		userAccountModel: {
+			hasAccountRoleName: () => false,
+			isAccountAdministrator: true,
+		} as Record<string, unknown>,
+	},
+	organizationAccess: {loading: false, organizationAccess: false},
 	swrResult: {} as FetchResult,
 	useFetch: vi.fn(),
 	useObjectItems: vi.fn(),
@@ -28,12 +35,20 @@ vi.mock('swr', () => ({
 	default: mocks.useSWR,
 }));
 
+vi.mock('~/context/OneContextProvider', () => ({
+	useOneContext: () => mocks.oneContext,
+}));
+
 vi.mock('~/hooks/useFetch', () => ({
 	useFetch: mocks.useFetch,
 }));
 
 vi.mock('~/hooks/useObjectItems', () => ({
 	default: mocks.useObjectItems,
+}));
+
+vi.mock('~/hooks/useOrganizationAccess', () => ({
+	useOrganizationAccess: () => mocks.organizationAccess,
 }));
 
 vi.mock('~/services/liferay/liferay', () => ({
@@ -48,6 +63,7 @@ vi.mock('~/services/spring-boot/Accounts', () => ({
 }));
 
 const ACCOUNT_URL = '/o/headless-admin-user/v1.0/accounts/10';
+const PROJECT_MEMBERSHIPS_URL = '/o/c/projectmemberships';
 const PROJECTS_URL = '/o/c/projects';
 const USER_ACCOUNTS_URL =
 	'/o/headless-admin-user/v1.0/accounts/10/user-accounts';
@@ -76,6 +92,18 @@ function userAccount(
 	};
 }
 
+function membership(
+	projectExternalReferenceCode: string,
+	userId: number,
+	roleExternalReferenceCode: string
+) {
+	return {
+		r_projectToProjectMembership_c_projectERC: projectExternalReferenceCode,
+		r_userToProjectMembership_userId: userId,
+		roleExternalReferenceCode,
+	};
+}
+
 function invitation(values: Record<string, unknown>) {
 	return {familyName: '', givenName: '', roleNames: [], ...values};
 }
@@ -86,9 +114,23 @@ function setUp({
 } = {}) {
 	mocks.fetchResults = {
 		[ACCOUNT_URL]: {data: {externalReferenceCode: 'ACCNT-1'}},
+		[PROJECT_MEMBERSHIPS_URL]: {
+			data: {
+				items: [
+					membership('PRJCT-1', 1, 'C_PROJECT_USER'),
+					membership('PRJCT-1', 2, 'C_PROJECT_ADMIN'),
+					membership('PRJCT-2', 3, 'C_PROJECT_ADMIN'),
+					membership('PRJCT-2', 1, 'C_SECURITY_INCIDENT_CONTACT'),
+				],
+			},
+			mutate: vi.fn().mockResolvedValue(undefined),
+		},
 		[PROJECTS_URL]: {
 			data: {
-				items: [{externalReferenceCode: 'PRJCT-1', name: 'Alpha'}],
+				items: [
+					{externalReferenceCode: 'PRJCT-1', name: 'Alpha'},
+					{externalReferenceCode: 'PRJCT-2', name: 'Beta'},
+				],
 			},
 		},
 		[USER_ACCOUNTS_URL]: {
@@ -104,6 +146,11 @@ function setUp({
 
 describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS] useAccountMembers', () => {
 	beforeEach(() => {
+		mocks.oneContext.userAccountModel = {
+			hasAccountRoleName: () => false,
+			isAccountAdministrator: true,
+		};
+		mocks.organizationAccess = {loading: false, organizationAccess: false};
 		mocks.useFetch.mockReset();
 		mocks.useFetch.mockImplementation(
 			(url: string | null) => (url && mocks.fetchResults[url]) || {}
@@ -116,7 +163,7 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS] useAccountMembers', 
 				error,
 				items: data?.items,
 				loading: isLoading,
-				revalidate: mutate,
+				revalidate: mutate ?? vi.fn().mockResolvedValue(undefined),
 			};
 		});
 		mocks.useSWR.mockReset();
@@ -161,6 +208,7 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS] useAccountMembers', 
 		]);
 		expect(result.current.projectNamesByExternalReferenceCode).toEqual({
 			'PRJCT-1': 'Alpha',
+			'PRJCT-2': 'Beta',
 		});
 		expect(mocks.useSWR).toHaveBeenCalledWith(
 			['account-invitations', 'ACCNT-1'],
@@ -293,5 +341,131 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS] useAccountMembers', 
 
 		expect(mocks.swrResult.mutate).toHaveBeenCalled();
 		expect(mocks.fetchResults[USER_ACCOUNTS_URL].mutate).toHaveBeenCalled();
+	});
+
+	it('reads no project memberships for a viewer who can see every project of the account', () => {
+		setUp({
+			userAccounts: [
+				userAccount(1, 'Ann', 'ann@x.com', []),
+				userAccount(3, 'Cid', 'cid@x.com', []),
+			],
+		});
+
+		const {result} = renderHook(() => useAccountMembers());
+
+		expect(mocks.useObjectItems).toHaveBeenCalledWith(
+			null,
+			expect.anything()
+		);
+		expect(result.current.rows.map(({id}) => id)).toEqual([1, 3]);
+	});
+
+	it('shows a project member only the members and the project invitations of the projects that the viewer has a project role on', () => {
+		mocks.oneContext.userAccountModel = {hasAccountRoleName: () => false};
+
+		setUp({
+			invitations: [
+				invitation({
+					emailAddress: 'dee@x.com',
+					givenName: 'Dee',
+					id: 31,
+					projectExternalReferenceCode: 'PRJCT-1',
+					projectRoleExternalReferenceCode: 'C_PROJECT_USER',
+				}),
+				invitation({
+					emailAddress: 'eve@x.com',
+					givenName: 'Eve',
+					id: 32,
+					projectExternalReferenceCode: 'PRJCT-2',
+					projectRoleExternalReferenceCode: 'C_PROJECT_USER',
+				}),
+				invitation({
+					emailAddress: 'fay@x.com',
+					givenName: 'Fay',
+					id: 33,
+					roleNames: ['Account Member'],
+				}),
+			],
+			userAccounts: [
+				userAccount(1, 'Ann', 'ann@x.com', []),
+				userAccount(2, 'Bob', 'bob@x.com', []),
+				userAccount(3, 'Cid', 'cid@x.com', []),
+				userAccount(4, 'Gus', 'gus@x.com', ['Account Administrator']),
+			],
+		});
+
+		const {result} = renderHook(() => useAccountMembers());
+
+		expect(mocks.useObjectItems).toHaveBeenCalledWith(
+			PROJECT_MEMBERSHIPS_URL,
+			expect.objectContaining({
+				filter: "r_accountEntryToProjectMembership_accountEntryId eq '10'",
+			})
+		);
+		expect(result.current.rows.map(({id}) => id)).toEqual([1, 2, 31]);
+	});
+
+	it('shows a viewer with no project role only the viewer', () => {
+		mocks.oneContext.userAccountModel = {hasAccountRoleName: () => false};
+
+		setUp({
+			userAccounts: [
+				userAccount(1, 'Ann', 'ann@x.com', []),
+				userAccount(2, 'Bob', 'bob@x.com', []),
+			],
+		});
+
+		mocks.fetchResults[PROJECT_MEMBERSHIPS_URL].data = {items: []};
+
+		const {result} = renderHook(() => useAccountMembers());
+
+		expect(result.current.rows.map(({id}) => id)).toEqual([1]);
+	});
+
+	it('waits for the project memberships before it shows rows to a project member', () => {
+		mocks.oneContext.userAccountModel = {hasAccountRoleName: () => false};
+
+		setUp();
+
+		mocks.fetchResults[PROJECT_MEMBERSHIPS_URL].isLoading = true;
+
+		const {result} = renderHook(() => useAccountMembers());
+
+		expect(result.current.loading).toBe(true);
+	});
+
+	it('shows every member to a member of an organization that is linked to the account', () => {
+		mocks.oneContext.userAccountModel = {hasAccountRoleName: () => false};
+		mocks.organizationAccess = {loading: false, organizationAccess: true};
+
+		setUp({
+			userAccounts: [
+				userAccount(2, 'Bob', 'bob@x.com', []),
+				userAccount(3, 'Cid', 'cid@x.com', []),
+			],
+		});
+
+		const {result} = renderHook(() => useAccountMembers());
+
+		expect(mocks.useObjectItems).toHaveBeenCalledWith(
+			null,
+			expect.anything()
+		);
+		expect(result.current.rows.map(({id}) => id)).toEqual([2, 3]);
+	});
+
+	it('reads no project memberships and stays loading until the organization access of the viewer is known', () => {
+		mocks.oneContext.userAccountModel = {hasAccountRoleName: () => false};
+		mocks.organizationAccess = {loading: true, organizationAccess: false};
+
+		setUp();
+
+		const {result} = renderHook(() => useAccountMembers());
+
+		expect(mocks.useObjectItems).not.toHaveBeenCalledWith(
+			PROJECT_MEMBERSHIPS_URL,
+			expect.anything()
+		);
+		expect(result.current.loading).toBe(true);
 	});
 });
