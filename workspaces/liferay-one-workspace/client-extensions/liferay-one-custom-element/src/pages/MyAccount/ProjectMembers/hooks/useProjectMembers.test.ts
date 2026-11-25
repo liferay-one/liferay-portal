@@ -239,6 +239,32 @@ describe('[HOOK-MYACCOUNT-PROJECTMEMBERS-USEPROJECTMEMBERS] useProjectMembers', 
 		]);
 	});
 
+	it('names the administrators of the current account, skipping an empty name, so that a project without a project admin can show whom to contact', () => {
+		mocks.fetchResponses[USER_ACCOUNTS_URL] = {
+			data: {
+				items: [
+					userAccount(10, 'Zoe', [{id: 1, name: 'Account Member'}]),
+					userAccount(11, 'Adam', [
+						{id: 2, name: 'Account Administrator'},
+					]),
+					userAccount(12, 'Pia', [
+						{id: 3, name: 'Partner Account Admin'},
+					]),
+					userAccount(13, '', [
+						{id: 4, name: 'Account Administrator'},
+					]),
+				],
+			},
+		};
+
+		const {result} = renderHook(() => useProjectMembers());
+
+		expect(result.current.accountAdministratorNames).toEqual([
+			'Adam',
+			'Pia',
+		]);
+	});
+
 	it('flags hasProjectAdmin only for projects with a project admin member', () => {
 		const {result} = renderHook(() => useProjectMembers());
 
