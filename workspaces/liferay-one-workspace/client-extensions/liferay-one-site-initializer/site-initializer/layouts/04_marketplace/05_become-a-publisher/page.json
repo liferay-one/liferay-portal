@@ -13,9 +13,15 @@
 	"permissions": [
 		{
 			"actionIds": [
-				"VIEW"
 			],
 			"roleName": "Guest",
+			"scope": 4
+		},
+		{
+			"actionIds": [
+				"VIEW"
+			],
+			"roleName": "User",
 			"scope": 4
 		}
 	],
