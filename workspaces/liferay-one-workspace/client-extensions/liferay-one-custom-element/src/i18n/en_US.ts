@@ -2001,6 +2001,8 @@ export default {
 		'The start date must be earlier than the end date.',
 	'the-start-date-must-be-less-than-30-days-ago':
 		'The start date must be less than 30 days ago.',
+	'the-submission-was-sent-but-the-notification-emails-could-not-be-sent':
+		'The submission was sent, but the notification emails could not be sent.',
 	'the-usage-definition-does-not-exist':
 		'The usage definition does not exist.',
 	'the-workspace-url-must-not-have-spaces':

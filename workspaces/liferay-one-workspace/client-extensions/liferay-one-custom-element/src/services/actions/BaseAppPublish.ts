@@ -4,6 +4,7 @@
  */
 
 import {LiferayPackage} from '~/context/NewAppContextProvider';
+import i18n from '~/i18n';
 import {base64ToText, fileToBase64} from '~/utils/fileUtils';
 
 import {UploadedFile} from '../../components/FileList/FileList';
@@ -11,6 +12,8 @@ import {ProductSpecificationKey} from '../../enums/Product';
 import HeadlessCommerceAdminCatalogImpl from '../headless/HeadlessCommerceAdminCatalog';
 import HeadlessDelivery from '../headless/HeadlessDelivery';
 import HeadlessPublisherAsset from '../headless/HeadlessPublisherAsset';
+import {Liferay} from '../liferay/liferay';
+import Products from '../spring-boot/Products';
 
 import type {Product} from '~/types/product';
 
@@ -101,6 +104,25 @@ export default class BaseAppPublish {
 					error
 				);
 			}
+		}
+	}
+
+	public static async sendSubmittedEmails(
+		productId: number,
+		solution: boolean
+	) {
+		try {
+			await Products.postSubmit(productId, solution);
+		}
+		catch (error) {
+			console.error('Unable to send the submitted emails', error);
+
+			Liferay.Util.openToast({
+				message: i18n.translate(
+					'the-submission-was-sent-but-the-notification-emails-could-not-be-sent'
+				),
+				type: 'warning',
+			});
 		}
 	}
 
