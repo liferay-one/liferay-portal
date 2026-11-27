@@ -6,11 +6,16 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {SolutionInitialState} from '~/context/SolutionContextProvider';
 import HeadlessCommerceAdminCatalog from '~/services/headless/HeadlessCommerceAdminCatalog';
+import Products from '~/services/spring-boot/Products';
 
 import SolutionPublish from './SolutionPublish';
 
 import type {UploadedFile} from '~/components/FileList/FileList';
 import type {Product} from '~/types/product';
+
+vi.mock('~/services/spring-boot/Products', () => ({
+	default: {postSubmit: vi.fn()},
+}));
 
 vi.mock('~/services/liferay/liferay', () => ({
 	Liferay: {
@@ -397,6 +402,28 @@ describe('[CLIENT-ACTIONS-SOLUTIONPUBLISH] SolutionPublish', () => {
 		expect(
 			vi.mocked(HeadlessCommerceAdminCatalog.updateProduct).mock.calls
 		).toEqual([[10, {productStatus: 1, workflowStatusInfo: 1}]]);
+	});
+
+	it('sends the submitted emails after a new solution is submitted', async () => {
+		await new SolutionPublish(createContext()).sync({
+			editorName: 'Ann',
+			isDraft: false,
+		});
+
+		expect(Products.postSubmit).toHaveBeenCalledWith(10, true);
+	});
+
+	it('does not send the submitted emails for a draft save or an edited solution', async () => {
+		await new SolutionPublish(createContext()).sync({
+			editorName: 'Ann',
+			isDraft: true,
+		});
+
+		await new SolutionPublish(
+			createContext({_product: createProduct()})
+		).sync({editorName: 'Ann', isDraft: false});
+
+		expect(Products.postSubmit).not.toHaveBeenCalled();
 	});
 
 	it('uploads a changed profile icon for an existing product', async () => {
