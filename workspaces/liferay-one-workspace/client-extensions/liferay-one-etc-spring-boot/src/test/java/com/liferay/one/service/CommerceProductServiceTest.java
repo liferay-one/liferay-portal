@@ -11,6 +11,7 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Option;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductOption;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductOptionValue;
+import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductSpecification;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Sku;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.SkuOption;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
@@ -20,6 +21,7 @@ import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductO
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductResource;
 import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.exception.NoSuchProductException;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -318,19 +320,20 @@ public class CommerceProductServiceTest {
 
 		product.setCatalog(() -> catalog);
 
-		product.setCreateDate(() -> new Date());
 		product.setId(() -> _PRODUCT_ID);
 		product.setName(() -> Map.of("en_US", "Test App"));
 		product.setProductId(() -> _PRODUCT_ID);
-		product.setThumbnail(() -> "/documents/thumb.png");
+		product.setProductStatus(() -> WorkflowConstants.STATUS_PENDING);
 
-		Mockito.doReturn(
-			product
-		).when(
-			_commerceProductService
-		).fetchProduct(
-			_PRODUCT_ID
-		);
+		ProductSpecification productSpecification = new ProductSpecification();
+
+		productSpecification.setSpecificationKey(() -> "type");
+		productSpecification.setValue(() -> Map.of("en_US", "dxp"));
+
+		product.setProductSpecifications(
+			() -> new ProductSpecification[] {productSpecification});
+
+		product.setThumbnail(() -> "/documents/thumb.png");
 
 		UserAccount userAccount = new UserAccount();
 
@@ -352,7 +355,7 @@ public class CommerceProductServiceTest {
 		).put(
 			"fromName", "One Liferay"
 		).put(
-			"subject", "One Liferay - New App Submitted"
+			"subject", "One Liferay - New App Pending Approval"
 		).put(
 			"to", "marketplace-admin@liferay.com"
 		);
@@ -362,7 +365,7 @@ public class CommerceProductServiceTest {
 		).when(
 			_notificationTemplateService
 		).getAndProcessTemplateJSONObject(
-			Mockito.eq("MARKETPLACE-PRODUCT-SUBMIT-TEMPLATE"),
+			Mockito.eq("MARKETPLACE-NEW-APP-SUBMITTED-ADMIN"),
 			Mockito.eq("en_US"), Mockito.anyMap()
 		);
 
@@ -391,14 +394,14 @@ public class CommerceProductServiceTest {
 		ReflectionTestUtils.setField(
 			_commerceProductService, "lxcDXPServerProtocol", "https");
 
-		_commerceProductService.sendNewAppSubmittedNotification(_PRODUCT_ID);
+		_commerceProductService.sendNewAppSubmittedNotification(product, false);
 
 		Mockito.verify(
 			_notificationQueueEntryService
 		).addNotificationQueueEntry(
 			"do-not-reply@liferay.com", "One Liferay",
-			"marketplace-admin@liferay.com", "One Liferay - New App Submitted",
-			"Test Body"
+			"marketplace-admin@liferay.com",
+			"One Liferay - New App Pending Approval", "Test Body"
 		);
 
 		Mockito.verify(
@@ -414,18 +417,77 @@ public class CommerceProductServiceTest {
 		Mockito.verify(
 			_notificationTemplateService
 		).getAndProcessTemplateJSONObject(
-			Mockito.eq("MARKETPLACE-PRODUCT-SUBMIT-TEMPLATE"),
+			Mockito.eq("MARKETPLACE-NEW-APP-SUBMITTED-ADMIN"),
 			Mockito.eq("en_US"), valuesArgumentCaptor.capture()
 		);
 
 		Map<String, String> values = valuesArgumentCaptor.getValue();
 
+		Assertions.assertEquals("dxp", values.get("APP_TYPE"));
+		Assertions.assertEquals("table-cell", values.get("APP_TYPE_DISPLAY"));
 		Assertions.assertEquals(
-			"https://one.liferay.com/admin/#/mp-apps/" + _PRODUCT_ID,
-			values.get("CPDEFINITION_URL"));
+			"Test Catalog", values.get("CPDEFINITION_DEVELOPER_NAME"));
+		Assertions.assertEquals("Test App", values.get("CPDEFINITION_NAME"));
+		Assertions.assertEquals(
+			String.valueOf(_PRODUCT_ID), values.get("CPDEFINITION_PRODUCTID"));
+		Assertions.assertEquals(
+			"mp-apps/" + _PRODUCT_ID, values.get("ADMIN_DASHBOARD_PATH"));
 		Assertions.assertEquals(
 			"https://one.liferay.com/documents/thumb.png",
 			values.get("CPDEFINITION_THUMBNAIL"));
+	}
+
+	@Test
+	public void testSendNewAppSubmittedNotificationAdminFailure()
+		throws Exception {
+
+		_setUpNewAppSubmittedNotificationTemplate();
+
+		Mockito.doThrow(
+			new IllegalStateException()
+		).doReturn(
+			new JSONObject(
+			).put(
+				"body", "Test Body"
+			).put(
+				"subject", "One Liferay - New App Pending Approval"
+			)
+		).when(
+			_notificationTemplateService
+		).getAndProcessTemplateJSONObject(
+			Mockito.eq("MARKETPLACE-NEW-APP-SUBMITTED-ADMIN"),
+			Mockito.eq("en_US"), Mockito.anyMap()
+		);
+
+		Product product = _createPendingProduct(new Date(1000L));
+
+		Assertions.assertThrows(
+			IllegalStateException.class,
+			() -> _commerceProductService.sendNewAppSubmittedNotification(
+				product, false));
+
+		_commerceProductService.sendNewAppSubmittedNotification(product, false);
+
+		Mockito.verify(
+			_notificationQueueEntryService
+		).addNotificationQueueEntry(
+			Mockito.anyString(), Mockito.anyString(), Mockito.anyString(),
+			Mockito.anyString(), Mockito.anyString()
+		);
+	}
+
+	@Test
+	public void testSendNewAppSubmittedNotificationDraftProduct()
+		throws Exception {
+
+		Product product = new Product();
+
+		product.setProductStatus(() -> WorkflowConstants.STATUS_DRAFT);
+
+		_commerceProductService.sendNewAppSubmittedNotification(product, false);
+
+		Mockito.verifyNoInteractions(
+			_notificationQueueEntryService, _notificationTemplateService);
 	}
 
 	@Test
@@ -447,37 +509,119 @@ public class CommerceProductServiceTest {
 		Product product = new Product();
 
 		product.setCatalogId(() -> 10L);
-		product.setId(() -> _PRODUCT_ID);
+		product.setProductStatus(() -> WorkflowConstants.STATUS_PENDING);
 
-		Mockito.doReturn(
-			product
-		).when(
-			_commerceProductService
-		).fetchProduct(
-			_PRODUCT_ID
-		);
-
-		_commerceProductService.sendNewAppSubmittedNotification(_PRODUCT_ID);
+		_commerceProductService.sendNewAppSubmittedNotification(product, false);
 
 		Mockito.verifyNoInteractions(
 			_notificationQueueEntryService, _notificationTemplateService);
 	}
 
 	@Test
-	public void testSendNewAppSubmittedNotificationProductNotFound()
+	public void testSendNewAppSubmittedNotificationPublisherFailure()
 		throws Exception {
 
-		Mockito.doReturn(
-			null
+		_setUpNewAppSubmittedNotificationTemplate();
+
+		Mockito.doThrow(
+			new IllegalStateException()
 		).when(
-			_commerceProductService
-		).fetchProduct(
-			999L
+			_notificationTemplateService
+		).getAndProcessTemplateJSONObject(
+			Mockito.eq("MARKETPLACE-NEW-APP-SUBMITTED-PUBLISHER"),
+			Mockito.eq("en_US"), Mockito.anyMap()
 		);
 
-		_commerceProductService.sendNewAppSubmittedNotification(999L);
+		UserAccount userAccount = new UserAccount();
 
-		Mockito.verifyNoInteractions(_notificationQueueEntryService);
+		userAccount.setEmailAddress(() -> "publisher@example.com");
+
+		Mockito.doReturn(
+			List.of(userAccount)
+		).when(
+			_userAccountService
+		).getAccountUserAccounts(
+			_ACCOUNT_ID
+		);
+
+		Product product = _createPendingProduct(new Date(1000L));
+
+		Catalog catalog = new Catalog();
+
+		catalog.setAccountId(() -> _ACCOUNT_ID);
+
+		product.setCatalog(() -> catalog);
+
+		_commerceProductService.sendNewAppSubmittedNotification(product, false);
+		_commerceProductService.sendNewAppSubmittedNotification(product, false);
+
+		Mockito.verify(
+			_notificationQueueEntryService
+		).addNotificationQueueEntry(
+			Mockito.anyString(), Mockito.anyString(), Mockito.anyString(),
+			Mockito.anyString(), Mockito.anyString()
+		);
+	}
+
+	@Test
+	public void testSendNewAppSubmittedNotificationRepeatedSubmission()
+		throws Exception {
+
+		_setUpNewAppSubmittedNotificationTemplate();
+
+		Product product = _createPendingProduct(new Date(1000L));
+
+		_commerceProductService.sendNewAppSubmittedNotification(product, false);
+		_commerceProductService.sendNewAppSubmittedNotification(product, false);
+
+		Mockito.verify(
+			_notificationQueueEntryService
+		).addNotificationQueueEntry(
+			Mockito.anyString(), Mockito.anyString(), Mockito.anyString(),
+			Mockito.anyString(), Mockito.anyString()
+		);
+	}
+
+	@Test
+	public void testSendNewAppSubmittedNotificationResubmittedProduct()
+		throws Exception {
+
+		_setUpNewAppSubmittedNotificationTemplate();
+
+		_commerceProductService.sendNewAppSubmittedNotification(
+			_createPendingProduct(new Date(1000L)), false);
+		_commerceProductService.sendNewAppSubmittedNotification(
+			_createPendingProduct(new Date(2000L)), false);
+
+		Mockito.verify(
+			_notificationQueueEntryService, Mockito.times(2)
+		).addNotificationQueueEntry(
+			Mockito.anyString(), Mockito.anyString(), Mockito.anyString(),
+			Mockito.anyString(), Mockito.anyString()
+		);
+	}
+
+	@Test
+	public void testSendNewAppSubmittedNotificationSolution() throws Exception {
+		_setUpNewAppSubmittedNotificationTemplate();
+
+		_commerceProductService.sendNewAppSubmittedNotification(
+			_createPendingProduct(new Date(1000L)), true);
+
+		ArgumentCaptor<Map<String, String>> valuesArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		Mockito.verify(
+			_notificationTemplateService
+		).getAndProcessTemplateJSONObject(
+			Mockito.eq("MARKETPLACE-NEW-APP-SUBMITTED-ADMIN"),
+			Mockito.eq("en_US"), valuesArgumentCaptor.capture()
+		);
+
+		Map<String, String> values = valuesArgumentCaptor.getValue();
+
+		Assertions.assertEquals(
+			"mp-solutions/" + _PRODUCT_ID, values.get("ADMIN_DASHBOARD_PATH"));
 	}
 
 	@Test
@@ -958,6 +1102,17 @@ public class CommerceProductServiceTest {
 		return skuArgumentCaptor.getValue();
 	}
 
+	private Product _createPendingProduct(Date modifiedDate) {
+		Product product = new Product();
+
+		product.setModifiedDate(() -> modifiedDate);
+		product.setProductId(() -> _PRODUCT_ID);
+		product.setProductStatus(() -> WorkflowConstants.STATUS_PENDING);
+		product.setThumbnail(() -> "/documents/thumb.png");
+
+		return product;
+	}
+
 	private ProductOptionValue _createProductOptionValue(String key) {
 		ProductOptionValue productOptionValue = new ProductOptionValue();
 
@@ -1010,6 +1165,29 @@ public class CommerceProductServiceTest {
 		);
 
 		return product;
+	}
+
+	private void _setUpNewAppSubmittedNotificationTemplate() throws Exception {
+		JSONObject jsonObject = new JSONObject(
+		).put(
+			"body", "Test Body"
+		).put(
+			"subject", "One Liferay - New App Pending Approval"
+		);
+
+		Mockito.doReturn(
+			jsonObject
+		).when(
+			_notificationTemplateService
+		).getAndProcessTemplateJSONObject(
+			Mockito.eq("MARKETPLACE-NEW-APP-SUBMITTED-ADMIN"),
+			Mockito.eq("en_US"), Mockito.anyMap()
+		);
+
+		ReflectionTestUtils.setField(
+			_commerceProductService, "lxcDXPMainDomain", "one.liferay.com");
+		ReflectionTestUtils.setField(
+			_commerceProductService, "lxcDXPServerProtocol", "https");
 	}
 
 	private void _setUpProductOptionValues(
