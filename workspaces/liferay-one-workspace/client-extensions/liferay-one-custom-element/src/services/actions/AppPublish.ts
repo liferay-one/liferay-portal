@@ -525,6 +525,11 @@ export default class AppPublish extends BaseAppPublish {
 	public async sync(config: ProductConfig) {
 		let product: Product | undefined;
 
+		const draft =
+			!this.context._product ||
+			this.context._product.productStatus ===
+				ProductWorkflowStatusCode.DRAFT;
+
 		this.config = config;
 
 		try {
@@ -565,6 +570,13 @@ export default class AppPublish extends BaseAppPublish {
 			}
 
 			await this.updateProduct(product);
+
+			if (draft && !this.config.isDraft) {
+				await BaseAppPublish.sendSubmittedEmails(
+					product.productId,
+					false
+				);
+			}
 		}
 		catch (error) {
 			console.error(error);

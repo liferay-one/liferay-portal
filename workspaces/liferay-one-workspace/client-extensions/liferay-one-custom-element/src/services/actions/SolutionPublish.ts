@@ -47,6 +47,11 @@ export default class SolutionPublish extends BaseAppPublish {
 	}
 
 	public async sync(config: SolutionConfig) {
+		const draft =
+			!this.context._product ||
+			this.context._product.productStatus ===
+				ProductWorkflowStatusCode.DRAFT;
+
 		this.config = config;
 
 		const product = await this.syncProfile();
@@ -86,6 +91,13 @@ export default class SolutionPublish extends BaseAppPublish {
 				product.productId as number,
 				this.getProductStatus()
 			);
+
+			if (draft) {
+				await BaseAppPublish.sendSubmittedEmails(
+					product.productId as number,
+					true
+				);
+			}
 		}
 
 		return product;

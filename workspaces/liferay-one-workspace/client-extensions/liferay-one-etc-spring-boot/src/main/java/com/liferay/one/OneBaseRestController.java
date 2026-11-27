@@ -15,6 +15,7 @@ import com.liferay.one.exception.NoSuchAccountException;
 import com.liferay.one.exception.NoSuchActivationKeyException;
 import com.liferay.one.exception.NoSuchEntitlementException;
 import com.liferay.one.exception.NoSuchLicenseKeyException;
+import com.liferay.one.exception.NoSuchProductException;
 import com.liferay.one.exception.ProjectNotFoundException;
 import com.liferay.one.exception.SalesforceQueryJobException;
 import com.liferay.one.jira.exception.AccountNotFoundException;
@@ -157,6 +158,18 @@ public abstract class OneBaseRestController extends BaseRestController {
 
 		return _toResponseEntity(
 			HttpStatus.NOT_FOUND, "The license key was not found");
+	}
+
+	@ExceptionHandler(NoSuchProductException.class)
+	public ResponseEntity<?> handleException(
+		NoSuchProductException noSuchProductException) {
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(noSuchProductException);
+		}
+
+		return _toResponseEntity(
+			HttpStatus.NOT_FOUND, "The product was not found");
 	}
 
 	@ExceptionHandler(CommonLicenseKeyEntitlementException.class)

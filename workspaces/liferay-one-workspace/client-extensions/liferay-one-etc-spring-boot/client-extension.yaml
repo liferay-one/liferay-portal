@@ -88,11 +88,6 @@ liferay-one-etc-spring-boot-object-action-commerce-order-update:
     oAuth2ApplicationExternalReferenceCode: liferay-one-etc-spring-boot-oaua
     resourcePath: /object/action/commerce/order/update
     type: objectAction
-liferay-one-etc-spring-boot-object-action-commerce-product-definition-create:
-    name: Liferay One Etc Spring Boot Object Action Commerce Product Definition Create
-    oAuth2ApplicationExternalReferenceCode: liferay-one-etc-spring-boot-oaua
-    resourcePath: /object/action/commerce/product/definition/create
-    type: objectAction
 liferay-one-etc-spring-boot-object-action-commerce-product-definition-update:
     name: Liferay One Etc Spring Boot Object Action Commerce Product Definition Update
     oAuth2ApplicationExternalReferenceCode: liferay-one-etc-spring-boot-oaua
