@@ -5,6 +5,9 @@
 
 package com.liferay.one.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Catalog;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Option;
@@ -29,14 +32,13 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
+import java.time.Duration;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -187,107 +189,63 @@ public class CommerceProductService extends OneBaseService {
 			processedTemplateJSONObject.getString("body"));
 	}
 
-	public void sendNewAppSubmittedNotification(long cProductId)
+	public void sendNewAppSubmittedNotification(
+			Product product, boolean solution)
 		throws Exception {
-
-		Product product = fetchProduct(cProductId);
-
-		if (product == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to find commerce product for ID " + cProductId);
-			}
-
-			return;
-		}
 
 		if (_isLiferayIncProduct(product)) {
 			return;
 		}
 
-		String dashboardURL = StringBundler.concat(
-			lxcDXPServerProtocol, "://", lxcDXPMainDomain, "/admin/#/mp-apps/",
-			product.getProductId());
-		String thumbnailURL = getAbsoluteURL(product.getThumbnail());
+		if (!Objects.equals(
+				product.getProductStatus(), WorkflowConstants.STATUS_PENDING)) {
 
-		JSONObject processedTemplateJSONObject =
-			_notificationTemplateService.getAndProcessTemplateJSONObject(
-				"MARKETPLACE-PRODUCT-SUBMIT-TEMPLATE", _LANGUAGE_ID_DEFAULT,
-				HashMapBuilder.put(
-					"APP_NAME", CommerceProductUtil.getName(product)
-				).put(
-					"APP_TYPE",
-					GetterUtil.getString(
-						CommerceProductUtil.getSpecificationValue(
-							product, "type"))
-				).put(
-					"CATALOG_NAME", _getCatalogName(product)
-				).put(
-					"CPDEFINITION_CREATE_DATE",
-					_formatDate(product.getCreateDate())
-				).put(
-					"CPDEFINITION_CREATEDATE",
-					_formatDate(product.getCreateDate())
-				).put(
-					"CPDEFINITION_DEVELOPER_NAME", _getCatalogName(product)
-				).put(
-					"CPDEFINITION_NAME", CommerceProductUtil.getName(product)
-				).put(
-					"CPDEFINITION_THUMBNAIL", thumbnailURL
-				).put(
-					"CPDEFINITION_URL", dashboardURL
-				).put(
-					"CREATE_DATE", _formatDate(product.getCreateDate())
-				).put(
-					"DASHBOARD_URL", dashboardURL
-				).put(
-					"DEVELOPER_NAME", _getCatalogName(product)
-				).put(
-					"PRODUCT_NAME", CommerceProductUtil.getName(product)
-				).put(
-					"PRODUCT_THUMBNAIL", thumbnailURL
-				).build());
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					StringBundler.concat(
+						"Skipping the new app submitted notification for ",
+						"product ", product.getProductId(), " with status ",
+						product.getProductStatus()));
+			}
 
-		_notificationQueueEntryService.addNotificationQueueEntry(
-			processedTemplateJSONObject.optString(
-				"from", "do-not-reply@liferay.com"),
-			processedTemplateJSONObject.optString("fromName", "One Liferay"),
-			processedTemplateJSONObject.optString(
-				"to", "marketplace-admin@liferay.com"),
-			processedTemplateJSONObject.getString("subject"),
-			processedTemplateJSONObject.getString("body"));
+			return;
+		}
 
-		String publisherEmailAddress = _getPublisherEmailAddress(product);
+		String key = StringBundler.concat(
+			product.getProductId(), "_", product.getModifiedDate());
 
-		if (Validator.isNotNull(publisherEmailAddress)) {
-			String productType = GetterUtil.getString(
-				CommerceProductUtil.getSpecificationValue(product, "type"));
+		Map<String, Boolean> newAppSubmittedNotificationKeys =
+			_newAppSubmittedNotificationKeys.asMap();
 
-			JSONObject publisherProcessedTemplateJSONObject =
-				_notificationTemplateService.getAndProcessTemplateJSONObject(
-					"MARKETPLACE-NEW-APP-SUBMITTED-PUBLISHER",
-					_LANGUAGE_ID_DEFAULT,
-					HashMapBuilder.put(
-						"APP_NAME", CommerceProductUtil.getName(product)
-					).put(
-						"APP_TYPE", productType
-					).put(
-						"CATALOG_NAME", _getCatalogName(product)
-					).put(
-						"CPDEFINITION_PRODUCTID",
-						String.valueOf(product.getProductId())
-					).put(
-						"PRODUCT_THUMBNAIL", thumbnailURL
-					).build());
+		if (newAppSubmittedNotificationKeys.putIfAbsent(key, Boolean.TRUE) !=
+				null) {
 
-			_notificationQueueEntryService.addNotificationQueueEntry(
-				publisherProcessedTemplateJSONObject.optString(
-					"from", "do-not-reply@liferay.com"),
-				publisherProcessedTemplateJSONObject.optString(
-					"fromName", "One Liferay"),
-				publisherEmailAddress,
-				publisherProcessedTemplateJSONObject.getString("subject"),
-				publisherProcessedTemplateJSONObject.getString("body"));
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					"Skipping the repeated new app submitted notification " +
+						"for product " + product.getProductId());
+			}
+
+			return;
+		}
+
+		try {
+			_sendNewAppSubmittedAdminNotification(product, solution);
+		}
+		catch (Exception exception) {
+			newAppSubmittedNotificationKeys.remove(key);
+
+			throw exception;
+		}
+
+		try {
+			_sendNewAppSubmittedPublisherNotification(product, solution);
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to send the new app submitted notification to the " +
+					"publisher of product " + product.getProductId(),
+				exception);
 		}
 	}
 
@@ -355,7 +313,7 @@ public class CommerceProductService extends OneBaseService {
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
 		).parameter(
-			"nestedFields", "productSpecifications"
+			"nestedFields", "catalog,productSpecifications"
 		).parameter(
 			"productSpecifications.pageSize", "-1"
 		).build();
@@ -586,19 +544,6 @@ public class CommerceProductService extends OneBaseService {
 		return null;
 	}
 
-	private String _formatDate(Date date) {
-		if (date == null) {
-			return "";
-		}
-
-		return date.toInstant(
-		).atZone(
-			ZoneId.of("UTC")
-		).format(
-			DateTimeFormatter.ofPattern("MMMM d, yyyy")
-		);
-	}
-
 	private String _getCatalogName(Product product) {
 		Catalog catalog = product.getCatalog();
 
@@ -747,6 +692,89 @@ public class CommerceProductService extends OneBaseService {
 		_commerceSkuService.patchSku(salesforceProductId, publishedSku);
 	}
 
+	private void _sendNewAppSubmittedAdminNotification(
+			Product product, boolean solution)
+		throws Exception {
+
+		String productType = GetterUtil.getString(
+			CommerceProductUtil.getSpecificationValue(product, "type"));
+
+		JSONObject processedTemplateJSONObject =
+			_notificationTemplateService.getAndProcessTemplateJSONObject(
+				"MARKETPLACE-NEW-APP-SUBMITTED-ADMIN", _LANGUAGE_ID_DEFAULT,
+				HashMapBuilder.put(
+					"ADMIN_DASHBOARD_PATH",
+					solution ? "mp-solutions/" + product.getProductId() :
+						"mp-apps/" + product.getProductId()
+				).put(
+					"APP_TYPE", productType
+				).put(
+					"APP_TYPE_DISPLAY",
+					Validator.isNull(productType) ? "none" : "table-cell"
+				).put(
+					"CPDEFINITION_DEVELOPER_NAME", _getCatalogName(product)
+				).put(
+					"CPDEFINITION_NAME", CommerceProductUtil.getName(product)
+				).put(
+					"CPDEFINITION_PRODUCTID",
+					String.valueOf(product.getProductId())
+				).put(
+					"CPDEFINITION_THUMBNAIL",
+					getAbsoluteURL(product.getThumbnail())
+				).build());
+
+		_notificationQueueEntryService.addNotificationQueueEntry(
+			processedTemplateJSONObject.optString(
+				"from", "do-not-reply@liferay.com"),
+			processedTemplateJSONObject.optString("fromName", "One Liferay"),
+			processedTemplateJSONObject.optString(
+				"to", "marketplace-admin@liferay.com"),
+			processedTemplateJSONObject.getString("subject"),
+			processedTemplateJSONObject.getString("body"));
+	}
+
+	private void _sendNewAppSubmittedPublisherNotification(
+			Product product, boolean solution)
+		throws Exception {
+
+		String publisherEmailAddress = _getPublisherEmailAddress(product);
+
+		if (Validator.isNull(publisherEmailAddress)) {
+			return;
+		}
+
+		JSONObject processedTemplateJSONObject =
+			_notificationTemplateService.getAndProcessTemplateJSONObject(
+				"MARKETPLACE-NEW-APP-SUBMITTED-PUBLISHER", _LANGUAGE_ID_DEFAULT,
+				HashMapBuilder.put(
+					"APP_NAME", CommerceProductUtil.getName(product)
+				).put(
+					"APP_TYPE",
+					GetterUtil.getString(
+						CommerceProductUtil.getSpecificationValue(
+							product, "type"))
+				).put(
+					"CATALOG_NAME", _getCatalogName(product)
+				).put(
+					"CPDEFINITION_PRODUCTID",
+					String.valueOf(product.getProductId())
+				).put(
+					"PRODUCT_THUMBNAIL", getAbsoluteURL(product.getThumbnail())
+				).put(
+					"PUBLISHER_DASHBOARD_PATH",
+					solution ? "published-solutions" :
+						"published-apps/" + product.getProductId()
+				).build());
+
+		_notificationQueueEntryService.addNotificationQueueEntry(
+			processedTemplateJSONObject.optString(
+				"from", "do-not-reply@liferay.com"),
+			processedTemplateJSONObject.optString("fromName", "One Liferay"),
+			publisherEmailAddress,
+			processedTemplateJSONObject.getString("subject"),
+			processedTemplateJSONObject.getString("body"));
+	}
+
 	private SkuOption _toSkuOption(String skuOptionValueKey) {
 		SkuOption skuOption = new SkuOption();
 
@@ -848,6 +876,14 @@ public class CommerceProductService extends OneBaseService {
 
 	@Autowired
 	private CommerceSkuService _commerceSkuService;
+
+	private final Cache<String, Boolean> _newAppSubmittedNotificationKeys =
+		Caffeine.newBuilder(
+		).expireAfterWrite(
+			Duration.ofDays(1)
+		).maximumSize(
+			10000
+		).build();
 
 	@Autowired
 	private NotificationQueueEntryService _notificationQueueEntryService;
