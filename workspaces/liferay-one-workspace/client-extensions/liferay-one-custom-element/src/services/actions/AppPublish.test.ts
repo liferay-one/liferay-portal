@@ -11,6 +11,8 @@ import {
 import HeadlessCommerceAdminCatalog from '~/services/headless/HeadlessCommerceAdminCatalog';
 import HeadlessCommerceAdminChannel from '~/services/headless/HeadlessCommerceAdminChannel';
 import HeadlessCommerceAdminPricing from '~/services/headless/HeadlessCommerceAdminPricing';
+import {Liferay} from '~/services/liferay/liferay';
+import Products from '~/services/spring-boot/Products';
 import {
 	ProductSpecificationKey,
 	ProductType,
@@ -66,6 +68,10 @@ vi.mock('~/services/headless/HeadlessPublisherAsset', () => ({
 	default: {deletePublisherAsset: vi.fn()},
 }));
 
+vi.mock('~/services/spring-boot/Products', () => ({
+	default: {postSubmit: vi.fn()},
+}));
+
 vi.mock('./PublisherAsset', () => ({
 	default: vi.fn(function PublisherAssetMock() {
 		return {process: publisherAssetProcess};
@@ -75,6 +81,7 @@ vi.mock('./PublisherAsset', () => ({
 const catalog = vi.mocked(HeadlessCommerceAdminCatalog);
 const channel = vi.mocked(HeadlessCommerceAdminChannel);
 const pricing = vi.mocked(HeadlessCommerceAdminPricing);
+const products = vi.mocked(Products);
 
 function createContext(overrides: Record<string, unknown> = {}) {
 	return {
@@ -817,6 +824,78 @@ describe('[CLIENT-ACTIONS-APPPUBLISH] AppPublish', () => {
 				workflowStatusInfo: ProductWorkflowStatusCode.PENDING,
 			}),
 		]);
+	});
+
+	it('sends the submitted emails after the final update of a new app', async () => {
+		catalog.createVirtualProduct.mockResolvedValue(createProduct());
+		channel.getTaxCategories.mockResolvedValue({
+			items: [
+				{
+					id: 30130,
+					name: {en_US: ProductTaxCategoryName.ELECTRONIC_SERVICES},
+				},
+			],
+		} as never);
+
+		await new AppPublish(createNewAppContext()).sync({
+			isDraft: false,
+			properties: {} as never,
+		});
+
+		expect(products.postSubmit).toHaveBeenCalledWith(1, false);
+		expect(products.postSubmit.mock.invocationCallOrder[0]).toBeGreaterThan(
+			catalog.updateProduct.mock.invocationCallOrder[0]
+		);
+	});
+
+	it('sends the submitted emails for a draft app that is submitted', async () => {
+		await new AppPublish(
+			createContext({
+				_product: createProduct({
+					productStatus: ProductWorkflowStatusCode.DRAFT,
+				}),
+			})
+		).sync({isDraft: false, properties: {} as never});
+
+		expect(products.postSubmit).toHaveBeenCalledWith(1, false);
+	});
+
+	it('does not send the submitted emails for a draft save or a new version of an approved app', async () => {
+		await new AppPublish(createNewAppContext()).sync({
+			isDraft: true,
+			properties: {} as never,
+		});
+
+		await new AppPublish(
+			createContext({
+				_product: createProduct({
+					productStatus: ProductWorkflowStatusCode.APPROVED,
+				}),
+			})
+		).sync({isDraft: false, properties: {} as never});
+
+		expect(products.postSubmit).not.toHaveBeenCalled();
+	});
+
+	it('keeps the submitted app and warns when the submitted emails fail', async () => {
+		const openToast = vi.spyOn(Liferay.Util, 'openToast');
+
+		products.postSubmit.mockRejectedValueOnce(new Error('emails failed'));
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await expect(
+			new AppPublish(
+				createContext({
+					_product: createProduct({
+						productStatus: ProductWorkflowStatusCode.DRAFT,
+					}),
+				})
+			).sync({isDraft: false, properties: {} as never})
+		).resolves.toMatchObject({productId: 1});
+
+		expect(openToast).toHaveBeenCalledWith(
+			expect.objectContaining({type: 'warning'})
+		);
 	});
 
 	it('does not create a new app when the electronic services tax category does not exist', async () => {
