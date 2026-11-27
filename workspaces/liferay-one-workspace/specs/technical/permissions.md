@@ -367,6 +367,7 @@ All classes are in `client-extensions/liferay-one-etc-spring-boot/src/main/java/
 | `AccountPermission` (line 46) | Administrator, Provisioning Administrator. Liferay Staff and Provisioning Worker for `VIEW` only. | `VIEW`: any member of the account. `ASSIGN_MEMBERS`: Account Administrator or SSA Administrator, or a partner manager when the account has the partner entitlement. `UPDATE`: Account Administrator, a partner manager with the entitlement, or any member of an organization linked to the account. |
 | `ProjectPermission` (line 52) | Administrator, Provisioning Administrator. Liferay Staff and Provisioning Worker for `VIEW` only. | Account Administrator of the project's account: every action. Account Member: `VIEW`. Partner roles: `VIEW`, and `UPDATE` for partner managers, with the partner entitlement. Project Admin: `ASSIGN_MEMBERS`. Every project role: `VIEW`. Project Admin and Project Requester: `UPDATE`. A member of a linked organization: `VIEW` and `UPDATE`. |
 | `CommerceOrderPermission` (line 42) | Administrator, Provisioning Administrator | Any member of the order's account |
+| `ProductPermission` (line 27) | None | Any member of the account that owns the catalog of the product. A product with no catalog, or a user with no accounts, is denied. |
 | `LicenseKeyPermission` (line 47) | Administrator, Provisioning Administrator, Provisioning Worker. Liferay Staff for `VIEW` only. | `UPDATE`: Liferay Sales or Partner Manager in the account. `VIEW`: any member of the account, or a member of a linked organization. |
 | `CommonLicenseKeyPermission` (line 39) | Administrator, Provisioning Administrator, Provisioning Worker | An active entitlement definition of the product family in one of the user's accounts |
 | `EnvironmentActivationPermission` (line 137) | Administrator, Provisioning Administrator, Provisioning Worker | Account Administrator of the project's account, Partner Manager where allowed, or the project's Project Admin |
@@ -463,6 +464,7 @@ All classes are in `client-extensions/liferay-one-etc-spring-boot/src/main/java/
 | `POST /organizations/{organizationId}/sync-to-jsm` | AdminPermission | yes | `OrganizationsRestController.java:180` |
 | `DELETE /organizations/{organizationId}/user-accounts/{userId}/organization-roles` | AdminPermission | yes | `OrganizationsRestController.java:66` |
 | `POST /organizations/{organizationId}/user-accounts/{userId}/organization-roles` | AdminPermission | yes | `OrganizationsRestController.java:192` |
+| `POST /products/{productId}/submit` | ProductPermission | yes | `ProductsRestController.java:29` |
 | `GET /projects/{externalReferenceCode}/jira/object-key` | ProjectPermission (VIEW) | yes | `ProjectRestController.java:143` |
 | `POST /projects/{externalReferenceCode}/sync-to-jsm` | ProjectPermission (UPDATE) | yes | `ProjectRestController.java:337` |
 | `GET /projects/{externalReferenceCode}/usage` | ProjectPermission (VIEW) | yes | `ProjectRestController.java:156` |

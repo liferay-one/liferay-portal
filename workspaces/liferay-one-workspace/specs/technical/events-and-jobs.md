@@ -14,16 +14,16 @@ In the tables, `…/one/` stands for `client-extensions/liferay-one-etc-spring-b
 
 | Count | Item |
 | --- | --- |
-| 26 | Object actions in the trees |
-| 17 | Object actions that call a function CET |
+| 25 | Object actions in the trees |
+| 16 | Object actions that call a function CET |
 | 9 | Object actions that send a notification |
 | 0 | Object actions whose CET or controller does not exist in this workspace |
-| 17 | `objectAction` CETs in `client-extensions/liferay-one-etc-spring-boot/client-extension.yaml` |
-| 17 | `/object/action/*` controllers |
+| 16 | `objectAction` CETs in `client-extensions/liferay-one-etc-spring-boot/client-extension.yaml` |
+| 16 | `/object/action/*` controllers |
 | 15 | `@Scheduled` jobs in 13 files |
 | 7 | Startup listeners (`ApplicationReadyEvent`) |
 | 6 | Pub/Sub subscribers |
-| 31 | Notification templates, of which 11 have no sender in the code |
+| 30 | Notification templates, of which 13 have no sender in the code |
 | 1 | Liferay workflow definition (`One Product Review`) |
 | 0 | Distributed locks (no ShedLock or database lock) |
 
@@ -157,7 +157,6 @@ flowchart LR
 | `L_COMMERCE_ORDER_ITEM` | EntitlementGeneration (`OA_COMMERCE_ORDER_ITEM_ENTITLEMENT_GENERATION`) | `onAfterAdd` | None | objectAction CET | `liferay-one-etc-spring-boot-object-action-commerce-order-item-entitlement-generation` (`client-extensions/liferay-one-etc-spring-boot/client-extension.yaml:79`) → `/object/action/commerce/order/item/entitlement/generation` → `ObjectActionCommerceOrderItemEntitlementGenerationRestController` (`…/one/ObjectActionCommerceOrderItemEntitlementGenerationRestController.java:28`) | `post` → `EntitlementService.generateEntitlements` | Order Item, Order, active Entitlement Definitions for the SKU and product options | One Entitlement (`C_ENTITLEMENT`) for each matching definition, only when the order is completed | Yes. It skips the definitions that the item already has. The Entitlement ERC is `<orderItemId>-<definitionId>`, and `addEntitlement` checks for that pair first. | `client-extensions/liferay-one-batch/batch/03-system-object-field.batch-engine-data.json:238` |
 | `L_COMMERCE_ORDER_ITEM` | EntitlementUpdate (`OA_COMMERCE_ORDER_ITEM_ENTITLEMENT_UPDATE`) | `onAfterUpdate` | None | objectAction CET | `liferay-one-etc-spring-boot-object-action-commerce-order-item-entitlement-update` (`client-extensions/liferay-one-etc-spring-boot/client-extension.yaml:84`) → `/object/action/commerce/order/item/entitlement/update` → `ObjectActionCommerceOrderItemEntitlementUpdateRestController` (`…/one/ObjectActionCommerceOrderItemEntitlementUpdateRestController.java:28`) | `post` → `EntitlementService.updateEntitlements` | Order Item, its Entitlements and their definitions | Entitlement `startDate`, `endDate`, and `quantity`, only when they differ | Yes. It patches a difference only. | `client-extensions/liferay-one-batch/batch/03-system-object-field.batch-engine-data.json:248` |
 | `L_COMMERCE_ORDER_ITEM` | CommerceOrderItemUpdate (`OA_COMMERCE_ORDER_ITEM_UPDATE`) | `onAfterUpdate` | None | objectAction CET | `liferay-one-etc-spring-boot-object-action-commerce-order-item-update` (`client-extensions/liferay-one-etc-spring-boot/client-extension.yaml:89`) → `/object/action/commerce/order/item/update` → `ObjectActionCommerceOrderItemUpdateRestController` (`…/one/ObjectActionCommerceOrderItemUpdateRestController.java:40`) | `post` | Order Item, every order of the account, the `oktaApplication` Property | Deletes the Okta application and the `oktaApplication` Property when the last active PaaS Experience item is canceled | Yes. The second run finds no Property. If the Okta delete passes and the Property delete fails, the retry deletes an Okta application that is already gone. | `client-extensions/liferay-one-batch/batch/03-system-object-field.batch-engine-data.json:258` |
-| `L_COMMERCE_PRODUCT_DEFINITION` | CommerceProductDefinitionCreate (`OA_COMMERCE_PRODUCT_DEFINITION_CREATE`) | `onAfterAdd` | None | objectAction CET | `liferay-one-etc-spring-boot-object-action-commerce-product-definition-create` (`client-extensions/liferay-one-etc-spring-boot/client-extension.yaml:99`) → `/object/action/commerce/product/definition/create` → `ObjectActionCommerceProductDefinitionCreateRestController` (`…/one/ObjectActionCommerceProductDefinitionCreateRestController.java:27`) | `post` → `CommerceProductService.sendNewAppSubmittedNotification` | Product, its Catalog | One notification queue entry (`MARKETPLACE-PRODUCT-SUBMIT-TEMPLATE`) to `marketplace-admin@liferay.com` | No | `client-extensions/liferay-one-batch/batch/03-system-object-field.batch-engine-data.json:291` |
 | `L_COMMERCE_PRODUCT_DEFINITION` | CommerceProductDefinitionUpdate (`OA_COMMERCE_PRODUCT_DEFINITION_UPDATE`) | `onAfterUpdate` | `status == 0` | objectAction CET | `liferay-one-etc-spring-boot-object-action-commerce-product-definition-update` (`client-extensions/liferay-one-etc-spring-boot/client-extension.yaml:104`) → `/object/action/commerce/product/definition/update` → `ObjectActionCommerceProductDefinitionUpdateRestController` (`…/one/ObjectActionCommerceProductDefinitionUpdateRestController.java:30`) | `post` → `EntitlementDefinitionService.generateEntitlementDefinition` | Product, its SKUs, the Entitlement Definitions for each SKU | Entitlement Definition and Entitlement Definition SKU for each paid SKU with a license usage type option | Yes. The sync matches a generated definition by the SKU ERC. | `client-extensions/liferay-one-batch/batch/03-system-object-field.batch-engine-data.json:302` |
 | `L_ORGANIZATION` | OrganizationCreate (`OA_ORGANIZATION_CREATE`) | `onAfterAdd` | None | objectAction CET | `liferay-one-etc-spring-boot-object-action-organization-create` (`client-extensions/liferay-one-etc-spring-boot/client-extension.yaml:104`) → `/object/action/organization/create` → `ObjectActionOrganizationCreateRestController` (`…/one/ObjectActionOrganizationCreateRestController.java:30`) | `post` → `OrganizationSynchronizer.syncOrganization` | Organization | JSM Team asset | Yes. An upsert by external key. | `client-extensions/liferay-one-batch/batch/03-system-object-field.batch-engine-data.json:419` |
 | `L_ORGANIZATION` | OrganizationDelete (`OA_ORGANIZATION_DELETE`) | `onAfterDelete` | None | objectAction CET | `liferay-one-etc-spring-boot-object-action-organization-delete` (`client-extensions/liferay-one-etc-spring-boot/client-extension.yaml:109`) → `/object/action/organization/delete` → `ObjectActionOrganizationDeleteRestController` (`…/one/ObjectActionOrganizationDeleteRestController.java:29`) | `post` → `OrganizationSynchronizer.deleteOrganization` | The `modelOrganization` payload only | Deletes the JSM Team asset | Yes. A delete by external key. | `client-extensions/liferay-one-batch/batch/03-system-object-field.batch-engine-data.json:439` |
@@ -246,7 +245,7 @@ Each subscriber extends `…/one/pubsub/subscriber/BasePubsubSubscriber.java`. T
 
 ## Notification Templates
 
-The site initializer creates 31 templates from `client-extensions/liferay-one-site-initializer/site-initializer/notification-templates/<directory>/notification-template.json`. "Sent By Code" lists the Java lines that name the template ERC. A template with no sender in either column is sent by nothing in this workspace.
+The site initializer creates 30 templates from `client-extensions/liferay-one-site-initializer/site-initializer/notification-templates/<directory>/notification-template.json`. "Sent By Code" lists the Java lines that name the template ERC. A template with no sender in either column is sent by nothing in this workspace.
 
 | Template ERC | Directory | Recipient Type | Sent By an Object Action | Sent By Code |
 | --- | --- | --- | --- | --- |
@@ -259,12 +258,11 @@ The site initializer creates 31 templates from `client-extensions/liferay-one-si
 | `MARKETPLACE-ACTION-PUBLISHER-ACCOUNT-REQUEST-EMAIL-TEMPLATE` | `publisher-account-request` | email | `ONE-PUBLISHER-ACCOUNT-REQUEST-EMAIL` | None |
 | `MARKETPLACE-CONGRATULATIONS-TO-BE-A-PUBLISHER` | `congratulations-to-be-a-publisher` | email | `OA_PUBLISHER_ACCOUNT_REQUEST_UPDATE` | `…/one/service/PublisherAccountRequestService.java:29` |
 | `MARKETPLACE-INVOICE-ORDER-SUBMIT-TEMPLATE` | `invoice-payment-template` | email | None | `…/one/service/CommerceOrderService.java:374` |
-| `MARKETPLACE-NEW-APP-APPROVED-AND-PUBLISHED` | `new-app-approved-and-published` | email | `OA_COMMERCE_PRODUCT_DEFINITION_UPDATE` | `…/one/service/CommerceProductService.java:108` |
-| `MARKETPLACE-NEW-APP-SUBMITTED-ADMIN` | `new-app-submitted-admin` | email | None | None |
-| `MARKETPLACE-NEW-APP-SUBMITTED-PUBLISHER` | `new-app-submitted-publisher` | email | `OA_COMMERCE_PRODUCT_DEFINITION_CREATE` | `…/one/service/CommerceProductService.java:182` |
+| `MARKETPLACE-NEW-APP-APPROVED-AND-PUBLISHED` | `new-app-approved-and-published` | email | `OA_COMMERCE_PRODUCT_DEFINITION_UPDATE` | `…/one/service/CommerceProductService.java:168` |
+| `MARKETPLACE-NEW-APP-SUBMITTED-ADMIN` | `new-app-submitted-admin` | email | None | `…/one/service/CommerceProductService.java:704`, called by `POST /products/{productId}/submit` |
+| `MARKETPLACE-NEW-APP-SUBMITTED-PUBLISHER` | `new-app-submitted-publisher` | email | None | `…/one/service/CommerceProductService.java:748`, called by `POST /products/{productId}/submit` |
 | `MARKETPLACE-NEW-PUBLISHER-REQUEST-ADMIN` | `new-publisher-request-admin` | email | None | None |
 | `MARKETPLACE-NEW-PUBLISHER-REQUEST-PUBLISHER` | `new-publisher-request-publisher` | email | `OA_PUBLISHER_ACCOUNT_REQUEST_CREATE` | `…/one/service/PublisherAccountRequestService.java:82` |
-| `MARKETPLACE-PRODUCT-SUBMIT-TEMPLATE` | `new-app-submitted` | email | `OA_COMMERCE_PRODUCT_DEFINITION_CREATE` | `…/one/service/CommerceProductService.java:112` |
 | `MARKETPLACE-UPDATE-APP-SUBMITTED-ADMIN` | `app-update-submitted-admin` | email | None | None |
 | `MARKETPLACE-UPDATE-APP-SUBMITTED-PUBLISHER` | `app-update-submitted-publisher` | email | None | None |
 | `MARKETPLACE-WELCOME-SOLUTIONS-TRIAL` | `welcome-solutions-trial` | email | None | None |
@@ -282,7 +280,7 @@ The site initializer creates 31 templates from `client-extensions/liferay-one-si
 | `TRIAL-PROCESSING-ORDER` | `trial-processing-order` | email | None | `…/one/TrialRestController.java:298` |
 | `TRIAL-STARTED` | `trial-admin-notification` | email | `TRIAL-ADMIN-NOTIFICATION-EMAIL` | None |
 
-5 templates have no sender: `MARKETPLACE-NEW-APP-SUBMITTED-ADMIN`, `MARKETPLACE-NEW-PUBLISHER-REQUEST-ADMIN`, `MARKETPLACE-UPDATE-APP-SUBMITTED-ADMIN`, `MARKETPLACE-UPDATE-APP-SUBMITTED-PUBLISHER`, `MARKETPLACE-WELCOME-SOLUTIONS-TRIAL`.
+4 templates have no sender: `MARKETPLACE-NEW-PUBLISHER-REQUEST-ADMIN`, `MARKETPLACE-UPDATE-APP-SUBMITTED-ADMIN`, `MARKETPLACE-UPDATE-APP-SUBMITTED-PUBLISHER`, `MARKETPLACE-WELCOME-SOLUTIONS-TRIAL`.
 
 ## Workflows and Other Listeners
 
@@ -348,7 +346,7 @@ Each finding names the file and line. The findings are ordered by risk.
 
 1. **Two actions share an ERC.** The action ERC `MKT-DXP-FREE-EMAIL` is on `C_DXP_FREE_ACTIVATION_KEY_REQUEST` and `C_GET_APP_INFORMATION`. An action ERC is unique per object definition, so the two actions do not collide, but a search by ERC finds both.
 
-1. **11 notification templates have no sender.** See Notification Templates.
+1. **4 notification templates have no sender.** See Notification Templates.
 
 1. **The monthly usage job does not catch up.** `…/one/usage/UsageReportGenerator.java:194` runs once, at 02:00 UTC on day 5. If the pod is down at that time, the month gets no reports until someone calls the admin endpoint (`…/one/AdminRestController.java:173`).
 
@@ -376,4 +374,4 @@ Each finding names the file and line. The findings are ordered by risk.
 
 1. Does Liferay retry a `function#` object action when the CET returns an error or times out? If it does, the handlers that are only partly idempotent repeat their external calls.
 
-1. Are the 11 templates with no sender kept for a Marketplace flow that runs elsewhere, or can they be removed?
+1. Are the 4 templates with no sender kept for a Marketplace flow that runs elsewhere, or can they be removed?
