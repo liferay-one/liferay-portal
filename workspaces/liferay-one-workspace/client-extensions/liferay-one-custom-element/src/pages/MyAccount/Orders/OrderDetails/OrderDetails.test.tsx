@@ -72,11 +72,7 @@ describe('[ROUTE-MY-ACCOUNT-ORDERID] OrderDetails', () => {
 
 		renderOrderDetails();
 
-		expect(usePlacedOrder).toHaveBeenLastCalledWith(
-			'57942',
-			undefined,
-			undefined
-		);
+		expect(usePlacedOrder).toHaveBeenLastCalledWith(undefined, '57942');
 	});
 
 	it('reads the order through Spring Boot for a member of an organization linked to the account', () => {
@@ -90,11 +86,7 @@ describe('[ROUTE-MY-ACCOUNT-ORDERID] OrderDetails', () => {
 
 		renderOrderDetails();
 
-		expect(usePlacedOrder).toHaveBeenLastCalledWith(
-			'57942',
-			undefined,
-			'ACCNT-7'
-		);
+		expect(usePlacedOrder).toHaveBeenLastCalledWith('ACCNT-7', '57942');
 		expect(screen.getByText('57942')).toBeInTheDocument();
 	});
 
@@ -109,11 +101,7 @@ describe('[ROUTE-MY-ACCOUNT-ORDERID] OrderDetails', () => {
 
 		renderOrderDetails();
 
-		expect(usePlacedOrder).toHaveBeenLastCalledWith(
-			'',
-			undefined,
-			undefined
-		);
+		expect(usePlacedOrder).toHaveBeenLastCalledWith(undefined, '');
 	});
 
 	it('shows the order date of the order, not its create date', () => {
