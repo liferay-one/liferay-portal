@@ -5,7 +5,7 @@
 
 import {cleanup, render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {MemoryRouter, Route, Routes, useLocation} from 'react-router';
+import {Link, MemoryRouter, Route, Routes, useLocation} from 'react-router';
 import {beforeEach, describe, expect, it} from 'vitest';
 import {Liferay} from '~/services/liferay/liferay';
 
@@ -97,6 +97,8 @@ function renderList({
 							/>
 
 							<LocationSearch />
+
+							<Link to="/list">Open the list</Link>
 						</>
 					}
 					path="/list"
@@ -329,6 +331,22 @@ describe('FilterableListCard', () => {
 			reopenList();
 
 			expect(getLocationSearch().toString()).toBe('');
+		});
+
+		it('clears the search field and the saved state when a link opens the list with no query', async () => {
+			const user = userEvent.setup();
+
+			renderSavedList({initialEntry: '/list?search=item%2001'});
+
+			await user.click(screen.getByRole('link', {name: 'Open the list'}));
+
+			expect(screen.getByPlaceholderText('Search')).toHaveValue('');
+			expect(screen.getByText('Item 02')).toBeInTheDocument();
+
+			reopenList();
+
+			expect(getLocationSearch().toString()).toBe('');
+			expect(screen.getByPlaceholderText('Search')).toHaveValue('');
 		});
 
 		it('does not save the state while the list loads', () => {
