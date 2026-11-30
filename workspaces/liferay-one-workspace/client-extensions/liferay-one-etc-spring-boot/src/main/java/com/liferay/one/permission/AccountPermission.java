@@ -204,7 +204,13 @@ public class AccountPermission {
 				continue;
 			}
 
-			for (RoleBrief roleBrief : accountBrief.getRoleBriefs()) {
+			RoleBrief[] roleBriefs = accountBrief.getRoleBriefs();
+
+			if (roleBriefs == null) {
+				return false;
+			}
+
+			for (RoleBrief roleBrief : roleBriefs) {
 				if (RoleConstants.namesAccountOrderViewers.contains(
 						roleBrief.getName())) {
 
