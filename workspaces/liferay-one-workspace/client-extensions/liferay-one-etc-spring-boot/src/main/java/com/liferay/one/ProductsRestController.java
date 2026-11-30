@@ -6,8 +6,10 @@
 package com.liferay.one;
 
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
+import com.liferay.one.exception.NoSuchProductException;
 import com.liferay.one.permission.ProductPermission;
 import com.liferay.one.service.CommerceProductService;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,7 +34,14 @@ public class ProductsRestController extends OneBaseRestController {
 			@RequestParam(defaultValue = "false") boolean solution)
 		throws Exception {
 
-		Product product = _commerceProductService.getProduct(productId);
+		Product product = null;
+
+		try {
+			product = _commerceProductService.getProduct(productId);
+		}
+		catch (NoSuchProductException noSuchProductException) {
+			throw new PrincipalException(noSuchProductException);
+		}
 
 		_productPermission.check(jwt, product);
 
