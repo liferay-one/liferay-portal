@@ -14,8 +14,6 @@ import Accounts from '~/services/spring-boot/Accounts';
 import type {APIResponse, DataQuery} from '~/types/api';
 import type {PlacedOrder} from '~/types/orders';
 
-const channelId = Liferay.CommerceContext.commerceChannelId;
-
 const MAX_PAGES = 20;
 
 const SPRING_BOOT_PAGE_SIZE_MAX = 200;
@@ -33,9 +31,9 @@ type Props = {
 };
 
 const usePlacedOrder = (
+	accountExternalReferenceCode: string | undefined,
 	orderId: number | string,
-	swrOptions?: SWRConfiguration,
-	accountExternalReferenceCode?: string
+	swrOptions?: SWRConfiguration
 ) =>
 	useSWR(
 		orderId
@@ -63,80 +61,85 @@ const placedOrdersQuery = ({
 	pageSize,
 	restrictFields,
 	shouldFetch = true,
-}: Props): DataQuery<APIResponse<PlacedOrder>> => ({
-	fetcher: async () => {
-		if (accountExternalReferenceCode && filter) {
-			throw new Error(
-				'The placed orders of an account external reference code do not support a filter'
-			);
-		}
+}: Props): DataQuery<APIResponse<PlacedOrder>> => {
+	const channelId = Liferay.CommerceContext.commerceChannelId;
 
-		const requestPageSize = accountExternalReferenceCode
-			? Math.min(pageSize, SPRING_BOOT_PAGE_SIZE_MAX)
-			: pageSize;
+	return {
+		fetcher: async () => {
+			if (accountExternalReferenceCode && filter) {
+				throw new Error(
+					'The placed orders of an account external reference code do not support a filter'
+				);
+			}
 
-		const getPage = (currentPage: number) =>
-			accountExternalReferenceCode
-				? Accounts.getPlacedOrders(
-						accountExternalReferenceCode,
-						new URLSearchParams({
-							channelId: String(channelId),
-							page: currentPage.toString(),
-							pageSize: requestPageSize.toString(),
-							...(restrictFields && {restrictFields}),
-						})
-					)
-				: HeadlessCommerceDeliveryOrder.getPlacedOrders(
-						channelId,
-						accountId,
-						new URLSearchParams({
-							...(filter && {filter}),
-							'nestedFields': 'placedOrderItems',
-							'page': currentPage.toString(),
-							'pageSize': requestPageSize.toString(),
-							'placedOrderItems.pageSize':
-								PLACED_ORDER_ITEMS_PAGE_SIZE,
-							...(restrictFields && {restrictFields}),
-							'sort': 'createDate:desc',
-						})
-					);
+			const requestPageSize = accountExternalReferenceCode
+				? Math.min(pageSize, SPRING_BOOT_PAGE_SIZE_MAX)
+				: pageSize;
 
-		const response = await getPage(page);
-
-		const items = [...response.items];
-
-		if (fetchAllPages && response.totalCount > items.length) {
-			const lastPage = Math.min(
-				Math.ceil(response.totalCount / requestPageSize),
-				page + MAX_PAGES - 1
-			);
-
-			const remainingPages = await Promise.all(
-				Array.from({length: lastPage - page}, (_, index) =>
-					getPage(page + index + 1)
-				)
-			);
-
-			remainingPages.forEach((remainingPage) =>
-				items.push(...remainingPage.items)
-			);
-		}
-
-		return {
-			...response,
-			items: items.filter(({orderTypeExternalReferenceCode}) =>
-				orderTypeExternalReferenceCodes?.length
-					? orderTypeExternalReferenceCodes.includes(
-							orderTypeExternalReferenceCode
+			const getPage = (currentPage: number) =>
+				accountExternalReferenceCode
+					? Accounts.getPlacedOrders(
+							accountExternalReferenceCode,
+							new URLSearchParams({
+								channelId: String(channelId),
+								page: currentPage.toString(),
+								pageSize: requestPageSize.toString(),
+								...(restrictFields && {restrictFields}),
+							})
 						)
-					: true
-			),
-		} as APIResponse<PlacedOrder>;
-	},
-	key: shouldFetch
-		? `/placed-orders/${accountExternalReferenceCode ?? accountId}/${page}/${pageSize}/${fetchAllPages}/${filter ?? ''}/${restrictFields ?? ''}`
-		: null,
-});
+					: HeadlessCommerceDeliveryOrder.getPlacedOrders(
+							channelId,
+							accountId,
+							new URLSearchParams({
+								...(filter && {filter}),
+								'nestedFields': 'placedOrderItems',
+								'page': currentPage.toString(),
+								'pageSize': requestPageSize.toString(),
+								'placedOrderItems.pageSize':
+									PLACED_ORDER_ITEMS_PAGE_SIZE,
+								...(restrictFields && {restrictFields}),
+								'sort': 'createDate:desc',
+							})
+						);
+
+			const response = await getPage(page);
+
+			const items = [...response.items];
+
+			if (fetchAllPages && response.totalCount > items.length) {
+				const lastPage = Math.min(
+					Math.ceil(response.totalCount / requestPageSize),
+					page + MAX_PAGES - 1
+				);
+
+				const remainingPages = await Promise.all(
+					Array.from({length: lastPage - page}, (_, index) =>
+						getPage(page + index + 1)
+					)
+				);
+
+				remainingPages.forEach((remainingPage) =>
+					items.push(...remainingPage.items)
+				);
+			}
+
+			return {
+				...response,
+				items: items.filter(({orderTypeExternalReferenceCode}) =>
+					orderTypeExternalReferenceCodes?.length
+						? orderTypeExternalReferenceCodes.includes(
+								orderTypeExternalReferenceCode
+							)
+						: true
+				),
+			} as APIResponse<PlacedOrder>;
+		},
+		key:
+			shouldFetch && channelId
+				? `/placed-orders/${accountExternalReferenceCode ?? accountId}/${page}/${pageSize}/${fetchAllPages}/${filter ?? ''}/${restrictFields ?? ''}`
+				: null,
+	};
+};
 
 const usePlacedOrders = (props: Props) =>
 	useDataQuery(placedOrdersQuery(props));

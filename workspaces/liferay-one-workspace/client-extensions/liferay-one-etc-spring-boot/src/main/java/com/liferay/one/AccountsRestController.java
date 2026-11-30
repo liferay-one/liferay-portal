@@ -278,7 +278,7 @@ public class AccountsRestController extends OneBaseRestController {
 				HttpStatus.BAD_REQUEST, "Invalid restricted fields");
 		}
 
-		_accountPermission.check(externalReferenceCode, ActionKeys.VIEW, jwt);
+		_accountPermission.checkViewOrders(externalReferenceCode, jwt);
 
 		Account account = _accountService.getAccount(
 			externalReferenceCode, jwt);
@@ -299,7 +299,7 @@ public class AccountsRestController extends OneBaseRestController {
 			@PathVariable("placedOrderId") long placedOrderId)
 		throws Exception {
 
-		_accountPermission.check(externalReferenceCode, ActionKeys.VIEW, jwt);
+		_accountPermission.checkViewOrders(externalReferenceCode, jwt);
 
 		Account account = _accountService.getAccount(
 			externalReferenceCode, jwt);
