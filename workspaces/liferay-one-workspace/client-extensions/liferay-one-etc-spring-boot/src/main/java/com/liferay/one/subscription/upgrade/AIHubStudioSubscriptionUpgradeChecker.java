@@ -96,8 +96,8 @@ public class AIHubStudioSubscriptionUpgradeChecker
 
 		if (_log.isWarnEnabled()) {
 			_log.warn(
-				"Unable to find the AI Hub Studio SKU for product " +
-					productId);
+				"Unable to find the AI Hub Studio SKU for SKU " +
+					baseEntitlement.getSkuExternalReferenceCode());
 		}
 
 		return null;
