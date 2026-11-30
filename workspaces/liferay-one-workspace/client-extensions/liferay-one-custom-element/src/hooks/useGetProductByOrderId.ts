@@ -24,13 +24,6 @@ const useGetProductByOrderId = (
 			const placedOrder =
 				await HeadlessCommerceDeliveryOrder.getPlacedOrder(orderId);
 
-			if (placedOrder.placedOrderBillingAddressId > 0) {
-				placedOrder.placedOrderBillingAddress =
-					await HeadlessCommerceDeliveryOrder.getPlacedOrderBillingAddress(
-						orderId
-					);
-			}
-
 			let product;
 
 			try {
