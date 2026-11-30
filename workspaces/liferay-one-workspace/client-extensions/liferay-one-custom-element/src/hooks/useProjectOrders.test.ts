@@ -78,6 +78,7 @@ const betaProject = {externalReferenceCode: 'PRJCT-BETA', name: 'Beta'};
 describe('[HOOK-USEPROJECTORDERS] useProjectOrders', () => {
 	beforeEach(() => {
 		Liferay.CommerceContext.account = {accountId: 7, accountName: 'Acme'};
+		Liferay.CommerceContext.commerceChannelId = '3';
 
 		mockOrganizationAccess();
 	});
@@ -247,10 +248,10 @@ describe('[HOOK-USEPROJECTORDERS] useProjectOrders', () => {
 
 		const [props] = vi.mocked(usePlacedOrders).mock.lastCall!;
 
-		expect(projectOrdersQuery(props.accountId, 'ACCNT-7').key).toBe(
+		expect(projectOrdersQuery('ACCNT-7', props.accountId).key).toBe(
 			placedOrdersQuery(props).key
 		);
-		expect(projectOrdersQuery(props.accountId).key).not.toBe(
+		expect(projectOrdersQuery(undefined, props.accountId).key).not.toBe(
 			placedOrdersQuery(props).key
 		);
 	});

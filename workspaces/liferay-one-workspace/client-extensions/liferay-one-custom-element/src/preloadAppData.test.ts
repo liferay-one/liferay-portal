@@ -45,8 +45,8 @@ vi.mock('~/hooks/useProjectCommerce', () => ({
 
 vi.mock('~/hooks/useProjectOrders', () => ({
 	projectOrdersQuery: (
-		accountId: number,
-		accountExternalReferenceCode?: string
+		accountExternalReferenceCode: string | undefined,
+		accountId: number
 	) => ({
 		key: accountExternalReferenceCode
 			? `projectOrders:${accountId}:${accountExternalReferenceCode}`

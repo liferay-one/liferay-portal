@@ -6,8 +6,9 @@
 import {act, renderHook, waitFor} from '@testing-library/react';
 import {ReactNode} from 'react';
 import {SWRConfig} from 'swr';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import HeadlessCommerceDeliveryOrder from '~/services/headless/HeadlessCommerceDeliveryOrder';
+import {Liferay} from '~/services/liferay/liferay';
 import Accounts from '~/services/spring-boot/Accounts';
 
 import {
@@ -47,6 +48,10 @@ function wrapper({children}: {children: ReactNode}) {
 describe('[HOOK-USEPLACEDORDER] usePlacedOrder', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
+	});
+
+	beforeEach(() => {
+		Liferay.CommerceContext.commerceChannelId = '3';
 	});
 
 	it('pulls every page of an account external reference code through Spring Boot', async () => {
@@ -287,6 +292,22 @@ describe('[HOOK-USEPLACEDORDER] usePlacedOrder', () => {
 		).toEqual(['-1', '-1', '-1']);
 	});
 
+	it('builds no key without a commerce channel', () => {
+		Liferay.CommerceContext.commerceChannelId = '';
+
+		expect(
+			placedOrdersQuery({
+				accountExternalReferenceCode: 'ACCNT-7',
+				accountId: 7,
+				page: 1,
+				pageSize: 10,
+			}).key
+		).toBeNull();
+		expect(
+			placedOrdersQuery({accountId: 7, page: 1, pageSize: 10}).key
+		).toBeNull();
+	});
+
 	it('builds a key from the query options, or null when shouldFetch is false', () => {
 		expect(
 			placedOrdersQuery({
@@ -336,10 +357,9 @@ describe('[HOOK-USEPLACEDORDER] usePlacedOrder', () => {
 			.spyOn(Accounts, 'getPlacedOrdersByPlacedOrderId')
 			.mockResolvedValue({id: 5} as never);
 
-		const {result} = renderHook(
-			() => usePlacedOrder(5, undefined, 'ACCNT-7'),
-			{wrapper}
-		);
+		const {result} = renderHook(() => usePlacedOrder('ACCNT-7', 5), {
+			wrapper,
+		});
 
 		await waitFor(() => expect(result.current.data).toEqual({id: 5}));
 
@@ -356,7 +376,9 @@ describe('[HOOK-USEPLACEDORDER] usePlacedOrder', () => {
 			'getPlacedOrder'
 		);
 
-		const {result} = renderHook(() => usePlacedOrder(0), {wrapper});
+		const {result} = renderHook(() => usePlacedOrder(undefined, 0), {
+			wrapper,
+		});
 
 		await act(async () => {});
 
