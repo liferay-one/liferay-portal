@@ -404,15 +404,15 @@ The sidecar checks entitlements by machine key from `EntitlementConstants` (for 
 
 | Upgrade (`key`) | Base entitlement | Not offered when |
 | --- | --- | --- |
-| AI Hub Activate to AI Hub Studio (`ai-hub-studio`) | Active, not suspended, not terminated (`Entitlement.isActive`), and `CommerceSkuService.fetchAIHubTier` is `activate` | An AI Hub Studio entitlement is not expired and not terminated (`Entitlement.isActiveOrScheduled`). This includes a suspended one. |
-| Add CMP to Liferay Platform (`liferay-platform-cmp`) | Active, not suspended, not terminated (`Entitlement.isActive`), and the product ERC is `salesforce-product-liferay-platform` | A CMP entitlement with a contract is not expired and not terminated (`Entitlement.isActiveOrScheduled`). This includes a suspended one. A CMP trial has no contract, so it does not block the upgrade. |
+| AI Hub Activate to AI Hub Studio (`ai-hub-studio`) | Active, not suspended, not terminated (`Entitlement.isActive`), and `CommerceSkuService.fetchAIHubTier` is `activate` | An AI Hub Studio entitlement is not expired and not terminated (`Entitlement.isNotExpiredOrTerminated`). This includes a suspended one. |
+| Add CMP to Liferay Platform (`liferay-platform-cmp`) | Active, not suspended, not terminated (`Entitlement.isActive`), and the product ERC is `salesforce-product-liferay-platform` | A CMP entitlement with a contract is not expired and not terminated (`Entitlement.isNotExpiredOrTerminated`). This includes a suspended one. A CMP trial has no contract, so it does not block the upgrade. |
 
 A base entitlement must also pass two checks in `SubscriptionUpgradeCheckerHelper.fetchSubscriptionUpgrade`. When more than one base entitlement passes both, the helper uses the one whose contract ends last. When two contracts end on the same date, it uses the first of them:
 
 - The `salesforcePricebookId` custom field of its order is in `liferay.one.salesforce.composable.pricebook.ids`. The Salesforce opportunity subscriber writes that field (see Source 1). An order with no price book and a contract logs a warning.
 - Its contract has an end date that is in the future. The upgrade ends on that date, so the response returns it as `contractEndDate`.
 
-The target SKU of AI Hub Studio is the SKU of the same product whose tier is `studio`. The target SKU of CMP comes from `liferay.one.subscription.upgrade.cmp.sku.external.reference.code`. When the catalog has no product for the target SKU, the helper logs a warning and returns no upgrade. Trials, free tier keys, and AI Hub Enterprise are never a base, because they have no contract, no composable price book, or no `activate` tier. An order in processing does not hide an upgrade, because the checks read entitlements only. A suspended target entitlement still hides the upgrade.
+The target SKU of AI Hub Studio is the SKU of the same product whose tier is `studio`. The target SKU of CMP comes from `liferay.one.subscription.upgrade.cmp.sku.external.reference.code`. When that property is empty, the CMP upgrade is not offered. When `liferay.one.salesforce.composable.pricebook.ids` is empty, no upgrade is offered. Both properties are empty by default. When the catalog has no product for the target SKU, the helper logs a warning and returns no upgrade. Trials, free tier keys, and AI Hub Enterprise are never a base, because they have no contract, no composable price book, or no `activate` tier. An order in processing does not hide an upgrade, because the checks read entitlements only. A suspended target entitlement still hides the upgrade.
 
 ## Attribution to a Project and a Contract
 
