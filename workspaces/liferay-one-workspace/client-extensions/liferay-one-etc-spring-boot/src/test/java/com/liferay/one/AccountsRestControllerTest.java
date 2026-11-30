@@ -731,7 +731,9 @@ public class AccountsRestControllerTest {
 	}
 
 	@Test
-	public void testGetPlacedOrdersChecksViewOrdersPermission() throws Exception {
+	public void testGetPlacedOrdersChecksViewOrdersPermission()
+		throws Exception {
+
 		AccountsRestController accountsRestController = _createController();
 
 		Mockito.doThrow(
