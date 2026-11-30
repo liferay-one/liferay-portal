@@ -19,7 +19,6 @@ type Context = {
 	channel: Channel;
 	mutateMyUserAccount: KeyedMutator<UserAccount | undefined>;
 	myUserAccount: UserAccount;
-	myUserAccountError?: Error;
 	myUserAccountLoading: boolean;
 	properties: Properties;
 	userAccountModel: UserAccountModel;
@@ -45,7 +44,6 @@ const OneContextProvider: React.FC<OneContextProviderProps> = ({
 }) => {
 	const {
 		data: myUserAccount,
-		error: myUserAccountError,
 		isLoading: myUserAccountLoading,
 		mutate,
 	} = useSWR(
@@ -60,7 +58,6 @@ const OneContextProvider: React.FC<OneContextProviderProps> = ({
 					channel,
 					mutateMyUserAccount: mutate as KeyedMutator<UserAccount>,
 					myUserAccount,
-					myUserAccountError,
 					myUserAccountLoading,
 					properties,
 					userAccountModel: new UserAccountModel(

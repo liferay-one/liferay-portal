@@ -69,6 +69,17 @@ public class AccountPermission {
 		}
 	}
 
+	public void checkViewOrders(String accountExternalReferenceCode, Jwt jwt)
+		throws Exception {
+
+		if (!containsViewOrders(
+				accountExternalReferenceCode, jwt,
+				_userAccountService.getMyUserAccount(jwt))) {
+
+			throw new PrincipalException();
+		}
+	}
+
 	public boolean contains(
 			String accountExternalReferenceCode, String actionId, Jwt jwt,
 			UserAccount userAccount)
@@ -176,6 +187,50 @@ public class AccountPermission {
 		return false;
 	}
 
+	public boolean containsViewOrders(
+			String accountExternalReferenceCode, Jwt jwt,
+			UserAccount userAccount)
+		throws Exception {
+
+		if (_canViewAllOrders(userAccount)) {
+			return true;
+		}
+
+		for (AccountBrief accountBrief : userAccount.getAccountBriefs()) {
+			if (!Objects.equals(
+					accountExternalReferenceCode,
+					accountBrief.getExternalReferenceCode())) {
+
+				continue;
+			}
+
+			for (RoleBrief roleBrief : accountBrief.getRoleBriefs()) {
+				if (RoleConstants.namesAccountOrderViewers.contains(
+						roleBrief.getName())) {
+
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		Account account = _accountService.getAccount(
+			accountExternalReferenceCode, jwt);
+
+		for (OrganizationBrief organizationBrief :
+				userAccount.getOrganizationBriefs()) {
+
+			if (ArrayUtil.contains(
+					account.getOrganizationIds(), organizationBrief.getId())) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private boolean _canAssignAllAccountMembers(UserAccount userAccount) {
 		for (RoleBrief roleBrief : userAccount.getRoleBriefs()) {
 			if (Objects.equals(
@@ -195,6 +250,25 @@ public class AccountPermission {
 
 			if (roleBriefName.equals(RoleConstants.NAME_LIFERAY_STAFF) ||
 				roleBriefName.equals(RoleConstants.NAME_PROVISIONING_WORKER)) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _canViewAllOrders(UserAccount userAccount) {
+		if (_isPortalManager(userAccount)) {
+			return true;
+		}
+
+		for (RoleBrief roleBrief : userAccount.getRoleBriefs()) {
+			String roleBriefName = roleBrief.getName();
+
+			if (roleBriefName.equals(
+					RoleConstants.NAME_FINANCE_ADMINISTRATOR) ||
+				roleBriefName.equals(RoleConstants.NAME_LIFERAY_STAFF)) {
 
 				return true;
 			}
