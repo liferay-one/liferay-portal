@@ -19,6 +19,8 @@ type Context = {
 	channel: Channel;
 	mutateMyUserAccount: KeyedMutator<UserAccount | undefined>;
 	myUserAccount: UserAccount;
+	myUserAccountError?: Error;
+	myUserAccountLoading: boolean;
 	properties: Properties;
 	userAccountModel: UserAccountModel;
 };
@@ -41,7 +43,12 @@ const OneContextProvider: React.FC<OneContextProviderProps> = ({
 	children,
 	properties,
 }) => {
-	const {data: myUserAccount, mutate} = useSWR(
+	const {
+		data: myUserAccount,
+		error: myUserAccountError,
+		isLoading: myUserAccountLoading,
+		mutate,
+	} = useSWR(
 		Liferay.ThemeDisplay.isSignedIn() ? MY_USER_ACCOUNT_URL : null,
 		HeadlessAdminUser.getMyUserAccount
 	);
@@ -53,6 +60,8 @@ const OneContextProvider: React.FC<OneContextProviderProps> = ({
 					channel,
 					mutateMyUserAccount: mutate as KeyedMutator<UserAccount>,
 					myUserAccount,
+					myUserAccountError,
+					myUserAccountLoading,
 					properties,
 					userAccountModel: new UserAccountModel(
 						myUserAccount as UserAccount,

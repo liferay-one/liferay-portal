@@ -5,27 +5,21 @@
 
 import {useOneContext} from '~/context/OneContextProvider';
 import {useCurrentAccount} from '~/hooks/useAccounts';
-import {Liferay} from '~/services/liferay/liferay';
+import hasOrganizationAccess from '~/utils/hasOrganizationAccess';
 
 export function useOrganizationAccess() {
-	const {myUserAccount, userAccountModel} = useOneContext();
+	const {myUserAccount, myUserAccountLoading, userAccountModel} =
+		useOneContext();
 
 	const {data: currentAccount, isLoading: currentAccountLoading} =
 		useCurrentAccount();
 
-	const myUserAccountLoading =
-		Liferay.ThemeDisplay.isSignedIn() && !myUserAccount;
-
 	const loading = currentAccountLoading || myUserAccountLoading;
 
-	const organizationAccess = Boolean(
+	const organizationAccess =
 		!loading &&
-			currentAccount &&
-			!userAccountModel?.isAccountMember &&
-			userAccountModel?.isOrganizationMember(
-				currentAccount.organizationIds
-			)
-	);
+		Boolean(myUserAccount) &&
+		hasOrganizationAccess(currentAccount, userAccountModel);
 
 	return {
 		accountExternalReferenceCode: organizationAccess

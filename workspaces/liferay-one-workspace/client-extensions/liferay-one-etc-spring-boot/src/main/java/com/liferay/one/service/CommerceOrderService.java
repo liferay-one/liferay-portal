@@ -431,7 +431,8 @@ public class CommerceOrderService extends OneBaseService {
 				).queryParam(
 					"nestedFields", "placedOrderItems"
 				).queryParam(
-					"placedOrderItems.pageSize", -1
+					"placedOrderItems.pageSize",
+					_PLACED_ORDER_ITEMS_PAGE_SIZE_ALL
 				).buildAndExpand(
 					placedOrderId
 				).toUri());
@@ -617,13 +618,10 @@ public class CommerceOrderService extends OneBaseService {
 			).queryParam(
 				"pageSize", pageSize
 			).queryParam(
-				"placedOrderItems.pageSize", -1
+				"placedOrderItems.pageSize", _PLACED_ORDER_ITEMS_PAGE_SIZE_ALL
 			).queryParam(
 				"sort", "createDate:desc"
 			);
-
-		// The caller sends only the order type, never an OData filter, so the
-		// filter stays on the account's orders of that one type
 
 		if (Validator.isNotNull(orderTypeExternalReferenceCode)) {
 			uriComponentsBuilder.queryParam(
@@ -2702,6 +2700,8 @@ public class CommerceOrderService extends OneBaseService {
 	private static final String _LANGUAGE_ID_DEFAULT = "en_US";
 
 	private static final int _PAGE_SIZE = 500;
+
+	private static final int _PLACED_ORDER_ITEMS_PAGE_SIZE_ALL = -1;
 
 	private static final double _TAX_PERCENTAGE = 0.20;
 

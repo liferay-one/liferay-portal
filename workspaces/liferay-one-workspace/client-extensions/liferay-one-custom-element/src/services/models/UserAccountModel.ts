@@ -79,6 +79,13 @@ export class UserAccountModel {
 		return this.hasRegularRole('Administrator');
 	}
 
+	get isCurrentAccountUser() {
+		return this.accountBriefs.some(
+			(accountBrief) =>
+				accountBrief.id === Liferay.CommerceContext.account?.accountId
+		);
+	}
+
 	get isFinanceAdministrator() {
 		return this.hasRegularRole('Finance Administrator');
 	}

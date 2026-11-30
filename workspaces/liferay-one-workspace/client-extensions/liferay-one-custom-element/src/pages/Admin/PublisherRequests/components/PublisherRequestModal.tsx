@@ -24,7 +24,7 @@ export const PublisherStatusDisplayType = {
 };
 
 type PublisherRequestModalProps = ReturnType<typeof useModal> & {
-	mutate: KeyedMutator<APIResponse>;
+	mutate: KeyedMutator<APIResponse<PublisherRequestInfo>>;
 	selectedRequest?: PublisherRequestInfo;
 };
 
