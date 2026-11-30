@@ -43,6 +43,9 @@ public class RoleConstants {
 
 	public static final String NAME_LIFERAY_STAFF = "Liferay Staff";
 
+	public static final String NAME_MARKETPLACE_ACCOUNT_ADMINISTRATOR =
+		"Marketplace Account Administrator";
+
 	public static final String NAME_PARTNER_ACCOUNT_ADMIN =
 		"Partner Account Admin";
 
@@ -82,10 +85,10 @@ public class RoleConstants {
 		Collections.unmodifiableList(
 			Arrays.asList(
 				NAME_ACCOUNT_ADMINISTRATOR, NAME_ACCOUNT_BUYER,
-				NAME_ACCOUNT_MEMBER, NAME_PARTNER_ACCOUNT_ADMIN,
-				NAME_PARTNER_MANAGER, NAME_PARTNER_MARKETING_USER,
-				NAME_PARTNER_MEMBER, NAME_PARTNER_SALES_USER,
-				NAME_PARTNER_TECHNICAL_USER));
+				NAME_ACCOUNT_MEMBER, NAME_MARKETPLACE_ACCOUNT_ADMINISTRATOR,
+				NAME_PARTNER_ACCOUNT_ADMIN, NAME_PARTNER_MANAGER,
+				NAME_PARTNER_MARKETING_USER, NAME_PARTNER_MEMBER,
+				NAME_PARTNER_SALES_USER, NAME_PARTNER_TECHNICAL_USER));
 	public static final List<String> namesCustomerAccountRoles =
 		Collections.unmodifiableList(
 			Arrays.asList(NAME_ACCOUNT_ADMINISTRATOR, NAME_ACCOUNT_MEMBER));
