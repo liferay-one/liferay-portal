@@ -529,7 +529,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 	});
 
 	describe('getProjectProducts', () => {
-		it('keeps only the highest ranked leading product', () => {
+		it('keeps DXP and Portal, with DXP first', () => {
 			const portal = toProduct('PRDCT-PORTAL', 'Portal');
 			const dxp = toProduct('PRDCT-DXP', 'DXP');
 
@@ -539,6 +539,26 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 					portal,
 					dxp,
 				])
+			).toEqual([dxp, portal]);
+		});
+
+		it('keeps only Cloud Native when the project has it', () => {
+			const cloudNative = toProduct('PRDCT-CLOUD-NATIVE', 'Cloud Native');
+
+			expect(
+				getProjectProducts([
+					toProduct('PRDCT-PORTAL', 'Portal'),
+					toProduct('PRDCT-DXP', 'DXP'),
+					cloudNative,
+				])
+			).toEqual([cloudNative]);
+		});
+
+		it('keeps only DXP when Portal shares its external reference code', () => {
+			const dxp = toProduct('PRDCT-OEM', 'DXP');
+
+			expect(
+				getProjectProducts([toProduct('PRDCT-OEM', 'Portal'), dxp])
 			).toEqual([dxp]);
 		});
 
@@ -619,6 +639,14 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 			expect(
 				getSelectableProducts(null, [addOn, cmp, dxp], true)
 			).toEqual([dxp, cmp]);
+		});
+
+		it('keeps both DXP and Portal of a project', () => {
+			const portal = toProduct('PRDCT-PORTAL', 'Portal');
+
+			expect(
+				getSelectableProducts(null, [portal, cmp, dxp], true)
+			).toEqual([dxp, portal, cmp]);
 		});
 
 		it('keeps every product of an account', () => {
