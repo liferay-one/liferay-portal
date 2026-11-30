@@ -81,6 +81,24 @@ public class UserAccountService extends OneBaseService {
 		}
 	}
 
+	public UserAccount fetchUserAccount(long userId) throws Exception {
+		UserAccountResource userAccountResource = _buildUserAccountResource(
+			"nestedFields", "accountBriefs,organizationBriefs");
+
+		try {
+			return userAccountResource.getUserAccount(userId);
+		}
+		catch (Problem.ProblemException problemException) {
+			Problem problem = problemException.getProblem();
+
+			if ((problem != null) && isNotFound(problem.getStatus())) {
+				return null;
+			}
+
+			throw problemException;
+		}
+	}
+
 	public UserAccount fetchUserAccountByEmailAddress(String emailAddress)
 		throws Exception {
 
