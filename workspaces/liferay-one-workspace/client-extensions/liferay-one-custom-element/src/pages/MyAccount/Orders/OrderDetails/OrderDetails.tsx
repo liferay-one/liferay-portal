@@ -16,6 +16,7 @@ import DetailsCard, {
 	DetailsRow,
 } from '~/pages/MyAccount/Projects/components/DetailsCard/DetailsCard';
 import {getStatusColor} from '~/pages/MyAccount/Projects/utils/getStatusColor';
+import {formatAddress} from '~/utils/formatAddress';
 import {getOrderItemProductName} from '~/utils/orderItemOptionUtils';
 import {
 	PaymentStatus,
@@ -90,6 +91,14 @@ function OrderDetailsContent({order}: {order: PlacedOrder}) {
 			label: i18n.translate('customer-account'),
 			value: order.account || '-',
 		},
+		...(order.placedOrderBillingAddress?.id
+			? [
+					{
+						label: i18n.translate('billing-address'),
+						value: formatAddress(order.placedOrderBillingAddress),
+					},
+				]
+			: []),
 	];
 
 	const orderItems = (order.placedOrderItems ?? []).map(
