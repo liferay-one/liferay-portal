@@ -210,15 +210,23 @@
 								{
 									"id": "element-date",
 									"value": {
-										"fragmentLink": {
-										},
-										"text": {
+										"date": {
 											"mapping": {
 												"fieldKey": "JournalArticle_publishDate",
 												"itemReference": {
 													"contextSource": "DisplayPageItem"
 												}
 											}
+										},
+										"dateFormat": {
+											"value_i18n": {
+												"en_US": "MMMM d, yyyy",
+												"es_ES": "d 'de' MMMM 'de' yyyy",
+												"ja_JP": "yyyy年M月d日",
+												"pt_BR": "d 'de' MMMM 'de' yyyy"
+											}
+										},
+										"fragmentLink": {
 										}
 									}
 								}
