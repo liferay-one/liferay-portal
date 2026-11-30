@@ -6,6 +6,7 @@
 package com.liferay.one;
 
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
+import com.liferay.one.exception.NoSuchProductException;
 import com.liferay.one.permission.ProductPermission;
 import com.liferay.one.service.CommerceProductService;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -63,6 +64,26 @@ public class ProductsRestControllerTest {
 			_productPermission
 		).check(
 			_jwt, _product
+		);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> _productsRestController.postProductsSubmit(
+				_jwt, _PRODUCT_ID, false));
+
+		Mockito.verify(
+			_commerceProductService, Mockito.never()
+		).sendNewAppSubmittedNotification(
+			ArgumentMatchers.any(), ArgumentMatchers.anyBoolean()
+		);
+	}
+
+	@Test
+	public void testPostProductsSubmitMissingProduct() throws Exception {
+		Mockito.when(
+			_commerceProductService.getProduct(_PRODUCT_ID)
+		).thenThrow(
+			new NoSuchProductException()
 		);
 
 		Assertions.assertThrows(
