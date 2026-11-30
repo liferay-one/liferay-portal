@@ -39,7 +39,9 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.security.Principal;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -48,6 +50,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -243,10 +246,9 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		_checkPermission(
 			ActionKeys.UPDATE, jwt, ticketAttachment.getProjectKey());
 
-		Boolean accountProjectTicket = _isAccountProjectTicket(
-			ticketAttachment);
+		TicketCheck ticketCheck = _checkTicket(null, ticketAttachment);
 
-		if (Boolean.FALSE.equals(accountProjectTicket)) {
+		if (ticketCheck == TicketCheck.MISMATCH) {
 			return new ResponseEntity<>(
 				"INVALID_TICKET_NUMBER", HttpStatus.NOT_FOUND);
 		}
@@ -256,13 +258,15 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 
 		JSONObject jsonObject = new JSONObject(json);
 
-		String jiraIssueCommentBody = _buildJiraIssueCommentBody(
-			jsonObject.optString("commentBody"), jwt, ticketAttachment);
+		String commentBody = jsonObject.optString("commentBody");
 
-		if (Boolean.TRUE.equals(accountProjectTicket)) {
+		if (ticketCheck == TicketCheck.MATCH) {
 			try {
 				_jiraIssueService.addComment(
-					jiraIssueCommentBody, ticketAttachment.getJiraIssueKey());
+					_buildJiraIssueCommentBody(
+						"Bearer " + jwt.getTokenValue(), commentBody,
+						ticketAttachment),
+					ticketAttachment.getJiraIssueKey());
 
 				return new ResponseEntity<>(HttpStatus.OK);
 			}
@@ -272,7 +276,11 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		}
 
 		_ticketAttachmentService.updateTicketAttachmentDraftCommentBody(
-			"Bearer " + jwt.getTokenValue(), jiraIssueCommentBody,
+			"Bearer " + jwt.getTokenValue(),
+			new JSONObject(
+			).put(
+				"commentBody", commentBody
+			).toString(),
 			ticketAttachmentId);
 
 		return new ResponseEntity<>(
@@ -431,16 +439,18 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 					"(state eq 0 or state eq null) and status/any(s:s eq 0)",
 				1, 500);
 
+		Map<String, Project> projects = new HashMap<>();
+
 		for (TicketAttachment ticketAttachment : ticketAttachments) {
 			try {
-				Boolean accountProjectTicket = _isAccountProjectTicket(
-					ticketAttachment);
+				TicketCheck ticketCheck = _checkTicket(
+					projects, ticketAttachment);
 
-				if (accountProjectTicket == null) {
+				if (ticketCheck == TicketCheck.UNKNOWN) {
 					continue;
 				}
 
-				if (!accountProjectTicket) {
+				if (ticketCheck == TicketCheck.MISMATCH) {
 					if (_log.isWarnEnabled()) {
 						_log.warn(
 							StringBundler.concat(
@@ -449,11 +459,8 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 								ticketAttachment.getTicketAttachmentId(),
 								" because Jira issue ",
 								ticketAttachment.getJiraIssueKey(),
-								" does not belong to project ",
-								ticketAttachment.getProjectKey(),
-								" of account ",
-								ticketAttachment.
-									getAccountExternalReferenceCode()));
+								" is not a ticket of project ",
+								ticketAttachment.getProjectKey()));
 					}
 
 					_ticketAttachmentService.
@@ -465,7 +472,10 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 				}
 
 				_jiraIssueService.addComment(
-					ticketAttachment.getDraftCommentBody(),
+					_buildJiraIssueCommentBody(
+						_getAuthorization(),
+						_getCommentBody(ticketAttachment.getDraftCommentBody()),
+						ticketAttachment),
 					ticketAttachment.getJiraIssueKey());
 
 				_ticketAttachmentService.updateTicketAttachmentDraftCommentBody(
@@ -487,7 +497,8 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 	}
 
 	private String _buildJiraIssueCommentBody(
-			String commentBody, Jwt jwt, TicketAttachment ticketAttachment)
+			String authorization, String commentBody,
+			TicketAttachment ticketAttachment)
 		throws Exception {
 
 		StringBundler sb = new StringBundler(3);
@@ -513,7 +524,7 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 							).put(
 								"text",
 								_getCommentAuthorInfo(
-									jwt, ticketAttachment.getUserId())
+									authorization, ticketAttachment.getUserId())
 							).put(
 								"type", "text"
 							)
@@ -598,6 +609,82 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		_projectPermission.check(actionId, jwt, projectExternalReferenceCode);
 	}
 
+	private TicketCheck _checkTicket(
+			Map<String, Project> projects, TicketAttachment ticketAttachment)
+		throws Exception {
+
+		String jiraIssueKey = ticketAttachment.getJiraIssueKey();
+
+		if (!_jiraIssueService.isJiraSupportIssueKey(jiraIssueKey)) {
+			return TicketCheck.MISMATCH;
+		}
+
+		JiraSupportIssue jiraSupportIssue = null;
+
+		try {
+			jiraSupportIssue = _jiraIssueService.fetchJiraSupportIssue(
+				jiraIssueKey);
+		}
+		catch (OrganizationNotFoundException organizationNotFoundException) {
+			if (organizationNotFoundException.getCause() == null) {
+				return TicketCheck.MISMATCH;
+			}
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to get the organization of Jira issue " +
+						jiraIssueKey,
+					organizationNotFoundException);
+			}
+
+			return TicketCheck.UNKNOWN;
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn("Unable to get Jira issue " + jiraIssueKey, exception);
+			}
+
+			return TicketCheck.UNKNOWN;
+		}
+
+		if (jiraSupportIssue == null) {
+			return TicketCheck.MISMATCH;
+		}
+
+		JiraOrganization jiraOrganization =
+			jiraSupportIssue.getJiraOrganization();
+
+		String projectKey = ticketAttachment.getProjectKey();
+
+		if (!Objects.equals(jiraOrganization.getExternalKey(), projectKey)) {
+			return TicketCheck.MISMATCH;
+		}
+
+		Project project = null;
+
+		if (projects == null) {
+			project = _projectService.fetchProject(projectKey);
+		}
+		else if (projects.containsKey(projectKey)) {
+			project = projects.get(projectKey);
+		}
+		else {
+			project = _projectService.fetchProject(projectKey);
+
+			projects.put(projectKey, project);
+		}
+
+		if ((project == null) ||
+			!Objects.equals(
+				project.getAccountExternalReferenceCode(),
+				ticketAttachment.getAccountExternalReferenceCode())) {
+
+			return TicketCheck.MISMATCH;
+		}
+
+		return TicketCheck.MATCH;
+	}
+
 	private void _deleteTicketAttachments(String jiraIssueKey)
 		throws Exception {
 
@@ -627,12 +714,12 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			"liferay-one-etc-spring-boot-oahs");
 	}
 
-	private String _getCommentAuthorInfo(Jwt jwt, long userId) {
+	private String _getCommentAuthorInfo(String authorization, long userId) {
 		StringBundler sb = new StringBundler(6);
 
 		JSONObject jsonObject = new JSONObject(
 			get(
-				"Bearer " + jwt.getTokenValue(),
+				authorization,
 				UriComponentsBuilder.fromPath(
 					"/o/headless-admin-user/v1.0/user-accounts/" + userId
 				).build(
@@ -660,6 +747,41 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		}
 
 		sb.append(":");
+
+		return sb.toString();
+	}
+
+	private String _getCommentBody(String draftCommentBody) {
+		JSONObject jsonObject = null;
+
+		try {
+			jsonObject = new JSONObject(draftCommentBody);
+		}
+		catch (JSONException jsonException) {
+			return draftCommentBody;
+		}
+
+		if (jsonObject.has("commentBody")) {
+			return jsonObject.optString("commentBody");
+		}
+
+		Object object = jsonObject.optQuery("/body/content/1/content/0/content");
+
+		if (!(object instanceof JSONArray)) {
+			return StringPool.BLANK;
+		}
+
+		JSONArray jsonArray = (JSONArray)object;
+
+		StringBundler sb = new StringBundler(jsonArray.length());
+
+		for (int i = 0; i < jsonArray.length(); i++) {
+			JSONObject textJSONObject = jsonArray.optJSONObject(i);
+
+			if (textJSONObject != null) {
+				sb.append(textJSONObject.optString("text"));
+			}
+		}
 
 		return sb.toString();
 	}
@@ -732,64 +854,6 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			HttpStatus.OK);
 	}
 
-	private Boolean _isAccountProjectTicket(TicketAttachment ticketAttachment)
-		throws Exception {
-
-		if (!_jiraIssueService.isJiraSupportIssueKey(
-				ticketAttachment.getJiraIssueKey())) {
-
-			return false;
-		}
-
-		JiraSupportIssue jiraSupportIssue = null;
-
-		try {
-			jiraSupportIssue = _jiraIssueService.getJiraSupportIssue(
-				ticketAttachment.getJiraIssueKey());
-		}
-		catch (OrganizationNotFoundException organizationNotFoundException) {
-			if (organizationNotFoundException.getCause() == null) {
-				return false;
-			}
-
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to get the organization of Jira issue " +
-						ticketAttachment.getJiraIssueKey(),
-					organizationNotFoundException);
-			}
-
-			return null;
-		}
-
-		if (jiraSupportIssue == null) {
-			return null;
-		}
-
-		JiraOrganization jiraOrganization =
-			jiraSupportIssue.getJiraOrganization();
-
-		if (!Objects.equals(
-				jiraOrganization.getExternalKey(),
-				ticketAttachment.getProjectKey())) {
-
-			return false;
-		}
-
-		Project project = _projectService.fetchProject(
-			ticketAttachment.getProjectKey());
-
-		if ((project == null) ||
-			!Objects.equals(
-				project.getAccountExternalReferenceCode(),
-				ticketAttachment.getAccountExternalReferenceCode())) {
-
-			return false;
-		}
-
-		return true;
-	}
-
 	private static final String _URL_REGEX =
 		"((?:https?:\\/\\/|www\\.)[^\\s()]+\\b)";
 
@@ -830,5 +894,11 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 
 	@Autowired
 	private UserAccountService _userAccountService;
+
+	private enum TicketCheck {
+
+		MATCH, MISMATCH, UNKNOWN
+
+	}
 
 }
