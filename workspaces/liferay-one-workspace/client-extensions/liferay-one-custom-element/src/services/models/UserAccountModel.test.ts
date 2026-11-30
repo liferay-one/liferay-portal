@@ -230,6 +230,26 @@ describe('[CLIENT-MODELS-USERACCOUNTMODEL] UserAccountModel', () => {
 		}
 	);
 
+	it('is a user of the current account only when the account briefs hold the current commerce account', () => {
+		const userAccount = {
+			accountBriefs: [{id: 2, roleBriefs: []}],
+			roleBriefs: [],
+		};
+
+		setCommerceAccountId(2);
+
+		expect(createModel(userAccount).isCurrentAccountUser).toBe(true);
+
+		setCommerceAccountId(1);
+
+		expect(createModel(userAccount).isCurrentAccountUser).toBe(false);
+
+		setCommerceAccountId();
+
+		expect(createModel(userAccount).isCurrentAccountUser).toBe(false);
+		expect(createModel({roleBriefs: []}).isCurrentAccountUser).toBe(false);
+	});
+
 	it('is not an organization member when the user has no organization briefs', () => {
 		expect(createModel({roleBriefs: []}).isOrganizationMember([7])).toBe(
 			false
