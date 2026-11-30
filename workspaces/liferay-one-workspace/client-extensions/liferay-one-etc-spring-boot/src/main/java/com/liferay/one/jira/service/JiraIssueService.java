@@ -32,8 +32,10 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -111,11 +113,13 @@ public class JiraIssueService extends BaseJiraService {
 		}
 	}
 
-	public JiraSupportIssue getJiraSupportIssue(String issueKey)
-		throws OrganizationNotFoundException {
+	public JiraSupportIssue fetchJiraSupportIssue(String issueKey)
+		throws Exception {
+
+		JSONObject issueJSONObject = null;
 
 		try {
-			JSONObject issueJSONObject = new JSONObject(
+			issueJSONObject = new JSONObject(
 				get(
 					getAuthorization(),
 					UriComponentsBuilder.fromUriString(
@@ -125,11 +129,29 @@ public class JiraIssueService extends BaseJiraService {
 						"expand", "renderedFields"
 					).build(
 					).toUri()));
+		}
+		catch (WebClientResponseException webClientResponseException) {
+			int statusCode = webClientResponseException.getStatusCode(
+			).value();
 
-			JiraOrganization jiraOrganization = _getJiraOrganization(
-				issueJSONObject.optJSONObject("fields"));
+			if (statusCode != HttpStatus.NOT_FOUND.value()) {
+				throw webClientResponseException;
+			}
 
-			return new JiraSupportIssue(issueJSONObject, jiraOrganization);
+			return null;
+		}
+
+		JiraOrganization jiraOrganization = _getJiraOrganization(
+			issueJSONObject.optJSONObject("fields"));
+
+		return new JiraSupportIssue(issueJSONObject, jiraOrganization);
+	}
+
+	public JiraSupportIssue getJiraSupportIssue(String issueKey)
+		throws OrganizationNotFoundException {
+
+		try {
+			return fetchJiraSupportIssue(issueKey);
 		}
 		catch (OrganizationNotFoundException organizationNotFoundException) {
 			throw organizationNotFoundException;
