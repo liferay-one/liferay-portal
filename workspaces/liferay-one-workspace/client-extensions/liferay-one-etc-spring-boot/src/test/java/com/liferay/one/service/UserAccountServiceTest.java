@@ -8,6 +8,7 @@ package com.liferay.one.service;
 import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
 import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.headless.admin.user.client.problem.Problem;
 import com.liferay.headless.admin.user.client.resource.v1_0.UserAccountResource;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -60,6 +61,37 @@ public class UserAccountServiceTest {
 		RequestContextHolder.resetRequestAttributes();
 
 		_userAccountResourceMockedStatic.close();
+	}
+
+	@Test
+	public void testFetchUserAccount() throws Exception {
+		UserAccount userAccount = _createUserAccount(_USER_ID);
+
+		Mockito.when(
+			_userAccountResource.getUserAccount(_USER_ID)
+		).thenReturn(
+			userAccount
+		);
+
+		Assertions.assertSame(
+			userAccount, _userAccountService.fetchUserAccount(_USER_ID));
+	}
+
+	@Test
+	public void testFetchUserAccountReturnsNullWhenUserDoesNotExist()
+		throws Exception {
+
+		Problem problem = new Problem();
+
+		problem.setStatus("NOT_FOUND");
+
+		Mockito.when(
+			_userAccountResource.getUserAccount(_USER_ID)
+		).thenThrow(
+			new Problem.ProblemException(problem)
+		);
+
+		Assertions.assertNull(_userAccountService.fetchUserAccount(_USER_ID));
 	}
 
 	@Test
