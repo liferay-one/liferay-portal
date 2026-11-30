@@ -29,6 +29,7 @@ import org.mockito.Mockito;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
  * @author Ryan Schuhler
@@ -126,6 +127,27 @@ public class JiraIssueServiceTest {
 
 		Assertions.assertEquals(
 			"Unable to add Jira issue", exception.getMessage());
+	}
+
+	@Test
+	public void testFetchJiraSupportIssueReturnsNullWhenIssueDoesNotExist()
+		throws Exception {
+
+		_testJiraIssueService.getException = new WebClientResponseException(
+			404, "Not Found", null, null, null);
+
+		Assertions.assertNull(
+			_testJiraIssueService.fetchJiraSupportIssue("LRHC-1"));
+	}
+
+	@Test
+	public void testFetchJiraSupportIssueThrowsWhenJiraIsUnavailable() {
+		_testJiraIssueService.getException = new WebClientResponseException(
+			503, "Service Unavailable", null, null, null);
+
+		Assertions.assertThrows(
+			WebClientResponseException.class,
+			() -> _testJiraIssueService.fetchJiraSupportIssue("LRHC-1"));
 	}
 
 	@Test
@@ -424,6 +446,7 @@ public class JiraIssueServiceTest {
 	private static class TestJiraIssueService extends JiraIssueService {
 
 		public final List<String> bodies = new ArrayList<>();
+		public RuntimeException getException;
 		public final LinkedList<String> getResponses = new LinkedList<>();
 		public Map<String, String> headers;
 		public String postResponse = "{}";
@@ -433,6 +456,10 @@ public class JiraIssueServiceTest {
 		@Override
 		protected String get(String authorization, URI uri) {
 			uris.add(uri);
+
+			if (getException != null) {
+				throw getException;
+			}
 
 			return getResponses.poll();
 		}
