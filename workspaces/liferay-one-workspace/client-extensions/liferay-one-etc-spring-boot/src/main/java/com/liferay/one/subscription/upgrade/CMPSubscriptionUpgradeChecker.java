@@ -12,6 +12,7 @@ import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.SubscriptionUpgrade;
 import com.liferay.one.util.CommerceProductUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,10 @@ public class CMPSubscriptionUpgradeChecker
 	@Override
 	public SubscriptionUpgrade check(List<Entitlement> unexpiredEntitlements)
 		throws Exception {
+
+		if (Validator.isNull(_cmpSkuExternalReferenceCode)) {
+			return null;
+		}
 
 		List<Entitlement> baseEntitlements = new ArrayList<>();
 
