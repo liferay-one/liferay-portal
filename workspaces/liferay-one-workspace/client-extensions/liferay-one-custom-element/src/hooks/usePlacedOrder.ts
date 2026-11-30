@@ -18,6 +18,8 @@ const channelId = Liferay.CommerceContext.commerceChannelId;
 
 const MAX_PAGES = 20;
 
+const SPRING_BOOT_PAGE_SIZE_MAX = 200;
+
 type Props = {
 	accountExternalReferenceCode?: string;
 	accountId: number | string;
@@ -63,6 +65,16 @@ const placedOrdersQuery = ({
 	shouldFetch = true,
 }: Props): DataQuery<APIResponse<PlacedOrder>> => ({
 	fetcher: async () => {
+		if (accountExternalReferenceCode && filter) {
+			throw new Error(
+				'The placed orders of an account external reference code do not support a filter'
+			);
+		}
+
+		const requestPageSize = accountExternalReferenceCode
+			? Math.min(pageSize, SPRING_BOOT_PAGE_SIZE_MAX)
+			: pageSize;
+
 		const getPage = (currentPage: number) =>
 			accountExternalReferenceCode
 				? Accounts.getPlacedOrders(
@@ -70,7 +82,7 @@ const placedOrdersQuery = ({
 						new URLSearchParams({
 							channelId: String(channelId),
 							page: currentPage.toString(),
-							pageSize: pageSize.toString(),
+							pageSize: requestPageSize.toString(),
 							...(restrictFields && {restrictFields}),
 						})
 					)
@@ -81,7 +93,7 @@ const placedOrdersQuery = ({
 							...(filter && {filter}),
 							'nestedFields': 'placedOrderItems',
 							'page': currentPage.toString(),
-							'pageSize': pageSize.toString(),
+							'pageSize': requestPageSize.toString(),
 							'placedOrderItems.pageSize':
 								PLACED_ORDER_ITEMS_PAGE_SIZE,
 							...(restrictFields && {restrictFields}),
@@ -95,7 +107,7 @@ const placedOrdersQuery = ({
 
 		if (fetchAllPages && response.totalCount > items.length) {
 			const lastPage = Math.min(
-				Math.ceil(response.totalCount / pageSize),
+				Math.ceil(response.totalCount / requestPageSize),
 				page + MAX_PAGES - 1
 			);
 

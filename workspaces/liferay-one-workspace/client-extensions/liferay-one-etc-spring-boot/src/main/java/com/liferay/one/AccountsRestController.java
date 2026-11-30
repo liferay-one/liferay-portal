@@ -259,10 +259,6 @@ public class AccountsRestController extends OneBaseRestController {
 				restrictFields)
 		throws Exception {
 
-		// The order type goes into an OData filter, so only an external
-		// reference code made of letters, digits, hyphens, and underscores is
-		// accepted
-
 		if ((orderTypeExternalReferenceCode != null) &&
 			!_orderTypeExternalReferenceCodePattern.matcher(
 				orderTypeExternalReferenceCode
@@ -272,10 +268,6 @@ public class AccountsRestController extends OneBaseRestController {
 				HttpStatus.BAD_REQUEST,
 				"Invalid order type external reference code");
 		}
-
-		// The restricted fields go into the query string of a request that
-		// uses the service authorization, so only field names separated by
-		// commas are accepted
 
 		if (Validator.isNotNull(restrictFields) &&
 			!_restrictFieldsPattern.matcher(
