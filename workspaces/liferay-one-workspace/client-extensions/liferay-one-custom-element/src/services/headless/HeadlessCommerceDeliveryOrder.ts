@@ -6,7 +6,7 @@
 import fetcher from '~/services/fetcher/fetcher';
 
 import type {APIResponse} from '~/types/api';
-import type {BillingAddress, PlacedOrder} from '~/types/orders';
+import type {PlacedOrder} from '~/types/orders';
 
 export const PLACED_ORDER_ITEMS_PAGE_SIZE = '-1';
 
@@ -25,16 +25,11 @@ export default class HeadlessCommerceDeliveryOrder {
 		return fetcher<PlacedOrder>(
 			`o/headless-commerce-delivery-order/v1.0/placed-orders/${orderId}?${new URLSearchParams(
 				{
-					'nestedFields': 'placedOrderItems',
+					'nestedFields':
+						'placedOrderBillingAddress,placedOrderItems',
 					'placedOrderItems.pageSize': PLACED_ORDER_ITEMS_PAGE_SIZE,
 				}
 			)}`
-		);
-	}
-
-	static async getPlacedOrderBillingAddress(orderId: string) {
-		return fetcher<BillingAddress>(
-			`o/headless-commerce-delivery-order/v1.0/placed-orders/${orderId}/placed-order-billing-address`
 		);
 	}
 }
