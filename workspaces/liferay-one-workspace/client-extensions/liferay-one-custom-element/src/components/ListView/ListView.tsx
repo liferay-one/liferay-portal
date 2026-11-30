@@ -45,16 +45,16 @@ import useUpdateUrlParams from './hooks/useUpdateUrlParams';
 
 import type {APIResponse} from '~/types/api';
 
-type ChildrenOptions = {
+type ChildrenOptions<T> = {
 	dispatch: React.Dispatch<AppActions>;
 	listViewContext: ListViewContextState;
-	mutate: KeyedMutator<APIResponse<unknown>>;
+	mutate: KeyedMutator<APIResponse<T>>;
 };
 
 export type ListViewProps<T extends Record<string, unknown>> = {
 	children?: (
 		response: APIResponse<T>,
-		options: ChildrenOptions
+		options: ChildrenOptions<T>
 	) => ReactNode;
 
 	defaultFilters?: {filter: string};
@@ -240,7 +240,7 @@ const ListViewBase = <T extends Record<string, unknown>>({
 		]
 	);
 
-	const portalFetch = useFetch(
+	const portalFetch = useFetch<APIResponse<T>>(
 		fetcher ? null : resource ?? null,
 		{
 			params: getURLSearchParams(),
@@ -266,14 +266,14 @@ const ListViewBase = <T extends Record<string, unknown>>({
 		isLoading: loading,
 		isValidating,
 		mutate,
-	} = fetcher ? (fetcherFetch as typeof portalFetch) : portalFetch;
+	} = fetcher ? fetcherFetch : portalFetch;
 
 	const {
 		items = [],
 		page = 1,
 		pageSize,
 		totalCount = 0,
-	} = transformData(response || {items: []});
+	}: Partial<APIResponse<T>> = response ? transformData(response) : {};
 
 	const onToggleColumn = (id: string) =>
 		setHiddenColumnIds((previous) =>

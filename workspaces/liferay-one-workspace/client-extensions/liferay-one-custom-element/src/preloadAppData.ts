@@ -22,6 +22,10 @@ import HeadlessAdminUser, {
 	MY_USER_ACCOUNT_URL,
 } from '~/services/headless/HeadlessAdminUser';
 import {Liferay} from '~/services/liferay/liferay';
+import {UserAccountModel} from '~/services/models/UserAccountModel';
+import hasOrganizationAccess from '~/utils/hasOrganizationAccess';
+
+import type {Account, UserAccount} from '~/types/accounts';
 
 const ACTIVATION_SECTION = 'activation';
 
@@ -98,6 +102,32 @@ function getActivationKeyScope() {
 	);
 }
 
+function preloadProjectOrders(
+	accountId: number | string,
+	currentAccount?: Promise<Account>,
+	myUserAccount?: Promise<UserAccount>
+) {
+	Promise.all([currentAccount, myUserAccount])
+		.then(([account, userAccount]) => {
+			if (!userAccount) {
+				return;
+			}
+
+			preloadDataQuery(
+				projectOrdersQuery(
+					accountId,
+					hasOrganizationAccess(
+						account,
+						new UserAccountModel(userAccount)
+					)
+						? account?.externalReferenceCode
+						: undefined
+				)
+			);
+		})
+		.catch(() => undefined);
+}
+
 export default function preloadAppData(route: string) {
 	const accountId = Liferay.CommerceContext?.account?.accountId;
 	const userId = Liferay.ThemeDisplay.getUserId();
@@ -112,7 +142,7 @@ export default function preloadAppData(route: string) {
 
 	preloadedRoutes.add(route);
 
-	preloadDataQuery({
+	const myUserAccount = preloadDataQuery({
 		fetcher: HeadlessAdminUser.getMyUserAccount,
 		key: MY_USER_ACCOUNT_URL,
 	});
@@ -124,7 +154,7 @@ export default function preloadAppData(route: string) {
 		preloadDataQuery(userProjectMembershipsQuery(accountId, userId));
 
 		if (hasProjectOrders(route)) {
-			preloadDataQuery(projectOrdersQuery(accountId));
+			preloadProjectOrders(accountId, currentAccount, myUserAccount);
 		}
 
 		return;
@@ -161,5 +191,5 @@ export default function preloadAppData(route: string) {
 		preloadDataQuery(activationKeySummaryQuery(activationKeyScope));
 	}
 
-	preloadDataQuery(projectOrdersQuery(accountId));
+	preloadProjectOrders(accountId, currentAccount, myUserAccount);
 }
