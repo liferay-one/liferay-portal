@@ -95,31 +95,31 @@ public class EntitlementTest {
 	}
 
 	@Test
-	public void testIsActiveOrScheduled() {
+	public void testIsNotExpiredOrTerminated() {
 		Assertions.assertTrue(
 			new Entitlement(
 				_createJSONObject()
-			).isActiveOrScheduled());
+			).isNotExpiredOrTerminated());
 		Assertions.assertTrue(
 			new Entitlement(
 				_createJSONObject().put("startDate", _getFutureDate())
-			).isActiveOrScheduled());
+			).isNotExpiredOrTerminated());
 		Assertions.assertTrue(
 			new Entitlement(
 				_createJSONObject().put(
 					"terminationStatus",
 					EntitlementConstants.TERMINATION_STATUS_SUSPENDED)
-			).isActiveOrScheduled());
+			).isNotExpiredOrTerminated());
 		Assertions.assertFalse(
 			new Entitlement(
 				_createJSONObject().put(
 					"terminationStatus",
 					EntitlementConstants.TERMINATION_STATUS_TERMINATED)
-			).isActiveOrScheduled());
+			).isNotExpiredOrTerminated());
 		Assertions.assertFalse(
 			new Entitlement(
 				_createJSONObject().put("endDate", "2020-01-01T00:00:00Z")
-			).isActiveOrScheduled());
+			).isNotExpiredOrTerminated());
 	}
 
 	@Test
