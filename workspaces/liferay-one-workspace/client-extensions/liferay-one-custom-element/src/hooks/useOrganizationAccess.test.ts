@@ -21,7 +21,7 @@ vi.mock('~/hooks/useAccounts', () => ({
 function setUp({
 	currentAccountLoading = false,
 	isCurrentAccountUser = false,
-	myUserAccountError = false,
+	myUserAccountFailed = false,
 	myUserAccountLoading = false,
 	organizationIds = [9],
 } = {}) {
@@ -34,10 +34,7 @@ function setUp({
 
 	vi.mocked(useOneContext).mockReturnValue({
 		myUserAccount:
-			myUserAccountError || myUserAccountLoading ? undefined : {id: 1},
-		myUserAccountError: myUserAccountError
-			? new Error('Unable to get the user account')
-			: undefined,
+			myUserAccountFailed || myUserAccountLoading ? undefined : {id: 1},
 		myUserAccountLoading,
 		userAccountModel: {
 			isCurrentAccountUser,
@@ -93,7 +90,7 @@ describe('[HOOK-USEORGANIZATIONACCESS] useOrganizationAccess', () => {
 	});
 
 	it('stops loading and gives no organization access when the signed in user account fails to load', () => {
-		setUp({myUserAccountError: true});
+		setUp({myUserAccountFailed: true});
 
 		const {result} = renderHook(() => useOrganizationAccess());
 
