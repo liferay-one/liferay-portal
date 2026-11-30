@@ -592,6 +592,22 @@ public class AccountPermissionTest {
 	}
 
 	@Test
+	public void testContainsViewOrdersRejectsAccountUserWithoutRoleBriefs()
+		throws Exception {
+
+		UserAccount userAccount = _createUserAccount(
+			_EXTERNAL_REFERENCE_CODE, null);
+
+		AccountBrief[] accountBriefs = userAccount.getAccountBriefs();
+
+		accountBriefs[0].setRoleBriefs((RoleBrief[])null);
+
+		Assertions.assertFalse(
+			_accountPermission.containsViewOrders(
+				_EXTERNAL_REFERENCE_CODE, null, userAccount));
+	}
+
+	@Test
 	public void testContainsViewOrdersRejectsOtherUsers() throws Exception {
 		UserAccount userAccount = _createUserAccount(null, null);
 
