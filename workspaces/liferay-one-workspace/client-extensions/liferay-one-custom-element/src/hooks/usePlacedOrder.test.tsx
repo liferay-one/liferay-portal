@@ -89,6 +89,50 @@ describe('[HOOK-USEPLACEDORDER] usePlacedOrder', () => {
 		expect(query.key).toContain('/placed-orders/ACCNT-7/');
 	});
 
+	it('caps the Spring Boot page size at 200 and counts the pages with the capped size', async () => {
+		const getPlacedOrders = vi
+			.spyOn(Accounts, 'getPlacedOrders')
+			.mockImplementation(() =>
+				Promise.resolve({items: [{id: 1}], totalCount: 450} as never)
+			);
+
+		await placedOrdersQuery({
+			accountExternalReferenceCode: 'ACCNT-7',
+			accountId: 7,
+			fetchAllPages: true,
+			page: 1,
+			pageSize: 500,
+		}).fetcher();
+
+		expect(
+			getPlacedOrders.mock.calls.map(([, params]) => [
+				params?.get('page'),
+				params?.get('pageSize'),
+			])
+		).toEqual([
+			['1', '200'],
+			['2', '200'],
+			['3', '200'],
+		]);
+	});
+
+	it('rejects a filter with an account external reference code', async () => {
+		const getPlacedOrders = vi.spyOn(Accounts, 'getPlacedOrders');
+
+		await expect(
+			placedOrdersQuery({
+				accountExternalReferenceCode: 'ACCNT-7',
+				accountId: 7,
+				filter: "orderStatus eq 'pending'",
+				page: 1,
+				pageSize: 10,
+			}).fetcher()
+		).rejects.toThrow(
+			'The placed orders of an account external reference code do not support a filter'
+		);
+		expect(getPlacedOrders).not.toHaveBeenCalled();
+	});
+
 	it('fetches only the requested page without fetchAllPages', async () => {
 		const getPlacedOrders = mockPages(30, (page) => [
 			{id: page, orderTypeExternalReferenceCode: 'DXP'},

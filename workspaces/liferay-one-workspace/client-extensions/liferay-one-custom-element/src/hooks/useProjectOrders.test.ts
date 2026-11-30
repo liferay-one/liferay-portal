@@ -10,7 +10,7 @@ import {ONE_TIME_PURCHASES} from '~/pages/MyAccount/Projects/utils/constants';
 import {Liferay} from '~/services/liferay/liferay';
 import {getOrderStatusToken} from '~/utils/orderUtils';
 
-import {usePlacedOrders} from './usePlacedOrder';
+import {placedOrdersQuery, usePlacedOrders} from './usePlacedOrder';
 import {
 	getProductEnvironmentOrderItems,
 	getProductOrderInfo,
@@ -20,6 +20,7 @@ import {
 	hasActiveProductOrder,
 	hasProject,
 	isProjectOrder,
+	projectOrdersQuery,
 	useProjectOrders,
 } from './useProjectOrders';
 
@@ -235,6 +236,22 @@ describe('[HOOK-USEPROJECTORDERS] useProjectOrders', () => {
 				accountExternalReferenceCode: 'ACCNT-7',
 				shouldFetch: true,
 			})
+		);
+	});
+
+	it('gives projectOrdersQuery the key that useProjectOrders reads for an organization user', () => {
+		mockOrganizationAccess({accountExternalReferenceCode: 'ACCNT-7'});
+		mockPlacedOrders([]);
+
+		renderHook(() => useProjectOrders());
+
+		const [props] = vi.mocked(usePlacedOrders).mock.lastCall!;
+
+		expect(projectOrdersQuery(props.accountId, 'ACCNT-7').key).toBe(
+			placedOrdersQuery(props).key
+		);
+		expect(projectOrdersQuery(props.accountId).key).not.toBe(
+			placedOrdersQuery(props).key
 		);
 	});
 

@@ -44,8 +44,13 @@ vi.mock('~/hooks/useProjectCommerce', () => ({
 }));
 
 vi.mock('~/hooks/useProjectOrders', () => ({
-	projectOrdersQuery: (accountId: number) => ({
-		key: `projectOrders:${accountId}`,
+	projectOrdersQuery: (
+		accountId: number,
+		accountExternalReferenceCode?: string
+	) => ({
+		key: accountExternalReferenceCode
+			? `projectOrders:${accountId}:${accountExternalReferenceCode}`
+			: `projectOrders:${accountId}`,
 	}),
 }));
 
@@ -77,6 +82,28 @@ async function loadPreloadAppData() {
 	return module.default;
 }
 
+function mockPreloads({
+	currentAccount = Promise.resolve({
+		externalReferenceCode: 'ACCNT-001',
+	}) as Promise<unknown>,
+	myUserAccount = Promise.resolve({
+		accountBriefs: [{id: 101, roleBriefs: []}],
+		roleBriefs: [],
+	}) as Promise<unknown>,
+} = {}) {
+	preloadDataQuery.mockImplementation(({key}: {key: string}) => {
+		if (key === '/my-user-account') {
+			return myUserAccount;
+		}
+
+		if (key === 'currentAccount:101') {
+			return currentAccount;
+		}
+
+		return undefined;
+	});
+}
+
 function getPreloadedKeys() {
 	return preloadDataQuery.mock.calls.map(([query]) => query.key);
 }
@@ -94,11 +121,7 @@ describe('[MOD-PRELOADAPPDATA] preloadAppData', () => {
 		};
 		liferay.ThemeDisplay.isSignedIn = () => true;
 		preloadDataQuery.mockReset();
-		preloadDataQuery.mockImplementation(({key}: {key: string}) =>
-			key === 'currentAccount:101'
-				? Promise.resolve({externalReferenceCode: 'ACCNT-001'})
-				: undefined
-		);
+		mockPreloads();
 		window.location.hash = '';
 	});
 
@@ -141,14 +164,16 @@ describe('[MOD-PRELOADAPPDATA] preloadAppData', () => {
 
 			preloadAppData(route);
 
-			expect(getPreloadedKeys()).toEqual([
-				'/my-user-account',
-				'currentAccount:101',
-				'accounts:101',
-				'userProjects:101',
-				'userProjectMemberships:101:42',
-				'projectOrders:101',
-			]);
+			await vi.waitFor(() =>
+				expect(getPreloadedKeys()).toEqual([
+					'/my-user-account',
+					'currentAccount:101',
+					'accounts:101',
+					'userProjects:101',
+					'userProjectMemberships:101:42',
+					'projectOrders:101',
+				])
+			);
 		}
 	);
 
@@ -161,7 +186,9 @@ describe('[MOD-PRELOADAPPDATA] preloadAppData', () => {
 
 			preloadAppData('ticket-attachments');
 
-			expect(getPreloadedKeys()).toContain('projectOrders:101');
+			await vi.waitFor(() =>
+				expect(getPreloadedKeys()).toContain('projectOrders:101')
+			);
 		}
 	);
 
@@ -221,10 +248,56 @@ describe('[MOD-PRELOADAPPDATA] preloadAppData', () => {
 				'accountLevelContracts:101',
 				'projectContracts:PRJCT-001',
 				'projectEntitlements:PRJCT-001',
-				'projectOrders:101',
 				'projectProducts:ACCNT-001',
+				'projectOrders:101',
 			])
 		);
+	});
+
+	it.each(['business-events', 'my-account'])(
+		'preloads the orders of the account external reference code for an organization user on %s',
+		async (route) => {
+			mockPreloads({
+				currentAccount: Promise.resolve({
+					externalReferenceCode: 'ACCNT-001',
+					organizationIds: [9],
+				}),
+				myUserAccount: Promise.resolve({
+					accountBriefs: [],
+					organizationBriefs: [{id: 9}],
+					roleBriefs: [],
+				}),
+			});
+
+			const preloadAppData = await loadPreloadAppData();
+
+			preloadAppData(route);
+
+			await vi.waitFor(() =>
+				expect(getPreloadedKeys()).toContain(
+					'projectOrders:101:ACCNT-001'
+				)
+			);
+			expect(getPreloadedKeys()).not.toContain('projectOrders:101');
+		}
+	);
+
+	it('skips the order query when the user account preload fails', async () => {
+		mockPreloads({
+			myUserAccount: Promise.reject(
+				new Error('Unable to get the user account')
+			),
+		});
+
+		const preloadAppData = await loadPreloadAppData();
+
+		preloadAppData('my-account');
+
+		await new Promise((resolve) => setTimeout(resolve, 0));
+
+		expect(
+			getPreloadedKeys().filter((key) => key.startsWith('projectOrders'))
+		).toEqual([]);
 	});
 
 	it('preloads the activation key summary only on the project activation tab', async () => {
