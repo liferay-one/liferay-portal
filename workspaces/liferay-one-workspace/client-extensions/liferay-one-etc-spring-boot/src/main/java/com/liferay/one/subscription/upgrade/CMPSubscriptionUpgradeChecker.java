@@ -37,7 +37,7 @@ public class CMPSubscriptionUpgradeChecker
 		List<Entitlement> baseEntitlements = new ArrayList<>();
 
 		for (Entitlement entitlement : unexpiredEntitlements) {
-			if (!entitlement.isActiveOrScheduled()) {
+			if (!entitlement.isNotExpiredOrTerminated()) {
 				continue;
 			}
 
