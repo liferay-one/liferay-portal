@@ -18,13 +18,10 @@ vi.mock('~/hooks/useAccounts', () => ({
 	useCurrentAccount: vi.fn(),
 }));
 
-vi.mock('~/services/liferay/liferay', () => ({
-	Liferay: {ThemeDisplay: {isSignedIn: () => true}},
-}));
-
 function setUp({
 	currentAccountLoading = false,
-	isAccountMember = false,
+	isCurrentAccountUser = false,
+	myUserAccountError = false,
 	myUserAccountLoading = false,
 	organizationIds = [9],
 } = {}) {
@@ -36,9 +33,14 @@ function setUp({
 	} as ReturnType<typeof useCurrentAccount>);
 
 	vi.mocked(useOneContext).mockReturnValue({
-		myUserAccount: myUserAccountLoading ? undefined : {id: 1},
+		myUserAccount:
+			myUserAccountError || myUserAccountLoading ? undefined : {id: 1},
+		myUserAccountError: myUserAccountError
+			? new Error('Unable to get the user account')
+			: undefined,
+		myUserAccountLoading,
 		userAccountModel: {
-			isAccountMember,
+			isCurrentAccountUser,
 			isOrganizationMember: (ids: number[] = []) => ids.includes(9),
 		},
 	} as unknown as ReturnType<typeof useOneContext>);
@@ -61,8 +63,8 @@ describe('[HOOK-USEORGANIZATIONACCESS] useOrganizationAccess', () => {
 		});
 	});
 
-	it('gives no organization access to an account member', () => {
-		setUp({isAccountMember: true});
+	it('gives no organization access to a user of the current account', () => {
+		setUp({isCurrentAccountUser: true});
 
 		const {result} = renderHook(() => useOrganizationAccess());
 
@@ -86,6 +88,18 @@ describe('[HOOK-USEORGANIZATIONACCESS] useOrganizationAccess', () => {
 		expect(result.current).toEqual({
 			accountExternalReferenceCode: undefined,
 			loading: true,
+			organizationAccess: false,
+		});
+	});
+
+	it('stops loading and gives no organization access when the signed in user account fails to load', () => {
+		setUp({myUserAccountError: true});
+
+		const {result} = renderHook(() => useOrganizationAccess());
+
+		expect(result.current).toEqual({
+			accountExternalReferenceCode: undefined,
+			loading: false,
 			organizationAccess: false,
 		});
 	});
