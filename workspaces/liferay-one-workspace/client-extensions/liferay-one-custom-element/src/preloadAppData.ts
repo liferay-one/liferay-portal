@@ -113,15 +113,17 @@ function preloadProjectOrders(
 				return;
 			}
 
+			const organizationAccess = hasOrganizationAccess(
+				account,
+				new UserAccountModel(userAccount)
+			);
+
 			preloadDataQuery(
 				projectOrdersQuery(
-					accountId,
-					hasOrganizationAccess(
-						account,
-						new UserAccountModel(userAccount)
-					)
+					organizationAccess
 						? account?.externalReferenceCode
-						: undefined
+						: undefined,
+					accountId
 				)
 			);
 		})
