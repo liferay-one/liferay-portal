@@ -21,7 +21,7 @@ describe('[CLIENT-HEADLESS-HEADLESSCOMMERCEDELIVERYORDER] HeadlessCommerceDelive
 		await HeadlessCommerceDeliveryOrder.getPlacedOrder(7);
 
 		expect(fetcher).toHaveBeenCalledWith(
-			'o/headless-commerce-delivery-order/v1.0/placed-orders/7?nestedFields=placedOrderItems&placedOrderItems.pageSize=-1'
+			'o/headless-commerce-delivery-order/v1.0/placed-orders/7?nestedFields=placedOrderBillingAddress%2CplacedOrderItems&placedOrderItems.pageSize=-1'
 		);
 	});
 });

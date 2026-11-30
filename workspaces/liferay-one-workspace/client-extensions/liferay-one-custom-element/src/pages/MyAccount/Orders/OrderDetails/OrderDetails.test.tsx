@@ -14,7 +14,7 @@ import OrderDetails from './OrderDetails';
 vi.mock('~/hooks/useOrderDates', () => ({useOrderDates: vi.fn()}));
 vi.mock('~/hooks/usePlacedOrder', () => ({usePlacedOrder: vi.fn()}));
 
-function mockPlacedOrder(options: object[]) {
+function mockPlacedOrder(options: object[], placedOrder: object = {}) {
 	vi.mocked(usePlacedOrder).mockReturnValue({
 		data: {
 			createDate: '2026-10-22T18:00:00Z',
@@ -30,6 +30,7 @@ function mockPlacedOrder(options: object[]) {
 				},
 			],
 			summary: {totalFormatted: '$1,250.00'},
+			...placedOrder,
 		},
 		error: undefined,
 		isLoading: false,
@@ -68,6 +69,51 @@ describe('[ROUTE-MY-ACCOUNT-ORDERID] OrderDetails', () => {
 
 		expect(screen.getByText('Sep 30, 2023')).toBeTruthy();
 		expect(screen.queryByText('Oct 22, 2026')).toBeNull();
+	});
+
+	it('shows the billing address of the order', () => {
+		mockPlacedOrder([], {
+			placedOrderBillingAddress: {
+				city: 'Diamond Bar',
+				countryISOCode: 'US',
+				id: 30130,
+				regionISOCode: 'CA',
+				street1: '1400 Montefino Ave',
+				zip: '91765',
+			},
+			placedOrderBillingAddressId: 30130,
+		});
+
+		renderOrderDetails();
+
+		expect(screen.getByText('Billing Address')).toBeTruthy();
+		expect(
+			screen.getByText(
+				'1400 Montefino Ave, Diamond Bar, CA, 91765, United States'
+			)
+		).toBeTruthy();
+	});
+
+	it('does not show the billing address when the order has none', () => {
+		mockPlacedOrder([], {
+			placedOrderBillingAddress: {},
+			placedOrderBillingAddressId: 0,
+		});
+
+		renderOrderDetails();
+
+		expect(screen.queryByText('Billing Address')).toBeNull();
+	});
+
+	it('does not show the billing address when the address no longer exists', () => {
+		mockPlacedOrder([], {
+			placedOrderBillingAddress: {},
+			placedOrderBillingAddressId: 30130,
+		});
+
+		renderOrderDetails();
+
+		expect(screen.queryByText('Billing Address')).toBeNull();
 	});
 
 	it('shows no date while the order date loads', () => {

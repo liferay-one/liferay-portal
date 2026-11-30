@@ -25,10 +25,7 @@ vi.mock('~/services/headless/HeadlessCommerceDeliveryCatalog', () => ({
 }));
 
 vi.mock('~/services/headless/HeadlessCommerceDeliveryOrder', () => ({
-	default: {
-		getPlacedOrder: vi.fn(),
-		getPlacedOrderBillingAddress: vi.fn(),
-	},
+	default: {getPlacedOrder: vi.fn()},
 }));
 
 vi.mock('~/services/models/DeliveryOrderModel', () => ({
@@ -45,15 +42,13 @@ vi.mock('~/services/models/MarketplaceDeliveryProduct', () => ({
 
 type Result = {
 	placedOrder: {
-		placedOrderBillingAddress?: unknown;
 		placedOrderItems: {productId: number; thumbnail?: string}[];
 	};
 	product: unknown;
 };
 
-function placedOrder(placedOrderBillingAddressId: number) {
+function placedOrder() {
 	return {
-		placedOrderBillingAddressId,
 		placedOrderItems: [{productId: 44, thumbnail: 'thumbnail.png'}],
 	};
 }
@@ -80,13 +75,10 @@ describe('[HOOK-USEGETPRODUCTBYORDERID] useGetProductByOrderId', () => {
 		Liferay.CommerceContext.commerceChannelId = 9 as never;
 	});
 
-	it('fetches the billing address when its id is above 0', async () => {
+	it('fetches the product of the first order item', async () => {
 		vi.mocked(
 			HeadlessCommerceDeliveryOrder.getPlacedOrder
-		).mockResolvedValue(placedOrder(3) as never);
-		vi.mocked(
-			HeadlessCommerceDeliveryOrder.getPlacedOrderBillingAddress
-		).mockResolvedValue({city: 'Recife'} as never);
+		).mockResolvedValue(placedOrder() as never);
 		vi.mocked(HeadlessCommerceDeliveryCatalog.getProduct).mockResolvedValue(
 			{
 				id: 44,
@@ -96,11 +88,8 @@ describe('[HOOK-USEGETPRODUCTBYORDERID] useGetProductByOrderId', () => {
 		const result = await runFetcher();
 
 		expect(
-			HeadlessCommerceDeliveryOrder.getPlacedOrderBillingAddress
+			HeadlessCommerceDeliveryOrder.getPlacedOrder
 		).toHaveBeenCalledWith('123');
-		expect(result.placedOrder.placedOrderBillingAddress).toEqual({
-			city: 'Recife',
-		});
 		expect(result.product).toEqual({id: 44});
 		expect(
 			vi
@@ -109,30 +98,12 @@ describe('[HOOK-USEGETPRODUCTBYORDERID] useGetProductByOrderId', () => {
 		).toEqual([9, 44]);
 	});
 
-	it('skips the billing address when its id is 0', async () => {
-		vi.mocked(
-			HeadlessCommerceDeliveryOrder.getPlacedOrder
-		).mockResolvedValue(placedOrder(0) as never);
-		vi.mocked(HeadlessCommerceDeliveryCatalog.getProduct).mockResolvedValue(
-			{
-				id: 44,
-			} as never
-		);
-
-		const result = await runFetcher();
-
-		expect(
-			HeadlessCommerceDeliveryOrder.getPlacedOrderBillingAddress
-		).not.toHaveBeenCalled();
-		expect(result.placedOrder.placedOrderBillingAddress).toBeUndefined();
-	});
-
 	it('falls back to the fallback product and image when the product fetch fails', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		vi.mocked(
 			HeadlessCommerceDeliveryOrder.getPlacedOrder
-		).mockResolvedValue(placedOrder(0) as never);
+		).mockResolvedValue(placedOrder() as never);
 		vi.mocked(HeadlessCommerceDeliveryCatalog.getProduct).mockRejectedValue(
 			new Error('404')
 		);
