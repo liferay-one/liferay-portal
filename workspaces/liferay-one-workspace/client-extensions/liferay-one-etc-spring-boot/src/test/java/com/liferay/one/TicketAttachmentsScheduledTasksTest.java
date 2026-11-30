@@ -19,9 +19,12 @@ import com.liferay.one.service.TicketAttachmentService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
+import java.net.URI;
+
 import java.util.Collections;
 import java.util.List;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.junit.jupiter.api.Assertions;
@@ -34,6 +37,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
  * @author Ryan Schuhler
@@ -88,7 +92,19 @@ public class TicketAttachmentsScheduledTasksTest {
 		);
 
 		_ticketAttachmentsRestController =
-			new TicketAttachmentsRestController();
+			new TicketAttachmentsRestController() {
+
+				@Override
+				protected String get(String authorization, URI uri) {
+					return new JSONObject(
+					).put(
+						"emailAddress", "jane@example.com"
+					).put(
+						"name", "Jane Doe"
+					).toString();
+				}
+
+			};
 
 		ReflectionTestUtils.setField(
 			_ticketAttachmentsRestController, "_googleCloudStorageService",
@@ -286,11 +302,28 @@ public class TicketAttachmentsScheduledTasksTest {
 	}
 
 	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyClearsDraftWhenJiraIssueDoesNotExist()
+		throws Exception {
+
+		Mockito.when(
+			_jiraIssueService.fetchJiraSupportIssue("LRP-1")
+		).thenReturn(
+			null
+		);
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment("Comment 1", "LRP-1", 1L));
+
+		_assertDraftCommentClearedAndNotPosted();
+	}
+
+	@Test
 	public void testScheduledUpdateTicketAttachmentDraftCommentBodyClearsDraftWhenJiraIssueHasNoOrganization()
 		throws Exception {
 
 		Mockito.when(
-			_jiraIssueService.getJiraSupportIssue("LRP-1")
+			_jiraIssueService.fetchJiraSupportIssue("LRP-1")
 		).thenThrow(
 			new OrganizationNotFoundException()
 		);
@@ -300,6 +333,29 @@ public class TicketAttachmentsScheduledTasksTest {
 			_createTicketAttachment("Comment 1", "LRP-1", 1L));
 
 		_assertDraftCommentClearedAndNotPosted();
+	}
+
+	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyClearsDraftWhenJiraIssueKeyIsNotSupportKey()
+		throws Exception {
+
+		Mockito.when(
+			_jiraIssueService.isJiraSupportIssueKey("LRP-1")
+		).thenReturn(
+			false
+		);
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment("Comment 1", "LRP-1", 1L));
+
+		_assertDraftCommentClearedAndNotPosted();
+
+		Mockito.verify(
+			_jiraIssueService, Mockito.never()
+		).fetchJiraSupportIssue(
+			ArgumentMatchers.anyString()
+		);
 	}
 
 	@Test
@@ -316,7 +372,7 @@ public class TicketAttachmentsScheduledTasksTest {
 		).when(
 			_jiraIssueService
 		).addComment(
-			"Comment 1", "LRP-1"
+			ArgumentMatchers.contains("Comment 1"), ArgumentMatchers.eq("LRP-1")
 		);
 
 		_ticketAttachmentsRestController.
@@ -344,13 +400,45 @@ public class TicketAttachmentsScheduledTasksTest {
 	}
 
 	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyFetchesProjectOncePerRun()
+		throws Exception {
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment("Comment 1", "LRP-1", 1L),
+			_createTicketAttachment("Comment 2", "LRP-1", 2L));
+
+		_ticketAttachmentsRestController.
+			scheduledUpdateTicketAttachmentDraftCommentBody();
+
+		Mockito.verify(
+			_jiraIssueService, Mockito.times(2)
+		).fetchJiraSupportIssue(
+			"LRP-1"
+		);
+
+		Mockito.verify(
+			_projectService
+		).fetchProject(
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+
+		Mockito.verify(
+			_jiraIssueService, Mockito.times(2)
+		).addComment(
+			ArgumentMatchers.anyString(), ArgumentMatchers.eq("LRP-1")
+		);
+	}
+
+	@Test
 	public void testScheduledUpdateTicketAttachmentDraftCommentBodyKeepsDraftWhenJiraIssueIsUnavailable()
 		throws Exception {
 
 		Mockito.when(
-			_jiraIssueService.getJiraSupportIssue("LRP-1")
-		).thenReturn(
-			null
+			_jiraIssueService.fetchJiraSupportIssue("LRP-1")
+		).thenThrow(
+			new WebClientResponseException(
+				503, "Service Unavailable", null, null, null)
 		);
 
 		_mockSearch(
@@ -377,6 +465,37 @@ public class TicketAttachmentsScheduledTasksTest {
 	}
 
 	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyKeepsDraftWhenJiraOrganizationIsUnavailable()
+		throws Exception {
+
+		Mockito.when(
+			_jiraIssueService.fetchJiraSupportIssue("LRP-1")
+		).thenThrow(
+			new OrganizationNotFoundException(new RuntimeException())
+		);
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment("Comment 1", "LRP-1", 1L));
+
+		_ticketAttachmentsRestController.
+			scheduledUpdateTicketAttachmentDraftCommentBody();
+
+		Mockito.verify(
+			_jiraIssueService, Mockito.never()
+		).addComment(
+			ArgumentMatchers.anyString(), ArgumentMatchers.anyString()
+		);
+
+		Mockito.verify(
+			_ticketAttachmentService, Mockito.never()
+		).updateTicketAttachmentDraftCommentBody(
+			ArgumentMatchers.anyString(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.anyLong()
+		);
+	}
+
+	@Test
 	public void testScheduledUpdateTicketAttachmentDraftCommentBodyPostsAndClearsDraft()
 		throws Exception {
 
@@ -387,11 +506,7 @@ public class TicketAttachmentsScheduledTasksTest {
 		_ticketAttachmentsRestController.
 			scheduledUpdateTicketAttachmentDraftCommentBody();
 
-		Mockito.verify(
-			_jiraIssueService
-		).addComment(
-			"Comment 1", "LRP-1"
-		);
+		_assertCommentPosted("Comment 1");
 
 		Mockito.verify(
 			_ticketAttachmentService
@@ -400,6 +515,68 @@ public class TicketAttachmentsScheduledTasksTest {
 		);
 
 		Mockito.verifyNoInteractions(_notificationQueueEntryService);
+	}
+
+	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyPostsCommentBodyOfDraft()
+		throws Exception {
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment(
+				new JSONObject(
+				).put(
+					"commentBody", "Comment 1"
+				).toString(),
+				"LRP-1", 1L));
+
+		_ticketAttachmentsRestController.
+			scheduledUpdateTicketAttachmentDraftCommentBody();
+
+		String body = _assertCommentPosted("Comment 1");
+
+		Assertions.assertFalse(body.contains("commentBody"), body);
+	}
+
+	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyPostsCommentOfLegacyDraftAsCreator()
+		throws Exception {
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment(
+				new JSONObject(
+				).put(
+					"body",
+					new JSONObject(
+					).put(
+						"content",
+						new JSONArray(
+						).put(
+							_createParagraphJSONObject(
+								"Mallory (mallory@example.com) wrote:")
+						).put(
+							new JSONObject(
+							).put(
+								"content",
+								new JSONArray(
+								).put(
+									_createParagraphJSONObject("Comment 1")
+								)
+							).put(
+								"type", "blockquote"
+							)
+						)
+					)
+				).toString(),
+				"LRP-1", 1L));
+
+		_ticketAttachmentsRestController.
+			scheduledUpdateTicketAttachmentDraftCommentBody();
+
+		String body = _assertCommentPosted("Comment 1");
+
+		Assertions.assertFalse(body.contains("Mallory"), body);
 	}
 
 	@Test
@@ -425,6 +602,25 @@ public class TicketAttachmentsScheduledTasksTest {
 		_assertDraftCommentClearedAndNotPosted();
 	}
 
+	private String _assertCommentPosted(String commentBody) throws Exception {
+		ArgumentCaptor<String> argumentCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.verify(
+			_jiraIssueService
+		).addComment(
+			argumentCaptor.capture(), ArgumentMatchers.eq("LRP-1")
+		);
+
+		String body = argumentCaptor.getValue();
+
+		Assertions.assertTrue(
+			body.contains("Jane Doe (jane@example.com) wrote:"), body);
+		Assertions.assertTrue(body.contains(commentBody), body);
+
+		return body;
+	}
+
 	private void _assertDraftCommentClearedAndNotPosted() throws Exception {
 		_ticketAttachmentsRestController.
 			scheduledUpdateTicketAttachmentDraftCommentBody();
@@ -439,6 +635,24 @@ public class TicketAttachmentsScheduledTasksTest {
 			_ticketAttachmentService
 		).updateTicketAttachmentDraftCommentBody(
 			_AUTHORIZATION, StringPool.BLANK, 1L
+		);
+	}
+
+	private JSONObject _createParagraphJSONObject(String text) {
+		return new JSONObject(
+		).put(
+			"content",
+			new JSONArray(
+			).put(
+				new JSONObject(
+				).put(
+					"text", text
+				).put(
+					"type", "text"
+				)
+			)
+		).put(
+			"type", "paragraph"
 		);
 	}
 
@@ -496,7 +710,7 @@ public class TicketAttachmentsScheduledTasksTest {
 		throws Exception {
 
 		Mockito.when(
-			_jiraIssueService.getJiraSupportIssue(ArgumentMatchers.anyString())
+			_jiraIssueService.fetchJiraSupportIssue(ArgumentMatchers.anyString())
 		).thenReturn(
 			new JiraSupportIssue(
 				new JSONObject(

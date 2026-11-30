@@ -43,6 +43,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
  * @author Ryan Schuhler
@@ -384,6 +385,40 @@ public class TicketAttachmentsRestControllerTest {
 	}
 
 	@Test
+	public void testPostCompleteUploadReturnsNotFoundWhenTicketDoesNotExist()
+		throws Exception {
+
+		_mockGetTicketAttachment();
+
+		Mockito.when(
+			_jiraIssueService.fetchJiraSupportIssue(_TICKET_ID)
+		).thenReturn(
+			null
+		);
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.postCompleteUpload(
+				_jwt, _createCommentJSON(), _TICKET_ATTACHMENT_ID);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+
+		Mockito.verify(
+			_ticketAttachmentService, Mockito.never()
+		).approveTicketAttachment(
+			Mockito.anyString(), Mockito.anyLong()
+		);
+
+		Mockito.verify(
+			_jiraIssueService, Mockito.never()
+		).addComment(
+			Mockito.anyString(), Mockito.anyString()
+		);
+	}
+
+	@Test
 	public void testPostCompleteUploadReturnsNotFoundWhenTicketIsOfAnotherProject()
 		throws Exception {
 
@@ -439,7 +474,7 @@ public class TicketAttachmentsRestControllerTest {
 		Mockito.verify(
 			_ticketAttachmentService
 		).updateTicketAttachmentDraftCommentBody(
-			Mockito.eq(_AUTHORIZATION), Mockito.contains("Jane Doe"),
+			Mockito.eq(_AUTHORIZATION), Mockito.eq(_createCommentJSON()),
 			Mockito.eq(_TICKET_ATTACHMENT_ID)
 		);
 	}
@@ -452,9 +487,10 @@ public class TicketAttachmentsRestControllerTest {
 		_mockApproveTicketAttachment();
 
 		Mockito.when(
-			_jiraIssueService.getJiraSupportIssue(_TICKET_ID)
-		).thenReturn(
-			null
+			_jiraIssueService.fetchJiraSupportIssue(_TICKET_ID)
+		).thenThrow(
+			new WebClientResponseException(
+				503, "Service Unavailable", null, null, null)
 		);
 
 		ResponseEntity<String> responseEntity =
@@ -475,7 +511,7 @@ public class TicketAttachmentsRestControllerTest {
 		Mockito.verify(
 			_ticketAttachmentService
 		).updateTicketAttachmentDraftCommentBody(
-			Mockito.eq(_AUTHORIZATION), Mockito.contains("Jane Doe"),
+			Mockito.eq(_AUTHORIZATION), Mockito.eq(_createCommentJSON()),
 			Mockito.eq(_TICKET_ATTACHMENT_ID)
 		);
 	}
@@ -839,25 +875,33 @@ public class TicketAttachmentsRestControllerTest {
 			String projectExternalReferenceCode, String status)
 		throws Exception {
 
+		JiraSupportIssue jiraSupportIssue = new JiraSupportIssue(
+			new JSONObject(
+			).put(
+				"fields",
+				new JSONObject(
+				).put(
+					"status",
+					new JSONObject(
+					).put(
+						"name", status
+					)
+				)
+			).put(
+				"key", _TICKET_ID
+			),
+			new JiraOrganization(projectExternalReferenceCode, "1", "Acme"));
+
+		Mockito.when(
+			_jiraIssueService.fetchJiraSupportIssue(_TICKET_ID)
+		).thenReturn(
+			jiraSupportIssue
+		);
+
 		Mockito.when(
 			_jiraIssueService.getJiraSupportIssue(_TICKET_ID)
 		).thenReturn(
-			new JiraSupportIssue(
-				new JSONObject(
-				).put(
-					"fields",
-					new JSONObject(
-					).put(
-						"status",
-						new JSONObject(
-						).put(
-							"name", status
-						)
-					)
-				).put(
-					"key", _TICKET_ID
-				),
-				new JiraOrganization(projectExternalReferenceCode, "1", "Acme"))
+			jiraSupportIssue
 		);
 	}
 
