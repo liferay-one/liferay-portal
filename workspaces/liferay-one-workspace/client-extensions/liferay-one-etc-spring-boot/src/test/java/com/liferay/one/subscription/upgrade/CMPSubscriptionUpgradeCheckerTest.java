@@ -103,6 +103,25 @@ public class CMPSubscriptionUpgradeCheckerTest {
 	}
 
 	@Test
+	public void testCheckBlankCMPSkuExternalReferenceCode() throws Exception {
+		ReflectionTestUtils.setField(
+			_cmpSubscriptionUpgradeChecker, "_cmpSkuExternalReferenceCode",
+			"");
+
+		Assertions.assertNull(
+			_cmpSubscriptionUpgradeChecker.check(
+				List.of(
+					SubscriptionUpgradeCheckerTestUtil.createEntitlement(
+						1, 1, _SKU_LIFERAY_PLATFORM))));
+
+		Mockito.verify(
+			_subscriptionUpgradeCheckerHelper, Mockito.never()
+		).fetchProduct(
+			ArgumentMatchers.anyString()
+		);
+	}
+
+	@Test
 	public void testCheckLiferayPlatform() throws Exception {
 		SubscriptionUpgrade subscriptionUpgrade =
 			_cmpSubscriptionUpgradeChecker.check(
