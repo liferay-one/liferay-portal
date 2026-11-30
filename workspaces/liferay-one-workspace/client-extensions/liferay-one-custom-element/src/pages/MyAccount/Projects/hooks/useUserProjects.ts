@@ -4,7 +4,6 @@
  */
 
 import {useOneContext} from '~/context/OneContextProvider';
-import {useCurrentAccount} from '~/hooks/useAccounts';
 import {useDataQuery} from '~/hooks/useDataQuery';
 import {useOrganizationAccess} from '~/hooks/useOrganizationAccess';
 import {canViewAllAccountProjects} from '~/pages/MyAccount/AccountMembers/accountRoles';
@@ -78,17 +77,11 @@ export function useUserProjects(): {
 
 	const {userAccountModel} = useOneContext();
 
-	const {data: currentAccount} = useCurrentAccount();
-
-	const {loading: organizationAccessLoading} = useOrganizationAccess();
+	const {loading: organizationAccessLoading, organizationAccess} =
+		useOrganizationAccess();
 
 	const showAllAccountProjects =
-		canViewAllAccountProjects(userAccountModel) ||
-		Boolean(
-			userAccountModel?.isOrganizationMember(
-				currentAccount?.organizationIds
-			)
-		);
+		canViewAllAccountProjects(userAccountModel) || organizationAccess;
 
 	const enabled = Boolean(accountId && userId);
 

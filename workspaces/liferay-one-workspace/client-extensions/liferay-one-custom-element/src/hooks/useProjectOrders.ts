@@ -228,8 +228,13 @@ function toProjectOrdersProps(
 	};
 }
 
-export function projectOrdersQuery(accountId?: number | string | null) {
-	return placedOrdersQuery(toProjectOrdersProps(accountId));
+export function projectOrdersQuery(
+	accountId?: number | string | null,
+	accountExternalReferenceCode?: string
+) {
+	return placedOrdersQuery(
+		toProjectOrdersProps(accountId, accountExternalReferenceCode)
+	);
 }
 
 function hasProduct(order: PlacedOrder, productId: number): boolean {
