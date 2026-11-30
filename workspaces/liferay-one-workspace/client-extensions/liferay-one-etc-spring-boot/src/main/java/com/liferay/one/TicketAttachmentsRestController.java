@@ -471,6 +471,26 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 					continue;
 				}
 
+				if (!_hasCreatorUpdatePermission(ticketAttachment)) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							StringBundler.concat(
+								"Unable to post the draft comment of ticket ",
+								"attachment ",
+								ticketAttachment.getTicketAttachmentId(),
+								" because user ", ticketAttachment.getUserId(),
+								" cannot update project ",
+								ticketAttachment.getProjectKey()));
+					}
+
+					_ticketAttachmentService.
+						updateTicketAttachmentDraftCommentBody(
+							_getAuthorization(), StringPool.BLANK,
+							ticketAttachment.getTicketAttachmentId());
+
+					continue;
+				}
+
 				_jiraIssueService.addComment(
 					_buildJiraIssueCommentBody(
 						_getAuthorization(),
@@ -852,6 +872,31 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 				ticketAttachment.getGCSBucketName(),
 				ticketAttachment.getGCSObjectName()),
 			HttpStatus.OK);
+	}
+
+	private boolean _hasCreatorUpdatePermission(
+			TicketAttachment ticketAttachment)
+		throws Exception {
+
+		UserAccount userAccount = _userAccountService.fetchUserAccount(
+			ticketAttachment.getUserId());
+
+		if (userAccount == null) {
+			return false;
+		}
+
+		for (RoleBrief roleBrief : userAccount.getRoleBriefs()) {
+			if (Objects.equals(
+					roleBrief.getName(),
+					RoleConstants.NAME_PROVISIONING_WORKER)) {
+
+				return true;
+			}
+		}
+
+		return _projectPermission.contains(
+			ActionKeys.UPDATE, null, ticketAttachment.getProjectKey(),
+			userAccount);
 	}
 
 	private static final String _URL_REGEX =
