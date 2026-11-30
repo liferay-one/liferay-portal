@@ -40,7 +40,7 @@ public class AIHubStudioSubscriptionUpgradeChecker
 
 		for (Entitlement entitlement : unexpiredEntitlements) {
 			if (Validator.isNull(entitlement.getSkuExternalReferenceCode()) ||
-				!entitlement.isActiveOrScheduled()) {
+				!entitlement.isNotExpiredOrTerminated()) {
 
 				continue;
 			}
