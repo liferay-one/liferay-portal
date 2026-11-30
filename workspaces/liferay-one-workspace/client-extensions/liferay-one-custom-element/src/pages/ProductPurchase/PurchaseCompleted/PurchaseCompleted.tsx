@@ -49,9 +49,11 @@ const PurchaseCompleted = ({product}: PurchaseCompletedProps) => {
 
 	const {isCloud} = getProductType(product);
 
-	const {data: order, isLoading: isOrderLoading} = usePlacedOrder(orderId, {
-		revalidateOnFocus: false,
-	});
+	const {data: order, isLoading: isOrderLoading} = usePlacedOrder(
+		undefined,
+		orderId,
+		{revalidateOnFocus: false}
+	);
 
 	const {data: fetchedAccount, isLoading: isAccountLoading} = useSWR(
 		order?.accountId ? `/account/${order.accountId}` : null,

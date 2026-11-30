@@ -22,6 +22,7 @@ const ORDER_TYPE_EXTERNAL_REFERENCE_CODE_AI_HUB_TOKEN = 'AI_HUB_TOKEN';
 
 const AIHubUtilization = ({productId}: {productId?: number}) => {
 	const accountId = Liferay.CommerceContext.account?.accountId;
+	const channelId = Liferay.CommerceContext.commerceChannelId;
 
 	const {isLoading: tokenBlockSizesLoading, tokenBlockSizes} =
 		useAITokenBlockSizes();
@@ -44,7 +45,7 @@ const AIHubUtilization = ({productId}: {productId?: number}) => {
 	const {accountExternalReferenceCode, loading: organizationAccessLoading} =
 		useOrganizationAccess();
 
-	if (!accountId || organizationAccessLoading) {
+	if (!accountId || !channelId || organizationAccessLoading) {
 		return null;
 	}
 
@@ -67,10 +68,7 @@ const AIHubUtilization = ({productId}: {productId?: number}) => {
 								Accounts.getPlacedOrders(
 									accountExternalReferenceCode,
 									new URLSearchParams({
-										channelId: String(
-											Liferay.CommerceContext
-												.commerceChannelId
-										),
+										channelId,
 										orderTypeExternalReferenceCode:
 											ORDER_TYPE_EXTERNAL_REFERENCE_CODE_AI_HUB_TOKEN,
 										page: params.get('page') ?? '1',
@@ -84,7 +82,7 @@ const AIHubUtilization = ({productId}: {productId?: number}) => {
 					pageSize: 5,
 					paginationDeltaOptions: [5, 10, 20],
 				}}
-				resource={`o/headless-commerce-delivery-order/v1.0/channels/${Liferay.CommerceContext.commerceChannelId}/accounts/${accountId}/placed-orders?filter=${SearchBuilder.eq('orderTypeExternalReferenceCode', ORDER_TYPE_EXTERNAL_REFERENCE_CODE_AI_HUB_TOKEN)}&nestedFields=placedOrderItems&sort=createDate:desc`}
+				resource={`o/headless-commerce-delivery-order/v1.0/channels/${channelId}/accounts/${accountId}/placed-orders?filter=${SearchBuilder.eq('orderTypeExternalReferenceCode', ORDER_TYPE_EXTERNAL_REFERENCE_CODE_AI_HUB_TOKEN)}&nestedFields=placedOrderItems&sort=createDate:desc`}
 				tableProps={{
 					columns: [
 						{

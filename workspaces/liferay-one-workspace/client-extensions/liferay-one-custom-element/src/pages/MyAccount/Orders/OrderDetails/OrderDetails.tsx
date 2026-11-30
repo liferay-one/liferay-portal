@@ -41,9 +41,8 @@ export default function OrderDetails() {
 		error,
 		isLoading,
 	} = usePlacedOrder(
-		organizationAccessLoading ? '' : orderId!,
-		undefined,
-		accountExternalReferenceCode
+		accountExternalReferenceCode,
+		organizationAccessLoading ? '' : orderId!
 	);
 
 	return (

@@ -214,8 +214,8 @@ function getTierName(placedOrderItem: PlacedOrderItems): string {
 }
 
 function toProjectOrdersProps(
-	accountId?: number | string | null,
-	accountExternalReferenceCode?: string
+	accountExternalReferenceCode: string | undefined,
+	accountId?: number | string | null
 ) {
 	return {
 		accountExternalReferenceCode,
@@ -229,11 +229,11 @@ function toProjectOrdersProps(
 }
 
 export function projectOrdersQuery(
-	accountId?: number | string | null,
-	accountExternalReferenceCode?: string
+	accountExternalReferenceCode: string | undefined,
+	accountId?: number | string | null
 ) {
 	return placedOrdersQuery(
-		toProjectOrdersProps(accountId, accountExternalReferenceCode)
+		toProjectOrdersProps(accountExternalReferenceCode, accountId)
 	);
 }
 
@@ -250,8 +250,8 @@ export function useProjectOrders(project?: OrderProject, productId?: number) {
 		useOrganizationAccess();
 
 	const projectOrdersProps = toProjectOrdersProps(
-		accountId,
-		accountExternalReferenceCode
+		accountExternalReferenceCode,
+		accountId
 	);
 
 	const {data, error, isLoading} = usePlacedOrders({
