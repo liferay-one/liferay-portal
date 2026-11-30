@@ -196,7 +196,7 @@ public final class Entitlement {
 		return false;
 	}
 
-	public boolean isActiveOrScheduled() {
+	public boolean isNotExpiredOrTerminated() {
 		if (isExpired() || isTerminated()) {
 			return false;
 		}
