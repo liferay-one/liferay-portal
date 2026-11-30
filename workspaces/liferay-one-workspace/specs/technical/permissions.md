@@ -364,7 +364,7 @@ All classes are in `client-extensions/liferay-one-etc-spring-boot/src/main/java/
 | Class | Global Roles That Pass | Other Rules |
 | --- | --- | --- |
 | `AdminPermission` (line 30) | Administrator, Provisioning Administrator | None |
-| `AccountPermission` (line 46) | Administrator, Provisioning Administrator. Liferay Staff and Provisioning Worker for `VIEW` only. | `VIEW`: any member of the account. `ASSIGN_MEMBERS`: Account Administrator or SSA Administrator, or a partner manager when the account has the partner entitlement. `UPDATE`: Account Administrator, a partner manager with the entitlement, or any member of an organization linked to the account. |
+| `AccountPermission` (line 46) | Administrator, Provisioning Administrator. Liferay Staff and Provisioning Worker for `VIEW` only. | `VIEW`: any member of the account. `ASSIGN_MEMBERS`: Account Administrator or SSA Administrator, or a partner manager when the account has the partner entitlement. `UPDATE`: Account Administrator, a partner manager with the entitlement, or any member of an organization linked to the account. `checkViewOrders`: Administrator, Provisioning Administrator, Finance Administrator, or Liferay Staff; a user of the account with Account Administrator, Account Buyer, Account Member, Marketplace Account Administrator, or a partner role; or a member of an organization linked to the account who is not a user of the account. |
 | `ProjectPermission` (line 52) | Administrator, Provisioning Administrator. Liferay Staff and Provisioning Worker for `VIEW` only. | Account Administrator of the project's account: every action. Account Member: `VIEW`. Partner roles: `VIEW`, and `UPDATE` for partner managers, with the partner entitlement. Project Admin: `ASSIGN_MEMBERS`. Every project role: `VIEW`. Project Admin and Project Requester: `UPDATE`. A member of a linked organization: `VIEW` and `UPDATE`. |
 | `CommerceOrderPermission` (line 42) | Administrator, Provisioning Administrator | Any member of the order's account |
 | `ProductPermission` (line 27) | None | Any member of the account that owns the catalog of the product. A product with no catalog, or a user with no accounts, is denied. |
@@ -386,6 +386,8 @@ All classes are in `client-extensions/liferay-one-etc-spring-boot/src/main/java/
 | `GET /accounts/{externalReferenceCode}/jira/object-key` | AccountPermission (VIEW) | yes | `AccountsRestController.java:152` |
 | `GET /accounts/{externalReferenceCode}/license-keys` | LicenseKeyPermission (VIEW) | yes | `AccountsRestController.java:165` |
 | `GET /accounts/{externalReferenceCode}/license-keys/export` | LicenseKeyPermission (VIEW) | yes | `AccountsRestController.java:180` |
+| `GET /accounts/{externalReferenceCode}/placed-orders` | AccountPermission (`checkViewOrders`) | yes | `AccountsRestController.java:248` |
+| `GET /accounts/{externalReferenceCode}/placed-orders/{placedOrderId}` | AccountPermission (`checkViewOrders`) | yes | `AccountsRestController.java:296` |
 | `GET /accounts/{externalReferenceCode}/products` | AccountPermission (VIEW) | yes | `AccountsRestController.java:257` |
 | `POST /accounts/{externalReferenceCode}/sync-to-jsm` | AccountPermission (`checkSyncToJSM`: Administrator, Provisioning Administrator, or Provisioning Worker) | yes | `AccountsRestController.java:670` |
 | `POST /accounts/{externalReferenceCode}/user-accounts/by-email-address` | AdminPermission | yes | `AccountsRestController.java:461` |
