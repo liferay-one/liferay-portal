@@ -178,31 +178,22 @@ function isResetListState(state: unknown): boolean {
 }
 
 function readStoredSearch(storageKey: STORAGE_KEYS): string | null {
-	try {
-		return (
-			MarketplaceStorage.getInstance()
-				.getStorage('temporary')
-				.getItem(storageKey) || null
-		);
-	}
-	catch {
-		return null;
-	}
+	return (
+		MarketplaceStorage.getInstance()
+			.getStorage('temporary')
+			.getItem(storageKey) || null
+	);
 }
 
 function writeStoredSearch(search: string, storageKey: STORAGE_KEYS) {
-	try {
-		const storage =
-			MarketplaceStorage.getInstance().getStorage('temporary');
+	const storage = MarketplaceStorage.getInstance().getStorage('temporary');
 
-		if (search) {
-			storage.setItem(storageKey, search);
-		}
-		else {
-			storage.removeItem(storageKey);
-		}
+	if (search) {
+		storage.setItem(storageKey, search);
 	}
-	catch {}
+	else {
+		storage.removeItem(storageKey);
+	}
 }
 
 function FilterSubPanel({
@@ -347,9 +338,26 @@ function FilterableListCardContent<T>({
 	const [filterActive, setFilterActive] = useState(false);
 	const [activeFilterKey, setActiveFilterKey] = useState<string | null>(null);
 
-	const [keywords, setKeywords] = useState(
-		() => searchParams.get(SEARCH_PARAMETER) ?? ''
-	);
+	const urlKeywords = searchParams.get(SEARCH_PARAMETER) ?? '';
+
+	const [keywords, setKeywords] = useState(urlKeywords);
+	const pendingKeywordsRef = useRef<string[]>([]);
+
+	useEffect(() => {
+		const pendingIndex = pendingKeywordsRef.current.indexOf(urlKeywords);
+
+		if (pendingIndex !== -1) {
+			pendingKeywordsRef.current = pendingKeywordsRef.current.slice(
+				pendingIndex + 1
+			);
+
+			return;
+		}
+
+		pendingKeywordsRef.current = [];
+
+		setKeywords(urlKeywords);
+	}, [urlKeywords]);
 
 	const page = getPage(searchParams);
 	const pageSize = getPageSize(defaultPageSize, searchParams);
@@ -687,6 +695,9 @@ function FilterableListCardContent<T>({
 							<ClayInput
 								className="input-group-inset input-group-inset-after"
 								onChange={(event) => {
+									pendingKeywordsRef.current.push(
+										event.target.value
+									);
 									setKeywords(event.target.value);
 									setParameterValues(
 										SEARCH_PARAMETER,
@@ -867,9 +878,12 @@ export default function FilterableListCard<T>(
 		setSearchParams(new URLSearchParams(storedSearch), {replace: true});
 	}, [search, setSearchParams, storedSearch]);
 
-	if (storedSearch !== null) {
-		return null;
-	}
+	const restoring = storedSearch !== null;
 
-	return <FilterableListCardContent {...props} />;
+	return (
+		<FilterableListCardContent
+			{...props}
+			loading={props.loading || restoring}
+		/>
+	);
 }
