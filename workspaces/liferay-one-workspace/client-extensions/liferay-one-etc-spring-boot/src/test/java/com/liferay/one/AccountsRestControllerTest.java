@@ -687,7 +687,7 @@ public class AccountsRestControllerTest {
 	}
 
 	@Test
-	public void testGetPlacedOrdersByPlacedOrderIdChecksViewPermission()
+	public void testGetPlacedOrdersByPlacedOrderIdChecksViewOrdersPermission()
 		throws Exception {
 
 		AccountsRestController accountsRestController = _createController();
@@ -696,8 +696,8 @@ public class AccountsRestControllerTest {
 			new PrincipalException()
 		).when(
 			_accountPermission
-		).check(
-			_EXTERNAL_REFERENCE_CODE, ActionKeys.VIEW, null
+		).checkViewOrders(
+			_EXTERNAL_REFERENCE_CODE, null
 		);
 
 		Assertions.assertThrows(
@@ -731,15 +731,15 @@ public class AccountsRestControllerTest {
 	}
 
 	@Test
-	public void testGetPlacedOrdersChecksViewPermission() throws Exception {
+	public void testGetPlacedOrdersChecksViewOrdersPermission() throws Exception {
 		AccountsRestController accountsRestController = _createController();
 
 		Mockito.doThrow(
 			new PrincipalException()
 		).when(
 			_accountPermission
-		).check(
-			_EXTERNAL_REFERENCE_CODE, ActionKeys.VIEW, null
+		).checkViewOrders(
+			_EXTERNAL_REFERENCE_CODE, null
 		);
 
 		Assertions.assertThrows(
@@ -842,8 +842,8 @@ public class AccountsRestControllerTest {
 
 		Mockito.verify(
 			_accountPermission
-		).check(
-			_EXTERNAL_REFERENCE_CODE, ActionKeys.VIEW, null
+		).checkViewOrders(
+			_EXTERNAL_REFERENCE_CODE, null
 		);
 	}
 

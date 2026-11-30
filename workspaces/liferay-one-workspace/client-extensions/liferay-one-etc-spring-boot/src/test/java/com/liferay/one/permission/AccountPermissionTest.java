@@ -180,6 +180,22 @@ public class AccountPermissionTest {
 	}
 
 	@Test
+	public void testCheckViewOrdersRejectsAccountUserWithoutOrderRole()
+		throws Exception {
+
+		Mockito.when(
+			_userAccountService.getMyUserAccount(null)
+		).thenReturn(
+			_createUserAccount(_EXTERNAL_REFERENCE_CODE, "Project Requester")
+		);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> _accountPermission.checkViewOrders(
+				_EXTERNAL_REFERENCE_CODE, null));
+	}
+
+	@Test
 	public void testContainsAccountRoleAllowsAccountAdministrator() {
 		Assertions.assertTrue(
 			_accountPermission.containsAccountRole(
@@ -496,6 +512,99 @@ public class AccountPermissionTest {
 			_accountPermission.contains(
 				_EXTERNAL_REFERENCE_CODE, ActionKeys.UPDATE, null,
 				userAccount));
+	}
+
+	@Test
+	public void testContainsViewOrdersAllowsAccountOrderRoles()
+		throws Exception {
+
+		for (String roleName : RoleConstants.namesAccountOrderViewers) {
+			Assertions.assertTrue(
+				_accountPermission.containsViewOrders(
+					_EXTERNAL_REFERENCE_CODE, null,
+					_createUserAccount(_EXTERNAL_REFERENCE_CODE, roleName)),
+				roleName);
+		}
+	}
+
+	@Test
+	public void testContainsViewOrdersAllowsGlobalOrderRoles()
+		throws Exception {
+
+		for (String roleName :
+				new String[] {
+					RoleConstants.NAME_ADMINISTRATOR,
+					RoleConstants.NAME_FINANCE_ADMINISTRATOR,
+					RoleConstants.NAME_LIFERAY_STAFF,
+					RoleConstants.NAME_PROVISIONING_ADMINISTRATOR
+				}) {
+
+			UserAccount userAccount = _createUserAccount(null, null);
+
+			userAccount.setRoleBriefs(
+				new RoleBrief[] {_createRoleBrief(roleName)});
+
+			Assertions.assertTrue(
+				_accountPermission.containsViewOrders(
+					_EXTERNAL_REFERENCE_CODE, null, userAccount),
+				roleName);
+		}
+	}
+
+	@Test
+	public void testContainsViewOrdersAllowsOrganizationMember()
+		throws Exception {
+
+		UserAccount userAccount = _createUserAccount(null, null);
+
+		userAccount.setOrganizationBriefs(
+			new OrganizationBrief[] {_createOrganizationBrief()});
+
+		_mockAccount();
+
+		Assertions.assertTrue(
+			_accountPermission.containsViewOrders(
+				_EXTERNAL_REFERENCE_CODE, null, userAccount));
+	}
+
+	@Test
+	public void testContainsViewOrdersRejectsAccountUserWithoutOrderRole()
+		throws Exception {
+
+		for (String roleName :
+				new String[] {
+					"Account App Publisher", "Project Requester", null
+				}) {
+
+			UserAccount userAccount = _createUserAccount(
+				_EXTERNAL_REFERENCE_CODE, roleName);
+
+			userAccount.setOrganizationBriefs(
+				new OrganizationBrief[] {_createOrganizationBrief()});
+
+			Assertions.assertFalse(
+				_accountPermission.containsViewOrders(
+					_EXTERNAL_REFERENCE_CODE, null, userAccount),
+				String.valueOf(roleName));
+		}
+
+		Mockito.verifyNoInteractions(_accountService);
+	}
+
+	@Test
+	public void testContainsViewOrdersRejectsOtherUsers() throws Exception {
+		UserAccount userAccount = _createUserAccount(null, null);
+
+		userAccount.setRoleBriefs(
+			new RoleBrief[] {
+				_createRoleBrief(RoleConstants.NAME_PROVISIONING_WORKER)
+			});
+
+		_mockAccount();
+
+		Assertions.assertFalse(
+			_accountPermission.containsViewOrders(
+				_EXTERNAL_REFERENCE_CODE, null, userAccount));
 	}
 
 	private OrganizationBrief _createOrganizationBrief() {
