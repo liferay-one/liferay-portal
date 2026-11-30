@@ -6,17 +6,23 @@
 package com.liferay.one;
 
 import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
+import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
+import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.jira.exception.OrganizationNotFoundException;
 import com.liferay.one.jira.model.JiraOrganization;
 import com.liferay.one.jira.model.JiraSupportIssue;
 import com.liferay.one.jira.service.JiraIssueService;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.TicketAttachment;
+import com.liferay.one.permission.ProjectPermission;
 import com.liferay.one.service.GoogleCloudStorageService;
 import com.liferay.one.service.NotificationQueueEntryService;
 import com.liferay.one.service.ProjectService;
 import com.liferay.one.service.TicketAttachmentService;
+import com.liferay.one.service.UserAccountService;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.net.URI;
@@ -58,6 +64,7 @@ public class TicketAttachmentsScheduledTasksTest {
 			NotificationQueueEntryService.class);
 		_projectService = Mockito.mock(ProjectService.class);
 		_ticketAttachmentService = Mockito.mock(TicketAttachmentService.class);
+		_userAccountService = Mockito.mock(UserAccountService.class);
 
 		Mockito.when(
 			_jiraIssueService.isJiraSupportIssueKey(
@@ -81,6 +88,24 @@ public class TicketAttachmentsScheduledTasksTest {
 				))
 		);
 
+		UserAccount userAccount = new UserAccount();
+
+		userAccount.setRoleBriefs(new RoleBrief[0]);
+
+		Mockito.when(
+			_userAccountService.fetchUserAccount(1L)
+		).thenReturn(
+			userAccount
+		);
+
+		Mockito.when(
+			_projectPermission.contains(
+				ActionKeys.UPDATE, null, _PROJECT_EXTERNAL_REFERENCE_CODE,
+				userAccount)
+		).thenReturn(
+			true
+		);
+
 		LiferayOAuth2AccessTokenManager liferayOAuth2AccessTokenManager =
 			Mockito.mock(LiferayOAuth2AccessTokenManager.class);
 
@@ -96,6 +121,8 @@ public class TicketAttachmentsScheduledTasksTest {
 
 				@Override
 				protected String get(String authorization, URI uri) {
+					_commentAuthorAuthorization = authorization;
+
 					return new JSONObject(
 					).put(
 						"emailAddress", "jane@example.com"
@@ -124,11 +151,17 @@ public class TicketAttachmentsScheduledTasksTest {
 			_ticketAttachmentsRestController, "_notificationQueueEntryService",
 			_notificationQueueEntryService);
 		ReflectionTestUtils.setField(
+			_ticketAttachmentsRestController, "_projectPermission",
+			_projectPermission);
+		ReflectionTestUtils.setField(
 			_ticketAttachmentsRestController, "_projectService",
 			_projectService);
 		ReflectionTestUtils.setField(
 			_ticketAttachmentsRestController, "_ticketAttachmentService",
 			_ticketAttachmentService);
+		ReflectionTestUtils.setField(
+			_ticketAttachmentsRestController, "_userAccountService",
+			_userAccountService);
 	}
 
 	@Test
@@ -299,6 +332,45 @@ public class TicketAttachmentsScheduledTasksTest {
 
 		Mockito.verifyNoInteractions(
 			_googleCloudStorageService, _notificationQueueEntryService);
+	}
+
+	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyClearsDraftWhenCreatorCannotUpdateProject()
+		throws Exception {
+
+		Mockito.when(
+			_projectPermission.contains(
+				ArgumentMatchers.eq(ActionKeys.UPDATE), ArgumentMatchers.isNull(),
+				ArgumentMatchers.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
+				ArgumentMatchers.any(UserAccount.class))
+		).thenReturn(
+			false
+		);
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment("Comment 1", "LRP-1", 1L));
+
+		_assertDraftCommentClearedAndNotPosted();
+	}
+
+	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyClearsDraftWhenCreatorDoesNotExist()
+		throws Exception {
+
+		Mockito.when(
+			_userAccountService.fetchUserAccount(1L)
+		).thenReturn(
+			null
+		);
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment("Comment 1", "LRP-1", 1L));
+
+		_assertDraftCommentClearedAndNotPosted();
+
+		Mockito.verifyNoInteractions(_notificationQueueEntryService);
 	}
 
 	@Test
@@ -518,6 +590,36 @@ public class TicketAttachmentsScheduledTasksTest {
 	}
 
 	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyPostsCommentOfProvisioningWorker()
+		throws Exception {
+
+		RoleBrief roleBrief = new RoleBrief();
+
+		roleBrief.setName(RoleConstants.NAME_PROVISIONING_WORKER);
+
+		UserAccount userAccount = new UserAccount();
+
+		userAccount.setRoleBriefs(new RoleBrief[] {roleBrief});
+
+		Mockito.when(
+			_userAccountService.fetchUserAccount(1L)
+		).thenReturn(
+			userAccount
+		);
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment("Comment 1", "LRP-1", 1L));
+
+		_ticketAttachmentsRestController.
+			scheduledUpdateTicketAttachmentDraftCommentBody();
+
+		_assertCommentPosted("Comment 1");
+
+		Mockito.verifyNoInteractions(_projectPermission);
+	}
+
+	@Test
 	public void testScheduledUpdateTicketAttachmentDraftCommentBodyPostsCommentBodyOfDraft()
 		throws Exception {
 
@@ -617,6 +719,8 @@ public class TicketAttachmentsScheduledTasksTest {
 		Assertions.assertTrue(
 			body.contains("Jane Doe (jane@example.com) wrote:"), body);
 		Assertions.assertTrue(body.contains(commentBody), body);
+
+		Assertions.assertEquals(_AUTHORIZATION, _commentAuthorAuthorization);
 
 		return body;
 	}
@@ -755,11 +859,15 @@ public class TicketAttachmentsScheduledTasksTest {
 
 	private static final String _PROJECT_EXTERNAL_REFERENCE_CODE = "PRJCT-001";
 
+	private String _commentAuthorAuthorization;
 	private GoogleCloudStorageService _googleCloudStorageService;
 	private JiraIssueService _jiraIssueService;
 	private NotificationQueueEntryService _notificationQueueEntryService;
+	private final ProjectPermission _projectPermission = Mockito.mock(
+		ProjectPermission.class);
 	private ProjectService _projectService;
 	private TicketAttachmentService _ticketAttachmentService;
 	private TicketAttachmentsRestController _ticketAttachmentsRestController;
+	private UserAccountService _userAccountService;
 
 }
