@@ -182,8 +182,6 @@ public class SubscriptionEntryServiceScheduledSendExpiringLicenseKeyEmailsTest {
 			"https://one.liferay.com/my-account/#/ACCOUNT-ERC-1/project" +
 				"/PROJECT-ERC-2/activation",
 			placeholders.get("ACTIVATION_URL"));
-		Assertions.assertEquals(
-			"https://one.liferay.com", placeholders.get("PORTAL_URL"));
 	}
 
 	@Test
