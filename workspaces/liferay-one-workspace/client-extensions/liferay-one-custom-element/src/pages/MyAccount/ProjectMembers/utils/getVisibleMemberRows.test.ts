@@ -7,10 +7,9 @@ import {describe, expect, it} from 'vitest';
 
 import getVisibleMemberRows from './getVisibleMemberRows';
 
-function member(name: string, {isNew = false, removed = false} = {}) {
+function member(name: string, {removed = false} = {}) {
 	return {
 		email: `${name.toLowerCase().replace(/ /g, '.')}@example.com`,
-		isNew,
 		name,
 		removed,
 	};
@@ -54,27 +53,5 @@ describe('[MOD-MYACCOUNT-PROJECTMEMBERS-GETVISIBLEMEMBERROWS] getVisibleMemberRo
 		expect(
 			names(getVisibleMemberRows(members, 'bo.chen@', 20).rows)
 		).toEqual(['Bo Chen']);
-	});
-
-	it('always appends new unsaved members after the saved ones', () => {
-		const members = [
-			member('Ana'),
-			member('New', {isNew: true}),
-			member('Bo'),
-			member('Cy'),
-			member('Gone', {isNew: true, removed: true}),
-		];
-
-		expect(names(getVisibleMemberRows(members, '', 1).rows)).toEqual([
-			'Ana',
-			'New',
-		]);
-		expect(names(getVisibleMemberRows(members, 'zzz', 20).rows)).toEqual([
-			'New',
-		]);
-		expect(getVisibleMemberRows(members, '', 1)).toMatchObject({
-			hiddenCount: 2,
-			savedMemberCount: 3,
-		});
 	});
 });

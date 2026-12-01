@@ -844,7 +844,7 @@ test.describe('[FLOW-PROJECT-MEMBERSHIP] project permissions', () => {
 		).toHaveCount(0);
 	});
 
-	test('[FLOW-PROJECT-MEMBERSHIP] [ROUTE-MY-ACCOUNT-PROJECT-MEMBERS] adds a project member and removes them', async ({
+	test('[FLOW-PROJECT-MEMBERSHIP] [ROUTE-MY-ACCOUNT-PROJECT-MEMBERS] adds an account member to a project from the invite modal and removes them', async ({
 		adminAPI,
 		page,
 		signIn,
@@ -876,21 +876,35 @@ test.describe('[FLOW-PROJECT-MEMBERSHIP] project permissions', () => {
 				).toBeVisible();
 			};
 
-			await openEditor();
-
-			const form = page.locator('#edit-project-permissions');
-
-			await page.getByRole('button', {name: 'Add More People'}).click();
-
-			const newRow = form.locator('.project-permissions-grid-row').last();
-
-			await newRow.getByRole('button', {name: 'Select a member'}).click();
-
-			await page
-				.getByRole('menuitem', {exact: true, name: memberName})
+			await row
+				.getByRole('button', {name: 'Manage project options'})
 				.click();
 
-			await newRow.getByRole('button', {name: 'Select a role'}).click();
+			await page
+				.getByRole('menuitem', {name: 'Invite Project Member'})
+				.click();
+
+			const inviteForm = page.locator('#invite-project-member');
+
+			await expect(inviteForm).toBeVisible();
+
+			await inviteForm
+				.locator('input[type="email"]')
+				.fill(member.email.toUpperCase());
+
+			await expect(
+				inviteForm.getByText(
+					`${memberName} is already a member of this account.`
+				)
+			).toBeVisible();
+
+			await expect(inviteForm.locator('input[type="text"]')).toHaveCount(
+				0
+			);
+
+			await inviteForm
+				.getByRole('button', {name: 'Select a role'})
+				.click();
 
 			await page
 				.locator('.dropdown-menu.show')
@@ -899,7 +913,9 @@ test.describe('[FLOW-PROJECT-MEMBERSHIP] project permissions', () => {
 
 			await page.keyboard.press('Escape');
 
-			await page.getByRole('button', {name: 'Save Changes'}).click();
+			await inviteForm
+				.getByRole('button', {name: 'Add to Project'})
+				.click();
 
 			await expectToast(page, 'Project members successfully updated.');
 
@@ -909,7 +925,12 @@ test.describe('[FLOW-PROJECT-MEMBERSHIP] project permissions', () => {
 
 			await openEditor();
 
-			await form
+			await expect(
+				page.getByRole('button', {name: 'Add More People'})
+			).toHaveCount(0);
+
+			await page
+				.locator('#edit-project-permissions')
 				.locator('.project-permissions-grid-row')
 				.filter({
 					has: page.locator('.project-permissions-member-box', {
