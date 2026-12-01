@@ -85,7 +85,6 @@ export default {
 	'add-developer-licenses': 'Add Developer Licenses',
 	'add-filter': 'Add Filter',
 	'add-more-members': 'Add More Members',
-	'add-more-people': 'Add More People',
 	'add-new-trial': 'Add New Trial',
 	'add-new-version': 'Add New Version',
 	'add-on': 'Add on',
@@ -94,6 +93,7 @@ export default {
 	'add-one-mac-address-per-line': 'Add one MAC address per line.',
 	'add-packages': 'Add Package(s)',
 	'add-server': 'Add Server',
+	'add-to-project': 'Add to Project',
 	'add-up-to-x-images': 'Add up to {0} images',
 	'additional-admin': 'Additional Admin',
 	'additional-apps-requested': 'Additional Apps Requested',
@@ -1426,8 +1426,6 @@ export default {
 		'Please review before submitting. Once sent, you will not be able to edit any information until this submission is fully reviewed by Liferay.',
 	'please-review-the-order-summary-below-and-flag-the-checkbox-to-complete-your-purchase':
 		'Please review the order summary below and flag the checkbox to complete your purchase',
-	'please-select-a-user-for-every-new-member':
-		'Please select a user for every new member.',
 	'please-select-an-actual-event-date-that-has-already-occurred-or-is-today':
 		'Please select an actual event date that has already occurred or is today.',
 	'please-select-the-account-you-wish-to-link-to-your-liferay-dxp-below':
@@ -1694,7 +1692,6 @@ export default {
 	'select-a-local-file-to-upload': 'Select a Local File to Upload',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'Select a local file to upload. Only one file can be attached at a time.',
-	'select-a-member': 'Select a member',
 	'select-a-member-and-a-role': 'Select a member and a role.',
 	'select-a-role': 'Select a role',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -2036,6 +2033,8 @@ export default {
 	'this-activation-token-has-expired': 'This activation token has expired',
 	'this-app-is-already-installed-in-this-environment':
 		'This app is already installed in this environment.',
+	'this-email-address-has-a-pending-invitation-to-this-account-the-invitation-will-include-this-project':
+		'This email address has a pending invitation to this account. The invitation will include this project.',
 	'this-email-address-is-duplicated': 'This email address is duplicated.',
 	'this-environment-has-already-been-activated':
 		'This environment has already been activated.',
@@ -2329,6 +2328,8 @@ export default {
 		'{0} is a member of {1} on this account. Removing them from the account will also remove their access to these projects. Are you sure you want to proceed?',
 	'x-is-already-a-member-of-this-account':
 		'{0} is already a member of this account.',
+	'x-is-already-a-member-of-this-account-they-will-be-added-to-this-project-without-an-invitation':
+		'{0} is already a member of this account. They will be added to this project without an invitation.',
 	'x-is-empty-in-liferay-and-x-in-salesforce':
 		'{0} is empty in Liferay and "{1}" in Salesforce.',
 	'x-is-required': '{0} is required',
