@@ -152,6 +152,48 @@ function toUnlimitedDeveloperGenerateForm(
 	};
 }
 
+function toLeadingProductsGenerateForm(): GenerateForm {
+	const toKeyType = (
+		availableCount: number,
+		entitlementId: number,
+		key: string
+	) => ({
+		entitlementId,
+		key,
+		licenseEntryType: '',
+		productKey: '',
+		subscriptions: [{...toSubscription(entitlementId), availableCount}],
+		virtualCluster: false,
+	});
+
+	return {
+		bundleProducts: [],
+		products: [
+			{
+				developerVersions: [],
+				entitlementId: 41,
+				externalReferenceCode: 'DXP',
+				keyTypes: [toKeyType(1, 41, 'production')],
+				licenseKeyFamily: 'DXP',
+				name: 'Liferay DXP',
+				versions: [],
+			},
+			{
+				developerVersions: [],
+				entitlementId: 42,
+				externalReferenceCode: 'PORTAL',
+				keyTypes: [
+					toKeyType(0, 42, 'production'),
+					toKeyType(1, 43, 'non-production'),
+				],
+				licenseKeyFamily: 'Portal',
+				name: 'Liferay Portal',
+				versions: [],
+			},
+		],
+	};
+}
+
 const PRODUCTION_DEFAULT_VALUES: Partial<GenerateActivationKeyForm> = {
 	keyType: 'production',
 	productExternalReferenceCode: 'DXP',
@@ -331,6 +373,52 @@ describe('SubscriptionStep', () => {
 				}}
 			/>
 		);
+
+		expect(form?.getValues('keyType')).toBe('production');
+	});
+
+	it('selects a key type with activations left when the product changes', () => {
+		let form: UseFormReturn<GenerateActivationKeyForm> | undefined;
+
+		render(
+			<SubscriptionStepWrapper
+				defaultValues={{
+					keyType: 'production',
+					productExternalReferenceCode: 'DXP',
+				}}
+				generateForm={toLeadingProductsGenerateForm()}
+				onForm={(current) => {
+					form = current;
+				}}
+			/>
+		);
+
+		act(() => {
+			form?.setValue('productExternalReferenceCode', 'PORTAL');
+		});
+
+		expect(form?.getValues('keyType')).toBe('non-production');
+	});
+
+	it('keeps a key type with no activations left that the user selects', () => {
+		let form: UseFormReturn<GenerateActivationKeyForm> | undefined;
+
+		render(
+			<SubscriptionStepWrapper
+				defaultValues={{
+					keyType: 'non-production',
+					productExternalReferenceCode: 'PORTAL',
+				}}
+				generateForm={toLeadingProductsGenerateForm()}
+				onForm={(current) => {
+					form = current;
+				}}
+			/>
+		);
+
+		act(() => {
+			form?.setValue('keyType', 'production');
+		});
 
 		expect(form?.getValues('keyType')).toBe('production');
 	});
