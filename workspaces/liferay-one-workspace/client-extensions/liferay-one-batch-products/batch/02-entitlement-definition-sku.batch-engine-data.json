@@ -327,9 +327,29 @@
 			"skuExternalReferenceCode": "01t4u00000fKEejAAG"
 		},
 		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_01tVO00000QYrl0YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE",
+			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
+		},
+		{
 			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_01tVO00000QYrl1YAD",
 			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE",
 			"skuExternalReferenceCode": "01tVO00000QYrl1YAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_01tVO00000QYrl2YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE",
+			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_01tVO00000QYrl3YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE",
+			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_DEVELOPER_01tVO00000QYrl0YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_DEVELOPER",
+			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
 		},
 		{
 			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_DEVELOPER_01tVO00000QYrl1YAD",
@@ -337,19 +357,19 @@
 			"skuExternalReferenceCode": "01tVO00000QYrl1YAD"
 		},
 		{
-			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_ENV_NONPRODUCTION_01tVO00000QYrl1YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_ENV_NONPRODUCTION",
-			"skuExternalReferenceCode": "01tVO00000QYrl1YAD"
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_DEVELOPER_01tVO00000QYrl2YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_DEVELOPER",
+			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
 		},
 		{
-			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_ENV_PRODUCTION_01tVO00000QYrl1YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_ENV_PRODUCTION",
-			"skuExternalReferenceCode": "01tVO00000QYrl1YAD"
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_DEVELOPER_01tVO00000QYrl3YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_DEVELOPER",
+			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
 		},
 		{
-			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_ENV_UAT_01tVO00000QYrl1YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_ENV_UAT",
-			"skuExternalReferenceCode": "01tVO00000QYrl1YAD"
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_NON_PRODUCTION_01tVO00000QYrl0YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_NON_PRODUCTION",
+			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
 		},
 		{
 			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_NON_PRODUCTION_01tVO00000QYrl1YAD",
@@ -357,9 +377,24 @@
 			"skuExternalReferenceCode": "01tVO00000QYrl1YAD"
 		},
 		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_NON_PRODUCTION_01tVO00000QYrl2YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_NON_PRODUCTION",
+			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_NON_PRODUCTION_01tVO00000QYrl3YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_NON_PRODUCTION",
+			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
+		},
+		{
 			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_PODS_01tVO00000QYrkwYAD",
 			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_PODS",
 			"skuExternalReferenceCode": "01tVO00000QYrkwYAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_PRODUCTION_01tVO00000QYrl0YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_PRODUCTION",
+			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
 		},
 		{
 			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_PRODUCTION_01tVO00000QYrl1YAD",
@@ -367,9 +402,34 @@
 			"skuExternalReferenceCode": "01tVO00000QYrl1YAD"
 		},
 		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_PRODUCTION_01tVO00000QYrl2YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_PRODUCTION",
+			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_PRODUCTION_01tVO00000QYrl3YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_PRODUCTION",
+			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_UAT_01tVO00000QYrl0YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_UAT",
+			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
+		},
+		{
 			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_UAT_01tVO00000QYrl1YAD",
 			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_UAT",
 			"skuExternalReferenceCode": "01tVO00000QYrl1YAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_UAT_01tVO00000QYrl2YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_UAT",
+			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_CLOUD_NATIVE_UAT_01tVO00000QYrl3YAD",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CLOUD_NATIVE_UAT",
+			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
 		},
 		{
 			"externalReferenceCode": "C_ENT_DEF_COMMERCE_01t4u00000dIUqlAAG",
@@ -2860,21 +2920,6 @@
 			"externalReferenceCode": "apv_max-none_01t4u00000f7jRWAAY",
 			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "apv_max-none",
 			"skuExternalReferenceCode": "01t4u00000f7jRWAAY"
-		},
-		{
-			"externalReferenceCode": "cloud-native_01tVO00000QYrl0YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "cloud-native",
-			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
-		},
-		{
-			"externalReferenceCode": "cloud-native_01tVO00000QYrl2YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "cloud-native",
-			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
-		},
-		{
-			"externalReferenceCode": "cloud-native_01tVO00000QYrl3YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "cloud-native",
-			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
 		},
 		{
 			"externalReferenceCode": "content-management-system_01tVO00000QYrkVYAT",
@@ -9102,21 +9147,6 @@
 			"skuExternalReferenceCode": "01tVO00000Uqi5JYAR"
 		},
 		{
-			"externalReferenceCode": "non-production-environments_01tVO00000QYrl0YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "non-production-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
-		},
-		{
-			"externalReferenceCode": "non-production-environments_01tVO00000QYrl2YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "non-production-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
-		},
-		{
-			"externalReferenceCode": "non-production-environments_01tVO00000QYrl3YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "non-production-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
-		},
-		{
 			"externalReferenceCode": "paas-experience_01tVO00000QYrkpYAD",
 			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "paas-experience",
 			"skuExternalReferenceCode": "01tVO00000QYrkpYAD"
@@ -9817,21 +9847,6 @@
 			"skuExternalReferenceCode": "01t4u00000dZBxIAAW"
 		},
 		{
-			"externalReferenceCode": "production-environments_01tVO00000QYrl0YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "production-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
-		},
-		{
-			"externalReferenceCode": "production-environments_01tVO00000QYrl2YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "production-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
-		},
-		{
-			"externalReferenceCode": "production-environments_01tVO00000QYrl3YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "production-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
-		},
-		{
 			"externalReferenceCode": "production-pods_01tVO00000QYrlCYAT",
 			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "production-pods",
 			"skuExternalReferenceCode": "01tVO00000QYrlCYAT"
@@ -10095,21 +10110,6 @@
 			"externalReferenceCode": "transactions_500_01t4u00000f7jOwAAI",
 			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "transactions_500",
 			"skuExternalReferenceCode": "01t4u00000f7jOwAAI"
-		},
-		{
-			"externalReferenceCode": "uat-environments_01tVO00000QYrl0YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "uat-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl0YAD"
-		},
-		{
-			"externalReferenceCode": "uat-environments_01tVO00000QYrl2YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "uat-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl2YAD"
-		},
-		{
-			"externalReferenceCode": "uat-environments_01tVO00000QYrl3YAD",
-			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "uat-environments",
-			"skuExternalReferenceCode": "01tVO00000QYrl3YAD"
 		},
 		{
 			"externalReferenceCode": "vcpu_01tVO00000At4MzYAJ",
