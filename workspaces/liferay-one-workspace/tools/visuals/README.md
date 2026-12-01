@@ -8,13 +8,14 @@ One page: Workspace Report. It has a tab for each layer of the workspace. A laye
 | --- | --- |
 | Overview | The open actions of each layer, the age of each snapshot, and the triage queue. In a comparison: the new and resolved actions and the changed items of each layer, the new actions that nothing tracks, and, for a feature branch, the lifecycle: the artifact, status, and changed files of each phase |
 | Workspace | Actions, Bundle (the dependencies and the custom element build), Tests (the test runs, then the test plan coverage of `test-coverage`), Changes, and Specs. In a comparison: Actions, Dependencies (the changed ones), Tests (the changed test files), Changed Files, and Specs (the changed specs and the names they make stale) |
-| Model | Actions, Objects (`object-model`), Access (`permission-matrix`, the grants and then the roles), Environments (`environment-drift`), Rules (`rules`, the batch files) |
+| Model | Actions, Objects (`object-model`), Access (`permission-matrix`, the grants and then the roles), Consumables (`consumables`), Environments (`environment-drift`), Rules (`rules`, the batch files) |
 | View | Actions, Pages (`pages`), Components (`pages`, the fragments), Rules (`rules`, the custom element) |
 | Controller | Actions, APIs (`apis`), Events (`events`), Rules (`rules`, the sidecar) |
 
 | Visual | Source of Truth |
 | --- | --- |
 | `apis` | The custom element routes and services, and the `liferay-one-etc-spring-boot` controllers and OAuth2 scopes |
+| `consumables` | The usage definitions, entitlement definitions, entitlement definition SKU links, and products of `liferay-one-batch-products` and of the seed in `scripts/seed/data`, the `consumption-role` option of `liferay-one-batch`, and the `UsageSource` classes of the sidecar |
 | `environment-drift` | `liferay-one-batch/batch/00` to `05`, the environment snapshots that `yarn viz:env` writes, and the configuration in the sidecar properties, `configs/`, `docker-compose.yaml`, `LCP.json`, and the names in `.env` and `.env.local` |
 | `events` | Object actions in the batch files and the site initializer, every `client-extension.yaml`, and the sidecar scheduled jobs, subscribers, and controllers |
 | `object-model` | `liferay-one-batch/batch/00` to `05`, `expando-columns.json`, and the site initializer object actions |
