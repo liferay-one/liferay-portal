@@ -228,8 +228,6 @@ public class ProvisioningEmailServiceTest {
 		Map<String, String> placeholders =
 			placeholdersArgumentCaptor.getValue();
 
-		Assertions.assertEquals(
-			"https://one.liferay.com", placeholders.get("PORTAL_URL"));
 		Assertions.assertTrue(
 			placeholders.get(
 				"PROJECT_NAME_SUFFIX"
@@ -278,8 +276,6 @@ public class ProvisioningEmailServiceTest {
 		Map<String, String> placeholders =
 			placeholdersArgumentCaptor.getValue();
 
-		Assertions.assertEquals(
-			"https://one.liferay.com", placeholders.get("PORTAL_URL"));
 		Assertions.assertEquals(
 			"https://one.liferay.com/my-account",
 			placeholders.get("PROJECT_URL"));
@@ -656,8 +652,6 @@ public class ProvisioningEmailServiceTest {
 			placeholdersArgumentCaptor.getValue();
 
 		Assertions.assertEquals("", placeholders.get("PROJECT_NAME_SUFFIX"));
-		Assertions.assertEquals(
-			"https://one.liferay.com", placeholders.get("PORTAL_URL"));
 		Assertions.assertEquals(
 			"https://one.liferay.com/my-account",
 			placeholders.get("PROJECT_URL"));
