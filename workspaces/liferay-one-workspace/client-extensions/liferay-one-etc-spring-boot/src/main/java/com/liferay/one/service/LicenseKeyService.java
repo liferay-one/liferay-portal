@@ -554,6 +554,34 @@ public class LicenseKeyService extends OneBaseService {
 				escapeODataString(serverId), "')"));
 	}
 
+	public boolean hasActiveUnlinkedLicenseKeyTypeFree(long accountEntryId)
+		throws Exception {
+
+		Instant nowInstant = Instant.now();
+
+		for (LicenseKey licenseKey :
+				getLicenseKeys(
+					StringBundler.concat(
+						"(active eq true) and (licenseType eq '",
+						LicenseConstants.TYPE_FREE, "') and ",
+						"(r_accountEntryToLicenseKey_accountEntryId eq '",
+						accountEntryId,
+						"') and (r_projectToLicenseKey_c_projectId eq '0')"))) {
+
+			Instant expirationDateInstant =
+				licenseKey.getCustomExpirationDateInstant();
+
+			if ((licenseKey.getEntitlementId() <= 0) &&
+				((expirationDateInstant == null) ||
+				 !expirationDateInstant.isBefore(nowInstant))) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	public List<LicenseKey> search(
 			Boolean active, String description, String hostName,
 			String ipAddress, String licenseType, String macAddress,

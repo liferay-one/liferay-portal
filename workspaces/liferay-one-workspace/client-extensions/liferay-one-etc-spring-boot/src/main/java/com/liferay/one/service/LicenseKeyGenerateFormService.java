@@ -627,23 +627,38 @@ public class LicenseKeyGenerateFormService {
 		List<Entitlement> entitlements =
 			_entitlementService.getActiveEntitlements(activationKeyScope);
 
+		if (entitlements.isEmpty()) {
+			return _toEmptyGenerateFormJSONObject();
+		}
+
+		List<Long> renewedActivationKeyIds = _getRenewedActivationKeyIds(
+			renewedActivationKeyExternalReferenceCode);
+
+		Map<Long, Integer> licenseKeyCounts =
+			_licenseKeyService.getActiveLicenseKeyCounts(
+				activationKeyScope, entitlements, renewedActivationKeyIds);
+
 		if (!activationKeyScope.isProject() &&
 			Validator.isNull(renewedActivationKeyExternalReferenceCode)) {
 
 			entitlements = ListUtil.filter(
 				entitlements,
-				entitlement -> !Objects.equals(
-					LicenseConstants.TYPE_FREE,
-					getLicenseKeyType(entitlement)));
-		}
+				entitlement ->
+					!_isFree(entitlement) ||
+					(getTotalCount(entitlement) > licenseKeyCounts.getOrDefault(
+						entitlement.getEntitlementId(), 0)));
 
-		if (entitlements.isEmpty()) {
-			return new JSONObject(
-			).put(
-				"bundleProducts", new JSONArray()
-			).put(
-				"products", new JSONArray()
-			);
+			if (ListUtil.exists(entitlements, this::_isFree) &&
+				_licenseKeyService.hasActiveUnlinkedLicenseKeyTypeFree(
+					activationKeyScope.getAccountId())) {
+
+				entitlements = ListUtil.filter(
+					entitlements, entitlement -> !_isFree(entitlement));
+			}
+
+			if (entitlements.isEmpty()) {
+				return _toEmptyGenerateFormJSONObject();
+			}
 		}
 
 		if (!activationKeyScope.isProject()) {
@@ -656,18 +671,11 @@ public class LicenseKeyGenerateFormService {
 		List<EntitledProduct> entitledProducts = _getEntitledProducts(
 			entitlements, resolvedProducts);
 
-		List<Long> renewedActivationKeyIds = _getRenewedActivationKeyIds(
-			renewedActivationKeyExternalReferenceCode);
-
 		Map<String, Map<String, List<Entitlement>>> licenseKeyTypeEntitlements =
 			_getLicenseKeyTypeEntitlements(
 				entitlements,
 				_getRenewedEntitlementIds(renewedActivationKeyIds),
 				resolvedProducts);
-
-		Map<Long, Integer> licenseKeyCounts =
-			_licenseKeyService.getActiveLicenseKeyCounts(
-				activationKeyScope, entitlements, renewedActivationKeyIds);
 
 		List<ProductVersion> portalProductVersions = _getPortalProductVersions(
 			entitledProducts);
@@ -1296,6 +1304,11 @@ public class LicenseKeyGenerateFormService {
 			keyType);
 	}
 
+	private boolean _isFree(Entitlement entitlement) {
+		return Objects.equals(
+			LicenseConstants.TYPE_FREE, getLicenseKeyType(entitlement));
+	}
+
 	private boolean _isGeneratable(
 		JSONObject generateFormJSONObject, boolean provisionable) {
 
@@ -1489,6 +1502,15 @@ public class LicenseKeyGenerateFormService {
 		}
 
 		return jsonArray;
+	}
+
+	private JSONObject _toEmptyGenerateFormJSONObject() {
+		return new JSONObject(
+		).put(
+			"bundleProducts", new JSONArray()
+		).put(
+			"products", new JSONArray()
+		);
 	}
 
 	private JSONArray _toMinimumVersionsJSONArray(

@@ -363,12 +363,13 @@ public class ActivationKeysRestController extends OneBaseRestController {
 					LicenseConstants.TYPE_FREE,
 					jsonObject.optString("keyType"))) {
 
-				_checkRenewedFreeActivationKey(
-					account,
+				UserAccount userAccount = getMyUserAccount(jwt);
+
+				_checkFreeActivationKey(
+					account, jsonObject.optString("domains"),
+					userAccount.getEmailAddress(),
 					jsonObject.optString(
 						"renewedActivationKeyExternalReferenceCode", null));
-
-				UserAccount userAccount = getMyUserAccount(jwt);
 
 				return _toResponseEntity(
 					_licenseKeyGenerationService.generateActivationKey(
@@ -438,6 +439,48 @@ public class ActivationKeysRestController extends OneBaseRestController {
 				ClassNameConstants.ACTIVATION_KEY, activationKeyId,
 				userAccount.getId());
 		}
+	}
+
+	private void _checkFreeActivationKey(
+			Account account, String domains, String owner,
+			String renewedActivationKeyExternalReferenceCode)
+		throws Exception {
+
+		if (Validator.isNull(renewedActivationKeyExternalReferenceCode)) {
+			if (_licenseKeyService.hasActiveUnlinkedLicenseKeyTypeFree(
+					account.getId())) {
+
+				throw new LicenseKeyEntitlementException(
+					"The account already has a free key");
+			}
+
+			if (Validator.isNull(domains)) {
+				return;
+			}
+
+			LicenseKey licenseKey = _licenseKeyService.fetchLicenseKeyTypeFree(
+				domains, owner);
+
+			if ((licenseKey != null) && licenseKey.isActive()) {
+				throw new ResponseStatusException(
+					HttpStatus.CONFLICT,
+					"A license key was already provisioned for the owner " +
+						"with this domain");
+			}
+
+			return;
+		}
+
+		ActivationKey activationKey = _activationKeyService.fetchActivationKey(
+			renewedActivationKeyExternalReferenceCode);
+
+		if (activationKey == null) {
+			throw new LicenseKeyEntitlementException(
+				"The free key being renewed does not exist");
+		}
+
+		_checkRenewedActivationKey(
+			account, renewedActivationKeyExternalReferenceCode);
 	}
 
 	private void _checkKeyType(JSONObject jsonObject, Jwt jwt)
@@ -519,26 +562,6 @@ public class ActivationKeysRestController extends OneBaseRestController {
 
 			throw new PrincipalException();
 		}
-	}
-
-	private void _checkRenewedFreeActivationKey(
-			Account account, String renewedActivationKeyExternalReferenceCode)
-		throws Exception {
-
-		ActivationKey activationKey = null;
-
-		if (Validator.isNotNull(renewedActivationKeyExternalReferenceCode)) {
-			activationKey = _activationKeyService.fetchActivationKey(
-				renewedActivationKeyExternalReferenceCode);
-		}
-
-		if (activationKey == null) {
-			throw new LicenseKeyEntitlementException(
-				"A free key with no project can only be renewed");
-		}
-
-		_checkRenewedActivationKey(
-			account, renewedActivationKeyExternalReferenceCode);
 	}
 
 	/**
