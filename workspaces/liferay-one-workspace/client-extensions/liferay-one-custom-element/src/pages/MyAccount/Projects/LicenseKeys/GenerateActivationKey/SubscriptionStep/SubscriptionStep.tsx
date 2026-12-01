@@ -5,7 +5,7 @@
 
 import ClayAlert from '@clayui/alert';
 import {ClaySelect} from '@clayui/form';
-import {useEffect, useMemo} from 'react';
+import {useEffect, useMemo, useRef} from 'react';
 import {UseFormReturn} from 'react-hook-form';
 import RadioCardList from '~/components/RadioCardList/RadioCardList';
 import {Word, sub, translate} from '~/i18n';
@@ -91,20 +91,36 @@ export default function SubscriptionStep({
 		return selectedKeyType?.subscriptions ?? [];
 	}, [keyType, keyTypes]);
 
+	const previousProductExternalReferenceCodeRef = useRef(
+		productExternalReferenceCode
+	);
+
 	useEffect(() => {
+		const productChanged =
+			previousProductExternalReferenceCodeRef.current !==
+			productExternalReferenceCode;
+
+		previousProductExternalReferenceCodeRef.current =
+			productExternalReferenceCode;
+
 		const selectableKeyType =
 			keyTypes.find(hasRemainingActivations) ??
 			keyTypes.find(hasAvailableActivations) ??
 			keyTypes[0];
 
+		const selectedKeyType = keyTypes.find(
+			(current) => current.key === keyType
+		);
+
 		if (
 			(!renewing || !keyType) &&
 			selectableKeyType &&
-			!keyTypes.some((current) => current.key === keyType)
+			(!selectedKeyType ||
+				(productChanged && !hasAvailableActivations(selectedKeyType)))
 		) {
 			setValue('keyType', selectableKeyType.key);
 		}
-	}, [keyType, keyTypes, renewing, setValue]);
+	}, [keyType, keyTypes, productExternalReferenceCode, renewing, setValue]);
 
 	useEffect(() => {
 		if (renewing) {
