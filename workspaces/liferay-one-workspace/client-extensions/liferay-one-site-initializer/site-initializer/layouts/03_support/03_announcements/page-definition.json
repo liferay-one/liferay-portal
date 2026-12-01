@@ -282,6 +282,19 @@
 													}
 												},
 												"type": "Widget"
+											},
+											{
+												"definition": {
+													"widgetInstance": {
+														"widgetConfig": {
+															"displayStyle": "default",
+															"displayStyleGroupId": "[$GROUP_ID$]",
+															"fields": "[{\"field\": \"publishDate-\", \"label\": \"newest\"}, {\"field\": \"publishDate+\", \"label\": \"oldest\"}]"
+														},
+														"widgetName": "com_liferay_portal_search_web_internal_sort_portlet_SortPortlet"
+													}
+												},
+												"type": "Widget"
 											}
 										],
 										"type": "Section"
