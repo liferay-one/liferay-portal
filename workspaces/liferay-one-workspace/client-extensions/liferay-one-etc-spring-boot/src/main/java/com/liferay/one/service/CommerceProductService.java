@@ -9,6 +9,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Attachment;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Catalog;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Option;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
@@ -19,6 +20,7 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.SkuOption;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.catalog.client.problem.Problem;
+import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.AttachmentResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.OptionResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductOptionResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductOptionValueResource;
@@ -29,6 +31,7 @@ import com.liferay.one.exception.NoSuchProductException;
 import com.liferay.one.util.CommerceProductUtil;
 import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -40,6 +43,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -93,6 +97,44 @@ public class CommerceProductService extends OneBaseService {
 	@Cacheable(unless = "#result == null", value = "product")
 	public Product fetchProduct(String externalReferenceCode) throws Exception {
 		return _fetchProduct(externalReferenceCode);
+	}
+
+	public String getIconURL(Product product) throws Exception {
+		AttachmentResource attachmentResource = buildAttachmentResource();
+
+		Page<Attachment> attachmentsPage =
+			attachmentResource.getProductIdImagesPage(
+				product.getProductId(), Pagination.of(1, _IMAGES_PAGE_SIZE));
+
+		List<Attachment> attachments = new ArrayList<>(
+			attachmentsPage.getItems());
+
+		if (attachments.isEmpty()) {
+			return null;
+		}
+
+		attachments.sort(
+			Comparator.comparing(
+				Attachment::getPriority,
+				Comparator.nullsLast(Comparator.naturalOrder())));
+
+		Attachment iconAttachment = attachments.get(0);
+
+		for (Attachment attachment : attachments) {
+			if (ArrayUtil.contains(
+					attachment.getTags(),
+					CommerceProductConstants.IMAGE_TAG_APP_ICON)) {
+
+				iconAttachment = attachment;
+
+				break;
+			}
+		}
+
+		return getAbsoluteURL(
+			StringBundler.concat(
+				"/o/commerce-media/accounts/", _ACCOUNT_ID_GUEST, "/images/",
+				iconAttachment.getId(), "?download=false"));
 	}
 
 	public Product getProduct(long id) throws Exception {
@@ -278,6 +320,18 @@ public class CommerceProductService extends OneBaseService {
 		}
 
 		productResource.patchProduct(productId, product);
+	}
+
+	protected AttachmentResource buildAttachmentResource() {
+		return AttachmentResource.builder(
+		).endpoint(
+			getDXPEndpointAddress(), lxcDXPServerProtocol
+		).header(
+			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AttachmentResource.class)
+		).build();
 	}
 
 	protected OptionResource buildOptionResource() {
@@ -869,9 +923,13 @@ public class CommerceProductService extends OneBaseService {
 		return _commerceSkuService.patchSku(salesforceProductId, sku);
 	}
 
+	private static final long _ACCOUNT_ID_GUEST = -1;
+
 	private static final String _FIELD_TYPE_SELECT = "select";
 
 	private static final int _FILTER_CLAUSES_MAX = 20;
+
+	private static final int _IMAGES_PAGE_SIZE = 100;
 
 	private static final String _LANGUAGE_ID_DEFAULT = "en_US";
 

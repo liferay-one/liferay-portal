@@ -10,6 +10,7 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductSpecification;
 import com.liferay.one.constants.ProductSpecificationConstants;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,6 +44,17 @@ public class CommerceProductUtil {
 		}
 
 		return categoryExternalReferenceCodes;
+	}
+
+	public static String getLicenseProductId(Product product) {
+		String appEntryUuid = getSpecificationValue(
+			product, ProductSpecificationConstants.KEY_APP_ENTRY_UUID);
+
+		if (Validator.isNotNull(appEntryUuid)) {
+			return appEntryUuid;
+		}
+
+		return product.getExternalReferenceCode();
 	}
 
 	public static String getName(Product product) {

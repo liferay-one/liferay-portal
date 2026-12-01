@@ -716,6 +716,8 @@ export default {
 	'events-per-month': 'Events / Month',
 	'events-successfully-ingested-by-ldp-this-month-resets-monthly-add-on-buckets-raise-the-included-volume':
 		'Events successfully ingested by LDP this month. Resets monthly; add-on buckets raise the included volume.',
+	'every-package-of-the-app-already-has-an-lpkg-file':
+		'Every package of the app already has an LPKG file.',
 	'every-x-activation-code-is-in-use-each-activation-code-activates-one-environment':
 		'Every {0} activation code is in use. Each activation code activates one environment.',
 	'every-x-activation-code-is-in-use-each-activation-code-activates-one-installation':
@@ -801,11 +803,13 @@ export default {
 	'generate-activation-key': 'Generate Activation Key',
 	'generate-another-activation-code': 'Generate Another Activation Code',
 	'generate-key': 'Generate Key',
+	'generate-lpkg-files': 'Generate LPKG Files',
 	'generate-new': 'Generate New',
 	'generate-sample': 'Generate Sample',
 	'generate-x-key': 'Generate {0} Key',
 	'generate-x-keys': 'Generate {0} Keys',
 	'generates-activation-key': 'Generates Activation Key',
+	'generating-lpkg-files': 'Generating LPKG Files',
 	'get-activation-key': 'Get Activation Key',
 	'get-app': 'Get App',
 	'get-digital-sales-room': 'Get Digital Sales Room',
@@ -1994,6 +1998,8 @@ export default {
 		'The Liferay Marketplace is the premier place for Liferay customers to find pre-built, pre-approved app extensions to quickly extend the Liferay platform to new and legacy technologies.',
 	'the-monthly-view-supports-a-date-range-of-up-to-ten-years':
 		'The monthly view supports a date range of up to ten years.',
+	'the-number-of-generated-lpkg-files-is-x':
+		'The number of generated LPKG files is {0}.',
 	'the-offline-activation-package-holds-the-license-and-every-add-on-of-this-project-for-the-selected-dxp-version-upload-it-on-the-dxp-activation-page':
 		'The offline activation package holds the license and every add-on of this project for the selected DXP version. Upload it on the DXP activation page.',
 	'the-order-must-be-completed-before-licensing-this-app.':

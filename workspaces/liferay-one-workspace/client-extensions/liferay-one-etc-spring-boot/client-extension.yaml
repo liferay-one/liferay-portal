@@ -30,6 +30,8 @@ liferay-one-etc-spring-boot-oahs:
         -   c_project.everything
         -   c_projectmembership.everything
         -   c_property.everything
+        -   c_publisherasset.everything.read
+        -   c_publisherassetattachment.everything
         -   c_subscriptionentry.everything
         -   c_ticketattachment.everything
         -   c_trialextensionrequest.everything

@@ -25,6 +25,9 @@ import {
 } from '~/utils/productUtils';
 import {toRelativeURL} from '~/utils/toRelativeURL';
 
+import GenerateLPKGButton from './components/GenerateLPKGButton/GenerateLPKGButton';
+import TagsSection from './components/TagsSection/TagsSection';
+
 import type {Word} from '~/i18n';
 import type {Product} from '~/types/product';
 
@@ -70,25 +73,6 @@ function SupportContent({symbol, title, url, urlPrefix}: SupportItem) {
 				)}
 			</div>
 		</div>
-	);
-}
-
-type TagsSectionProps = {
-	labels: string[];
-	title: string;
-};
-
-function TagsSection({labels, title}: TagsSectionProps) {
-	return (
-		<DetailSection title={title}>
-			<div className="d-flex flex-wrap">
-				{labels.map((label, index) => (
-					<ClayLabel className="mr-2" key={index}>
-						{label}
-					</ClayLabel>
-				))}
-			</div>
-		</DetailSection>
 	);
 }
 
@@ -256,6 +240,8 @@ function AppDetailContent({product}: {product: Product}) {
 						</ClayLabel>
 					</div>
 				</div>
+
+				<GenerateLPKGButton product={product} />
 			</div>
 
 			<div className="border p-5 rounded-lg">
