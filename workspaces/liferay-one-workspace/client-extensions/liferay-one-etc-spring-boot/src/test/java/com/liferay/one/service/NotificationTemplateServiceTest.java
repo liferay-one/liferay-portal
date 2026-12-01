@@ -27,6 +27,9 @@ public class NotificationTemplateServiceTest {
 	@BeforeEach
 	public void setUp() throws Exception {
 		_notificationTemplateService = new NotificationTemplateService();
+
+		ReflectionTestUtils.setField(
+			_notificationTemplateService, "_portalURL", _PORTAL_URL);
 	}
 
 	@Test
@@ -73,6 +76,21 @@ public class NotificationTemplateServiceTest {
 			"One Liferay", jsonObject.getString("fromName"));
 		Assertions.assertEquals(
 			"cloud-provisioning@liferay.com", jsonObject.getString("to"));
+	}
+
+	@Test
+	public void testGetProcessedTemplateJSONObjectReplacesPortalURL()
+		throws Exception {
+
+		JSONObject jsonObject = _getProcessedTemplateJSONObject(
+			_LANGUAGE_ID,
+			_createNotificationTemplate(
+				"[%PORTAL_URL%]/admin/#/mp-apps/[%PRODUCT_ID%]", "One Liferay",
+				"subject", "to@liferay.com"),
+			Map.of("PRODUCT_ID", "123"));
+
+		Assertions.assertEquals(
+			_PORTAL_URL + "/admin/#/mp-apps/123", jsonObject.getString("body"));
 	}
 
 	@Test
@@ -151,6 +169,8 @@ public class NotificationTemplateServiceTest {
 	}
 
 	private static final String _LANGUAGE_ID = "en-US";
+
+	private static final String _PORTAL_URL = "https://one.liferay.com";
 
 	private NotificationTemplateService _notificationTemplateService;
 
