@@ -8,7 +8,6 @@ import ClayIcon from '@clayui/icon';
 import {useRef, useState} from 'react';
 import Button from '~/components/Button/Button';
 import i18n, {translate} from '~/i18n';
-import MemberDropDown from '~/pages/MyAccount/ProjectMembers/components/MemberDropDown/MemberDropDown';
 import MemberSearchInput from '~/pages/MyAccount/ProjectMembers/components/MemberSearchInput/MemberSearchInput';
 import PermissionsSelect from '~/pages/MyAccount/ProjectMembers/components/PermissionsSelect/PermissionsSelect';
 import {getContactRoleChanges} from '~/pages/MyAccount/ProjectMembers/projectRoles';
@@ -18,10 +17,7 @@ import Projects from '~/services/spring-boot/Projects';
 
 import '../../ProjectMembers.css';
 
-import type {
-	AccountMemberOption,
-	ProjectMembersRow,
-} from '~/pages/MyAccount/ProjectMembers/types';
+import type {ProjectMembersRow} from '~/pages/MyAccount/ProjectMembers/types';
 
 const MEMBER_ROWS_PAGE_SIZE = 20;
 
@@ -30,7 +26,6 @@ const MEMBER_SEARCH_THRESHOLD = 10;
 type WorkingMember = {
 	designations: string[];
 	email: string;
-	isNew: boolean;
 	membershipId: number;
 	name: string;
 	originalDesignations: string[];
@@ -42,14 +37,12 @@ type WorkingMember = {
 };
 
 type EditProjectPermissionsModalProps = {
-	accountMemberOptions: AccountMemberOption[];
 	mutate: () => Promise<unknown>;
 	onClose: () => void;
 	project: ProjectMembersRow;
 };
 
 const EditProjectPermissionsModal = ({
-	accountMemberOptions,
 	mutate,
 	onClose,
 	project,
@@ -60,7 +53,6 @@ const EditProjectPermissionsModal = ({
 		project.members.map((member) => ({
 			designations: member.designations,
 			email: member.email,
-			isNew: false,
 			membershipId: member.membershipId,
 			name: member.name,
 			originalDesignations: member.designations,
@@ -76,7 +68,6 @@ const EditProjectPermissionsModal = ({
 	const [searchValue, setSearchValue] = useState('');
 	const [visibleCount, setVisibleCount] = useState(MEMBER_ROWS_PAGE_SIZE);
 
-	const newRowCountRef = useRef(0);
 	const submittingRef = useRef(false);
 
 	const {hiddenCount, rows, savedMemberCount} = getVisibleMemberRows(
@@ -120,11 +111,9 @@ const EditProjectPermissionsModal = ({
 
 	const removeMember = (index: number) =>
 		setMembers((previous) =>
-			previous
-				.map((member, memberIndex) =>
-					memberIndex === index ? {...member, removed: true} : member
-				)
-				.filter((member) => !(member.isNew && member.removed))
+			previous.map((member, memberIndex) =>
+				memberIndex === index ? {...member, removed: true} : member
+			)
 		);
 
 	const onSubmit = async (event: React.FormEvent) => {
@@ -135,12 +124,6 @@ const EditProjectPermissionsModal = ({
 		}
 
 		const activeMembers = members.filter((member) => !member.removed);
-
-		if (activeMembers.some((member) => !member.userId)) {
-			setError(translate('please-select-a-user-for-every-new-member'));
-
-			return;
-		}
 
 		if (activeMembers.some((member) => !member.roleExternalReferenceCode)) {
 			setError(translate('a-role-is-required-for-every-member'));
@@ -155,15 +138,7 @@ const EditProjectPermissionsModal = ({
 		try {
 			await Promise.all(
 				members.map((member) => {
-					if (member.isNew && !member.removed) {
-						return Projects.postProjectMembership(
-							project.externalReferenceCode,
-							member.userId,
-							member.roleExternalReferenceCode
-						);
-					}
-
-					if (!member.isNew && member.removed) {
+					if (member.removed) {
 						return Projects.deleteProjectMembership(
 							project.externalReferenceCode,
 							member.userId,
@@ -172,9 +147,8 @@ const EditProjectPermissionsModal = ({
 					}
 
 					if (
-						!member.isNew &&
 						member.roleExternalReferenceCode !==
-							member.originalRoleExternalReferenceCode
+						member.originalRoleExternalReferenceCode
 					) {
 						return Projects.putProjectMembership(
 							project.externalReferenceCode,
@@ -253,31 +227,9 @@ const EditProjectPermissionsModal = ({
 						className="project-permissions-grid-row"
 						key={member.rowKey}
 					>
-						{member.isNew && !member.userId ? (
-							<MemberDropDown
-								onChange={(option) =>
-									updateMember(index, {
-										email: option.email,
-										name: option.name,
-										userId: option.userId,
-									})
-								}
-								options={accountMemberOptions.filter(
-									(option) =>
-										!members.some(
-											(m, i) =>
-												i !== index &&
-												!m.removed &&
-												m.userId === option.userId
-										)
-								)}
-								selectedName={member.name}
-							/>
-						) : (
-							<span className="form-control project-permissions-member-box">
-								{member.name}
-							</span>
-						)}
+						<span className="form-control project-permissions-member-box">
+							{member.name}
+						</span>
 
 						<PermissionsSelect
 							availableDesignations={availableDesignations}
@@ -336,36 +288,6 @@ const EditProjectPermissionsModal = ({
 					)}
 				</ClayButton>
 			)}
-
-			<ClayButton
-				className="project-permissions-add-button"
-				displayType="secondary"
-				onClick={() => {
-					newRowCountRef.current += 1;
-
-					setMembers((previous) => [
-						...previous,
-						{
-							designations: [],
-							email: '',
-							isNew: true,
-							membershipId: 0,
-							name: '',
-							originalDesignations: [],
-							originalRoleExternalReferenceCode: '',
-							removed: false,
-							roleExternalReferenceCode: '',
-							rowKey: `new-${newRowCountRef.current}`,
-							userId: 0,
-						},
-					]);
-				}}
-				type="button"
-			>
-				<ClayIcon className="mr-2" symbol="plus" />
-
-				{translate('add-more-people')}
-			</ClayButton>
 
 			{error && <div className="mt-2 text-danger">{error}</div>}
 

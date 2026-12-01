@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import Button from '~/components/Button/Button';
 import useModalContext from '~/hooks/useModalContext';
 import {translate} from '~/i18n';
 import EditProjectPermissionsModal from '~/pages/MyAccount/ProjectMembers/components/EditProjectPermissionsModal/EditProjectPermissionsModal';
@@ -27,37 +26,17 @@ export function useProjectMemberActions({
 }: UseProjectMemberActionsProps) {
 	const modalContext = useModalContext();
 
-	const cancelButton = (
-		<Button
-			displayType="secondary"
-			key="cancel"
-			onClick={modalContext.onClose}
-		>
-			{translate('cancel')}
-		</Button>
-	);
-
 	const openInviteProjectMember = (project: ProjectMembersRow) => {
 		modalContext.onOpenModal({
 			body: (
 				<InviteProjectMemberModal
 					accountExternalReferenceCode={accountExternalReferenceCode}
+					accountMemberOptions={accountMemberOptions}
 					mutate={mutate}
 					onClose={modalContext.onClose}
 					project={project}
 				/>
 			),
-			footer: [
-				cancelButton,
-				null,
-				<Button
-					form="invite-project-member"
-					key="confirm"
-					type="submit"
-				>
-					{translate('send-invitation')}
-				</Button>,
-			],
 			header: translate('invite-project-member'),
 		});
 	};
@@ -66,7 +45,6 @@ export function useProjectMemberActions({
 		modalContext.onOpenModal({
 			body: (
 				<EditProjectPermissionsModal
-					accountMemberOptions={accountMemberOptions}
 					mutate={mutate}
 					onClose={modalContext.onClose}
 					project={project}

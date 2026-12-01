@@ -7,7 +7,6 @@ import filterMemberOptions from '~/pages/MyAccount/ProjectMembers/utils/filterMe
 
 type MemberRow = {
 	email: string;
-	isNew: boolean;
 	name: string;
 	removed: boolean;
 };
@@ -26,21 +25,16 @@ export function getVisibleMemberRows<Member extends MemberRow>(
 		}))
 		.filter(({member}) => !member.removed);
 
-	const savedMembers = indexedMembers.filter(({member}) => !member.isNew);
-
 	const {matchCount, visibleOptions} = filterMemberOptions(
-		savedMembers,
+		indexedMembers,
 		searchValue,
 		visibleCount
 	);
 
 	return {
 		hiddenCount: matchCount - visibleOptions.length,
-		rows: [
-			...visibleOptions,
-			...indexedMembers.filter(({member}) => member.isNew),
-		].map(({index, member}) => ({index, member})),
-		savedMemberCount: savedMembers.length,
+		rows: visibleOptions.map(({index, member}) => ({index, member})),
+		savedMemberCount: indexedMembers.length,
 	};
 }
 

@@ -72,7 +72,6 @@ export default {
 	'add-developer-licenses': 'Añadir licencias de desarrollador',
 	'add-filter': 'Añadir filtro',
 	'add-more-members': 'Añade más miembros',
-	'add-more-people': 'Añadir más personas',
 	'add-new-trial': 'Añadir nueva prueba',
 	'add-new-version': 'Añadir nueva versión',
 	'add-on': 'Complemento',
@@ -80,6 +79,7 @@ export default {
 		'Añade una dirección IP por línea. No se admiten direcciones IPv6.',
 	'add-one-mac-address-per-line': 'Añade una dirección MAC por línea.',
 	'add-packages': 'Añadir paquete(s)',
+	'add-to-project': 'Añadir al proyecto',
 	'add-up-to-x-images': 'Añade hasta {0} imágenes',
 	'additional-admin': 'Administrador adicional',
 	'additional-apps-requested': 'Aplicaciones adicionales solicitadas',
@@ -1202,8 +1202,6 @@ export default {
 		'Por favor, revísalo antes de enviarlo. Una vez enviado, no podrás editar ninguna información hasta que este envío haya sido completamente revisado por Liferay.',
 	'please-review-the-order-summary-below-and-flag-the-checkbox-to-complete-your-purchase':
 		'Revisa el resumen del pedido a continuación y marca la casilla para completar tu compra',
-	'please-select-a-user-for-every-new-member':
-		'Selecciona un usuario para cada nuevo miembro.',
 	'please-select-an-actual-event-date-that-has-already-occurred-or-is-today':
 		'Selecciona una fecha real del evento que haya ocurrido ya o la fecha actual.',
 	'please-select-the-account-you-wish-to-link-to-your-liferay-dxp-below':
@@ -1422,7 +1420,6 @@ export default {
 	'select-a-local-file-to-upload': 'Selecciona un archivo local para cargar',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'Selecciona un archivo local a subir. Solo se puede subir un archivo a la vez.',
-	'select-a-member': 'Selecciona un miembro',
 	'select-a-member-and-a-role': 'Selecciona un miembro y un rol.',
 	'select-a-role': 'Selecciona un rol',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -1666,6 +1663,8 @@ export default {
 	'this-action-cannot-be-undone': 'Esta acción no se puede deshacer.',
 	'this-app-is-already-installed-in-this-environment':
 		'Esta aplicación ya está instalada en este entorno.',
+	'this-email-address-has-a-pending-invitation-to-this-account-the-invitation-will-include-this-project':
+		'Esta dirección de correo electrónico tiene una invitación pendiente a esta cuenta. La invitación incluirá este proyecto.',
 	'this-email-address-is-duplicated':
 		'Esta dirección de correo electrónico está duplicada.',
 	'this-environment-has-already-been-activated':
@@ -1928,6 +1927,8 @@ export default {
 		'{0} es miembro de {1} en esta cuenta. Si lo eliminas de la cuenta, también se retirará su acceso a estos proyectos. ¿Seguro que deseas continuar?',
 	'x-is-already-a-member-of-this-account':
 		'{0} ya es miembro de esta cuenta.',
+	'x-is-already-a-member-of-this-account-they-will-be-added-to-this-project-without-an-invitation':
+		'{0} ya es miembro de esta cuenta. Se añadirá a este proyecto sin una invitación.',
 	'x-is-required': '{0} es obligatorio',
 	'x-is-sold-through-our-sales-team-contact-sales-to-get-a-quote-and-choose-the-license-tier-that-fits-your-team':
 		'{0} se vende a través de nuestro equipo de ventas. Ponte en contacto con Ventas para obtener un presupuesto y elegir el nivel de licencia que mejor se adapte a tu equipo.',

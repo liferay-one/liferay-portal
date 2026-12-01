@@ -71,7 +71,6 @@ export default {
 	'add-developer-licenses': '開発者ライセンスを追加',
 	'add-filter': 'フィルターを追加',
 	'add-more-members': 'さらにメンバーを追加',
-	'add-more-people': '他のユーザーを追加',
 	'add-new-trial': '新しいトライアルを追加',
 	'add-new-version': '新しいバージョンを追加',
 	'add-on': 'アドオン',
@@ -79,6 +78,7 @@ export default {
 		'1行に1つのIPアドレスを追加してください。IPv6アドレスはサポートされていません。',
 	'add-one-mac-address-per-line': '1行に1つのMACアドレスを追加してください。',
 	'add-packages': 'パッケージを追加',
+	'add-to-project': 'プロジェクトに追加',
 	'add-up-to-x-images': '最大{0}枚の画像を追加',
 	'additional-admin': '追加の管理者',
 	'additional-apps-requested': 'リクエストされた追加アプリ',
@@ -1178,8 +1178,6 @@ export default {
 		'送信する前にご確認ください。送信後は、この申請がLiferayによって完全に審査されるまで、いかなる情報も編集できなくなります。',
 	'please-review-the-order-summary-below-and-flag-the-checkbox-to-complete-your-purchase':
 		'以下の注文概要を確認し、チェックボックスをオンにして購入を完了してください',
-	'please-select-a-user-for-every-new-member':
-		'新しいメンバーごとにユーザーを選択してください。',
 	'please-select-an-actual-event-date-that-has-already-occurred-or-is-today':
 		'すでに発生した実際のイベント日、または現在の日付を選択してください。',
 	'please-select-the-account-you-wish-to-link-to-your-liferay-dxp-below':
@@ -1396,7 +1394,6 @@ export default {
 	'select-a-local-file-to-upload': 'アップロードするローカルファイルを選択',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'アップロードするローカルファイルを選択します。一度に添付できるファイルは1つだけです。',
-	'select-a-member': 'メンバーを選択',
 	'select-a-member-and-a-role': 'メンバーとロールを選択してください。',
 	'select-a-role': 'ロールを選択',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -1639,6 +1636,8 @@ export default {
 	'this-action-cannot-be-undone': 'この操作は元に戻せません。',
 	'this-app-is-already-installed-in-this-environment':
 		'このアプリは既にこの環境にインストールされています。',
+	'this-email-address-has-a-pending-invitation-to-this-account-the-invitation-will-include-this-project':
+		'このメールアドレスには、このアカウントへの保留中の招待があります。招待にはこのプロジェクトが含まれます。',
 	'this-email-address-is-duplicated': 'このメールアドレスは重複しています。',
 	'this-environment-has-already-been-activated':
 		'この環境は既にアクティベートされています。',
@@ -1895,6 +1894,8 @@ export default {
 		'{0}はこのアカウントの{1}のメンバーです。アカウントから削除すると、これらのプロジェクトへのアクセス権も削除されます。続行してもよろしいですか？',
 	'x-is-already-a-member-of-this-account':
 		'{0}は既にこのアカウントのメンバーです。',
+	'x-is-already-a-member-of-this-account-they-will-be-added-to-this-project-without-an-invitation':
+		'{0}は既にこのアカウントのメンバーです。招待なしでこのプロジェクトに追加されます。',
 	'x-is-required': '{0}は必須です',
 	'x-is-sold-through-our-sales-team-contact-sales-to-get-a-quote-and-choose-the-license-tier-that-fits-your-team':
 		'{0}は営業チームを通じて販売されます。見積もりを取得し、チームに合ったライセンス層を選択するには、営業担当者にお問い合わせください。',
