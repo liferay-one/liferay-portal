@@ -45,6 +45,8 @@ The `oneTest` fixture (`tests/e2e/fixtures/oneTest.ts`) is the template. `tests/
 - Navigate with `gotoAndExpectRender` (`tests/e2e/utils/customElementUtils.ts`). It waits until the custom element renders, so the spec does not start before the SPA renders. Build paths with `sitePath` and the record values in `environmentUtils.ts`, never a literal `/web/one` or a seed external reference code.
 - Assert on what the user sees (`getByRole`, `getByText`), never on an internal class name.
 - Set up and clean up records with `adminAPI`. A test that writes creates its own records with `uniqueName` and deletes them in `afterEach` or `finally`. A test that changes a user's roles, memberships, or current account works on a throwaway user, never on a persona that other specs read in parallel.
+- Give each web content that a test creates through `headless-delivery` the field `"viewableBy": "Anyone"` when a guest must see it. Without it, a guest gets 404 on the display page of the content, and the search widgets do not return it.
+- Do not assert an exact count of seeded records. The seed can change, and records that other specs create in parallel appear on the same page. Assert on the records that the test creates, or assert a property that every record has, such as no date in the short format.
 - Answer the Spring Boot endpoints that reach Jira, Google Cloud Storage, Liferay Cloud Console, or PayPal with `springBoot.on`, using the content type the real controller sends. Keep the handler stateful so the test also runs with `ONE_E2E_BACKEND=live`, or skip it with `test.skip(!springBoot.enabled, '<reason>')`.
 - Pin a known defect with `test.fail()` called after setup, immediately before the step that fails, so a broken setup still fails the test.
 
