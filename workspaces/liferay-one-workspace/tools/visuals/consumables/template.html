@@ -1,0 +1,461 @@
+<title>Consumables</title>
+
+<style>
+/* Layout: a ledger. Header, the three questions, and counts, then one row per metric that opens in place to show the chain from each SKU to the metric. */
+:root {
+	--wrap-width: 1600px;
+	--broken: var(--critical);
+	--off: var(--quiet);
+	--role-add-on: var(--info);
+	--role-allotment: var(--ok);
+	--role-overage: var(--medium);
+}
+.counts .bad b { color: var(--broken); }
+
+.status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.status.ok { color: var(--ok); } .status.broken { color: var(--broken); } .status.unreported { color: var(--off); }
+
+.role { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--bg); white-space: nowrap; }
+.role.allotment { background: var(--role-allotment); } .role.add-on { background: var(--role-add-on); } .role.overage { background: var(--role-overage); } .role.none { background: var(--broken); } .role.other { background: var(--off); }
+
+.questions { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.questions li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+.questions b { display: block; margin-bottom: 4px; }
+.formula { font-family: var(--font-mono); font-size: 12.5px; background: var(--surface-2); border-radius: 8px; padding: 10px 14px; margin: 0; white-space: pre-wrap; }
+
+section.ledger { display: grid; gap: 12px; }
+section.ledger > p { margin: 0; color: var(--muted); max-width: 90ch; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font: inherit; font-size: 12.5px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip:focus-visible, input:focus-visible, tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#consumables-filter { flex: 1 1 200px; min-width: 0; max-width: 360px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 900px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--line); padding: 8px 10px; background: var(--surface); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr.row { cursor: pointer; }
+tr.row:hover td { background: var(--surface-2); }
+tr.row.open td { background: var(--accent-soft); }
+tr.detail > td { background: var(--surface-2); }
+td .sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+td .grant { margin-bottom: 3px; }
+table.chain { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; }
+table.chain th { position: static; }
+.notes { margin: 8px 0 0; padding-left: 18px; color: var(--broken); max-width: 120ch; }
+.empty { padding: 16px; color: var(--muted); }
+
+section.block { display: grid; gap: 10px; margin-bottom: 28px; }
+section.block > h2 { margin: 0; font-size: 16px; }
+section.block > p { margin: 0; color: var(--muted); max-width: 90ch; }
+
+.gaps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gaps li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+.gaps li[data-metric] { cursor: pointer; }
+.gaps li[data-metric]:hover { background: var(--surface-2); }
+.gaps .sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.sev { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; text-align: center; color: var(--bg); }
+.sev.high { background: var(--critical); } .sev.medium { background: var(--medium); } .sev.low { background: var(--info); } .sev.info { background: var(--off); }
+.gapgroup { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.gapgroup > summary { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 10px 14px; font-size: 13px; cursor: pointer; list-style: none; }
+.gapgroup > summary::-webkit-details-marker { display: none; }
+.gapgroup .gaps { padding: 0 14px 12px; }
+.gapgroup .gaps li { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 8px 0; }
+
+.mapwrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+#consumables-map { display: block; min-width: 1240px; width: 100%; height: auto; font-family: var(--font-sans, inherit); }
+#consumables-map .col { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--muted); }
+#consumables-map .node rect { fill: var(--surface-2); stroke: var(--line); }
+#consumables-map .node text { font-size: 11.5px; fill: var(--fg); }
+#consumables-map .node .small { font-size: 10px; fill: var(--muted); }
+#consumables-map .node { cursor: pointer; }
+#consumables-map .node.allotment rect { stroke: var(--role-allotment); stroke-width: 1.5; }
+#consumables-map .node.add-on rect { stroke: var(--role-add-on); stroke-width: 1.5; }
+#consumables-map .node.overage rect { stroke: var(--role-overage); stroke-width: 1.5; }
+#consumables-map .node.norole rect { stroke: var(--broken); stroke-width: 1.5; stroke-dasharray: 4 3; }
+#consumables-map .node.unreported rect, #consumables-map .node.nosource rect { stroke-dasharray: 4 3; }
+#consumables-map .node.broken rect { stroke: var(--broken); stroke-width: 1.5; }
+#consumables-map .node.gap rect { fill: var(--accent-soft); }
+#consumables-map .node.unlinked rect { stroke-dasharray: 4 3; }
+#consumables-map .node.unlinked text, #consumables-map .node.idle text { fill: var(--muted); }
+#consumables-map .edge.unlinked { stroke-dasharray: 2 4; }
+#consumables-map .edge { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.45; }
+#consumables-map .edge.bills { stroke: var(--role-overage); stroke-dasharray: 5 4; opacity: 0.7; }
+#consumables-map.focus .node, #consumables-map.focus .edge { opacity: 0.12; }
+#consumables-map.focus .node.on { opacity: 1; }
+#consumables-map.focus .edge.on { opacity: 0.95; stroke-width: 1.8; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--muted); vertical-align: middle; margin-right: 5px; }
+.legend i.bills { border-top: 2px dashed var(--role-overage); }
+.legend i.unlinked { border-top: 2px dotted var(--muted); }
+
+table.matrix { min-width: 760px; }
+table.matrix td.none { color: var(--muted); }
+table.matrix td.hole { background: var(--accent-soft); }
+table.matrix th.product { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--fg); }
+</style>
+
+<div class="wrap">
+	<header>
+		<div class="eyebrow">usage definitions, entitlement definitions, SKUs, consumption roles · <span id="consumables-generated"></span></div>
+
+		<h1>Consumables</h1>
+
+		<p>Every metric that a product can consume, joined from the files that describe it. The usage report generator starts at a metric, finds the entitlement definitions that link to it, and reads the consumption role of the SKU that grants each one. The SKUs of one metric can belong to different products, so read each row by metric, not by product.</p>
+
+		<div class="counts" id="consumables-counts"></div>
+	</header>
+
+	<section class="block" id="consumables-gaps">
+		<h2>Gaps</h2>
+
+		<p>A gap is a place where the files are valid and the model is not complete. A gap does not fail the check. Select a gap to show its metric in the map.</p>
+
+		<div id="consumables-gap-list"></div>
+	</section>
+
+	<section class="block" id="consumables-map-section">
+		<h2>Map</h2>
+
+		<p>Each line is a link that the generator follows, from the product on the left to the usage source on the right. Point at a box to show its chain. Select a box to keep the chain, and select it again to release it.</p>
+
+		<div class="legend">
+			<span><span class="role allotment">allotment</span> <span class="role add-on">add-on</span> <span class="role overage">overage</span> SKU role</span>
+			<span><i></i>has, grants, or measures</span>
+			<span><i class="bills"></i>names as its overage SKU</span>
+			<span><i class="unlinked"></i>has the name of the metric and no link to it</span>
+			<span>A dashed box has no usage source. A shaded metric has a gap of high or medium severity.</span>
+		</div>
+
+		<div aria-label="Map filters" class="filters" role="toolbar">
+			<button class="chip" data-map="reported" aria-pressed="true">Reported metrics</button>
+			<button class="chip" data-map="all" aria-pressed="false">All metrics</button>
+			<button class="chip" id="consumables-map-unlinked" aria-pressed="true">Unlinked definitions and SKUs with no role</button>
+		</div>
+
+		<div class="mapwrap"><svg id="consumables-map" role="img" aria-label="Map from products to usage sources"></svg></div>
+	</section>
+
+	<section class="block">
+		<h2>Coverage</h2>
+
+		<p>One row for each metric and one column for each product with a SKU that grants it. A shaded cell is a product that grants other metrics of the same usage source and not this one.</p>
+
+		<div class="tablewrap"><table class="matrix" id="consumables-matrix"></table></div>
+	</section>
+
+	<section class="ledger">
+		<h2 style="margin: 0; font-size: 16px;">Ledger</h2>
+
+		<ul class="questions">
+			<li><b><span class="role allotment">allotment</span> What grants the base cap?</b>The plan SKU. A project is reported only while an allotment SKU grants it the metric.</li>
+			<li><b><span class="role add-on">add-on</span> What can raise the cap?</b>A bucket bought up front. Each one adds one bucket size to the cap. A metric needs none.</li>
+			<li><b><span class="role overage">overage</span> What bills the excess?</b>The SKU that the allotment definition names in <code>overageSkuExternalReferenceCode</code>.</li>
+		</ul>
+
+		<pre class="formula">cap = allotment quantity + add-on buckets × bucket size
+overage = usage − cap, billed as buckets of the overage SKU</pre>
+
+		<div aria-label="Ledger filters" class="filters" role="toolbar">
+			<button class="chip" data-status="all" aria-pressed="true">All</button>
+			<button class="chip" data-status="ok" aria-pressed="false">Reported</button>
+			<button class="chip" data-status="unreported" aria-pressed="false">Not reported</button>
+			<button class="chip" data-status="broken" aria-pressed="false">Broken</button>
+
+			<input aria-label="Filter metrics" id="consumables-filter" placeholder="Filter by metric, definition, SKU, or product" type="search" />
+		</div>
+
+		<div class="tablewrap" id="consumables-ledger">
+			<table>
+				<thead><tr><th>Metric</th><th>Usage Source</th><th>Allotment</th><th>Add-On</th><th>Overage SKU</th><th>Status</th></tr></thead>
+
+				<tbody id="consumables-rows"></tbody>
+			</table>
+		</div>
+	</section>
+
+	<footer><p>Generated by <code>tools/visuals/consumables</code> from the usage definitions, entitlement definitions, entitlement definition SKU links, and products of <code>liferay-one-batch-products</code> and of the local seed in <code>scripts/seed/data</code>, the <code>consumption-role</code> option of <code>liferay-one-batch</code>, and the <code>UsageSource</code> classes of the sidecar. A metric with no usage source is not reported, which is correct for a metric that only the Utilization tab shows.</p></footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+
+const STATUS_LABEL = {broken: "Broken", ok: "Reported", unreported: "Not reported"};
+
+// In a comparison, the key that consumables/changes.ts gives each metric.
+const CHANGES = DATA.__changes;
+const changeKey = m => `metric:${m.erc}`;
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
+function quantity(d) { return d.grantType === "unlimited" ? "unlimited" : `${d.quantity ?? "?"} ${d.unit ?? ""}`.trim(); }
+function roleTag(role) { return `<span class="role ${role ? (DATA.roles.includes(role) ? role : "other") : "none"}">${esc(role || "no role")}</span>`; }
+
+// The grants of a metric for one role: each definition that a SKU with the role grants.
+function grants(m, role) {
+	return m.definitions.flatMap(d => d.skus.filter(s => s.role === role).map(s => ({d, s})));
+}
+function grantCell(m, role) {
+	return grants(m, role).map(({d, s}) => `<div class="grant">${esc(s.productName)} · <b>${esc(quantity(d))}</b><br /><span class="sub">${esc(s.label)}</span></div>`).join("") || `<span class="sub">none</span>`;
+}
+function overageCell(m) {
+	const seen = new Map();
+	grants(m, "allotment").forEach(({d}) => { if (d.overageSku) seen.set(d.overageSku, d); });
+	return [...seen.values()].map(d => `<div class="grant">${esc(d.overageSkuLabel || d.overageSku)}${d.overageRate !== null ? ` · <b>${esc(d.overageRate)}</b> a bucket` : ""}<br /><span class="sub">${esc(d.overageSku)}</span></div>`).join("") || `<span class="sub">none</span>`;
+}
+
+document.getElementById("consumables-generated").textContent = DATA.generated;
+
+const counts = [
+	[DATA.metrics.length, "metrics"],
+	[DATA.metrics.filter(m => m.status === "ok").length, "reported"],
+	[DATA.metrics.filter(m => m.status === "unreported").length, "not reported"],
+	[DATA.metrics.filter(m => m.status === "broken").length, "broken", "bad"],
+	[DATA.metrics.reduce((n, m) => n + m.definitions.length, 0), "entitlement definitions"],
+];
+document.getElementById("consumables-counts").innerHTML = counts.map(([n, l, c]) => `<div class="${c || ""}"><b>${n}</b><span>${l}</span></div>`).join("");
+
+let status = "all", query = "";
+const rowsEl = document.getElementById("consumables-rows");
+const open = new Set();
+
+function matches(m, q) {
+	return [m.erc, m.usageSource, m.usageSourceMetricKey, ...m.definitions.flatMap(d => [d.erc, d.name, d.overageSku, d.overageSkuLabel, ...d.skus.flatMap(s => [s.erc, s.label, s.productName, s.role])])].some(v => v && String(v).toLowerCase().includes(q));
+}
+
+function detail(m) {
+	const rows = m.definitions.flatMap(d => (d.skus.length ? d.skus : [null]).map((s, i) => `<tr>
+		<td>${i ? "" : `<b>${esc(d.erc)}</b><br /><span class="sub">${esc(d.file)}</span>`}</td>
+		<td>${i ? "" : esc(quantity(d))}</td>
+		<td>${s ? `${esc(s.label)}<br /><span class="sub">${esc(s.erc)}</span>` : `<span class="sub">no SKU grants this definition</span>`}</td>
+		<td>${s ? roleTag(s.role) + (s.role && !s.declared ? ` <span class="sub">not declared by the product</span>` : "") : ""}</td>
+		<td>${s ? `${esc(s.productName ?? "not in a product file")}<br /><span class="sub">${esc(s.productERC ?? "")}</span>` : ""}</td>
+		<td>${i || !d.overageSku ? "" : `${esc(d.overageSkuLabel || "")}<br /><span class="sub">${esc(d.overageSku)}</span>`}</td>
+	</tr>`)).join("");
+	return `<div class="sub">${esc(m.file)} · unit ${esc(m.unit ?? "none")}${m.usageSourceUnit ? ` · source unit ${esc(m.usageSourceUnit)}` : ""} · bucket size ${esc(m.bucketSize ?? "none")} · ${esc(m.period ?? "")}</div>
+		${rows ? `<table class="chain"><thead><tr><th>Entitlement Definition</th><th>Quantity</th><th>Granted by SKU</th><th>Role</th><th>Product</th><th>Overage SKU</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">No entitlement definition links to this metric.</p>`}
+		${m.unlinked.length ? `<div class="sub">Not linked to this metric, with its name: ${m.unlinked.map(d => `${esc(d.erc)} (${esc(quantity(d))}, ${d.skus.map(s => esc(s.label)).join(", ")})`).join(" · ")}</div>` : ""}
+		${m.notes.length ? `<ul class="notes">${m.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
+}
+
+function renderRows() {
+	const q = query.trim().toLowerCase();
+	const list = DATA.metrics.filter(m =>
+		(status === "all" || m.status === status) &&
+		(!CHANGES || !vizOnlyChanged(document) || vizChange(CHANGES, changeKey(m))) &&
+		(!q || matches(m, q))
+	);
+	if (!list.length) { rowsEl.innerHTML = `<tr><td colspan="6" class="empty">No metric matches the filter.</td></tr>`; return; }
+	rowsEl.innerHTML = list.map(m => {
+		const change = vizChange(CHANGES, changeKey(m));
+		const row = `<tr class="row${open.has(m.erc) ? " open" : ""}"${change ? ` data-change="${change.status}"` : ""} data-id="${esc(m.erc)}" tabindex="0" aria-expanded="${open.has(m.erc)}"><td><b>${esc(m.erc)}</b>${vizChangeBadge(CHANGES, changeKey(m))}<br /><span class="sub">${m.definitions.length} definition${m.definitions.length === 1 ? "" : "s"}</span></td><td>${m.usageSource ? `<code>${esc(m.usageSource)}</code><br /><span class="sub">${esc(m.usageSourceMetricKey ?? "")}</span>` : `<span class="sub">none</span>`}</td><td>${grantCell(m, "allotment")}</td><td>${grantCell(m, "add-on")}</td><td>${overageCell(m)}</td><td><span class="status ${m.status}">${STATUS_LABEL[m.status]}</span>${m.notes.length ? `<br /><span class="sub">${m.notes.length} problem${m.notes.length === 1 ? "" : "s"}</span>` : ""}</td></tr>`;
+		return open.has(m.erc) ? row + `<tr class="detail"><td colspan="6">${detail(m)}</td></tr>` : row;
+	}).join("");
+	rowsEl.querySelectorAll("tr.row").forEach(tr => {
+		const toggle = () => { open.has(tr.dataset.id) ? open.delete(tr.dataset.id) : open.add(tr.dataset.id); renderRows(); };
+		tr.addEventListener("click", toggle);
+		tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+	});
+}
+
+document.querySelectorAll("[data-status]").forEach(b => b.addEventListener("click", () => {
+	status = b.dataset.status;
+	document.querySelectorAll("[data-status]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+	renderRows();
+}));
+document.getElementById("consumables-filter").addEventListener("input", e => { query = e.target.value; renderRows(); });
+document.addEventListener("viz-only-changed", renderRows);
+
+// A link from an action names a metric. Clear the filters and open its row.
+document.addEventListener("viz-find", e => {
+	const metric = DATA.metrics.find(m => m.erc === e.detail);
+	if (!metric) { return; }
+	status = "all"; query = "";
+	document.getElementById("consumables-filter").value = "";
+	document.querySelectorAll("[data-status]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.status === "all")));
+	open.add(metric.erc);
+	renderRows();
+});
+
+renderRows();
+
+// Gaps. Gaps with the same kind of title fold into one group.
+
+const SEVERITIES = ["high", "medium", "low", "info"];
+const gapMetrics = new Set(DATA.gaps.filter(g => g.severity === "high" || g.severity === "medium").map(g => g.metric).filter(Boolean));
+
+function gapKind(g) {
+	return g.title.replace(/C_ENT_DEF_[A-Z0-9_]+|SKU \S+|^Only the local seed defines \S+|^[a-z0-9-]+(?= has)/, "…").replace(/^.* declares "/, '… declares "').replace(/^\S+ has the name/, "… has the name");
+}
+
+function gapItem(g) {
+	return `<li${g.metric ? ` data-metric="${esc(g.metric)}" tabindex="0"` : ""}><span class="sev ${g.severity}">${g.severity}</span><div><b>${esc(g.title)}</b><br />${esc(g.detail)}<br /><span class="sub">${esc(g.source)}</span></div></li>`;
+}
+
+(function renderGaps() {
+	const el = document.getElementById("consumables-gap-list");
+	if (!DATA.gaps.length) { el.innerHTML = `<p class="empty">No gaps.</p>`; return; }
+	const groups = new Map();
+	[...DATA.gaps].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity)).forEach(g => {
+		const key = g.severity + gapKind(g);
+		if (!groups.has(key)) { groups.set(key, []); }
+		groups.get(key).push(g);
+	});
+	el.innerHTML = [...groups.values()].map(list => list.length === 1
+		? `<ul class="gaps">${gapItem(list[0])}</ul>`
+		: `<details class="gapgroup"><summary><span class="sev ${list[0].severity}">${list[0].severity}</span><b>${list.length} gaps: ${esc(gapKind(list[0]))}</b></summary><ul class="gaps">${list.map(gapItem).join("")}</ul></details>`
+	).join("");
+	el.style.display = "grid"; el.style.gap = "8px";
+	el.querySelectorAll("li[data-metric]").forEach(li => {
+		const go = () => { mapMode = "all"; syncMapChips(); showUnlinked = true; document.getElementById("consumables-map-unlinked").setAttribute("aria-pressed", "true"); pinned = "m:" + li.dataset.metric; renderMap(); document.getElementById("consumables-map-section").scrollIntoView({behavior: "smooth"}); };
+		li.addEventListener("click", go);
+		li.addEventListener("keydown", e => { if (e.key === "Enter") { go(); } });
+	});
+})();
+
+// Map. Five columns. The position of a box is the mean position of the boxes it links to on its right.
+
+const NS = "http://www.w3.org/2000/svg";
+const COLS = [
+	{key: "p", label: "Product", x: 0, w: 250},
+	{key: "s", label: "SKU", x: 300, w: 230},
+	{key: "d", label: "Entitlement Definition", x: 580, w: 300},
+	{key: "m", label: "Metric (Usage Definition)", x: 930, w: 250},
+	{key: "u", label: "Usage Source", x: 1230, w: 170},
+];
+const ROW = 34, BOX = 28, TOP = 26;
+let mapMode = "reported", pinned = null, showUnlinked = true;
+
+function cut(text, width) { const max = Math.floor(width / 6.3); text = String(text ?? ""); return text.length > max ? text.slice(0, max - 1) + "…" : text; }
+
+function buildGraph() {
+	const nodes = new Map(), edges = [];
+	const node = (id, col, label, small, cls, title) => { if (!nodes.has(id)) { nodes.set(id, {id, col, label, small, cls, title, right: [], left: []}); } return nodes.get(id); };
+	const edge = (from, to, kind) => { edges.push({from, to, kind}); if (kind !== "bills") { nodes.get(from).right.push(to); nodes.get(to).left.push(from); } };
+	const skuNode = s => {
+		const n = node("s:" + s.erc, "s", s.label, `${s.role ?? "no role"} · ${s.erc}`, s.role ? (DATA.roles.includes(s.role) ? s.role : "") : "norole", `${s.label} (${s.erc}), role ${s.role ?? "none"}`);
+		if (s.productERC && !nodes.has("p:" + s.productERC)) { node("p:" + s.productERC, "p", s.productName, s.productERC, "", s.productName); }
+		if (s.productERC && !edges.some(e => e.from === "p:" + s.productERC && e.to === n.id)) { edge("p:" + s.productERC, n.id, "has"); }
+		return n;
+	};
+	const allSkus = new Map();
+	DATA.metrics.forEach(m => m.definitions.forEach(d => d.skus.forEach(s => allSkus.set(s.erc, s))));
+	DATA.metrics.filter(m => mapMode === "all" || m.status !== "unreported").forEach(m => {
+		const mn = node("m:" + m.erc, "m", m.erc, `${m.unit ?? ""}${m.bucketSize ? ` · bucket ${m.bucketSize}` : ""}`, `${m.status}${gapMetrics.has(m.erc) ? " gap" : ""}`, m.erc);
+		const un = node("u:" + (m.usageSource ?? "none"), "u", m.usageSource ?? "no usage source", m.usageSource ? "" : "not reported", m.usageSource ? "" : "nosource", m.usageSource ?? "none");
+		edge(mn.id, un.id, "measures");
+		m.definitions.forEach(d => {
+			const dn = node("d:" + d.erc, "d", d.erc, quantity(d), "", `${d.erc} · ${quantity(d)}`);
+			edge(dn.id, mn.id, "links");
+			d.skus.forEach(s => edge(skuNode(s).id, dn.id, "grants"));
+			if (d.overageSku) {
+				const s = allSkus.get(d.overageSku) ?? {erc: d.overageSku, label: d.overageSkuLabel || d.overageSku, productERC: null, productName: null, role: d.overageSkuLabel ? "overage" : null};
+				edges.push({from: dn.id, kind: "bills", to: skuNode(s).id});
+			}
+		});
+		if (showUnlinked) {
+			m.unlinked.forEach(d => {
+				const dn = node("d:" + d.erc, "d", d.erc, `${quantity(d)} · no link`, "unlinked", `${d.erc} · ${quantity(d)} · no usage definition link`);
+				edge(dn.id, mn.id, "unlinked");
+				d.skus.forEach(s => edge(skuNode(s).id, dn.id, "grants"));
+			});
+		}
+	});
+	if (showUnlinked) {
+		DATA.rolelessSkus.filter(s => nodes.has("p:" + s.productERC)).forEach(s => { skuNode(s).idle = !nodes.get("s:" + s.erc).right.length; });
+		nodes.forEach(n => { if (n.idle) { n.cls += " idle"; } });
+	}
+	return {edges, nodes};
+}
+
+function layout(graph) {
+	const byCol = key => [...graph.nodes.values()].filter(n => n.col === key);
+	const place = (list, want) => {
+		list.forEach(n => { n.want = want(n); });
+		list.sort((a, b) => a.want - b.want || a.label.localeCompare(b.label));
+		let y = TOP;
+		list.forEach(n => { n.y = Math.max(n.want, y); y = n.y + ROW; });
+	};
+	const mean = ids => ids.length ? ids.reduce((sum, id) => sum + graph.nodes.get(id).y, 0) / ids.length : 1e6;
+	const metrics = byCol("m").sort((a, b) => a.label.localeCompare(b.label));
+	let i = 0;
+	const defs = byCol("d");
+	metrics.forEach(m => defs.filter(d => d.right[0] === m.id).sort((a, b) => a.label.localeCompare(b.label)).forEach(d => { d.y = TOP + i++ * ROW; }));
+	place(metrics, n => mean(n.left));
+	place(byCol("u"), n => mean(n.left));
+	const billed = id => graph.edges.filter(e => e.kind === "bills" && e.to === id).map(e => e.from);
+	place(byCol("s").filter(n => !n.idle), n => mean(n.right.length ? n.right : billed(n.id)));
+	const busyBottom = Math.max(TOP, ...[...graph.nodes.values()].filter(n => n.y !== undefined).map(n => n.y + ROW));
+	byCol("s").filter(n => n.idle).sort((a, b) => a.small.localeCompare(b.small) || a.label.localeCompare(b.label)).forEach((n, index) => { n.y = busyBottom + 10 + index * ROW; });
+	place(byCol("p"), n => { const busy = n.right.filter(id => !graph.nodes.get(id).idle); return mean(busy.length ? busy : n.right); });
+	return Math.max(...[...graph.nodes.values()].map(n => n.y)) + ROW + 6;
+}
+
+function chain(graph, start) {
+	const on = new Set([start]);
+	const walk = (id, side) => graph.nodes.get(id)[side].forEach(next => { on.add(next); walk(next, side); });
+	walk(start, "left"); walk(start, "right");
+	graph.edges.filter(e => e.kind === "bills" && on.has(e.from)).forEach(e => { on.add(e.to); graph.nodes.get(e.to).left.forEach(p => on.add(p)); });
+	graph.edges.filter(e => e.kind === "bills" && e.to === start).forEach(e => { on.add(e.from); walk(e.from, "right"); });
+	return on;
+}
+
+function syncMapChips() { document.querySelectorAll("[data-map]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.map === mapMode))); }
+
+function renderMap() {
+	const svg = document.getElementById("consumables-map");
+	const graph = buildGraph();
+	if (pinned && !graph.nodes.has(pinned)) { pinned = null; }
+	const height = layout(graph);
+	const x = Object.fromEntries(COLS.map(c => [c.key, c]));
+	svg.setAttribute("viewBox", `0 0 1400 ${height}`);
+	const mid = n => n.y + BOX / 2;
+	const path = e => {
+		const a = graph.nodes.get(e.from), b = graph.nodes.get(e.to);
+		if (e.kind === "bills") { const x1 = x.d.x, x2 = x.s.x + x.s.w; return `M${x1},${mid(a) + 6} C${x1 - 30},${mid(a) + 6} ${x2 + 30},${mid(b) + 6} ${x2},${mid(b) + 6}`; }
+		const x1 = x[a.col].x + x[a.col].w, x2 = x[b.col].x, c = (x2 - x1) / 2;
+		return `M${x1},${mid(a)} C${x1 + c},${mid(a)} ${x2 - c},${mid(b)} ${x2},${mid(b)}`;
+	};
+	svg.innerHTML = COLS.map(c => `<text class="col" x="${c.x + 2}" y="14">${c.label}</text>`).join("") +
+		graph.edges.map((e, i) => `<path class="edge ${e.kind}" data-edge="${i}" d="${path(e)}"><title>${esc(e.from.slice(2))} ${e.kind === "bills" ? "names as its overage SKU" : e.kind} ${esc(e.to.slice(2))}</title></path>`).join("") +
+		[...graph.nodes.values()].map(n => `<g class="node ${n.cls}" data-node="${esc(n.id)}" tabindex="0"><title>${esc(n.title)}</title><rect x="${x[n.col].x}" y="${n.y}" width="${x[n.col].w}" height="${BOX}" rx="6"></rect><text x="${x[n.col].x + 8}" y="${n.y + 12}">${esc(cut(n.label, x[n.col].w - 14))}</text><text class="small" x="${x[n.col].x + 8}" y="${n.y + 23}">${esc(cut(n.small, x[n.col].w - 4))}</text></g>`).join("");
+	const focus = id => {
+		svg.classList.toggle("focus", Boolean(id));
+		svg.querySelectorAll(".on").forEach(el => el.classList.remove("on"));
+		if (!id) { return; }
+		const on = chain(graph, id);
+		svg.querySelectorAll("[data-node]").forEach(el => el.classList.toggle("on", on.has(el.dataset.node)));
+		svg.querySelectorAll("[data-edge]").forEach(el => { const e = graph.edges[el.dataset.edge]; el.classList.toggle("on", on.has(e.from) && on.has(e.to)); });
+	};
+	svg.querySelectorAll("[data-node]").forEach(el => {
+		el.addEventListener("mouseenter", () => { if (!pinned) { focus(el.dataset.node); } });
+		el.addEventListener("mouseleave", () => { if (!pinned) { focus(null); } });
+		const pin = () => { pinned = pinned === el.dataset.node ? null : el.dataset.node; focus(pinned); };
+		el.addEventListener("click", pin);
+		el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(); } });
+	});
+	focus(pinned);
+}
+
+document.querySelectorAll("[data-map]").forEach(b => b.addEventListener("click", () => { mapMode = b.dataset.map; syncMapChips(); renderMap(); }));
+document.getElementById("consumables-map-unlinked").addEventListener("click", e => { showUnlinked = !showUnlinked; e.currentTarget.setAttribute("aria-pressed", String(showUnlinked)); renderMap(); });
+renderMap();
+
+// Coverage. A hole is a product that grants another metric of the same usage source and not this one.
+
+(function renderMatrix() {
+	const products = new Map();
+	DATA.metrics.forEach(m => m.definitions.forEach(d => d.skus.forEach(s => {
+		if (!s.productERC || s.role === "overage") { return; }
+		if (!products.has(s.productERC)) { products.set(s.productERC, {name: s.productName, sources: new Set()}); }
+		if (m.usageSource) { products.get(s.productERC).sources.add(m.usageSource); }
+	})));
+	const columns = [...products.entries()].sort((a, b) => b[1].sources.size - a[1].sources.size || a[1].name.localeCompare(b[1].name));
+	const cell = (m, productERC, product) => {
+		const hits = m.definitions.flatMap(d => d.skus.filter(s => s.productERC === productERC && s.role !== "overage").map(s => `<div class="grant">${roleTag(s.role)} <b>${esc(quantity(d))}</b><br /><span class="sub">${esc(s.label)}</span></div>`));
+		if (hits.length) { return `<td>${hits.join("")}</td>`; }
+		return m.usageSource && product.sources.has(m.usageSource) ? `<td class="hole" title="This product grants other metrics of ${esc(m.usageSource)}">none</td>` : `<td class="none">·</td>`;
+	};
+	document.getElementById("consumables-matrix").innerHTML = `<thead><tr><th>Metric</th>${columns.map(([, p]) => `<th class="product">${esc(p.name)}</th>`).join("")}<th>Overage SKU</th></tr></thead><tbody>${DATA.metrics.map(m => `<tr><td><b>${esc(m.erc)}</b><br /><span class="status ${m.status}">${STATUS_LABEL[m.status]}</span></td>${columns.map(([erc, p]) => cell(m, erc, p)).join("")}<td>${overageCell(m)}</td></tr>`).join("")}</tbody>`;
+})();
+</script>

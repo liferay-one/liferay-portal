@@ -26,7 +26,7 @@
 		"title": "Controller"
 	},
 	"model": {
-		"description": "The data: every object and relationship, who can read and write each one, how each environment and its configuration differ from the batch files, and the rule checks on the batch files.",
+		"description": "The data: every object and relationship, who can read and write each one, every consumable metric with the SKUs and roles that the usage reports read, how each environment and its configuration differ from the batch files, and the rule checks on the batch files.",
 		"layer": "model",
 		"page": "workspace-health",
 		"tabs": [
@@ -39,6 +39,11 @@
 				"id": "access",
 				"label": "Access",
 				"visual": "permission-matrix"
+			},
+			{
+				"id": "consumables",
+				"label": "Consumables",
+				"visual": "consumables"
 			},
 			{
 				"id": "environments",
