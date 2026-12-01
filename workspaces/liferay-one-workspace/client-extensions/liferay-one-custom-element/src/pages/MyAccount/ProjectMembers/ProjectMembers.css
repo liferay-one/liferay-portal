@@ -114,11 +114,6 @@
 	white-space: nowrap;
 }
 
-.project-permissions-member-menu {
-	max-width: none;
-	min-width: 18rem;
-}
-
 .project-permissions-role-dropdown {
 	display: block;
 }
@@ -145,19 +140,4 @@
 	border-color: var(--color-neutral-9, #1c2126);
 	color: var(--color-white, #fff);
 	white-space: nowrap;
-}
-
-.project-permissions-add-button.btn {
-	background-color: transparent;
-	border-color: #0b5fff;
-	color: #0b5fff;
-	font-weight: 600;
-	margin-top: var(--spacer-2);
-	padding: 8px 16px;
-
-	&:hover {
-		background-color: #e8f0fe;
-		border-color: #0b5fff;
-		color: #0b5fff;
-	}
 }
