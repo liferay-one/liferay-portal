@@ -486,8 +486,6 @@ public class ProvisioningEmailService extends OneBaseService {
 					"ACCOUNT_ROLE_ACTIONS_LIST",
 					_getRoleActionsList(accountRoleNames, locale)
 				).put(
-					"PORTAL_URL", _portalURL
-				).put(
 					"PROJECT_INVITATION_MESSAGE",
 					_getProjectInvitationMessage(projects, locale)
 				).put(

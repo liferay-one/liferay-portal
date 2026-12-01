@@ -7,12 +7,14 @@ package com.liferay.one.service;
 
 import com.liferay.notification.rest.client.dto.v1_0.NotificationTemplate;
 import com.liferay.notification.rest.client.resource.v1_0.NotificationTemplateResource;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Map;
 
 import org.json.JSONObject;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 
@@ -73,6 +75,12 @@ public class NotificationTemplateService extends OneBaseService {
 		String languageId, NotificationTemplate notificationTemplate,
 		Map<String, String> placeholders) {
 
+		placeholders = HashMapBuilder.put(
+			"PORTAL_URL", _portalURL
+		).putAll(
+			placeholders
+		).build();
+
 		String body = _getLocalizedValue(
 			notificationTemplate.getBody(), languageId);
 		String subject = _getLocalizedValue(
@@ -127,5 +135,8 @@ public class NotificationTemplateService extends OneBaseService {
 	}
 
 	private static final String _DEFAULT_LANGUAGE_ID = "en_US";
+
+	@Value("${liferay.one.portal.url}")
+	private String _portalURL;
 
 }

@@ -317,8 +317,6 @@ public class SubscriptionEntryService extends OneBaseService {
 		).put(
 			"LICENSE_KEY_SIZING", licenseKey.getSizing()
 		).put(
-			"PORTAL_URL", _portalURL
-		).put(
 			"USER_FIRST_NAME", userAccount.getGivenName()
 		).put(
 			"YEAR",
