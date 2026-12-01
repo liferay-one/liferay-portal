@@ -560,6 +560,146 @@ public class LicenseKeyGenerateFormServiceTest {
 	}
 
 	@Test
+	public void testGetGenerateFormForAccountOffersAFreeEntitlementWithAnActivationLeft()
+		throws Exception {
+
+		Account account = new Account();
+
+		account.setId(1L);
+
+		CommerceProductService commerceProductService = Mockito.mock(
+			CommerceProductService.class);
+
+		Mockito.when(
+			commerceProductService.fetchProduct(1L)
+		).thenReturn(
+			_toProduct(1L, "PRDCT-DXP")
+		);
+
+		CommerceSkuService commerceSkuService = Mockito.mock(
+			CommerceSkuService.class);
+
+		Mockito.when(
+			commerceSkuService.fetchSku("PRDCT-DXP")
+		).thenReturn(
+			_toSku(1L, null)
+		);
+
+		EntitlementService entitlementService = Mockito.mock(
+			EntitlementService.class);
+
+		Mockito.when(
+			entitlementService.getActiveEntitlements(
+				Mockito.any(ActivationKeyScope.class))
+		).thenCallRealMethod();
+
+		Mockito.when(
+			entitlementService.getActiveUnassignedEntitlements(1L)
+		).thenReturn(
+			Arrays.asList(
+				new Entitlement(
+					_toActivationKeyEntitlementJSONObject(
+						1L, true, "DXP", "free", "PRDCT-DXP"
+					).put(
+						"maxQuantity", 1
+					)),
+				new Entitlement(
+					_toActivationKeyEntitlementJSONObject(
+						2L, true, "DXP", "free", "PRDCT-DXP"
+					).put(
+						"maxQuantity", 1
+					)))
+		);
+
+		LicenseKeyService licenseKeyService = Mockito.mock(
+			LicenseKeyService.class);
+
+		Mockito.when(
+			licenseKeyService.getActiveLicenseKeyCounts(
+				Mockito.any(ActivationKeyScope.class), Mockito.anyList(),
+				Mockito.anyCollection())
+		).thenCallRealMethod();
+
+		Mockito.when(
+			licenseKeyService.getActiveUnassignedLicenseKeyCounts(
+				Mockito.eq(1L), Mockito.anyCollection())
+		).thenReturn(
+			Collections.singletonMap(2L, 1)
+		);
+
+		LicenseKeyTypeService licenseKeyTypeService = Mockito.mock(
+			LicenseKeyTypeService.class);
+
+		Mockito.when(
+			licenseKeyTypeService.getLicenseKeyTypes()
+		).thenReturn(
+			Collections.singletonList(LicenseKeyType.FREE)
+		);
+
+		LicenseKeyGenerateFormService licenseKeyGenerateFormService =
+			new LicenseKeyGenerateFormService();
+
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_commerceProductService",
+			commerceProductService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_commerceSkuService",
+			commerceSkuService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_entitlementService",
+			entitlementService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_licenseKeyService",
+			licenseKeyService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_licenseKeyTypeService",
+			licenseKeyTypeService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_productVersionService",
+			Mockito.mock(ProductVersionService.class));
+
+		JSONObject generateFormJSONObject =
+			licenseKeyGenerateFormService.getGenerateForm(
+				false, account, true, null);
+
+		JSONArray subscriptionsJSONArray = generateFormJSONObject.getJSONArray(
+			"products"
+		).getJSONObject(
+			0
+		).getJSONArray(
+			"keyTypes"
+		).getJSONObject(
+			0
+		).getJSONArray(
+			"subscriptions"
+		);
+
+		Assertions.assertEquals(1, subscriptionsJSONArray.length());
+
+		JSONObject subscriptionJSONObject =
+			subscriptionsJSONArray.getJSONObject(0);
+
+		Assertions.assertEquals(
+			1, subscriptionJSONObject.getInt("availableCount"));
+		Assertions.assertEquals(
+			1L, subscriptionJSONObject.getLong("entitlementId"));
+
+		Mockito.when(
+			licenseKeyService.hasActiveUnlinkedLicenseKeyTypeFree(1L)
+		).thenReturn(
+			true
+		);
+
+		generateFormJSONObject = licenseKeyGenerateFormService.getGenerateForm(
+			false, account, true, null);
+
+		Assertions.assertTrue(
+			generateFormJSONObject.getJSONArray(
+				"products"
+			).isEmpty());
+	}
+
+	@Test
 	public void testGetGenerateFormForAccountOffersTheEntitlementOfTheRenewedKey()
 		throws Exception {
 

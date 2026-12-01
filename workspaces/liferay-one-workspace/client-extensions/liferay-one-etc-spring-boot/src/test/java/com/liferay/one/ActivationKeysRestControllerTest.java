@@ -1570,7 +1570,129 @@ public class ActivationKeysRestControllerTest {
 	}
 
 	@Test
-	public void testPostActivationKeysGenerateForAccountRefusesAFreeKeyWithoutARenewal()
+	public void testPostActivationKeysGenerateForAccountGeneratesAFreeKeyNextToAnInactiveFreeKey()
+		throws Exception {
+
+		ActivationKeysRestController activationKeysRestController =
+			_createController();
+
+		Account account = _stubAccount();
+
+		ArgumentCaptor<LicenseKeyGenerationService.GenerateRequest>
+			generateRequestCaptor = ArgumentCaptor.forClass(
+				LicenseKeyGenerationService.GenerateRequest.class);
+
+		Mockito.when(
+			_licenseKeyGenerationService.generateActivationKey(
+				Mockito.eq(account), generateRequestCaptor.capture())
+		).thenReturn(
+			new ActivationKey(
+				new JSONObject(
+				).put(
+					"externalReferenceCode", "ACTVK-3"
+				).put(
+					"id", 9L
+				))
+		);
+
+		Mockito.when(
+			_licenseKeyService.fetchLicenseKeyTypeFree(
+				"example.com", _EMAIL_ADDRESS)
+		).thenReturn(
+			Mockito.mock(LicenseKey.class)
+		);
+
+		activationKeysRestController.postActivationKeysGenerate(
+			null,
+			_toAccountGenerateJSON(
+				"free"
+			).put(
+				"domains", "example.com"
+			).toString());
+
+		LicenseKeyGenerationService.GenerateRequest generateRequest =
+			generateRequestCaptor.getValue();
+
+		Assertions.assertEquals("example.com", generateRequest.getDomains());
+		Assertions.assertEquals("free", generateRequest.getKeyType());
+		Assertions.assertEquals(_EMAIL_ADDRESS, generateRequest.getOwner());
+		Assertions.assertNull(
+			generateRequest.getRenewedActivationKeyExternalReferenceCode());
+
+		Mockito.verifyNoInteractions(_appLicenseKeyGenerationService);
+	}
+
+	@Test
+	public void testPostActivationKeysGenerateForAccountRefusesAFreeKeyForADomainOfTheOwner()
+		throws Exception {
+
+		ActivationKeysRestController activationKeysRestController =
+			_createController();
+
+		_stubAccount();
+
+		LicenseKey licenseKey = Mockito.mock(LicenseKey.class);
+
+		Mockito.when(
+			licenseKey.isActive()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_licenseKeyService.fetchLicenseKeyTypeFree(
+				"example.com", _EMAIL_ADDRESS)
+		).thenReturn(
+			licenseKey
+		);
+
+		ResponseStatusException responseStatusException =
+			Assertions.assertThrows(
+				ResponseStatusException.class,
+				() -> activationKeysRestController.postActivationKeysGenerate(
+					null,
+					_toAccountGenerateJSON(
+						"free"
+					).put(
+						"domains", "example.com"
+					).toString()));
+
+		Assertions.assertEquals(
+			HttpStatus.CONFLICT, responseStatusException.getStatusCode());
+
+		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
+	}
+
+	@Test
+	public void testPostActivationKeysGenerateForAccountRefusesAFreeKeyNextToAFreeKeyWithoutAnEntitlement()
+		throws Exception {
+
+		ActivationKeysRestController activationKeysRestController =
+			_createController();
+
+		_stubAccount();
+
+		Mockito.when(
+			_licenseKeyService.hasActiveUnlinkedLicenseKeyTypeFree(_ACCOUNT_ID)
+		).thenReturn(
+			true
+		);
+
+		Assertions.assertThrows(
+			LicenseKeyEntitlementException.class,
+			() -> activationKeysRestController.postActivationKeysGenerate(
+				null,
+				_toAccountGenerateJSON(
+					"free"
+				).put(
+					"domains", "example.com"
+				).toString()));
+
+		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
+	}
+
+	@Test
+	public void testPostActivationKeysGenerateForAccountRefusesARenewalOfAMissingFreeKey()
 		throws Exception {
 
 		ActivationKeysRestController activationKeysRestController =
@@ -1586,6 +1708,8 @@ public class ActivationKeysRestControllerTest {
 					"free"
 				).put(
 					"domains", "example.com"
+				).put(
+					"renewedActivationKeyExternalReferenceCode", "ACTVK-5"
 				).toString()));
 
 		Mockito.verifyNoInteractions(_licenseKeyGenerationService);

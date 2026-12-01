@@ -102,58 +102,6 @@ function getEntitlementERC(name: string): string {
 	return `${ERC_PREFIX}${name.toUpperCase().replace(/-/g, '_')}`;
 }
 
-async function addFreeAccountActivationKey(): Promise<{
-	activationKeyId: number;
-	externalReferenceCode: string;
-}> {
-	const endDate = new Date(Date.now() + 365 * DAY_MILLISECONDS).toISOString();
-	const startDate = new Date().toISOString();
-
-	const activationKeyResponse = await admin.send(
-		'post',
-		'/o/c/activationkeys',
-		{
-			active: true,
-			endDate,
-			r_accountEntryToActivationKey_accountEntryERC: ACCOUNT_ERC,
-			startDate,
-			type: 'free',
-		}
-	);
-
-	expect(
-		activationKeyResponse.ok(),
-		await activationKeyResponse.text()
-	).toBeTruthy();
-
-	const {externalReferenceCode, id: activationKeyId} =
-		(await activationKeyResponse.json()) as {
-			externalReferenceCode: string;
-			id: number;
-		};
-
-	activationKeyIds.push(activationKeyId);
-
-	const licenseKeyResponse = await admin.send('post', '/o/c/licensekeys', {
-		active: true,
-		customExpirationDate: endDate,
-		domains: `${SERVER_HOST_NAME},localhost`,
-		entitlementId: entitlementIds['account-free'],
-		licenseType: 'free',
-		owner: DEFAULT_ADMIN_EMAIL,
-		r_accountEntryToLicenseKey_accountEntryERC: ACCOUNT_ERC,
-		r_activationKeyToLicenseKey_c_activationKeyId: activationKeyId,
-		startDate,
-	});
-
-	expect(
-		licenseKeyResponse.ok(),
-		await licenseKeyResponse.text()
-	).toBeTruthy();
-
-	return {activationKeyId, externalReferenceCode};
-}
-
 async function generate(body: Record<string, unknown>): Promise<APIResponse> {
 	const response = await sendAsUser(
 		'post',
@@ -676,11 +624,13 @@ test.describe('[FLOW-LICENSE-GENERATION] license key generation for each key typ
 		expect(await response.text()).toContain('0 activations left');
 	});
 
-	test('[FLOW-LICENSE-GENERATION] renews a free key on an account from 90 days before it expires, and generates no other free key there', async () => {
+	test('[FLOW-LICENSE-GENERATION] generates the free key of an account entitlement that has none, and renews it from 90 days before it expires', async () => {
+		const domains = `account.${SERVER_HOST_NAME}`;
+
 		const request = {
 			accountExternalReferenceCode: ACCOUNT_ERC,
 			bundleEntitlementIds: [entitlementIds['account-free']],
-			domains: SERVER_HOST_NAME,
+			domains,
 			environmentName: 'Liferay Free Activation Key',
 			keyType: 'free',
 			servers: [],
@@ -688,15 +638,28 @@ test.describe('[FLOW-LICENSE-GENERATION] license key generation for each key typ
 			version,
 		};
 
-		const newKeyResponse = await generate(request);
+		const activationKeyId = await generateActivationKey(request);
 
-		expect(newKeyResponse.status()).toBe(409);
-		expect(await newKeyResponse.text()).toContain(
-			'A free key with no project can only be renewed'
+		const sameDomainResponse = await generate(request);
+
+		expect(sameDomainResponse.status()).toBe(409);
+		expect(await sameDomainResponse.text()).toContain(
+			'A license key was already provisioned for the owner with this domain'
 		);
 
-		const {activationKeyId, externalReferenceCode} =
-			await addFreeAccountActivationKey();
+		const otherDomainResponse = await generate({
+			...request,
+			domains: 'other.example.com',
+		});
+
+		expect(otherDomainResponse.status()).toBe(409);
+		expect(await otherDomainResponse.text()).toContain(
+			'0 activations left'
+		);
+
+		const {externalReferenceCode} = await admin.get<{
+			externalReferenceCode: string;
+		}>(`/o/c/activationkeys/${activationKeyId}`);
 
 		const renewalRequest = {
 			...request,
@@ -734,7 +697,7 @@ test.describe('[FLOW-LICENSE-GENERATION] license key generation for each key typ
 
 		const [licenseKey] = await getLicenseKeys(renewedActivationKeyId);
 
-		expect(licenseKey.domains).toBe(`${SERVER_HOST_NAME},localhost`);
+		expect(licenseKey.domains).toBe(`${domains},localhost`);
 		expect(licenseKey.entitlementId).toBe(entitlementIds['account-free']);
 		expect(licenseKey.owner).toBe(DEFAULT_ADMIN_EMAIL);
 		expect(

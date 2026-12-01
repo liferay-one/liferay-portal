@@ -747,6 +747,63 @@ public class LicenseKeyServiceTest {
 	}
 
 	@Test
+	public void testHasActiveUnlinkedLicenseKeyTypeFree() throws Exception {
+		Assertions.assertFalse(
+			_licenseKeyService.hasActiveUnlinkedLicenseKeyTypeFree(7L));
+
+		Assertions.assertEquals(
+			StringBundler.concat(
+				"(active eq true) and (licenseType eq 'free') and ",
+				"(r_accountEntryToLicenseKey_accountEntryId eq '7') and ",
+				"(r_projectToLicenseKey_c_projectId eq '0')"),
+			_filterCaptor.getValue());
+
+		Mockito.doReturn(
+			List.of(
+				new LicenseKey(
+					new JSONObject(
+					).put(
+						"active", true
+					).put(
+						"entitlementId", 5L
+					).put(
+						"id", 1L
+					)),
+				new LicenseKey(
+					new JSONObject(
+					).put(
+						"active", true
+					).put(
+						"customExpirationDate",
+						Instant.now(
+						).minus(
+							10, ChronoUnit.DAYS
+						).toString()
+					).put(
+						"id", 2L
+					)))
+		).when(
+			_licenseKeyService
+		).getAllItems(
+			Mockito.eq("/o/c/licensekeys"), Mockito.anyString(), Mockito.any()
+		);
+
+		Assertions.assertFalse(
+			_licenseKeyService.hasActiveUnlinkedLicenseKeyTypeFree(7L));
+
+		Mockito.doReturn(
+			List.of(_freeLicenseKey(true, 3L))
+		).when(
+			_licenseKeyService
+		).getAllItems(
+			Mockito.eq("/o/c/licensekeys"), Mockito.anyString(), Mockito.any()
+		);
+
+		Assertions.assertTrue(
+			_licenseKeyService.hasActiveUnlinkedLicenseKeyTypeFree(7L));
+	}
+
+	@Test
 	public void testSearchBuildsFilterAndSkipsNulls() throws Exception {
 		_licenseKeyService.search(
 			Boolean.TRUE, null, null, null, "enterprise", null, null, null,
