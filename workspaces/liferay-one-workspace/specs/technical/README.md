@@ -38,6 +38,8 @@ These files are prose. `plan:check` does not read them, so they can become stale
 | [`consumable-products.md`](./consumable-products.md) | How a metered product joins the monthly usage reports, and the seed data that a new one needs |
 | [`events-and-jobs.md`](./events-and-jobs.md) | Every object action, scheduled job, Pub/Sub subscriber, and notification template, and the chains between them |
 | [`licensing.md`](./licensing.md) | The key types and families, how each key is generated and validated, and the licensing objects |
+| [`lpkg-generation-testing.md`](./lpkg-generation-testing.md) | How to test the LPKG generation: the automated tests, a local publish of a DXP app, and a deploy of the LPKG file |
+| [`lpkg-generation.md`](./lpkg-generation.md) | How the package files of a DXP app become an LPKG file on the product, the version list of each file, and the `TECH-LPKG` rows |
 | [`order-to-entitlement.md`](./order-to-entitlement.md) | How each kind of order is created and turns into entitlements, keys, and environments |
 | [`permissions.md`](./permissions.md) | The roles, the object permission matrix, guest access, the frontend gates, and the checks on each sidecar endpoint |
 | [`provisioning.md`](./provisioning.md) | How an environment is built from zero, the batch file dependencies, which layer owns each kind of data, and what each reset rebuilds |
