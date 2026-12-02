@@ -207,6 +207,10 @@ public class LicenseKeyGenerateFormService {
 	}
 
 	public static boolean isLeadingLicenseKeyFamily(String licenseKeyFamily) {
+		if (licenseKeyFamily == null) {
+			return false;
+		}
+
 		return LicenseKeyGenerationConstants.
 			leadingLicenseKeyFamilyProductNames.containsKey(licenseKeyFamily);
 	}

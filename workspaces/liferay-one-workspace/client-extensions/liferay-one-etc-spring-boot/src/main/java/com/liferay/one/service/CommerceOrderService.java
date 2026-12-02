@@ -2148,7 +2148,9 @@ public class CommerceOrderService extends OneBaseService {
 			return Objects.equals(countryISOCode, "IE");
 		}
 
-		if (Objects.equals(account.getType(), _ACCOUNT_TYPE_PERSON)) {
+		if ((countryISOCode != null) &&
+			Objects.equals(account.getType(), _ACCOUNT_TYPE_PERSON)) {
+
 			return _europeanCountryISOCodes.contains(countryISOCode);
 		}
 
