@@ -521,7 +521,7 @@ These calls send `pageSize` `-1` on a collection that grows with customer data:
 These loops send one request for each item of a list that grows with data:
 
 - `hooks/usePublisherSalesSummaryObject.ts:53` and `:61` send two order reads for each order of a sales summary, on `admin` `/mp-payments/:entryId`.
-- `pages/ProductPurchase/hooks/useAccounts.ts:30` reads each account of the user again to get its members.
+- The `Promise.all` in `pages/ProductPurchase/hooks/useAccounts.ts` reads each account of the user again to get its members.
 - `services/models/MarketplaceProduct.ts:77` reads the tier prices of each price entry.
 - `context/NewAppContextProvider.tsx:782` reads the files of each attachment of each publisher asset.
 
