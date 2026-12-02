@@ -42,6 +42,7 @@ const account = {id: 1} as Account;
 
 const form = {
 	aiHubAccountName: 'Acme AI',
+	aiHubRegion: 'EU',
 	salesforceProjectId: 'PRJCT-1',
 } as AIHubForm;
 
@@ -112,6 +113,22 @@ describe('[CLIENT-COMMERCE-PRODUCTPURCHASEAIHUB] ProductPurchaseAIHub', () => {
 		expect(cart.cartItems[0]).toMatchObject({quantity: 1, skuId: 31});
 		expect(cart.orderTypeExternalReferenceCode).toBe('AI_HUB');
 		expect(cart.purchaseOrderNumber).toBe('PO-1');
+	});
+
+	it('keeps the AI Hub region of the form in the order metadata', async () => {
+		const productPurchase = new ProductPurchaseAIHub(account, product);
+
+		productPurchase.setForm({...form, aiHubRegion: 'US'});
+
+		await productPurchase.createOrder({} as Cart, {});
+
+		const cart = vi.mocked(HeadlessCommerceDeliveryCart.createCart).mock
+			.calls[0][1] as Cart;
+
+		expect(
+			JSON.parse(cart.customFields?.['order-metadata'] as string)
+				.aiHubForm.aiHubRegion
+		).toBe('US');
 	});
 
 	it('creates the order when the checkout only reports a missing billing address', async () => {
