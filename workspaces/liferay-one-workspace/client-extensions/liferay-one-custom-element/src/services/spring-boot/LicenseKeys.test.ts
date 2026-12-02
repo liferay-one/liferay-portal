@@ -29,10 +29,11 @@ describe('[CLIENT-SPRING-BOOT-LICENSEKEYS] LicenseKeys', () => {
 		vi.mocked(downloadFile).mockReset();
 	});
 
-	it('checks the free domains with the domains and owner', async () => {
+	it('checks the free domains with the account, domains, and owner', async () => {
 		oAuth2Fetch.mockResolvedValue(new Response(null, {status: 204}));
 
 		await LicenseKeys.licenseKeyTypeFreeDomainsCheck({
+			accountExternalReferenceCode: 'ACCNT-1',
 			domains: 'example.com',
 			owner: 'owner@example.com',
 		});
@@ -40,7 +41,7 @@ describe('[CLIENT-SPRING-BOOT-LICENSEKEYS] LicenseKeys', () => {
 		expect(oAuth2Fetch).toHaveBeenCalledWith(
 			'/license-keys/type-free-domains-check',
 			{
-				body: '{"domains":"example.com","owner":"owner@example.com"}',
+				body: '{"accountExternalReferenceCode":"ACCNT-1","domains":"example.com","owner":"owner@example.com"}',
 				method: 'POST',
 			}
 		);

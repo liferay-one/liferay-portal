@@ -207,10 +207,43 @@ public class LicenseKeyServiceTest {
 	}
 
 	@Test
+	public void testFetchActiveLicenseKeyTypeFreeFilter() throws Exception {
+		_whenGetLicenseKeys();
+
+		Assertions.assertNull(
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				10L, "Example.com, other.com", 0));
+
+		Assertions.assertTrue(
+			_getActiveLicenseKeyTypeFreeFilter().matches(
+				"\\(active eq true\\) and \\(\\(customExpirationDate eq " +
+					"null\\) or \\(customExpirationDate gt \\d{4}-\\d{2}-" +
+						"\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\)\\) and \\(domains eq " +
+							"'example\\.com,localhost'\\) and \\(licenseType " +
+								"eq 'free'\\) and \\(r_accountEntryToLicenseKey_" +
+									"accountEntryId eq '10'\\)"));
+	}
+
+	@Test
+	public void testFetchActiveLicenseKeyTypeFreeFilterExcludesTheRenewedKey()
+		throws Exception {
+
+		_whenGetLicenseKeys();
+
+		_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+			10L, "example.com", 5L);
+
+		Assertions.assertTrue(
+			_getActiveLicenseKeyTypeFreeFilter().endsWith(
+				"(r_accountEntryToLicenseKey_accountEntryId eq '10') and " +
+					"(id ne '5')"));
+	}
+
+	@Test
 	public void testFetchLicenseKeyTypeFreeFilter() throws Exception {
 		Assertions.assertNull(
 			_licenseKeyService.fetchLicenseKeyTypeFree(
-				"example.com, other.com", "owner@example.com"));
+				"Example.com, other.com", "owner@example.com"));
 
 		Assertions.assertEquals(
 			"(domains eq 'example.com,localhost') and (licenseType eq " +
@@ -919,6 +952,19 @@ public class LicenseKeyServiceTest {
 			));
 	}
 
+	private String _getActiveLicenseKeyTypeFreeFilter() throws Exception {
+		ArgumentCaptor<String> filterArgumentCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.verify(
+			_licenseKeyService
+		).getLicenseKeys(
+			filterArgumentCaptor.capture(), Mockito.eq(1)
+		);
+
+		return filterArgumentCaptor.getValue();
+	}
+
 	private LicenseKeyService _toFreeTierLicenseKeyService(
 		List<String> bodies, LicenseKeyGenerator licenseKeyGenerator) {
 
@@ -957,6 +1003,16 @@ public class LicenseKeyServiceTest {
 		).getAllProjectedItems(
 			Mockito.eq("/o/c/licensekeys"), Mockito.any(), Mockito.any(),
 			Mockito.any()
+		);
+	}
+
+	private void _whenGetLicenseKeys() throws Exception {
+		Mockito.doReturn(
+			Collections.<LicenseKey>emptyList()
+		).when(
+			_licenseKeyService
+		).getLicenseKeys(
+			Mockito.anyString(), Mockito.eq(1)
 		);
 	}
 
