@@ -438,7 +438,7 @@ public class EntitlementServiceTest {
 		order.setOrderStatus(CommerceOrderConstants.ORDER_STATUS_COMPLETED);
 
 		Mockito.when(
-			_commerceOrderService.fetchCommerceOrder(_ORDER_ID)
+			_commerceOrderService.fetchCommerceOrder(_ORDER_ID, "customFields")
 		).thenReturn(
 			order
 		);
@@ -581,7 +581,7 @@ public class EntitlementServiceTest {
 		order.setOrderStatus(CommerceOrderConstants.ORDER_STATUS_COMPLETED);
 
 		Mockito.when(
-			_commerceOrderService.fetchCommerceOrder(_ORDER_ID)
+			_commerceOrderService.fetchCommerceOrder(_ORDER_ID, "customFields")
 		).thenReturn(
 			order
 		);
@@ -687,7 +687,7 @@ public class EntitlementServiceTest {
 		order.setOrderStatus(CommerceOrderConstants.ORDER_STATUS_COMPLETED);
 
 		Mockito.when(
-			_commerceOrderService.fetchCommerceOrder(_ORDER_ID)
+			_commerceOrderService.fetchCommerceOrder(_ORDER_ID, "customFields")
 		).thenReturn(
 			order
 		);
@@ -2123,7 +2123,7 @@ public class EntitlementServiceTest {
 		order.setOrderTypeExternalReferenceCode(orderTypeExternalReferenceCode);
 
 		Mockito.when(
-			_commerceOrderService.fetchCommerceOrder(_ORDER_ID)
+			_commerceOrderService.fetchCommerceOrder(_ORDER_ID, "customFields")
 		).thenReturn(
 			order
 		);
@@ -2150,7 +2150,7 @@ public class EntitlementServiceTest {
 		order.setOrderStatus(orderStatus);
 
 		Mockito.when(
-			_commerceOrderService.fetchCommerceOrder(_ORDER_ID)
+			_commerceOrderService.fetchCommerceOrder(_ORDER_ID, "customFields")
 		).thenReturn(
 			order
 		);
