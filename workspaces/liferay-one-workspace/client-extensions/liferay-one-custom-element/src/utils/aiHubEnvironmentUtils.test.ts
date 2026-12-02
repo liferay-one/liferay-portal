@@ -6,7 +6,9 @@
 import {describe, expect, it} from 'vitest';
 
 import {
+	AI_HUB_REGIONS,
 	getAIHubEnvironmentExternalReferenceCode,
+	getAIHubRegionLabel,
 	isProvisionedAIHubEnvironment,
 } from './aiHubEnvironmentUtils';
 
@@ -15,6 +17,17 @@ describe('[MOD-AIHUBENVIRONMENTUTILS] aiHubEnvironmentUtils', () => {
 		expect(getAIHubEnvironmentExternalReferenceCode('PRJCT-1')).toBe(
 			'AI-HUB-PRJCT-1'
 		);
+	});
+
+	it('labels each AI Hub region and leaves an empty or unknown region blank', () => {
+		expect(AI_HUB_REGIONS.map(getAIHubRegionLabel)).toEqual([
+			'Europe (EU)',
+			'United States (US)',
+		]);
+		expect(getAIHubRegionLabel('')).toBe('');
+		expect(getAIHubRegionLabel('BR')).toBe('');
+		expect(getAIHubRegionLabel('eu')).toBe('');
+		expect(getAIHubRegionLabel()).toBe('');
 	});
 
 	it('counts an environment as provisioned only with a positive external environment ID', () => {

@@ -18,6 +18,7 @@ function toEnvironment(
 		aiHubURL: '',
 		name: '',
 		ownerEmailAddress: '',
+		region: '',
 		tokenMonthlyAllowance: '',
 		...environment,
 	} as ProjectEnvironment;
@@ -40,6 +41,24 @@ describe('[ROUTE-MY-ACCOUNT-PRODUCTERC] AIHubEnvironment', () => {
 		expect(screen.queryByText('owner@acme.com')).not.toBeInTheDocument();
 	});
 
+	it('renders the AI Hub region and links the AI Hub URL of the environment', () => {
+		render(
+			<AIHubEnvironment
+				environment={toEnvironment({
+					aiHubURL: 'https://aihub.example.com',
+					name: 'Acme AI Hub',
+					region: 'US',
+				})}
+			/>
+		);
+
+		expect(screen.getByText('AI Hub Region')).toBeInTheDocument();
+		expect(screen.getByText('United States (US)')).toBeInTheDocument();
+		expect(
+			screen.getByRole('link', {name: 'https://aihub.example.com'})
+		).toHaveAttribute('href', 'https://aihub.example.com');
+	});
+
 	it('keeps every label and leaves the values the environment lacks blank', () => {
 		render(
 			<AIHubEnvironment
@@ -58,12 +77,13 @@ describe('[ROUTE-MY-ACCOUNT-PRODUCTERC] AIHubEnvironment', () => {
 
 		expect(screen.getByText('AI Hub Account Name')).toBeInTheDocument();
 		expect(screen.getByText('Administration Email')).toBeInTheDocument();
+		expect(screen.getByText('AI Hub Region')).toBeInTheDocument();
 		expect(screen.getByText('AI Hub URL')).toBeInTheDocument();
 		expect(screen.getByText('Token Monthly Allowance')).toBeInTheDocument();
 		expect(
 			[
 				...container.querySelectorAll('.ai-hub-environment-cell-value'),
 			].map((cell) => cell.textContent)
-		).toEqual(['', '', '', '']);
+		).toEqual(['', '', '', '', '']);
 	});
 });
