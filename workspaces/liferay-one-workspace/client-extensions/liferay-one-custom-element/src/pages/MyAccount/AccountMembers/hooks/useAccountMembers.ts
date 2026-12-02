@@ -8,7 +8,6 @@ import useSWR from 'swr';
 import {useOneContext} from '~/context/OneContextProvider';
 import {useFetch} from '~/hooks/useFetch';
 import useObjectItems from '~/hooks/useObjectItems';
-import {useOrganizationAccess} from '~/hooks/useOrganizationAccess';
 import {
 	canViewAllAccountProjects,
 	getMembershipRoleNames,
@@ -56,11 +55,7 @@ export function useAccountMembers() {
 
 	const {userAccountModel} = useOneContext();
 
-	const {loading: organizationAccessLoading, organizationAccess} =
-		useOrganizationAccess();
-
-	const showAllAccountMembers =
-		canViewAllAccountProjects(userAccountModel) || organizationAccess;
+	const showAllAccountMembers = canViewAllAccountProjects(userAccountModel);
 
 	const {
 		data: account,
@@ -114,9 +109,7 @@ export function useAccountMembers() {
 		loading: projectMembershipsLoading,
 		revalidate: revalidateProjectMemberships,
 	} = useObjectItems<ProjectMembershipItem>(
-		accountId && !organizationAccessLoading && !showAllAccountMembers
-			? '/o/c/projectmemberships'
-			: null,
+		accountId && !showAllAccountMembers ? '/o/c/projectmemberships' : null,
 		{
 			fields: 'r_projectToProjectMembership_c_projectERC,r_userToProjectMembership_userId,roleExternalReferenceCode',
 			filter: SearchBuilder.eq(
@@ -261,7 +254,6 @@ export function useAccountMembers() {
 		loading:
 			accountLoading ||
 			invitationsLoading ||
-			organizationAccessLoading ||
 			projectMembershipsLoading ||
 			userAccountsLoading,
 		mutate,
