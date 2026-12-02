@@ -50,6 +50,12 @@ export const DXP_ACTIVATION_CODE_KEY_TYPES = [
 
 const DXP_ACTIVATION_CODE_YEAR = 2027;
 
+const DXP_ENVIRONMENT_PRODUCT_NAMES: Record<string, string> = {
+	'backup': 'DXP Backup',
+	'non-production': 'DXP Non-Production',
+	'production': 'DXP Production',
+};
+
 export const DXP_LICENSE_KEY_FAMILY = 'DXP';
 
 export const FREE_KEY_TYPE = 'free';
@@ -385,6 +391,13 @@ export function toVirtualClusterKeyType(productName: string): string {
 	return '';
 }
 
+export function getDXPEnvironmentProductName(environmentType: string): string {
+	return (
+		DXP_ENVIRONMENT_PRODUCT_NAMES[environmentType] ??
+		getLicenseKeyFamilyLabel(DXP_LICENSE_KEY_FAMILY)
+	);
+}
+
 export function getLicenseKeyFamilyLabel(licenseKeyFamily: string): string {
 	return LEADING_LICENSE_KEY_FAMILY_LABELS[licenseKeyFamily] ?? '';
 }
@@ -393,6 +406,17 @@ export function getLicenseKeyFamilyRank(licenseKeyFamily: string): number {
 	const index = LEADING_LICENSE_KEY_FAMILIES.indexOf(licenseKeyFamily);
 
 	return index === -1 ? LEADING_LICENSE_KEY_FAMILIES.length : index;
+}
+
+export function getLicenseKeyProductName(
+	licenseKeyFamily: string,
+	productName?: string
+): string {
+	if (licenseKeyFamily === CLOUD_NATIVE_LICENSE_KEY_FAMILY) {
+		return getLicenseKeyFamilyLabel(licenseKeyFamily);
+	}
+
+	return productName || getLicenseKeyFamilyLabel(licenseKeyFamily);
 }
 
 export function getProjectProducts(
