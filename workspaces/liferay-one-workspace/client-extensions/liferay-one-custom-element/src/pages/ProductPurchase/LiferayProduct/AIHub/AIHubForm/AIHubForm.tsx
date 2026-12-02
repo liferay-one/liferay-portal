@@ -21,6 +21,10 @@ import {useAppPurchaseContext} from '~/pages/ProductPurchase/context';
 import useCommerceRegions from '~/pages/ProductPurchase/hooks/useCommerceRegions';
 import {adminSchemas as zodSchema} from '~/schemas/adminSchemas';
 import {Liferay} from '~/services/liferay/liferay';
+import {
+	AI_HUB_REGIONS,
+	getAIHubRegionLabel,
+} from '~/utils/aiHubEnvironmentUtils';
 import phones from '~/utils/phones';
 
 import './AIHubForm.css';
@@ -54,6 +58,8 @@ const AIHubForm = () => {
 				(form?.administratorEmailAddress as string) ||
 				Liferay.ThemeDisplay.getUserEmailAddress(),
 			aiHubAccountName: (form?.aiHubAccountName as string) || '',
+			aiHubRegion:
+				(form?.aiHubRegion as 'EU' | 'US') || ('' as 'EU' | 'US'),
 			businessEmailAddress:
 				(form?.businessEmailAddress as string) ||
 				Liferay.ThemeDisplay.getUserEmailAddress(),
@@ -286,6 +292,27 @@ const AIHubForm = () => {
 							id="administratorEmailAddress"
 							label={i18n.translate('administration-email')}
 							placeholder={i18n.translate('email-address')}
+							required
+						/>
+					</ClayInput.GroupItem>
+				</ClayInput.Group>
+
+				<ClayInput.Group>
+					<ClayInput.GroupItem>
+						<Select
+							{...register('aiHubRegion')}
+							defaultOptionLabel=""
+							errors={
+								errors as Record<string, {message?: string}>
+							}
+							helpText={i18n.translate(
+								'your-ai-hub-data-will-be-hosted-in-this-region-it-cannot-be-changed-after-purchase'
+							)}
+							label={i18n.translate('ai-hub-region')}
+							options={AI_HUB_REGIONS.map((region) => ({
+								key: region,
+								name: getAIHubRegionLabel(region),
+							}))}
 							required
 						/>
 					</ClayInput.GroupItem>
