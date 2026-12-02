@@ -24,7 +24,6 @@ const mocks = vi.hoisted(() => ({
 			isAccountAdministrator: true,
 		} as Record<string, unknown>,
 	},
-	organizationAccess: {loading: false, organizationAccess: false},
 	swrResult: {} as FetchResult,
 	useFetch: vi.fn(),
 	useObjectItems: vi.fn(),
@@ -45,10 +44,6 @@ vi.mock('~/hooks/useFetch', () => ({
 
 vi.mock('~/hooks/useObjectItems', () => ({
 	default: mocks.useObjectItems,
-}));
-
-vi.mock('~/hooks/useOrganizationAccess', () => ({
-	useOrganizationAccess: () => mocks.organizationAccess,
 }));
 
 vi.mock('~/services/liferay/liferay', () => ({
@@ -150,7 +145,6 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS] useAccountMembers', 
 			hasAccountRoleName: () => false,
 			isAccountAdministrator: true,
 		};
-		mocks.organizationAccess = {loading: false, organizationAccess: false};
 		mocks.useFetch.mockReset();
 		mocks.useFetch.mockImplementation(
 			(url: string | null) => (url && mocks.fetchResults[url]) || {}
@@ -431,41 +425,6 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS] useAccountMembers', 
 
 		const {result} = renderHook(() => useAccountMembers());
 
-		expect(result.current.loading).toBe(true);
-	});
-
-	it('shows every member to a member of an organization that is linked to the account', () => {
-		mocks.oneContext.userAccountModel = {hasAccountRoleName: () => false};
-		mocks.organizationAccess = {loading: false, organizationAccess: true};
-
-		setUp({
-			userAccounts: [
-				userAccount(2, 'Bob', 'bob@x.com', []),
-				userAccount(3, 'Cid', 'cid@x.com', []),
-			],
-		});
-
-		const {result} = renderHook(() => useAccountMembers());
-
-		expect(mocks.useObjectItems).toHaveBeenCalledWith(
-			null,
-			expect.anything()
-		);
-		expect(result.current.rows.map(({id}) => id)).toEqual([2, 3]);
-	});
-
-	it('reads no project memberships and stays loading until the organization access of the viewer is known', () => {
-		mocks.oneContext.userAccountModel = {hasAccountRoleName: () => false};
-		mocks.organizationAccess = {loading: true, organizationAccess: false};
-
-		setUp();
-
-		const {result} = renderHook(() => useAccountMembers());
-
-		expect(mocks.useObjectItems).not.toHaveBeenCalledWith(
-			PROJECT_MEMBERSHIPS_URL,
-			expect.anything()
-		);
 		expect(result.current.loading).toBe(true);
 	});
 });
