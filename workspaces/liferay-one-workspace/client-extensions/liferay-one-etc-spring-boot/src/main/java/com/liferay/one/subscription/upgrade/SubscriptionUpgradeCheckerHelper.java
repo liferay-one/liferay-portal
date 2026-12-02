@@ -71,6 +71,23 @@ public class SubscriptionUpgradeCheckerHelper {
 		return endDateInstant;
 	}
 
+	public Order fetchOrder(OrderItem orderItem) throws Exception {
+		if (orderItem == null) {
+			return null;
+		}
+
+		return _commerceOrderService.fetchCommerceOrder(orderItem.getOrderId());
+	}
+
+	public OrderItem fetchOrderItem(Entitlement entitlement) throws Exception {
+		if (entitlement.getCommerceOrderItemId() <= 0) {
+			return null;
+		}
+
+		return _commerceOrderItemService.fetchCommerceOrderItem(
+			entitlement.getCommerceOrderItemId());
+	}
+
 	public Product fetchProduct(String skuExternalReferenceCode)
 		throws Exception {
 
@@ -136,7 +153,7 @@ public class SubscriptionUpgradeCheckerHelper {
 			}
 
 			subscriptionUpgrade = new SubscriptionUpgrade(
-				contractEndDateInstant,
+				baseEntitlement, contractEndDateInstant,
 				baseEntitlement.getSkuExternalReferenceCode(), key,
 				targetProduct, targetProductId, targetSkuExternalReferenceCode,
 				type);
@@ -148,7 +165,8 @@ public class SubscriptionUpgradeCheckerHelper {
 	public boolean hasComposablePricebook(Entitlement entitlement)
 		throws Exception {
 
-		String salesforcePricebookId = _fetchSalesforcePricebookId(entitlement);
+		String salesforcePricebookId = _fetchSalesforcePricebookId(
+			fetchOrder(fetchOrderItem(entitlement)));
 
 		if (Validator.isNotNull(salesforcePricebookId)) {
 			return ArrayUtil.contains(
@@ -168,23 +186,7 @@ public class SubscriptionUpgradeCheckerHelper {
 		return false;
 	}
 
-	private String _fetchSalesforcePricebookId(Entitlement entitlement)
-		throws Exception {
-
-		if (entitlement.getCommerceOrderItemId() <= 0) {
-			return null;
-		}
-
-		OrderItem orderItem = _commerceOrderItemService.fetchCommerceOrderItem(
-			entitlement.getCommerceOrderItemId());
-
-		if (orderItem == null) {
-			return null;
-		}
-
-		Order order = _commerceOrderService.fetchCommerceOrder(
-			orderItem.getOrderId());
-
+	private String _fetchSalesforcePricebookId(Order order) {
 		if ((order == null) || (order.getCustomFields() == null)) {
 			return null;
 		}

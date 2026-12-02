@@ -11,19 +11,35 @@ import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.catalog.client.problem.Problem;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.SkuResource;
+import com.liferay.headless.commerce.admin.channel.client.dto.v1_0.Channel;
 import com.liferay.one.constants.SkuOptionConstants;
 import com.liferay.one.util.CommerceOrderUtil;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.util.Validator;
+
+import java.math.BigDecimal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 /**
  * @author Kyle Bischof
@@ -103,6 +119,95 @@ public class CommerceSkuService extends OneBaseService {
 			SkuOptionConstants.KEY_CONSUMPTION_ROLE, skuOptions);
 	}
 
+	public BigDecimal fetchPrice(
+			long accountId, String currencyCode, long productId,
+			String skuExternalReferenceCode)
+		throws Exception {
+
+		Channel channel = _commerceChannelService.fetchChannel(
+			_commerceChannelExternalReferenceCode);
+
+		if (channel == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to get the commerce channel " +
+						_commerceChannelExternalReferenceCode);
+			}
+
+			return null;
+		}
+
+		String response = null;
+
+		try {
+			response = fetch(
+				getAuthorization(),
+				UriComponentsBuilder.fromPath(
+					"/o/headless-commerce-delivery-catalog/v1.0/channels" +
+						"/{channelId}/products/{productId}/skus"
+				).queryParam(
+					"accountId", accountId
+				).queryParam(
+					"currencyCode", currencyCode
+				).queryParam(
+					"pageSize", _PAGE_SIZE
+				).buildAndExpand(
+					channel.getId(), productId
+				).toUri());
+		}
+		catch (WebClientResponseException webClientResponseException) {
+			HttpStatusCode httpStatusCode =
+				webClientResponseException.getStatusCode();
+
+			if (!httpStatusCode.is4xxClientError()) {
+				throw webClientResponseException;
+			}
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to get the SKUs of product ", productId,
+						" for account ", accountId),
+					webClientResponseException);
+			}
+
+			return null;
+		}
+
+		if (Validator.isNull(response)) {
+			return null;
+		}
+
+		JSONObject responseJSONObject = new JSONObject(response);
+
+		JSONArray itemsJSONArray = responseJSONObject.optJSONArray("items");
+
+		if (itemsJSONArray == null) {
+			return null;
+		}
+
+		for (int i = 0; i < itemsJSONArray.length(); i++) {
+			JSONObject itemJSONObject = itemsJSONArray.getJSONObject(i);
+
+			if (!Objects.equals(
+					itemJSONObject.optString("externalReferenceCode"),
+					skuExternalReferenceCode)) {
+
+				continue;
+			}
+
+			JSONObject priceJSONObject = itemJSONObject.optJSONObject("price");
+
+			if ((priceJSONObject == null) || !priceJSONObject.has("price")) {
+				return null;
+			}
+
+			return priceJSONObject.getBigDecimal("price");
+		}
+
+		return null;
+	}
+
 	public Long fetchProductId(String skuExternalReferenceCode)
 		throws Exception {
 
@@ -175,9 +280,17 @@ public class CommerceSkuService extends OneBaseService {
 
 	private static final int _PAGE_SIZE = 500;
 
+	private static final Log _log = LogFactory.getLog(CommerceSkuService.class);
+
 	private static final Set<String> _aiHubTiers = Set.of(
 		SkuOptionConstants.AI_HUB_TIER_ACTIVATE,
 		SkuOptionConstants.AI_HUB_TIER_STUDIO);
+
+	@Value("${liferay.one.commerce.channel.external.reference.code}")
+	private String _commerceChannelExternalReferenceCode;
+
+	@Autowired
+	private CommerceChannelService _commerceChannelService;
 
 	@Autowired
 	@Lazy
