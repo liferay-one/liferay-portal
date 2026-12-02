@@ -19,6 +19,7 @@ import com.liferay.one.salesforce.model.SalesforceOpportunity;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.salesforce.model.SalesforceProject;
 import com.liferay.one.salesforce.model.SalesforceProjectContactRole;
+import com.liferay.one.service.AIHubService;
 import com.liferay.one.service.AccountService;
 import com.liferay.one.service.CommerceAccountCurrencyService;
 import com.liferay.one.service.CommerceOrderItemService;
@@ -139,6 +140,8 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 
 		ReflectionTestUtils.setField(
 			_subscriber, "_accountService", _accountService);
+		ReflectionTestUtils.setField(
+			_subscriber, "_aiHubService", new AIHubService());
 		ReflectionTestUtils.setField(
 			_subscriber, "_commerceAccountCurrencyService",
 			_commerceAccountCurrencyService);
@@ -823,8 +826,8 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 
 		Mockito.when(
 			_commerceOrderService.updateAIHubOrderMetadata(
-				Mockito.any(), Mockito.anyLong(), Mockito.any(),
-				Mockito.anyList(), Mockito.any())
+				Mockito.any(), Mockito.any(), Mockito.anyLong(), Mockito.any(),
+				Mockito.anyList(), Mockito.any(), Mockito.anyList())
 		).thenReturn(
 			true
 		);
@@ -1001,12 +1004,13 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		Mockito.verify(
 			_commerceOrderService
 		).updateAIHubOrderMetadata(
-			Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID), Mockito.any(),
-			Mockito.anyList(),
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID),
+			Mockito.any(), Mockito.anyList(),
 			Mockito.argThat(
 				salesforceProjectContactRole -> Objects.equals(
 					salesforceProjectContactRole.getEmailAddress(),
-					"admin@example.com"))
+					"admin@example.com")),
+			Mockito.anyList()
 		);
 	}
 
@@ -2121,8 +2125,9 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		Mockito.verify(
 			_commerceOrderService
 		).updateAIHubOrderMetadata(
-			Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID), Mockito.any(),
-			Mockito.anyList(), Mockito.isNull()
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID),
+			Mockito.any(), Mockito.anyList(), Mockito.isNull(),
+			Mockito.anyList()
 		);
 
 		ArgumentCaptor<List<String>> warningMessagesArgumentCaptor =
@@ -2163,8 +2168,9 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		Mockito.verify(
 			_commerceOrderService
 		).updateAIHubOrderMetadata(
-			Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID), Mockito.any(),
-			Mockito.anyList(), Mockito.isNull()
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID),
+			Mockito.any(), Mockito.anyList(), Mockito.isNull(),
+			Mockito.anyList()
 		);
 
 		ArgumentCaptor<List<String>> warningMessagesArgumentCaptor =
@@ -2192,8 +2198,8 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		Mockito.verify(
 			_commerceOrderService, Mockito.never()
 		).updateAIHubOrderMetadata(
-			Mockito.any(), Mockito.anyLong(), Mockito.any(), Mockito.anyList(),
-			Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.anyLong(), Mockito.any(),
+			Mockito.anyList(), Mockito.any(), Mockito.anyList()
 		);
 	}
 
@@ -2748,12 +2754,13 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		inOrder.verify(
 			_commerceOrderService
 		).updateAIHubOrderMetadata(
-			Mockito.eq("Acme AI"), Mockito.eq(_NEW_ORDER_ID), Mockito.any(),
-			Mockito.anyList(),
+			Mockito.eq("Acme AI"), Mockito.eq("EU"), Mockito.eq(_NEW_ORDER_ID),
+			Mockito.any(), Mockito.anyList(),
 			Mockito.argThat(
 				salesforceProjectContactRole -> Objects.equals(
 					salesforceProjectContactRole.getEmailAddress(),
-					"admin@example.com"))
+					"admin@example.com")),
+			Mockito.anyList()
 		);
 
 		inOrder.verify(
@@ -3490,8 +3497,9 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		Mockito.verify(
 			_commerceOrderService
 		).updateAIHubOrderMetadata(
-			Mockito.eq("Acme AI"), Mockito.eq(_NEW_ORDER_ID), Mockito.any(),
-			Mockito.anyList(), Mockito.isNull()
+			Mockito.eq("Acme AI"), Mockito.eq("EU"), Mockito.eq(_NEW_ORDER_ID),
+			Mockito.any(), Mockito.anyList(), Mockito.isNull(),
+			Mockito.anyList()
 		);
 
 		ArgumentCaptor<List<String>> warningMessagesArgumentCaptor =
@@ -3822,6 +3830,88 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 				warningMessagesArgumentCaptor.getValue()));
 	}
 
+	@Test
+	public void testUpdateAIHubOrderMetadataKeepsAIHubRegionOfCheckoutForm()
+		throws Exception {
+
+		CommerceOrderService commerceOrderService = _spyCommerceOrderService(
+			"{\"aiHubForm\": {\"aiHubAccountName\": \"Checkout\", " +
+				"\"aiHubRegion\": \"EU\"}}");
+
+		List<String> warningMessages = _updateAIHubOrderMetadata(null);
+
+		Assertions.assertFalse(
+			_containsSubstring("has no valid AI Hub region", warningMessages));
+
+		Mockito.verify(
+			commerceOrderService, Mockito.never()
+		).patchOrderCustomFields(
+			Mockito.anyLong(), Mockito.any()
+		);
+	}
+
+	@Test
+	public void testUpdateAIHubOrderMetadataWarnsWhenAIHubRegionIsMissing()
+		throws Exception {
+
+		CommerceOrderService commerceOrderService = _spyCommerceOrderService(
+			"{}");
+
+		List<String> warningMessages = _updateAIHubOrderMetadata("BR");
+
+		Assertions.assertTrue(
+			_containsSubstring(
+				"Opportunity " + _OPPORTUNITY_ID +
+					" has no valid AI Hub region, so AI Hub uses the US region",
+				warningMessages));
+
+		Assertions.assertEquals(
+			"US", _capturePatchedAIHubRegion(commerceOrderService));
+	}
+
+	@Test
+	public void testUpdateAIHubOrderMetadataWarnsWhenCheckoutFormHasNoAIHubRegion()
+		throws Exception {
+
+		CommerceOrderService commerceOrderService = _spyCommerceOrderService(
+			"{\"aiHubForm\": {\"aiHubAccountName\": \"Checkout\"}}");
+
+		List<String> warningMessages = _updateAIHubOrderMetadata(null);
+
+		Assertions.assertTrue(
+			_containsSubstring(
+				"Opportunity " + _OPPORTUNITY_ID +
+					" has no valid AI Hub region, so AI Hub uses the US region",
+				warningMessages));
+
+		Assertions.assertEquals(
+			"US", _capturePatchedAIHubRegion(commerceOrderService));
+	}
+
+	private String _capturePatchedAIHubRegion(
+			CommerceOrderService commerceOrderService)
+		throws Exception {
+
+		ArgumentCaptor<Map<String, ?>> customFieldsArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		Mockito.verify(
+			commerceOrderService
+		).patchOrderCustomFields(
+			Mockito.eq(_NEW_ORDER_ID), customFieldsArgumentCaptor.capture()
+		);
+
+		Map<String, ?> customFields = customFieldsArgumentCaptor.getValue();
+
+		JSONObject orderMetadataJSONObject = new JSONObject(
+			(String)customFields.get("order-metadata"));
+
+		JSONObject aiHubFormJSONObject = orderMetadataJSONObject.getJSONObject(
+			"aiHubForm");
+
+		return aiHubFormJSONObject.getString("aiHubRegion");
+	}
+
 	private boolean _containsSubstring(
 		String substring, List<String> warningMessages) {
 
@@ -3854,6 +3944,8 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 			new JSONObject(
 			).put(
 				"AI_Hub_Account_Name__c", "Acme AI"
+			).put(
+				"AI_Hub_Region__c", "eu"
 			).put(
 				"Id", _PROJECT_ID
 			).put(
@@ -4113,6 +4205,44 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		);
 	}
 
+	private CommerceOrderService _spyCommerceOrderService(String orderMetadata)
+		throws Exception {
+
+		CommerceOrderService commerceOrderService = Mockito.spy(
+			new CommerceOrderService());
+
+		ReflectionTestUtils.setField(
+			commerceOrderService, "_aiHubService", new AIHubService());
+		ReflectionTestUtils.setField(
+			commerceOrderService, "_commerceSkuService", _commerceSkuService);
+
+		Order order = new Order();
+
+		order.setCustomFields(() -> Map.of("order-metadata", orderMetadata));
+		order.setId(_NEW_ORDER_ID);
+		order.setOrderTypeExternalReferenceCode("AI_HUB");
+
+		Mockito.doReturn(
+			order
+		).when(
+			commerceOrderService
+		).fetchCommerceOrder(
+			_NEW_ORDER_ID
+		);
+
+		Mockito.doNothing(
+		).when(
+			commerceOrderService
+		).patchOrderCustomFields(
+			Mockito.anyLong(), Mockito.any()
+		);
+
+		ReflectionTestUtils.setField(
+			_subscriber, "_commerceOrderService", commerceOrderService);
+
+		return commerceOrderService;
+	}
+
 	private void _stubExistingOrder() throws Exception {
 		Mockito.when(
 			_commerceOrderService.fetchOrderByExternalReferenceCode(
@@ -4150,6 +4280,40 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		}
 
 		return sum;
+	}
+
+	private List<String> _updateAIHubOrderMetadata(String aiHubRegion) {
+		Order order = new Order();
+
+		order.setId(_NEW_ORDER_ID);
+
+		List<String> warningMessages = new ArrayList<>();
+
+		ReflectionTestUtils.invokeMethod(
+			_subscriber, "_updateAIHubOrderMetadata", order, false,
+			new SalesforceOpportunity(
+				SalesforceModelTestUtil.createOpportunityJSONObject(
+					_ACCOUNT_ID_SF, "", false, _OPPORTUNITY_ID, "", "S",
+					_PROJECT_ID, "", "Closed Won",
+					OpportunityConstants.TYPE_NEW_BUSINESS)),
+			new ArrayList<SalesforceOpportunityLineItem>(),
+			new SalesforceProject(
+				new JSONObject(
+				).put(
+					"AI_Hub_Account_Name__c", "Acme AI"
+				).put(
+					"AI_Hub_Region__c", aiHubRegion
+				).put(
+					"Id", _PROJECT_ID
+				)),
+			List.of(
+				new SalesforceProjectContactRole(
+					SalesforceModelTestUtil.createProjectContactRoleJSONObject(
+						"AI Hub Administrator", "admin@example.com", "Jane",
+						"Doe", _PROJECT_ID))),
+			warningMessages);
+
+		return warningMessages;
 	}
 
 	private void _verifyContractIds(long... contractIds) throws Exception {

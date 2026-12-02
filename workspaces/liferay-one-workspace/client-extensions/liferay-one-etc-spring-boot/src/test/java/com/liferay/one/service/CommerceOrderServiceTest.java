@@ -28,6 +28,7 @@ import com.liferay.one.model.Project;
 import com.liferay.one.salesforce.model.SalesforceOpportunity;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.salesforce.model.SalesforceProjectContactRole;
+import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
@@ -37,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -127,6 +129,22 @@ public class CommerceOrderServiceTest {
 			_commerceOrderService, "_salesforceService", _salesforceService);
 		ReflectionTestUtils.setField(
 			_commerceOrderService, "_userAccountService", _userAccountService);
+
+		Mockito.when(
+			_aiHubService.getAIHubRegion(ArgumentMatchers.any())
+		).thenCallRealMethod();
+
+		Mockito.when(
+			_aiHubService.getAIHubURL(ArgumentMatchers.any())
+		).thenAnswer(
+			invocation -> {
+				if (Objects.equals(invocation.getArgument(0), "EU")) {
+					return _AI_HUB_EU_URL;
+				}
+
+				return _AI_HUB_URL;
+			}
+		);
 
 		Mockito.doNothing(
 		).when(
@@ -327,7 +345,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.eq(4321L), jsonObjectArgumentCaptor.capture()
+			ArgumentMatchers.eq(4321L), ArgumentMatchers.eq(""),
+			jsonObjectArgumentCaptor.capture()
 		);
 
 		JSONObject jsonObject = jsonObjectArgumentCaptor.getValue();
@@ -376,7 +395,46 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.eq(5678L), ArgumentMatchers.any()
+			ArgumentMatchers.eq(5678L), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
+		);
+	}
+
+	@Test
+	public void testCompleteSettledOrderCompletesAIHubTokenOrderInRegionOfAIHubEnvironment()
+		throws Exception {
+
+		_whenFetchCommerceOrder(_createAIHubTokenOrder());
+
+		Mockito.doReturn(
+			new Environment(
+				new JSONObject(
+				).put(
+					"externalEnvironmentId", "4321"
+				).put(
+					"externalReferenceCode", "AI-HUB-a1tTEST"
+				).put(
+					"id", 1L
+				).put(
+					"r_accountEntryToEnvironment_accountEntryId", _ACCOUNT_ID
+				).put(
+					"region", "EU"
+				))
+		).when(
+			_environmentService
+		).fetchEnvironmentByExternalReferenceCode(
+			"AI-HUB-a1tTEST"
+		);
+
+		_whenPostSalesforceOpportunity("006TEST");
+
+		_commerceOrderService.completeSettledOrder(_ORDER_ID);
+
+		Mockito.verify(
+			_aiHubService
+		).purchaseQuotaPrepaidBlock(
+			ArgumentMatchers.eq(4321L), ArgumentMatchers.eq("EU"),
+			ArgumentMatchers.any()
 		);
 	}
 
@@ -403,7 +461,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.eq(4321L), ArgumentMatchers.any()
+			ArgumentMatchers.eq(4321L), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		Mockito.verify(
@@ -496,7 +555,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.eq(4321L), jsonObjectArgumentCaptor.capture()
+			ArgumentMatchers.eq(4321L), ArgumentMatchers.any(),
+			jsonObjectArgumentCaptor.capture()
 		);
 
 		JSONObject jsonObject = jsonObjectArgumentCaptor.getValue();
@@ -561,7 +621,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		Mockito.verify(
@@ -584,7 +645,8 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		Assertions.assertThrows(
@@ -622,7 +684,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyNeverCompleted();
@@ -641,7 +704,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyNeverCompleted();
@@ -698,7 +762,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyNeverCompleted();
@@ -726,7 +791,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyNeverCompleted();
@@ -758,7 +824,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyNeverCompleted();
@@ -785,7 +852,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).purchaseQuotaPrepaidBlock(
-			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyNeverCompleted();
@@ -1226,6 +1294,83 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testCreateAIHubOpportunityNormalizesAIHubRegion()
+		throws Exception {
+
+		_whenFetchCommerceOrder(
+			_createAIHubOrder(
+				new JSONObject(
+				).put(
+					"aiHubForm",
+					new JSONObject(
+					).put(
+						"administratorEmailAddress", "admin@liferay.com"
+					).put(
+						"aiHubAccountName", "Test"
+					).put(
+						"aiHubRegion", " eu "
+					)
+				).put(
+					"aiHubRegion", "US"
+				).put(
+					"aiHubURL", _AI_HUB_URL
+				).put(
+					"salesforceProjectId", "a1tTEST"
+				).toString(),
+				CommerceOrderConstants.ORDER_STATUS_PENDING));
+
+		_whenPostSalesforceOpportunity("006TEST");
+
+		_commerceOrderService.createAIHubOpportunity(_ORDER_ID);
+
+		ArgumentCaptor<Map<String, String>> mapArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		Mockito.verify(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			ArgumentMatchers.eq(_ORDER_ID), mapArgumentCaptor.capture()
+		);
+
+		Map<String, String> customFields = mapArgumentCaptor.getValue();
+
+		JSONObject orderMetadataJSONObject = new JSONObject(
+			customFields.get("order-metadata"));
+
+		Assertions.assertFalse(orderMetadataJSONObject.has("aiHubRegion"));
+		Assertions.assertFalse(orderMetadataJSONObject.has("aiHubURL"));
+		Assertions.assertEquals(
+			"EU",
+			orderMetadataJSONObject.getJSONObject(
+				"aiHubForm"
+			).getString(
+				"aiHubRegion"
+			));
+
+		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
+			Order.class);
+
+		Mockito.verify(
+			_salesforceService
+		).postSalesforceOpportunity(
+			ArgumentMatchers.any(), ArgumentMatchers.anyString(),
+			orderArgumentCaptor.capture(), ArgumentMatchers.any()
+		);
+
+		JSONObject postedOrderMetadataJSONObject =
+			CommerceOrderUtil.getOrderMetadataJSONObject(
+				orderArgumentCaptor.getValue());
+
+		Assertions.assertEquals(
+			"EU",
+			postedOrderMetadataJSONObject.getJSONObject(
+				"aiHubForm"
+			).getString(
+				"aiHubRegion"
+			));
+	}
+
+	@Test
 	public void testCreateAIHubOpportunityRecordsProjectNameWhenOpportunityFails()
 		throws Exception {
 
@@ -1602,6 +1747,43 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testCreateAIHubOpportunityUsesUSRegionWithoutValidAIHubRegion()
+		throws Exception {
+
+		_whenFetchCommerceOrder(
+			_createAIHubOrder(
+				"{\"aiHubForm\": {\"aiHubRegion\": \"BR\"}, " +
+					"\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_PENDING));
+
+		_whenPostSalesforceOpportunity("006TEST");
+
+		_commerceOrderService.createAIHubOpportunity(_ORDER_ID);
+
+		ArgumentCaptor<Map<String, String>> mapArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		Mockito.verify(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			ArgumentMatchers.eq(_ORDER_ID), mapArgumentCaptor.capture()
+		);
+
+		Map<String, String> customFields = mapArgumentCaptor.getValue();
+
+		JSONObject orderMetadataJSONObject = new JSONObject(
+			customFields.get("order-metadata"));
+
+		Assertions.assertEquals(
+			"US",
+			orderMetadataJSONObject.getJSONObject(
+				"aiHubForm"
+			).getString(
+				"aiHubRegion"
+			));
+	}
+
+	@Test
 	public void testDispatchOrderUpdateAssignsCurrencyBasedOnPostalAddress()
 		throws Exception {
 
@@ -1710,7 +1892,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyCancelledSEOStudioOrder(
@@ -1757,7 +1940,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyCancelledSEOStudioOrder("No AI Hub exists for project a1tTEST");
@@ -1778,7 +1962,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyCancelledSEOStudioOrder("No AI Hub exists for project a1tTEST");
@@ -1957,7 +2142,8 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		Assertions.assertThrows(
@@ -2021,7 +2207,8 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
@@ -2061,7 +2248,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).patchProvisioning(
-			ArgumentMatchers.eq("a1tTEST"), provisionArgumentCaptor.capture()
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("a1tTEST"),
+			provisionArgumentCaptor.capture()
 		);
 
 		JSONObject provisionJSONObject = provisionArgumentCaptor.getValue();
@@ -2124,7 +2312,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).patchProvisioning(
-			ArgumentMatchers.eq("a1tTEST"), provisionArgumentCaptor.capture()
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("a1tTEST"),
+			provisionArgumentCaptor.capture()
 		);
 
 		JSONObject provisionJSONObject = provisionArgumentCaptor.getValue();
@@ -2294,7 +2483,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		Mockito.verify(
@@ -2393,7 +2583,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		Mockito.verify(
@@ -2433,7 +2624,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		_verifyPendingSEOStudioOrder();
@@ -2750,7 +2942,7 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		ReflectionTestUtils.invokeMethod(
@@ -2762,7 +2954,7 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).putAIHubEnvironment(
-			ArgumentMatchers.eq("AI-HUB-a1tTEST"),
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("AI-HUB-a1tTEST"),
 			jsonObjectArgumentCaptor.capture()
 		);
 
@@ -2770,6 +2962,51 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertFalse(
 			jsonObject.has("r_contractToEnvironment_c_contractERC"));
+	}
+
+	@Test
+	public void testProvisionAIHubInRegionOfAIHubForm() throws Exception {
+		Order order = _createProvisionableAIHubOrder("EU");
+
+		_whenFetchContract("a1tTEST");
+		_whenFetchProject(_ACCOUNT_ID);
+
+		Mockito.doReturn(
+			new JSONObject(
+			).put(
+				"accountEntryId", 4321L
+			)
+		).when(
+			_aiHubService
+		).provision(
+			ArgumentMatchers.eq("EU"), ArgumentMatchers.any()
+		);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub", order);
+
+		JSONObject orderMetadataJSONObject =
+			_captureAIHubOrderMetadataJSONObject();
+
+		Assertions.assertEquals(
+			4321L, orderMetadataJSONObject.getLong("aiHubAccountEntryId"));
+		Assertions.assertEquals(
+			"EU", orderMetadataJSONObject.getString("aiHubRegion"));
+		Assertions.assertEquals(
+			_AI_HUB_EU_URL, orderMetadataJSONObject.getString("aiHubURL"));
+
+		Mockito.verify(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_aiHubService
+		).putAIHubEnvironment(
+			ArgumentMatchers.eq("EU"), ArgumentMatchers.eq("AI-HUB-a1tTEST"),
+			ArgumentMatchers.any()
+		);
 	}
 
 	@Test
@@ -2796,7 +3033,7 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		ReflectionTestUtils.invokeMethod(
@@ -2837,7 +3074,7 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		Mockito.doReturn(
@@ -2845,7 +3082,8 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).putAIHubEnvironment(
-			ArgumentMatchers.anyString(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.any()
 		);
 
 		ReflectionTestUtils.invokeMethod(
@@ -2884,7 +3122,7 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		ReflectionTestUtils.invokeMethod(
@@ -2907,6 +3145,16 @@ public class CommerceOrderServiceTest {
 		Assertions.assertEquals(
 			4321L,
 			patchedOrderMetadataJSONObject.getLong("aiHubAccountEntryId"));
+		Assertions.assertEquals(
+			"US", patchedOrderMetadataJSONObject.getString("aiHubRegion"));
+		Assertions.assertEquals(
+			_AI_HUB_URL, patchedOrderMetadataJSONObject.getString("aiHubURL"));
+
+		Mockito.verify(
+			_aiHubService
+		).provision(
+			ArgumentMatchers.eq("US"), ArgumentMatchers.any()
+		);
 
 		ArgumentCaptor<JSONObject> jsonObjectArgumentCaptor =
 			ArgumentCaptor.forClass(JSONObject.class);
@@ -2914,7 +3162,7 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).putAIHubEnvironment(
-			ArgumentMatchers.eq("AI-HUB-a1tTEST"),
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("AI-HUB-a1tTEST"),
 			jsonObjectArgumentCaptor.capture()
 		);
 
@@ -2962,7 +3210,7 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		Mockito.doThrow(
@@ -2982,7 +3230,7 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).putAIHubEnvironment(
-			ArgumentMatchers.eq("AI-HUB-a1tTEST"),
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("AI-HUB-a1tTEST"),
 			jsonObjectArgumentCaptor.capture()
 		);
 
@@ -3019,7 +3267,7 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		ReflectionTestUtils.invokeMethod(
@@ -3031,7 +3279,7 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).putAIHubEnvironment(
-			ArgumentMatchers.eq("AI-HUB-ACCNT-TEST"),
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("AI-HUB-ACCNT-TEST"),
 			jsonObjectArgumentCaptor.capture()
 		);
 
@@ -3083,7 +3331,7 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		ReflectionTestUtils.invokeMethod(
@@ -3095,7 +3343,7 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).putAIHubEnvironment(
-			ArgumentMatchers.eq("AI-HUB-a1tTEST"),
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("AI-HUB-a1tTEST"),
 			jsonObjectArgumentCaptor.capture()
 		);
 
@@ -3119,14 +3367,131 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).putAIHubEnvironment(
-			ArgumentMatchers.anyString(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.any()
 		);
+	}
+
+	@Test
+	public void testProvisionAIHubSkipsUnsupportedAIHubRegion()
+		throws Exception {
+
+		Order order = _createProvisionableAIHubOrder("BR");
+
+		_whenFetchContract("a1tTEST");
+		_whenFetchProject(_ACCOUNT_ID);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub", order);
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).provision(
+			ArgumentMatchers.any(), ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).patchOrderCustomFields(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+	}
+
+	@Test
+	public void testProvisionSEOStudioIgnoresAIHubFormRegion()
+		throws Exception {
+
+		_whenGetProvisionedAIHubOrders(
+			_createProvisionedAIHubOrder("EU", null, 900L));
+
+		_provisionSEOStudio();
+
+		_verifySEOStudioRegion("US");
+	}
+
+	@Test
+	public void testProvisionSEOStudioStaysPendingWhenRegionFails()
+		throws Exception {
+
+		_whenGetProvisionedAIHubOrders(
+			_createProvisionedAIHubOrder(null, "BR", 900L));
+
+		_provisionSEOStudio();
+
+		Mockito.doThrow(
+			new IllegalStateException()
+		).when(
+			_aiHubService
+		).getAIHubURL(
+			"EU"
+		);
+
+		_whenGetProvisionedAIHubOrders(
+			_createProvisionedAIHubOrder(null, "EU", 900L));
+
+		_provisionSEOStudio();
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).patchProvisioning(
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
+		);
+
+		_verifyPendingSEOStudioOrder();
+	}
+
+	@Test
+	public void testProvisionSEOStudioUsesNewestAIHubOrderOfProject()
+		throws Exception {
+
+		Order otherProjectAIHubOrder = _createProvisionedAIHubOrder(
+			null, "US", 902L);
+
+		_setAIHubOrderFields(
+			otherProjectAIHubOrder,
+			CommerceOrderUtil.getOrderMetadataJSONObject(
+				otherProjectAIHubOrder
+			).put(
+				"salesforceProjectId", "a1tOTHER"
+			).toString());
+
+		_whenGetProvisionedAIHubOrders(
+			_createProvisionedAIHubOrder(null, "EU", 901L),
+			_createProvisionedAIHubOrder(null, null, 900L),
+			otherProjectAIHubOrder);
+
+		_provisionSEOStudio();
+
+		_verifySEOStudioRegion("EU");
+	}
+
+	@Test
+	public void testProvisionSEOStudioUsesRegionOfAIHubOrder()
+		throws Exception {
+
+		_whenGetProvisionedAIHubOrders(
+			_createProvisionedAIHubOrder(null, "EU", 900L));
+
+		_provisionSEOStudio();
+
+		_verifySEOStudioRegion("EU");
+	}
+
+	@Test
+	public void testProvisionSEOStudioUsesUSWithoutRegion() throws Exception {
+		_whenGetProvisionedAIHubOrders(
+			_createProvisionedAIHubOrder(null, null, 900L));
+
+		_provisionSEOStudio();
+
+		_verifySEOStudioRegion("US");
 	}
 
 	@Test
@@ -3138,17 +3503,51 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertTrue(
 			_commerceOrderService.updateAIHubOrderMetadata(
-				"Acme AI", _ORDER_ID,
+				"Acme AI", "EU", _ORDER_ID,
 				_createAIHubSalesforceOpportunity("PRJCT-AIHUB"),
 				List.of(
 					_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
-				_createAdministratorSalesforceProjectContactRole()));
+				_createAdministratorSalesforceProjectContactRole(),
+				_warningMessages));
+
+		JSONObject orderMetadataJSONObject =
+			_captureAIHubOrderMetadataJSONObject();
+
+		Assertions.assertEquals(
+			"{\"aiHubAccountName\":\"Checkout\",\"aiHubRegion\":\"EU\"}",
+			orderMetadataJSONObject.getJSONObject(
+				"aiHubForm"
+			).toString());
+		Assertions.assertFalse(
+			orderMetadataJSONObject.has("salesforceOpportunityId"));
+
+		Assertions.assertTrue(_warningMessages.isEmpty());
+	}
+
+	@Test
+	public void testUpdateAIHubOrderMetadataKeepsTheRegionOfTheCheckoutForm()
+		throws Exception {
+
+		_setUpUpdateAIHubOrderMetadata(
+			"{\"aiHubForm\": {\"aiHubAccountName\": \"Checkout\", " +
+				"\"aiHubRegion\": \"US\"}}");
+
+		Assertions.assertTrue(
+			_commerceOrderService.updateAIHubOrderMetadata(
+				"Acme AI", "EU", _ORDER_ID,
+				_createAIHubSalesforceOpportunity("PRJCT-AIHUB"),
+				List.of(
+					_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
+				_createAdministratorSalesforceProjectContactRole(),
+				_warningMessages));
 
 		Mockito.verify(
 			_commerceOrderService, Mockito.never()
 		).patchOrderCustomFields(
 			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
 		);
+
+		Assertions.assertTrue(_warningMessages.isEmpty());
 	}
 
 	@Test
@@ -3167,11 +3566,12 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertFalse(
 			_commerceOrderService.updateAIHubOrderMetadata(
-				"Acme AI", _ORDER_ID,
+				"Acme AI", "EU", _ORDER_ID,
 				_createAIHubSalesforceOpportunity("PRJCT-AIHUB"),
 				List.of(
 					_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
-				_createAdministratorSalesforceProjectContactRole()));
+				_createAdministratorSalesforceProjectContactRole(),
+				_warningMessages));
 
 		Mockito.verify(
 			_commerceOrderService, Mockito.never()
@@ -3188,11 +3588,11 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertFalse(
 			_commerceOrderService.updateAIHubOrderMetadata(
-				"Acme AI", _ORDER_ID,
+				"Acme AI", "EU", _ORDER_ID,
 				_createAIHubSalesforceOpportunity("PRJCT-AIHUB"),
 				List.of(
 					_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
-				null));
+				null, _warningMessages));
 
 		JSONObject orderMetadataJSONObject =
 			_captureAIHubOrderMetadataJSONObject();
@@ -3211,10 +3611,12 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertFalse(
 			_commerceOrderService.updateAIHubOrderMetadata(
-				"Acme AI", _ORDER_ID, _createAIHubSalesforceOpportunity(null),
+				"Acme AI", "EU", _ORDER_ID,
+				_createAIHubSalesforceOpportunity(null),
 				List.of(
 					_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
-				_createAdministratorSalesforceProjectContactRole()));
+				_createAdministratorSalesforceProjectContactRole(),
+				_warningMessages));
 
 		JSONObject orderMetadataJSONObject =
 			_captureAIHubOrderMetadataJSONObject();
@@ -3233,11 +3635,12 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertTrue(
 			_commerceOrderService.updateAIHubOrderMetadata(
-				"Acme AI", _ORDER_ID,
+				"Acme AI", "EU", _ORDER_ID,
 				_createAIHubSalesforceOpportunity("PRJCT-AIHUB"),
 				List.of(
 					_createSalesforceOpportunityLineItem("01tVO00000TVrlkYAD")),
-				_createAdministratorSalesforceProjectContactRole()));
+				_createAdministratorSalesforceProjectContactRole(),
+				_warningMessages));
 
 		JSONObject orderMetadataJSONObject =
 			_captureAIHubOrderMetadataJSONObject();
@@ -3253,11 +3656,12 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertTrue(
 			_commerceOrderService.updateAIHubOrderMetadata(
-				"Acme AI", _ORDER_ID,
+				"Acme AI", "EU", _ORDER_ID,
 				_createAIHubSalesforceOpportunity("PRJCT-AIHUB"),
 				List.of(
 					_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
-				_createAdministratorSalesforceProjectContactRole()));
+				_createAdministratorSalesforceProjectContactRole(),
+				_warningMessages));
 
 		JSONObject orderMetadataJSONObject =
 			_captureAIHubOrderMetadataJSONObject();
@@ -3275,6 +3679,8 @@ public class CommerceOrderServiceTest {
 		Assertions.assertEquals(
 			"Acme AI", aiHubFormJSONObject.getString("aiHubAccountName"));
 		Assertions.assertEquals(
+			"EU", aiHubFormJSONObject.getString("aiHubRegion"));
+		Assertions.assertEquals(
 			"PRJCT-AIHUB",
 			aiHubFormJSONObject.getString("salesforceProjectId"));
 
@@ -3286,6 +3692,41 @@ public class CommerceOrderServiceTest {
 			orderMetadataJSONObject.getString("salesforceProjectId"));
 		Assertions.assertEquals(
 			"activate", orderMetadataJSONObject.getString("tier"));
+
+		Assertions.assertTrue(_warningMessages.isEmpty());
+	}
+
+	@Test
+	public void testUpdateAIHubOrderMetadataWritesUSRegionWithoutRegion()
+		throws Exception {
+
+		_setUpUpdateAIHubOrderMetadata("{}");
+
+		Assertions.assertTrue(
+			_commerceOrderService.updateAIHubOrderMetadata(
+				"Acme AI", null, _ORDER_ID,
+				_createAIHubSalesforceOpportunity("PRJCT-AIHUB"),
+				List.of(
+					_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
+				_createAdministratorSalesforceProjectContactRole(),
+				_warningMessages));
+
+		JSONObject orderMetadataJSONObject =
+			_captureAIHubOrderMetadataJSONObject();
+
+		Assertions.assertEquals(
+			"US",
+			orderMetadataJSONObject.getJSONObject(
+				"aiHubForm"
+			).getString(
+				"aiHubRegion"
+			));
+
+		Assertions.assertEquals(
+			List.of(
+				"Opportunity 006AIHUB has no valid AI Hub region, so AI Hub " +
+					"uses the US region"),
+			_warningMessages);
 	}
 
 	@Test
@@ -3612,6 +4053,10 @@ public class CommerceOrderServiceTest {
 	}
 
 	private Order _createProvisionableAIHubOrder() {
+		return _createProvisionableAIHubOrder(null);
+	}
+
+	private Order _createProvisionableAIHubOrder(String aiHubRegion) {
 		JSONObject orderMetadataJSONObject = new JSONObject(
 		).put(
 			"aiHubForm",
@@ -3620,6 +4065,8 @@ public class CommerceOrderServiceTest {
 				"administratorEmailAddress", "admin@liferay.com"
 			).put(
 				"aiHubAccountName", "Test"
+			).put(
+				"aiHubRegion", aiHubRegion
 			)
 		).put(
 			"salesforceContractId", "800TEST"
@@ -3639,6 +4086,35 @@ public class CommerceOrderServiceTest {
 		account.setExternalReferenceCode("ACCNT-TEST");
 
 		order.setAccount(account);
+
+		return order;
+	}
+
+	private Order _createProvisionedAIHubOrder(
+		String aiHubFormAIHubRegion, String aiHubRegion, long orderId) {
+
+		Order order = _createAIHubOrder(
+			new JSONObject(
+			).put(
+				"aiHubAccountEntryId", 4321L
+			).put(
+				"aiHubForm",
+				new JSONObject(
+				).put(
+					"administratorEmailAddress", "admin@liferay.com"
+				).put(
+					"aiHubAccountName", "Test"
+				).put(
+					"aiHubRegion", aiHubFormAIHubRegion
+				)
+			).put(
+				"aiHubRegion", aiHubRegion
+			).put(
+				"salesforceProjectId", "a1tTEST"
+			).toString(),
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		order.setId(orderId);
 
 		return order;
 	}
@@ -3796,6 +4272,16 @@ public class CommerceOrderServiceTest {
 		return orderResource;
 	}
 
+	private void _provisionSEOStudio() throws Exception {
+		_whenFetchProject(_ACCOUNT_ID);
+		_whenProvisionAIHub();
+
+		_commerceOrderService.provisionSEOStudio(
+			_createSEOStudioOrder(
+				"{\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_PENDING));
+	}
+
 	private void _setAIHubOrderFields(Order order, String orderMetadata) {
 		order.setAccountExternalReferenceCode("ACCNT-TEST");
 
@@ -3903,7 +4389,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 
 		Mockito.verify(
@@ -3984,7 +4471,7 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService, Mockito.never()
 		).provision(
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		ArgumentCaptor<JSONObject> provisionArgumentCaptor =
@@ -3993,7 +4480,8 @@ public class CommerceOrderServiceTest {
 		Mockito.verify(
 			_aiHubService
 		).patchProvisioning(
-			ArgumentMatchers.eq("a1tTEST"), provisionArgumentCaptor.capture()
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("a1tTEST"),
+			provisionArgumentCaptor.capture()
 		);
 
 		JSONObject provisionJSONObject = provisionArgumentCaptor.getValue();
@@ -4059,6 +4547,36 @@ public class CommerceOrderServiceTest {
 			ArgumentMatchers.any(), ArgumentMatchers.anyLong(),
 			ArgumentMatchers.eq(CommerceOrderConstants.ORDER_STATUS_CANCELLED)
 		);
+	}
+
+	private void _verifySEOStudioRegion(String aiHubRegion) throws Exception {
+		Mockito.verify(
+			_aiHubService
+		).patchProvisioning(
+			ArgumentMatchers.eq(aiHubRegion), ArgumentMatchers.eq("a1tTEST"),
+			ArgumentMatchers.any()
+		);
+
+		ArgumentCaptor<Map<String, String>> customFieldsArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		Mockito.verify(
+			_commerceOrderService
+		).completeOrder(
+			customFieldsArgumentCaptor.capture(),
+			ArgumentMatchers.eq(_ORDER_ID),
+			ArgumentMatchers.eq(
+				CommerceOrderConstants.ORDER_PAYMENT_STATUS_NOT_REQUIRED)
+		);
+
+		Map<String, String> customFields =
+			customFieldsArgumentCaptor.getValue();
+
+		JSONObject orderMetadataJSONObject = new JSONObject(
+			customFields.get("order-metadata"));
+
+		Assertions.assertEquals(
+			aiHubRegion, orderMetadataJSONObject.getString("aiHubRegion"));
 	}
 
 	private void _verifyTaxedOrderItem(
@@ -4184,6 +4702,18 @@ public class CommerceOrderServiceTest {
 		);
 	}
 
+	private void _whenGetProvisionedAIHubOrders(Order... aiHubOrders)
+		throws Exception {
+
+		Mockito.doReturn(
+			List.of(aiHubOrders)
+		).when(
+			_commerceOrderService
+		).getOrders(
+			ArgumentMatchers.contains("'AI_HUB'")
+		);
+	}
+
 	private void _whenPostSalesforceOpportunity(
 			JSONArray lineItemsJSONArray, String opportunityId)
 		throws Exception {
@@ -4231,11 +4761,16 @@ public class CommerceOrderServiceTest {
 		).when(
 			_aiHubService
 		).patchProvisioning(
-			ArgumentMatchers.any(), ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 	}
 
 	private static final long _ACCOUNT_ID = 123;
+
+	private static final String _AI_HUB_EU_URL = "https://eu.aihub.example.com";
+
+	private static final String _AI_HUB_URL = "https://aihub.example.com";
 
 	private static final long _ORDER_ID = 1000L;
 
@@ -4263,5 +4798,6 @@ public class CommerceOrderServiceTest {
 	private ProjectService _projectService;
 	private SalesforceService _salesforceService;
 	private UserAccountService _userAccountService;
+	private final List<String> _warningMessages = new ArrayList<>();
 
 }
