@@ -414,6 +414,26 @@ A base entitlement must also pass two checks in `SubscriptionUpgradeCheckerHelpe
 
 The target SKU of AI Hub Studio is the SKU of the same product whose tier is `studio`. The target SKU of CMP comes from `liferay.one.subscription.upgrade.cmp.sku.external.reference.code`. When that property is empty, the CMP upgrade is not offered. When `liferay.one.salesforce.composable.pricebook.ids` is empty, no upgrade is offered. Both properties are empty by default. When the catalog has no product for the target SKU, the helper logs a warning and returns no upgrade. Trials, free tier keys, and AI Hub Enterprise are never a base, because they have no contract, no composable price book, or no `activate` tier. An order in processing does not hide an upgrade, because the checks read entitlements only. A suspended target entitlement still hides the upgrade.
 
+#### Prorated Price of an Upgrade
+
+`GET /projects/{externalReferenceCode}/subscription-upgrades/{key}/price` (`ProjectRestController.getSubscriptionUpgradesPrice`) returns the price of one upgrade for the rest of the contract. It creates nothing. `SubscriptionUpgradeService.getSubscriptionUpgradePrice` runs the same permission check, role check, and checker as the list. When the user has no role, the key names no checker, or the checker offers no upgrade, the endpoint answers `404`.
+
+The prices come from the base entitlement that the checker found:
+
+- The current price is the `unitPrice` of the order item of the base entitlement. It is what the customer paid, with any discount. Only AI Hub uses it.
+- The target price is the list price of the target SKU on one.liferay, in the currency of the base order. `CommerceSkuService.fetchPrice` reads the SKUs of the target product from the delivery catalog (`/channels/{channelId}/products/{productId}/skus`) with the account of the project and the currency of the order, and returns the `price` of the target SKU. This is the price that the AI Hub purchase page shows, and it is not read from Salesforce. Commerce calculates it: it uses a price list that applies to the account, or the Liferay, Inc. Base Price List when no such list has the SKU, and it converts the price to the currency with the exchange rates of the Commerce currencies. A discount or a promotion does not carry over to the target.
+
+When the delivery catalog returns no price, or a price of 0, for the target SKU (Commerce answers 0 when no price list has the SKU), or refuses the request with a 4xx status (for example `403` when the account cannot see the product), or the AI Hub order item has no `unitPrice`, the service logs a warning and the endpoint answers `404`. A key whose checker has no price rule (only `ai-hub-studio` and `liferay-platform-cmp` have one) also answers `404`.
+
+`SubscriptionUpgradePriceUtil` calculates the price. It follows the Salesforce CPQ rule:
+
+- The term starts today in UTC and ends on the contract end date. Both days count. The contract end date does not change.
+- A price for the term is the annual price × days in the term ÷ days in the contract year, rounded to the cent (half up). The contract year is the 12 months that end on the contract end date. It has 366 days when it holds a February 29, and 365 days when it does not, so a full year is always the full annual price.
+- The AI Hub price book price is per month, and the annual price is 12 times it. The credit is the current price for the term, as a negative amount. The target cost is the Studio price for the term. The total is the target cost plus the credit.
+- The CMP price book price is per year. The total is the CMP price for the term, quantity 1. The target is the CMP Production SKU only.
+
+The response has `contractEndDate`, `currencyCode`, `key`, `remainingDays`, `remainingMonths`, `remainingTermPercentage`, and `total`. AI Hub also has `credit`, `currentMonthlyPrice`, `targetCost`, and `targetMonthlyPrice`. CMP also has `targetAnnualPrice`. `remainingMonths` and `remainingDays` are the term in full months and the days after them: December 10, 2026 to September 30, 2027 is 9 months and 21 days. `remainingTermPercentage` is the days in the term ÷ days in the contract year × 100, rounded to 2 decimals (half up): 80.82 for that term. For that term, an AI Hub upgrade from $500 to $1,500 a month gives a credit of −$4,849.32, a target cost of $14,547.95, and a total of $9,698.63.
+
 ## Attribution to a Project and a Contract
 
 Since LPD-92222 there is no relationship from `L_COMMERCE_ORDER` to `C_PROJECT` or `C_CONTRACT`. The batch files keep only order relationships to the Requests folder objects, AI Hub applications, license keys, and the publisher sales summary. An order points to a project through custom fields on the order. An order item points to a contract through the `contractId` custom field of the order item.
