@@ -1954,6 +1954,8 @@ export default {
 		'Você pode fazer upload de um ou vários arquivos ZIP. O tamanho total máximo é de 500 MB.',
 	'you-can-view-your-app-in-cloud-console-or-go-back-to-my-apps':
 		'Você pode visualizar seu aplicativo no Cloud Console ou voltar para Meus Aplicativos.',
+	'you-cannot-purchase-for-your-accounts-ask-an-account-administrator-for-a-role-that-can-purchase-or-create-a-new-account':
+		'Você não pode comprar para as suas contas. Peça a um administrador da conta uma função que possa comprar ou crie uma nova conta.',
 	'you-cannot-upload-more-than-x-files':
 		'Você não pode enviar mais de {0} arquivos.',
 	'you-do-not-have-access-to-cloud-project':

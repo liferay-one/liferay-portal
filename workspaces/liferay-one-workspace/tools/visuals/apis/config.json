@@ -18,11 +18,6 @@
 			"reason": "The business event forms read it for their version dropdown. It returns the global list of Liferay product versions, which is the same for every customer. The sidecar caches it."
 		},
 		{
-			"method": "POST",
-			"path": "/license-keys/type-free-domains-check",
-			"reason": "The free key form calls it before the order exists. It returns only whether the owner already has a free key for the domains, and it changes nothing."
-		},
-		{
 			"method": "GET",
 			"path": "/ready",
 			"reason": "The readiness probe. It returns a constant and reads no data."

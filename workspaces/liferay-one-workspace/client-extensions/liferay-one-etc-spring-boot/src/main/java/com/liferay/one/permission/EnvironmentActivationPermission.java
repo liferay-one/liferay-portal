@@ -39,29 +39,41 @@ public class EnvironmentActivationPermission {
 		return _check(false, jwt, projectExternalReferenceCode);
 	}
 
+	/**
+	 * Returns the account when the user can generate free keys on it, and
+	 * whether the user can generate only free keys. Every user who can generate
+	 * any key on the account can generate free keys, and so can every partner
+	 * role of the account.
+	 */
+	public AccountLicenseKeyActivation checkAccountFreeLicenseKeyActivation(
+			String accountExternalReferenceCode, Jwt jwt)
+		throws Exception {
+
+		Account account = _fetchAccount(accountExternalReferenceCode);
+
+		UserAccount userAccount = _userAccountService.getMyUserAccount(jwt);
+
+		if (_containsAccountLicenseKeyActivation(account, userAccount)) {
+			return new AccountLicenseKeyActivation(account, false);
+		}
+
+		if ((account != null) &&
+			_hasPartnerRole(account.getExternalReferenceCode(), userAccount)) {
+
+			return new AccountLicenseKeyActivation(account, true);
+		}
+
+		throw new PrincipalException();
+	}
+
 	public Account checkAccountLicenseKeyActivation(
 			String accountExternalReferenceCode, Jwt jwt)
 		throws Exception {
 
-		Account account = null;
+		Account account = _fetchAccount(accountExternalReferenceCode);
 
-		if (Validator.isNotNull(accountExternalReferenceCode)) {
-			account = _accountService.fetchAccountByExternalReferenceCode(
-				accountExternalReferenceCode);
-		}
-
-		UserAccount userAccount = _userAccountService.getMyUserAccount(jwt);
-
-		if (_hasGlobalRole(userAccount)) {
-			return account;
-		}
-
-		if ((account != null) &&
-			(_isAccountAdministrator(
-				accountExternalReferenceCode, userAccount) ||
-			 _isPartnerManager(accountExternalReferenceCode, userAccount) ||
-			 _licenseKeyPermission.contains(
-				 userAccount, account.getId(), ActionKeys.UPDATE))) {
+		if (_containsAccountLicenseKeyActivation(
+				account, _userAccountService.getMyUserAccount(jwt))) {
 
 			return account;
 		}
@@ -121,6 +133,26 @@ public class EnvironmentActivationPermission {
 		}
 
 		return project.isAllowSelfProvisioning();
+	}
+
+	public static class AccountLicenseKeyActivation {
+
+		public AccountLicenseKeyActivation(Account account, boolean freeOnly) {
+			_account = account;
+			_freeOnly = freeOnly;
+		}
+
+		public Account getAccount() {
+			return _account;
+		}
+
+		public boolean isFreeOnly() {
+			return _freeOnly;
+		}
+
+		private final Account _account;
+		private final boolean _freeOnly;
+
 	}
 
 	private Project _check(
@@ -185,6 +217,44 @@ public class EnvironmentActivationPermission {
 		return false;
 	}
 
+	private boolean _containsAccountLicenseKeyActivation(
+			Account account, UserAccount userAccount)
+		throws Exception {
+
+		if (_hasGlobalRole(userAccount)) {
+			return true;
+		}
+
+		if (account == null) {
+			return false;
+		}
+
+		String accountExternalReferenceCode =
+			account.getExternalReferenceCode();
+
+		if (_isAccountAdministrator(
+				accountExternalReferenceCode, userAccount) ||
+			_isPartnerManager(accountExternalReferenceCode, userAccount) ||
+			_licenseKeyPermission.contains(
+				userAccount, account.getId(), ActionKeys.UPDATE)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private Account _fetchAccount(String accountExternalReferenceCode)
+		throws Exception {
+
+		if (Validator.isNull(accountExternalReferenceCode)) {
+			return null;
+		}
+
+		return _accountService.fetchAccountByExternalReferenceCode(
+			accountExternalReferenceCode);
+	}
+
 	private RoleBrief[] _getAccountRoleBriefs(
 		String accountExternalReferenceCode, UserAccount userAccount) {
 
@@ -218,6 +288,27 @@ public class EnvironmentActivationPermission {
 					roleBriefName) ||
 				Objects.equals(
 					RoleConstants.NAME_PROVISIONING_WORKER, roleBriefName)) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _hasPartnerRole(
+		String accountExternalReferenceCode, UserAccount userAccount) {
+
+		RoleBrief[] roleBriefs = _getAccountRoleBriefs(
+			accountExternalReferenceCode, userAccount);
+
+		if (roleBriefs == null) {
+			return false;
+		}
+
+		for (RoleBrief roleBrief : roleBriefs) {
+			if (RoleConstants.namesPartnerAccountRolesWithAdmin.contains(
+					roleBrief.getName())) {
 
 				return true;
 			}

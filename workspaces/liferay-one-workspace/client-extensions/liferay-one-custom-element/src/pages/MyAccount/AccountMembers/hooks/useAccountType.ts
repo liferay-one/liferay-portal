@@ -7,12 +7,12 @@ import {
 	useAccountProducts,
 	useActiveSkuExternalReferenceCodes,
 } from '~/hooks/useProjectCommerce';
+import {useHasProject} from '~/pages/MyAccount/Projects/hooks/useHasProject';
 import {
 	MANAGEABLE_ACCOUNT_ROLES,
 	PARTNER_ACCOUNT_ROLES,
 	STANDARD_ACCOUNT_ROLES,
-} from '~/pages/MyAccount/AccountMembers/accountRoles';
-import {useHasProject} from '~/pages/MyAccount/Projects/hooks/useHasProject';
+} from '~/utils/accountRoleConstants';
 import {getProductSpecificationValue} from '~/utils/productUtils';
 
 const PARTNER_PRODUCT_SPECIFICATION_KEY = 'partner-product';

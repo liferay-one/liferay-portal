@@ -2386,6 +2386,8 @@ export default {
 		'You can use this option to generate Complimentary Activation Keys that expire {0} days after their start date, or when the subscription ends if that is earlier.',
 	'you-can-view-your-app-in-cloud-console-or-go-back-to-my-apps':
 		'You can view your app in Cloud Console or go back to My Apps.',
+	'you-cannot-purchase-for-your-accounts-ask-an-account-administrator-for-a-role-that-can-purchase-or-create-a-new-account':
+		'You cannot purchase for your accounts. Ask an account administrator for a role that can purchase, or create a new account.',
 	'you-cannot-upload-more-than-x-files':
 		'You cannot upload more than {0} files.',
 	'you-do-not-have-access-to-cloud-project':

@@ -1938,6 +1938,8 @@ export default {
 		'1つまたは複数のZIPファイルをアップロードできます。最大合計サイズは500MBです。',
 	'you-can-view-your-app-in-cloud-console-or-go-back-to-my-apps':
 		'Cloud Consoleでアプリを表示するか、マイアプリに戻ることができます。',
+	'you-cannot-purchase-for-your-accounts-ask-an-account-administrator-for-a-role-that-can-purchase-or-create-a-new-account':
+		'お使いのアカウントでは購入できません。購入できるロールをアカウント管理者に依頼するか、新しいアカウントを作成してください。',
 	'you-cannot-upload-more-than-x-files':
 		'{0}個を超えるファイルをアップロードすることはできません。',
 	'you-do-not-have-access-to-cloud-project':

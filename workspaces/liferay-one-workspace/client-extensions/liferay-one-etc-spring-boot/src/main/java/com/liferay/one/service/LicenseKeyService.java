@@ -18,6 +18,7 @@ import com.liferay.one.model.LicenseKey;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.text.DateFormat;
@@ -258,6 +259,38 @@ public class LicenseKeyService extends OneBaseService {
 			).toUri());
 
 		return new LicenseKey(new JSONObject(response));
+	}
+
+	public LicenseKey fetchActiveLicenseKeyTypeFree(
+			long accountEntryId, String domains, long excludedLicenseKeyId)
+		throws Exception {
+
+		StringBundler sb = new StringBundler(13);
+
+		sb.append("(active eq true) and ((customExpirationDate eq null) or ");
+		sb.append("(customExpirationDate gt ");
+		sb.append(_toISO8601(new Date()));
+		sb.append(")) and (domains eq '");
+		sb.append(escapeODataString(_toFreeTierDomains(domains)));
+		sb.append("') and (licenseType eq '");
+		sb.append(LicenseConstants.TYPE_FREE);
+		sb.append("') and (r_accountEntryToLicenseKey_accountEntryId eq '");
+		sb.append(accountEntryId);
+		sb.append("')");
+
+		if (excludedLicenseKeyId > 0) {
+			sb.append(" and (id ne '");
+			sb.append(excludedLicenseKeyId);
+			sb.append("')");
+		}
+
+		List<LicenseKey> licenseKeys = getLicenseKeys(sb.toString(), 1);
+
+		if (licenseKeys.isEmpty()) {
+			return null;
+		}
+
+		return licenseKeys.get(0);
 	}
 
 	public LicenseKey fetchLicenseKeyTypeFree(String domains, String owner)
@@ -913,7 +946,7 @@ public class LicenseKeyService extends OneBaseService {
 	private String _toFreeTierDomains(String domains) {
 		String[] domainsArray = domains.split(StringPool.COMMA);
 
-		String domain = domainsArray[0].trim();
+		String domain = StringUtil.toLowerCase(domainsArray[0].trim());
 
 		if (domain.equals(_FREE_TIER_DOMAIN_LOCALHOST)) {
 			return domain;

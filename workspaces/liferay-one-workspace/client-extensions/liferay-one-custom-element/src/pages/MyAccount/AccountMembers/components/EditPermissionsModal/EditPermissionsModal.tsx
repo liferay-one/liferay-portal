@@ -10,7 +10,6 @@ import {useState} from 'react';
 import {useMeasuredWidth} from '~/hooks/useMeasuredWidth';
 import i18n, {translate} from '~/i18n';
 import {
-	MANAGEABLE_ACCOUNT_ROLES,
 	getMembershipRoleNames,
 	hasAdministratorRole,
 	isAdministratorRole,
@@ -19,6 +18,7 @@ import {
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
 import {Liferay} from '~/services/liferay/liferay';
 import Accounts from '~/services/spring-boot/Accounts';
+import {MANAGEABLE_ACCOUNT_ROLES} from '~/utils/accountRoleConstants';
 
 import '../../AccountMembers.css';
 

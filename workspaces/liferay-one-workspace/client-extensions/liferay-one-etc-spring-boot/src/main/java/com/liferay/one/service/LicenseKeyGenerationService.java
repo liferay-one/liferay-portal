@@ -64,6 +64,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class LicenseKeyGenerationService {
 
+	public static String getFreeLicenseKeyLockKey(long accountId) {
+		return "account-" + accountId;
+	}
+
 	public ActivationKey generateActivationKey(
 			Account account, GenerateRequest generateRequest)
 		throws Exception {
@@ -454,6 +458,28 @@ public class LicenseKeyGenerationService {
 		}
 	}
 
+	private void _checkFreeLicenseKeyDomains(
+			ActivationKeyScope activationKeyScope,
+			GenerateRequest generateRequest, LicenseKey renewedFreeLicenseKey)
+		throws Exception {
+
+		String domains = generateRequest.getDomains();
+		long excludedLicenseKeyId = 0;
+
+		if (renewedFreeLicenseKey != null) {
+			domains = renewedFreeLicenseKey.getDomains();
+			excludedLicenseKeyId = renewedFreeLicenseKey.getLicenseKeyId();
+		}
+
+		if (_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				activationKeyScope.getAccountId(), domains,
+				excludedLicenseKeyId) != null) {
+
+			throw new LicenseKeyEntitlementException(
+				"A free key is already active for this domain");
+		}
+	}
+
 	private void _checkLicenseKeyType(
 			GenerateRequest generateRequest, Entitlement entitlement)
 		throws Exception {
@@ -765,8 +791,15 @@ public class LicenseKeyGenerationService {
 				"No server was given for the activation keys");
 		}
 
+		String lockKey = activationKeyScope.getLockKey();
+
+		if (_isFree(generateRequest)) {
+			lockKey = getFreeLicenseKeyLockKey(
+				activationKeyScope.getAccountId());
+		}
+
 		return _keyedLock.withLock(
-			activationKeyScope.getLockKey(),
+			lockKey,
 			() -> _generateActivationKeyInLock(
 				activationKeyScope, generateRequest));
 	}
@@ -859,6 +892,9 @@ public class LicenseKeyGenerationService {
 			renewedFreeLicenseKey = _fetchRenewedFreeLicenseKey(
 				activationKeyScope, generateRequest);
 
+			_checkFreeLicenseKeyDomains(
+				activationKeyScope, generateRequest, renewedFreeLicenseKey);
+
 			Calendar calendar = Calendar.getInstance(
 				TimeZone.getTimeZone("UTC"));
 
@@ -929,7 +965,13 @@ public class LicenseKeyGenerationService {
 			bundleEntitlements, subscriptionEntitlement,
 			generateRequest.getVersion());
 
-		if (!complimentary) {
+		boolean orderFreeKey = false;
+
+		if (free && Validator.isNotNull(generateRequest.getOrderId())) {
+			orderFreeKey = true;
+		}
+
+		if (!complimentary && (!free || orderFreeKey)) {
 			_checkQuota(
 				activationKeyScope, bundleEntitlements, entitlements,
 				generateRequest);
