@@ -22,6 +22,7 @@ import {adminSchemas as zodSchema} from '~/schemas/adminSchemas';
 import {commerceSchemas as commerceZodSchema} from '~/schemas/commerceSchemas';
 import {ProductPurchaseAIHub} from '~/services/commerce/ProductPurchaseAIHub';
 import {Liferay} from '~/services/liferay/liferay';
+import {getAIHubRegionLabel} from '~/utils/aiHubEnvironmentUtils';
 import {formatCurrency} from '~/utils/formatCurrency';
 import {isBillingAddress} from '~/utils/orderUtils';
 import {productAgreements} from '~/utils/productAgreements';
@@ -195,6 +196,28 @@ const AIHubOrderSummary = () => {
 			}
 			title={i18n.translate('summary')}
 		>
+			<Section
+				className="ai-hub-summary"
+				label={i18n.translate('ai-hub-information')}
+			>
+				<div className="ai-hub-summary-infomation-card">
+					<ClayIcon
+						className="mr-3"
+						color="#0B5FFF"
+						fontSize={16}
+						symbol="globe"
+					/>
+					<div>
+						<div className="text">
+							{i18n.translate('ai-hub-region')}
+						</div>
+						<div className="sub-text">
+							{getAIHubRegionLabel(form?.aiHubRegion as string)}
+						</div>
+					</div>
+				</div>
+			</Section>
+
 			{addresses.length === 1 ? (
 				<Section className="ai-hub-summary" label="Billing Address">
 					<div className="ai-hub-summary-infomation-card">

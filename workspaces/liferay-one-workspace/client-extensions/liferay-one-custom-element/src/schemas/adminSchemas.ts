@@ -32,6 +32,9 @@ export const adminSchemas = {
 			.string()
 			.email('Please fill in valid email'),
 		aiHubAccountName: z.string().min(3, 'AI Hub Account Name is required'),
+		aiHubRegion: z.enum(['EU', 'US'], {
+			errorMap: () => ({message: 'AI Hub Region is required'}),
+		}),
 	}),
 	analyticsProvisioning: z.object({
 		_refAllowedEmailDomains: z.array(z.any()),
