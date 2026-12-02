@@ -30,6 +30,7 @@ const aiHubForm = {
 	...personalInformation,
 	administratorEmailAddress: 'admin@liferay.com',
 	aiHubAccountName: 'Hub',
+	aiHubRegion: 'EU',
 };
 
 const provisioning = {
@@ -114,6 +115,23 @@ describe('[MOD-SCHEMAS-ADMINSCHEMAS] adminSchemas', () => {
 				...aiHubForm,
 				administratorEmailAddress: 'admin',
 			}).success
+		).toBe(false);
+	});
+
+	it('aiHubForm requires an AI Hub region of EU or US', () => {
+		expect(
+			adminSchemas.aiHubForm.safeParse({...aiHubForm, aiHubRegion: 'US'})
+				.success
+		).toBe(true);
+		expect(
+			adminSchemas.aiHubForm.safeParse({
+				...aiHubForm,
+				aiHubRegion: undefined,
+			}).success
+		).toBe(false);
+		expect(
+			adminSchemas.aiHubForm.safeParse({...aiHubForm, aiHubRegion: 'BR'})
+				.success
 		).toBe(false);
 	});
 
