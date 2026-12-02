@@ -12,20 +12,33 @@ export function formatAddress(address: BillingAddress) {
 		return '-';
 	}
 
-	const displayNames = new Intl.DisplayNames(
-		[Liferay.ThemeDisplay.getBCP47LanguageId()],
-		{type: 'region'}
-	);
-
 	return [
 		address.street1,
 		address.city,
 		address.regionISOCode,
 		address.zip,
-		displayNames.of(address.countryISOCode as string),
+		_getCountryName(address.countryISOCode),
 	]
 		.filter(Boolean)
 		.join(', ');
+}
+
+function _getCountryName(countryISOCode?: string) {
+	if (!countryISOCode) {
+		return undefined;
+	}
+
+	try {
+		const displayNames = new Intl.DisplayNames(
+			[Liferay.ThemeDisplay.getBCP47LanguageId()],
+			{type: 'region'}
+		);
+
+		return displayNames.of(countryISOCode);
+	}
+	catch {
+		return countryISOCode;
+	}
 }
 
 export default formatAddress;
