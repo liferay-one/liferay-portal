@@ -2457,6 +2457,21 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testFetchCommerceOrderRequestsOnlyGivenNestedFields()
+		throws Exception {
+
+		_mockOrderResource(
+			() -> _commerceOrderService.fetchCommerceOrder(
+				_ORDER_ID, "customFields"));
+
+		Mockito.verify(
+			_orderResourceBuilder
+		).parameters(
+			"nestedFields", "customFields", "orderItems.pageSize", "-1"
+		);
+	}
+
+	@Test
 	public void testGetLatestOrdersSkipsDuplicateOrders() throws Exception {
 		List<Order> orders = _getLatestOrders(
 			10, _createOrdersPage(4, 1L, 2L), _createOrdersPage(4, 2L, 3L));
