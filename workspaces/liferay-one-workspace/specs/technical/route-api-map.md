@@ -106,7 +106,7 @@ Each row is one placement of the `liferay-one-custom-element` widget. The `route
 | `/admin` | Admin | Admin | `admin` | yes | Finance Administrator, Liferay Staff, Provisioning Administrator | `canAccess` per route (`adminRoutes.tsx`). The index shows "access required" when no route passes. |
 | `/authorize` | Standalone | Authorize | `oauth2-authorize` | yes | User | `useRequireSignIn`. |
 | `/license-agreement` | Standalone | License Agreement | `license-agreement` | yes | User | None. |
-| `/marketplace/become-a-publisher` | Marketplace | Become a Publisher | `become-a-publisher` | yes | Guest | None. |
+| `/marketplace/become-a-publisher` | Marketplace | Become a Publisher | `become-a-publisher` | yes | User | None. |
 | `/my-account` | My Account | My Account | `my-account` | no | Site Member, User | `useRequireSignIn` redirects a guest to the login page. |
 | `/my-account/publisher-dashboard` | My Account | Publisher Dashboard | `publisher-dashboard` | no | Supplier | None in the router. The page permission admits only Supplier, the regular role that Liferay gives with Account Supplier. |
 | `/next-steps` | Standalone | Next Steps | `next-steps` | yes | User | None. |
@@ -209,7 +209,7 @@ One table for each route group. "Hooks and Services" lists the hooks and service
 | Route | Component | Hooks and Services | Liferay Headless | Object Entries | Sidecar |
 | --- | --- | --- | --- | --- | --- |
 | `/` | `pages/BecomeAPublisher/BecomeAPublisher.tsx` | | | | |
-| `/request-account` | `pages/BecomeAPublisher/RequestAccount/RequestAccount.tsx` | `useListTypeDefinition` | `GET /o/headless-admin-list-type/v1.0/list-type-definitions/by-external-reference-code/{externalReferenceCode}` | `POST /o/c/publisheraccountrequests` (W) | |
+| `/request-account` | `pages/BecomeAPublisher/RequestAccount/RequestAccount.tsx` | | | `POST /o/c/publisheraccountrequests` (W) | |
 
 ### `business-events`
 
