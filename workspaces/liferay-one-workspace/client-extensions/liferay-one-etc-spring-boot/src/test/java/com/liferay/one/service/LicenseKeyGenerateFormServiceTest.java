@@ -2090,6 +2090,15 @@ public class LicenseKeyGenerateFormServiceTest {
 	}
 
 	@Test
+	public void testIsLeadingLicenseKeyFamily() {
+		Assertions.assertFalse(
+			LicenseKeyGenerateFormService.isLeadingLicenseKeyFamily(null));
+		Assertions.assertTrue(
+			LicenseKeyGenerateFormService.isLeadingLicenseKeyFamily(
+				LicenseKeyGenerationConstants.LICENSE_KEY_FAMILY_DXP));
+	}
+
+	@Test
 	public void testIsLicensedForVersionBeforeTheMinimumVersion()
 		throws Exception {
 
