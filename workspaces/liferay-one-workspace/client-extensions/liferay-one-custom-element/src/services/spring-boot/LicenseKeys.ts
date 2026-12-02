@@ -104,13 +104,19 @@ class LicenseKeysOAuth2 extends OneSpringBootOAuth2 {
 	}
 
 	async licenseKeyTypeFreeDomainsCheck({
+		accountExternalReferenceCode,
 		domains,
 		owner,
 	}: {
+		accountExternalReferenceCode?: string;
 		domains: string;
 		owner: string;
 	}) {
-		await this.post('/type-free-domains-check', {domains, owner});
+		await this.post('/type-free-domains-check', {
+			accountExternalReferenceCode,
+			domains,
+			owner,
+		});
 	}
 }
 

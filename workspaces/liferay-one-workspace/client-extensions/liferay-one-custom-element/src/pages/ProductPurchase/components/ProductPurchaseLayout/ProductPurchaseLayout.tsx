@@ -58,6 +58,7 @@ export type ProductPurchaseLayoutContext = {
 	isSingleAccount: boolean;
 	isSubmitting: boolean;
 	isUpdatingCart: boolean;
+	memberAccounts: Account[];
 	payment: ProductPurchasePayment;
 	product: DeliveryProduct;
 	productPurchaseCart: ReturnType<typeof useProductPurchaseCart>;
@@ -85,8 +86,13 @@ const ProductPurchaseLayout = ({
 		type: PaymentMethodType.PAY_NOW,
 	});
 
-	const {accounts, isLoading, selectedAccount, setSelectedAccount} =
-		useAccounts();
+	const {
+		accounts,
+		isLoading,
+		memberAccounts,
+		selectedAccount,
+		setSelectedAccount,
+	} = useAccounts();
 
 	const {salesforceProject} = useAppPurchaseContext();
 
@@ -329,6 +335,7 @@ const ProductPurchaseLayout = ({
 			isLoadingAccountSKUs ||
 			productPurchaseCart.isSyncingCart ||
 			productPurchaseCart.isUpdatingBillingAddress,
+		memberAccounts,
 		payment,
 		product: accountProduct,
 		productPurchaseCart,

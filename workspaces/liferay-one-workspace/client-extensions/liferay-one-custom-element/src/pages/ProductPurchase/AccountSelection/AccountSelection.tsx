@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import ClayAlert from '@clayui/alert';
 import {ClayRadio} from '@clayui/form';
 import classNames from 'classnames';
 import {useEffect} from 'react';
@@ -28,6 +29,7 @@ const AccountSelection = () => {
 		actions: {nextStep},
 		isLoadingAccounts,
 		isSingleAccount,
+		memberAccounts,
 		product,
 		selectedAccount,
 		setSelectedAccount,
@@ -45,6 +47,9 @@ const AccountSelection = () => {
 
 	const {openModal: openSEOStudioRequirementsModal} =
 		useSEOStudioRequirementsModal();
+
+	const hasOnlyUnorderableAccounts =
+		!accounts.length && !!memberAccounts.length;
 
 	const isEligible = !isSEOStudio || hasAIHubOrder(aiHubOrders);
 
@@ -152,9 +157,17 @@ const AccountSelection = () => {
 				);
 			})}
 
-			<CreateNewAccount accounts={accounts} />
+			{hasOnlyUnorderableAccounts && (
+				<ClayAlert displayType="info">
+					{i18n.translate(
+						'you-cannot-purchase-for-your-accounts-ask-an-account-administrator-for-a-role-that-can-purchase-or-create-a-new-account'
+					)}
+				</ClayAlert>
+			)}
 
-			{!!accounts.length && (
+			<CreateNewAccount accounts={memberAccounts} />
+
+			{!!memberAccounts.length && (
 				<>
 					<span className="mr-1 text-muted">
 						{i18n.translate('not-seeing-a-specific-account')}
