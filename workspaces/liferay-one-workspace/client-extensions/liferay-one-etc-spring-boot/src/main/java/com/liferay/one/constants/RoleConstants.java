@@ -5,6 +5,8 @@
 
 package com.liferay.one.constants;
 
+import com.liferay.portal.kernel.util.ListUtil;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -88,5 +90,10 @@ public class RoleConstants {
 				NAME_PARTNER_MANAGER, NAME_PARTNER_MARKETING_USER,
 				NAME_PARTNER_MEMBER, NAME_PARTNER_SALES_USER,
 				NAME_PARTNER_TECHNICAL_USER));
+	public static final List<String> namesPartnerAccountRolesWithAdmin =
+		Collections.unmodifiableList(
+			ListUtil.concat(
+				Collections.singletonList(NAME_PARTNER_ACCOUNT_ADMIN),
+				namesPartnerAccountRoles));
 
 }

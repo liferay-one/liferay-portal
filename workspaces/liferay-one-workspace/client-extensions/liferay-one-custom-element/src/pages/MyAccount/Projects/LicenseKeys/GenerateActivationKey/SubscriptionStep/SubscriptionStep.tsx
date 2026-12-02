@@ -215,8 +215,13 @@ export default function SubscriptionStep({
 		};
 	}
 
+	const unlimited = Boolean(
+		keyTypes.find((current) => current.key === keyType)?.unlimited
+	);
+
 	const noActivationsAvailable =
 		!developer &&
+		!unlimited &&
 		Boolean(subscriptions.length) &&
 		(selectedSubscription
 			? selectedSubscription.availableCount <= 0

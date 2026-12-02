@@ -153,10 +153,25 @@ public class ActivationKeysRestController extends OneBaseRestController {
 		throws Exception {
 
 		if (Validator.isNull(projectExternalReferenceCode)) {
-			Account account = _getAccount(accountExternalReferenceCode, jwt);
+			EnvironmentActivationPermission.AccountLicenseKeyActivation
+				accountLicenseKeyActivation = _getAccountLicenseKeyActivation(
+					accountExternalReferenceCode, jwt);
+
+			Account account = accountLicenseKeyActivation.getAccount();
 
 			_checkRenewedActivationKey(
 				account, renewedActivationKeyExternalReferenceCode);
+
+			if (accountLicenseKeyActivation.isFreeOnly()) {
+				return ResponseEntity.ok(
+				).contentType(
+					MediaType.APPLICATION_JSON
+				).body(
+					_licenseKeyGenerateFormService.getFreeGenerateForm(
+						account, renewedActivationKeyExternalReferenceCode
+					).toString()
+				);
+			}
 
 			return ResponseEntity.ok(
 			).contentType(
@@ -248,7 +263,9 @@ public class ActivationKeysRestController extends OneBaseRestController {
 			).body(
 				_toSummaryJSONObject(
 					_fetchSelfServiceTrialSummaryJSONObject(
-						_getAccount(accountExternalReferenceCode, jwt), jwt)
+						_getAccountLicenseKeyActivation(
+							accountExternalReferenceCode, jwt),
+						jwt)
 				).toString()
 			);
 		}
@@ -354,16 +371,29 @@ public class ActivationKeysRestController extends OneBaseRestController {
 			"projectExternalReferenceCode");
 
 		if (Validator.isNull(projectExternalReferenceCode)) {
-			Account account = _getAccount(
-				jsonObject.optString("accountExternalReferenceCode"), jwt);
+			String accountExternalReferenceCode = jsonObject.optString(
+				"accountExternalReferenceCode");
+			boolean free = Objects.equals(
+				LicenseConstants.TYPE_FREE, jsonObject.optString("keyType"));
+
+			Account account = null;
+
+			if (free) {
+				EnvironmentActivationPermission.AccountLicenseKeyActivation
+					accountLicenseKeyActivation =
+						_getAccountLicenseKeyActivation(
+							accountExternalReferenceCode, jwt);
+
+				account = accountLicenseKeyActivation.getAccount();
+			}
+			else {
+				account = _getAccount(accountExternalReferenceCode, jwt);
+			}
 
 			_checkKeyType(jsonObject, jwt);
 
-			if (Objects.equals(
-					LicenseConstants.TYPE_FREE,
-					jsonObject.optString("keyType"))) {
-
-				_checkRenewedFreeActivationKey(
+			if (free) {
+				_checkRenewedActivationKey(
 					account,
 					jsonObject.optString(
 						"renewedActivationKeyExternalReferenceCode", null));
@@ -521,26 +551,6 @@ public class ActivationKeysRestController extends OneBaseRestController {
 		}
 	}
 
-	private void _checkRenewedFreeActivationKey(
-			Account account, String renewedActivationKeyExternalReferenceCode)
-		throws Exception {
-
-		ActivationKey activationKey = null;
-
-		if (Validator.isNotNull(renewedActivationKeyExternalReferenceCode)) {
-			activationKey = _activationKeyService.fetchActivationKey(
-				renewedActivationKeyExternalReferenceCode);
-		}
-
-		if (activationKey == null) {
-			throw new LicenseKeyEntitlementException(
-				"A free key with no project can only be renewed");
-		}
-
-		_checkRenewedActivationKey(
-			account, renewedActivationKeyExternalReferenceCode);
-	}
-
 	/**
 	 * Returns the generate form of the self service trial entitlements, or
 	 * <code>null</code> when it cannot be read, so the app keys of the account
@@ -568,9 +578,17 @@ public class ActivationKeysRestController extends OneBaseRestController {
 	}
 
 	private JSONObject _fetchSelfServiceTrialSummaryJSONObject(
-		Account account, Jwt jwt) {
+		EnvironmentActivationPermission.AccountLicenseKeyActivation
+			accountLicenseKeyActivation,
+		Jwt jwt) {
+
+		Account account = accountLicenseKeyActivation.getAccount();
 
 		try {
+			if (accountLicenseKeyActivation.isFreeOnly()) {
+				return _licenseKeyGenerateFormService.getFreeSummary(account);
+			}
+
 			return _licenseKeyGenerateFormService.getSummary(
 				_adminPermission.contains(jwt), account, true);
 		}
@@ -597,6 +615,26 @@ public class ActivationKeysRestController extends OneBaseRestController {
 		}
 
 		return account;
+	}
+
+	private EnvironmentActivationPermission.AccountLicenseKeyActivation
+			_getAccountLicenseKeyActivation(
+				String accountExternalReferenceCode, Jwt jwt)
+		throws Exception {
+
+		EnvironmentActivationPermission.AccountLicenseKeyActivation
+			accountLicenseKeyActivation =
+				_environmentActivationPermission.
+					checkAccountFreeLicenseKeyActivation(
+						accountExternalReferenceCode, jwt);
+
+		if (accountLicenseKeyActivation.getAccount() == null) {
+			throw new NoSuchAccountException(
+				"No account exists with external reference code " +
+					accountExternalReferenceCode);
+		}
+
+		return accountLicenseKeyActivation;
 	}
 
 	private ActivationKey _getActivationKey(Jwt jwt, long activationKeyId)

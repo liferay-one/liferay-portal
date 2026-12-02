@@ -300,6 +300,25 @@ public class LicenseKeyGenerateFormService {
 			skuExternalReferenceCode);
 	}
 
+	/**
+	 * Returns the generate form of the account with only its free key
+	 * entitlements, for a user who can generate free keys on the account and
+	 * no other keys.
+	 */
+	public JSONObject getFreeGenerateForm(
+			Account account, String renewedActivationKeyExternalReferenceCode)
+		throws Exception {
+
+		return _getGenerateFormJSONObject(
+			false, ActivationKeyScope.of(account), true, true,
+			renewedActivationKeyExternalReferenceCode, false);
+	}
+
+	public JSONObject getFreeSummary(Account account) throws Exception {
+		return _toSummaryJSONObject(
+			false, getFreeGenerateForm(account, null), true);
+	}
+
 	public JSONObject getGenerateForm(
 			boolean admin, Account account, boolean provisionable)
 		throws Exception {
@@ -313,7 +332,7 @@ public class LicenseKeyGenerateFormService {
 		throws Exception {
 
 		return _getGenerateFormJSONObject(
-			admin, ActivationKeyScope.of(account), provisionable,
+			admin, ActivationKeyScope.of(account), false, provisionable,
 			renewedActivationKeyExternalReferenceCode, admin);
 	}
 
@@ -339,7 +358,7 @@ public class LicenseKeyGenerateFormService {
 		throws Exception {
 
 		return _getGenerateFormJSONObject(
-			admin, ActivationKeyScope.of(project), provisionable,
+			admin, ActivationKeyScope.of(project), false, provisionable,
 			renewedActivationKeyExternalReferenceCode, virtualClusterAllowed);
 	}
 
@@ -619,7 +638,7 @@ public class LicenseKeyGenerateFormService {
 
 	private JSONObject _getGenerateFormJSONObject(
 			boolean admin, ActivationKeyScope activationKeyScope,
-			boolean provisionable,
+			boolean freeOnly, boolean provisionable,
 			String renewedActivationKeyExternalReferenceCode,
 			boolean virtualClusterAllowed)
 		throws Exception {
@@ -627,12 +646,10 @@ public class LicenseKeyGenerateFormService {
 		List<Entitlement> entitlements =
 			_entitlementService.getActiveEntitlements(activationKeyScope);
 
-		if (!activationKeyScope.isProject() &&
-			Validator.isNull(renewedActivationKeyExternalReferenceCode)) {
-
+		if (freeOnly) {
 			entitlements = ListUtil.filter(
 				entitlements,
-				entitlement -> !Objects.equals(
+				entitlement -> Objects.equals(
 					LicenseConstants.TYPE_FREE,
 					getLicenseKeyType(entitlement)));
 		}
@@ -1308,14 +1325,14 @@ public class LicenseKeyGenerateFormService {
 				JSONObject keyTypeJSONObject = keyTypesJSONArray.getJSONObject(
 					j);
 
-				if (keyTypeJSONObject.optBoolean("unlimited")) {
-					return true;
-				}
-
 				if (!provisionable &&
 					!_isDownloadable(keyTypeJSONObject.optString("key"))) {
 
 					continue;
+				}
+
+				if (keyTypeJSONObject.optBoolean("unlimited")) {
+					return true;
 				}
 
 				JSONArray subscriptionsJSONArray =
@@ -1375,14 +1392,17 @@ public class LicenseKeyGenerateFormService {
 
 		// A project downloads its developer keys without storing them, so they
 		// never spend an activation. Elsewhere they are stored and counted
-		// like any other key.
+		// like any other key. A free key never spends an activation.
 
 		for (int i = 0; i < keyTypesJSONArray.length(); i++) {
 			JSONObject keyTypeJSONObject = keyTypesJSONArray.getJSONObject(i);
 
+			String key = keyTypeJSONObject.optString("key");
+
 			keyTypeJSONObject.put(
 				"unlimited",
-				project && _isDownloadable(keyTypeJSONObject.optString("key")));
+				Objects.equals(LicenseConstants.TYPE_FREE, key) ||
+				(project && _isDownloadable(key)));
 		}
 	}
 
