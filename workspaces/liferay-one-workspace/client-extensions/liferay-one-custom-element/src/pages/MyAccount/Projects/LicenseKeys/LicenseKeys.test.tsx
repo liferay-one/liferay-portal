@@ -351,7 +351,7 @@ describe('[ROUTE-MY-ACCOUNT-ACTIVATION] LicenseKeys', () => {
 		expect(
 			within(row as HTMLElement).getByText('CODE-0')
 		).toBeInTheDocument();
-		expect(screen.getByText('Liferay DXP')).toBeInTheDocument();
+		expect(screen.getByText('DXP Production')).toBeInTheDocument();
 		expect(screen.getByText('Online')).toBeInTheDocument();
 		expect(
 			screen.getByText('Jan 1, 2027 - Dec 31, 2027')

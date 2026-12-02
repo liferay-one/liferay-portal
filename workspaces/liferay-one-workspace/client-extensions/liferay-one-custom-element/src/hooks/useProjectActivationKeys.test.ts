@@ -18,6 +18,9 @@ const {liferayMock, objectItems, useObjectItemsMock, useProjectMock} =
 		return {
 			liferayMock: {
 				CommerceContext: {} as {account?: {accountId: number}},
+				ThemeDisplay: {
+					getUserEmailAddress: () => '',
+				},
 			},
 			objectItems,
 			useObjectItemsMock: vi.fn((path: string | null) => ({
@@ -37,28 +40,6 @@ vi.mock('~/hooks/useObjectItems', () => ({
 }));
 
 vi.mock('~/services/liferay/liferay', () => ({Liferay: liferayMock}));
-
-vi.mock(
-	'~/pages/MyAccount/Projects/LicenseKeys/GenerateActivationKey/utils',
-	() => {
-		const labels: Record<string, string> = {
-			DXP: 'Liferay DXP',
-			Portal: 'Liferay Portal',
-		};
-
-		const order = Object.keys(labels);
-
-		return {
-			getLicenseKeyFamilyLabel: (licenseKeyFamily: string) =>
-				labels[licenseKeyFamily] ?? '',
-			getLicenseKeyFamilyRank: (licenseKeyFamily: string) => {
-				const index = order.indexOf(licenseKeyFamily);
-
-				return index === -1 ? order.length : index;
-			},
-		};
-	}
-);
 
 const NOW = new Date('2026-06-15T12:00:00');
 
@@ -282,6 +263,60 @@ describe('[HOOK-USEPROJECTACTIVATIONKEYS] useProjectActivationKeys', () => {
 		});
 	});
 
+	it('names an activation key by the product of its license key of the same family', () => {
+		const {activationKeys} = renderActivationKeys({
+			activationKeys: [
+				{
+					active: true,
+					externalReferenceCode: 'AK-1',
+					id: 1,
+					licenseKeyFamily: 'DXP',
+					type: 'production',
+				},
+			],
+			licenseKeys: [
+				{
+					active: true,
+					licenseKeyFamily: 'AI Hub',
+					productName: 'AI Hub',
+					r_activationKeyToLicenseKey_c_activationKeyId: 1,
+				},
+				{
+					active: true,
+					licenseKeyFamily: 'DXP',
+					productName: 'DXP Backup',
+					r_activationKeyToLicenseKey_c_activationKeyId: 1,
+				},
+			],
+		});
+
+		expect(activationKeys[0].productName).toBe('DXP Backup');
+	});
+
+	it('names a Cloud Native activation key by its family', () => {
+		const {activationKeys} = renderActivationKeys({
+			activationKeys: [
+				{
+					active: true,
+					externalReferenceCode: 'AK-1',
+					id: 1,
+					licenseKeyFamily: 'Cloud Native',
+					type: 'developer',
+				},
+			],
+			licenseKeys: [
+				{
+					active: true,
+					licenseKeyFamily: 'Cloud Native',
+					productName: 'DXP Development',
+					r_activationKeyToLicenseKey_c_activationKeyId: 1,
+				},
+			],
+		});
+
+		expect(activationKeys[0].productName).toBe('Cloud Native');
+	});
+
 	it('names an activation key of a Marketplace app by the app', () => {
 		useProjectMock.mockReturnValue({projectId: 'one-time-purchases'});
 
@@ -379,22 +414,44 @@ describe('[HOOK-USEPROJECTACTIVATIONKEYS] useProjectActivationKeys', () => {
 		});
 	});
 
-	it('labels an unaggregated row with its family before the product name', () => {
+	it('names an unaggregated row by its product before its family', () => {
 		const {activationKeys} = renderActivationKeys({
 			licenseKeys: [
 				{
 					active: true,
 					externalReferenceCode: 'LK-1',
 					licenseKeyFamily: 'DXP',
-					productName: 'Fallback Product',
+					productName: 'DXP Non-Production',
+				},
+				{
+					active: true,
+					externalReferenceCode: 'LK-2',
+					licenseKeyFamily: 'DXP',
 				},
 			],
 		});
 
-		expect(activationKeys[0].productName).toBe('Liferay DXP');
+		expect(
+			activationKeys.map((activationKey) => activationKey.productName)
+		).toEqual(['DXP Non-Production', 'Liferay DXP']);
 	});
 
-	it('names an unaggregated Marketplace app key by the app before its family', () => {
+	it('names an unaggregated Cloud Native row by its family', () => {
+		const {activationKeys} = renderActivationKeys({
+			licenseKeys: [
+				{
+					active: true,
+					externalReferenceCode: 'LK-1',
+					licenseKeyFamily: 'Cloud Native',
+					productName: 'DXP Development',
+				},
+			],
+		});
+
+		expect(activationKeys[0].productName).toBe('Cloud Native');
+	});
+
+	it('names an unaggregated Marketplace app key by the app', () => {
 		const {activationKeys} = renderActivationKeys({
 			licenseKeys: [
 				{
@@ -409,14 +466,14 @@ describe('[HOOK-USEPROJECTACTIVATIONKEYS] useProjectActivationKeys', () => {
 					externalReferenceCode: 'LK-DXP',
 					licenseKeyFamily: 'DXP',
 					productExternalId: 'Portal',
-					productName: 'Liferay DXP - Free Tier',
+					productName: 'DXP Production',
 				},
 			],
 		});
 
 		expect(
 			activationKeys.map((activationKey) => activationKey.productName)
-		).toEqual(['Test Application', 'Liferay DXP']);
+		).toEqual(['Test Application', 'DXP Production']);
 	});
 
 	it.each([

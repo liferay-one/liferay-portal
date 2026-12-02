@@ -17,12 +17,14 @@ import {
 	getComplimentaryExpiration,
 	getComplimentaryPurpose,
 	getDXPActivationCodeTypeRank,
+	getDXPEnvironmentProductName,
 	getDefaultBundleEntitlementIds,
 	getEnvironmentTypeRank,
 	getGenerateBundleEntitlementIds,
 	getGenerateButtonLabel,
 	getLicenseKeyFamilyLabel,
 	getLicenseKeyFamilyRank,
+	getLicenseKeyProductName,
 	getProjectProducts,
 	getSelectableProducts,
 	getStepAfterSubscription,
@@ -673,6 +675,36 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 			expect(getLicenseKeyFamilyLabel('DXP')).toBe('Liferay DXP');
 			expect(getLicenseKeyFamilyLabel('Portal')).toBe('Liferay Portal');
 			expect(getLicenseKeyFamilyLabel('CMP')).toBe('');
+		});
+	});
+
+	describe('product names', () => {
+		it('names a DXP installation by its environment type', () => {
+			expect(getDXPEnvironmentProductName('backup')).toBe('DXP Backup');
+			expect(getDXPEnvironmentProductName('non-production')).toBe(
+				'DXP Non-Production'
+			);
+			expect(getDXPEnvironmentProductName('production')).toBe(
+				'DXP Production'
+			);
+			expect(getDXPEnvironmentProductName('uat')).toBe('Liferay DXP');
+		});
+
+		it('names a license key by its product before its family', () => {
+			expect(getLicenseKeyProductName('DXP', 'DXP Non-Production')).toBe(
+				'DXP Non-Production'
+			);
+			expect(getLicenseKeyProductName('DXP')).toBe('Liferay DXP');
+			expect(getLicenseKeyProductName('CMP', 'CMP Production')).toBe(
+				'CMP Production'
+			);
+			expect(getLicenseKeyProductName('CMP')).toBe('');
+		});
+
+		it('names a Cloud Native license key by its family', () => {
+			expect(
+				getLicenseKeyProductName('Cloud Native', 'DXP Development')
+			).toBe('Cloud Native');
 		});
 	});
 
