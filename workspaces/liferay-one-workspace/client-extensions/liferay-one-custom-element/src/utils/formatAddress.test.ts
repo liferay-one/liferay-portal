@@ -32,4 +32,17 @@ describe('[MOD-FORMATADDRESS] formatAddress', () => {
 			formatAddress({city: 'Recife', countryISOCode: 'BR', street1: ''})
 		).toBe('Recife, Brazil');
 	});
+
+	it('leaves out a country that has no ISO code', () => {
+		expect(formatAddress({city: 'Port of Spain', countryISOCode: ''})).toBe(
+			'Port of Spain'
+		);
+		expect(formatAddress({city: 'Port of Spain'})).toBe('Port of Spain');
+	});
+
+	it('shows a country ISO code that has no name as it is', () => {
+		expect(
+			formatAddress({city: 'Port of Spain', countryISOCode: '0'})
+		).toBe('Port of Spain, 0');
+	});
 });
