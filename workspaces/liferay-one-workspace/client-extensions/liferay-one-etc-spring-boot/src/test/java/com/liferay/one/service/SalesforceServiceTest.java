@@ -11,6 +11,7 @@ import com.google.auth.oauth2.IdTokenCredentials;
 import com.google.auth.oauth2.IdTokenProvider;
 import com.google.auth.oauth2.ImpersonatedCredentials;
 
+import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.salesforce.model.SalesforceQuery;
@@ -122,6 +123,45 @@ public class SalesforceServiceTest {
 
 		Assertions.assertEquals("PROD-2", jsonObject.getString("productId"));
 		Assertions.assertEquals(3, jsonObject.getInt("quantity"));
+	}
+
+	@Test
+	public void testGetProjectJSONObjectSendsAIHubRegion() {
+		Order order = new Order();
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				new JSONObject(
+				).put(
+					"aiHubForm",
+					new JSONObject(
+					).put(
+						"administratorEmailAddress", "admin@example.com"
+					).put(
+						"aiHubAccountName", "Acme AI"
+					).put(
+						"aiHubRegion", "EU"
+					)
+				).put(
+					"salesforceProjectId", "a1tTEST"
+				).toString()));
+		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB");
+
+		UserAccount userAccount = new UserAccount();
+
+		userAccount.setFamilyName(() -> "Doe");
+		userAccount.setGivenName(() -> "Jane");
+
+		JSONObject projectJSONObject = ReflectionTestUtils.invokeMethod(
+			_salesforceService, "_getProjectJSONObject", order, userAccount);
+
+		Assertions.assertEquals(
+			"Acme AI", projectJSONObject.getString("aiHubAccountName"));
+		Assertions.assertEquals(
+			"EU", projectJSONObject.getString("aiHubRegion"));
+		Assertions.assertEquals(
+			"a1tTEST", projectJSONObject.getString("projectId"));
 	}
 
 	@Test

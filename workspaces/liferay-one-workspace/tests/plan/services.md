@@ -6,7 +6,7 @@ Every Spring service in liferay-one-etc-spring-boot. A service with branching lo
 
 | ID | Requirement | Type | Priority | Status | Source |
 | --- | --- | --- | --- | --- | --- |
-| SVC-AIHUBSERVICE | AI Hub provisioning and prepaid quota purchase — retry with backoff on transient failures and the null-on-exception fallback are proven | unit | P0 | planned | service:AIHubService |
+| SVC-AIHUBSERVICE | AI Hub provisioning and prepaid quota purchase — retry with backoff on transient failures and the null-on-exception fallback are proven; each call uses the OAuth2 application and the base URL of its AI Hub region (`EU` or `US`, empty is `US`), and an unsupported region or an empty base URL stops the call before a request | unit | P0 | planned | service:AIHubService |
 | SVC-ACCOUNTASSETSERVICE | Thin Jira asset persistence wrapper — searches objects and returns the first match or null, no branch worth proving beyond the delegated call | unit | P2 | n/a | service:AccountAssetService |
 | SVC-ACCOUNTINVITATIONACCEPTANCESERVICE | Invitation acceptance provisioning — the create-user-on-missing branch, the best-effort Okta contact that logs and continues, the account-role assignment loop, the optional project membership link, the contact roles that the project products name going to the project instead of the account, and a missing project giving no contact role are proven | unit | P0 | planned | service:AccountInvitationAcceptanceService |
 | SVC-ACCOUNTINVITATIONEMAILSERVICE | Invitation email composition — the accept URL assembly and both notification-queue overloads (new invitation and resend) are proven | unit | P1 | planned | service:AccountInvitationEmailService |
