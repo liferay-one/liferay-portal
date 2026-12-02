@@ -175,6 +175,29 @@ Account account = new Account();
 account.setName(...);
 ```
 
+## Immutable Collections Reject Null Lookups
+
+`Set.of`, `Map.of`, `List.of`, and their `copyOf` forms throw a `NullPointerException` when `contains`, `containsKey`, `get`, or `indexOf` receives `null`. A `HashSet`, a `HashMap`, or a list from `Arrays.asList` returns `false` or `null` for the same call. Check a value for `null` before you look it up in one of these collections.
+
+```java
+// Wrong — a paid product with no type specification throws, and the New Key form answers 500
+return ProductSpecificationConstants.licensableAppTypes.contains(
+	CommerceProductUtil.getSpecificationValue(
+		product, ProductSpecificationConstants.KEY_TYPE));
+
+// Correct
+String type = CommerceProductUtil.getSpecificationValue(
+	product, ProductSpecificationConstants.KEY_TYPE);
+
+if (type == null) {
+	return false;
+}
+
+return ProductSpecificationConstants.licensableAppTypes.contains(type);
+```
+
+Find out where the value comes from before you add the check. The org.json `optString` method returns `""` for a missing or `null` value, never `null`. A model getter that reads its field with `optString`, such as `Entitlement.getLicenseKeyFamily` or `Environment.getOffering`, is therefore safe. `CommerceProductUtil.getSpecificationValue` and the getters of the generated headless client DTOs, such as `BillingAddress.getCountryISOCode`, return `null` when the value is not set.
+
 ## Null Means Unknown in Partial Updates
 
 A JSM sync, or any code that assembles several values from separate sources and then writes them in one upsert, must not let one failed source abort or corrupt the others. The contract is: a value that could not be fetched is `null`, `null` means unknown, and unknown is never written.
