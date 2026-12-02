@@ -315,6 +315,129 @@ public class LicenseKeyGenerateFormServiceTest {
 	}
 
 	@Test
+	public void testGetFreeGenerateFormOffersOnlyTheFreeEntitlements()
+		throws Exception {
+
+		Account account = new Account();
+
+		account.setId(1L);
+
+		CommerceProductService commerceProductService = Mockito.mock(
+			CommerceProductService.class);
+
+		Mockito.when(
+			commerceProductService.fetchProduct(1L)
+		).thenReturn(
+			_toProduct(1L, "PRDCT-DXP")
+		);
+
+		Mockito.when(
+			commerceProductService.fetchProduct(2L)
+		).thenReturn(
+			_toProduct(2L, "PRDCT-DXP-TRIAL")
+		);
+
+		CommerceSkuService commerceSkuService = Mockito.mock(
+			CommerceSkuService.class);
+
+		Mockito.when(
+			commerceSkuService.fetchSku("PRDCT-DXP")
+		).thenReturn(
+			_toSku(1L, null)
+		);
+
+		Mockito.when(
+			commerceSkuService.fetchSku("PRDCT-DXP-TRIAL")
+		).thenReturn(
+			_toSku(2L, null)
+		);
+
+		EntitlementService entitlementService = Mockito.mock(
+			EntitlementService.class);
+
+		Mockito.when(
+			entitlementService.getActiveEntitlements(
+				Mockito.any(ActivationKeyScope.class))
+		).thenCallRealMethod();
+
+		Mockito.when(
+			entitlementService.getActiveSelfServiceTrialEntitlements(1L)
+		).thenReturn(
+			Collections.singletonList(
+				_toActivationKeyEntitlement(
+					2L, true, "CMP", "non-production", "PRDCT-DXP-TRIAL"))
+		);
+
+		Mockito.when(
+			entitlementService.getActiveUnassignedEntitlements(1L)
+		).thenReturn(
+			Collections.singletonList(
+				_toActivationKeyEntitlement(
+					1L, true, "DXP", "free", "PRDCT-DXP"))
+		);
+
+		LicenseKeyService licenseKeyService = Mockito.mock(
+			LicenseKeyService.class);
+
+		Mockito.when(
+			licenseKeyService.getActiveLicenseKeyCounts(
+				Mockito.any(ActivationKeyScope.class), Mockito.anyList(),
+				Mockito.anyCollection())
+		).thenCallRealMethod();
+
+		LicenseKeyTypeService licenseKeyTypeService = Mockito.mock(
+			LicenseKeyTypeService.class);
+
+		Mockito.when(
+			licenseKeyTypeService.getLicenseKeyTypes()
+		).thenReturn(
+			Arrays.asList(LicenseKeyType.FREE, LicenseKeyType.NON_PRODUCTION)
+		);
+
+		LicenseKeyGenerateFormService licenseKeyGenerateFormService =
+			new LicenseKeyGenerateFormService();
+
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_commerceProductService",
+			commerceProductService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_commerceSkuService",
+			commerceSkuService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_entitlementService",
+			entitlementService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_licenseKeyService",
+			licenseKeyService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_licenseKeyTypeService",
+			licenseKeyTypeService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_productVersionService",
+			Mockito.mock(ProductVersionService.class));
+
+		Assertions.assertEquals(
+			Arrays.asList("PRDCT-DXP-TRIAL", "PRDCT-DXP"),
+			_getExternalReferenceCodes(
+				licenseKeyGenerateFormService.getGenerateForm(
+					false, account, true, null
+				).getJSONArray(
+					"bundleProducts"
+				)));
+
+		JSONObject freeGenerateFormJSONObject =
+			licenseKeyGenerateFormService.getFreeGenerateForm(account, null);
+
+		Assertions.assertEquals(
+			Collections.singletonList("PRDCT-DXP"),
+			_getExternalReferenceCodes(
+				freeGenerateFormJSONObject.getJSONArray("bundleProducts")));
+		Assertions.assertEquals(
+			Collections.singletonList("free"),
+			_getKeyTypeKeys(freeGenerateFormJSONObject));
+	}
+
+	@Test
 	public void testGetGenerateFormForAccountBundlesTheUnstartedTrial()
 		throws Exception {
 
@@ -676,10 +799,17 @@ public class LicenseKeyGenerateFormServiceTest {
 			licenseKeyGenerateFormService.getGenerateForm(
 				false, account, true, null);
 
-		Assertions.assertTrue(
-			generateFormJSONObject.getJSONArray(
-				"products"
-			).isEmpty());
+		JSONObject keyTypeJSONObject = generateFormJSONObject.getJSONArray(
+			"products"
+		).getJSONObject(
+			0
+		).getJSONArray(
+			"keyTypes"
+		).getJSONObject(
+			0
+		);
+
+		Assertions.assertTrue(keyTypeJSONObject.getBoolean("unlimited"));
 
 		Assertions.assertEquals(
 			2L,
@@ -1766,6 +1896,45 @@ public class LicenseKeyGenerateFormServiceTest {
 	}
 
 	@Test
+	public void testGetSummaryWithoutSelfProvisioningSkipsAnUnlimitedFreeKey()
+		throws Exception {
+
+		LicenseKeyGenerateFormService licenseKeyGenerateFormService =
+			_toSummaryLicenseKeyGenerateFormService();
+
+		Project project = Mockito.mock(Project.class);
+
+		Mockito.doReturn(
+			_toGenerateFormJSONObject(
+				_toProductJSONObject(
+					"DXP",
+					_toKeyTypeJSONObject(
+						"free", 0, "2026-12-31T00:00:00Z",
+						"2026-01-01T00:00:00Z"
+					).put(
+						"unlimited", true
+					)))
+		).when(
+			licenseKeyGenerateFormService
+		).getGenerateForm(
+			false, project, true, null
+		);
+
+		Assertions.assertFalse(
+			licenseKeyGenerateFormService.getSummary(
+				false, project, false
+			).getBoolean(
+				"generatable"
+			));
+		Assertions.assertTrue(
+			licenseKeyGenerateFormService.getSummary(
+				false, project, true
+			).getBoolean(
+				"generatable"
+			));
+	}
+
+	@Test
 	public void testGetTotalCountRoundsDown() {
 		Assertions.assertEquals(
 			3,
@@ -2477,6 +2646,31 @@ public class LicenseKeyGenerateFormServiceTest {
 		).getLong(
 			"entitlementId"
 		);
+	}
+
+	private List<String> _getKeyTypeKeys(JSONObject jsonObject) {
+		List<String> keys = new ArrayList<>();
+
+		JSONArray productsJSONArray = jsonObject.getJSONArray("products");
+
+		for (int i = 0; i < productsJSONArray.length(); i++) {
+			JSONArray keyTypesJSONArray = productsJSONArray.getJSONObject(
+				i
+			).getJSONArray(
+				"keyTypes"
+			);
+
+			for (int j = 0; j < keyTypesJSONArray.length(); j++) {
+				keys.add(
+					keyTypesJSONArray.getJSONObject(
+						j
+					).getString(
+						"key"
+					));
+			}
+		}
+
+		return keys;
 	}
 
 	private JSONArray _getVirtualClusterKeyTypesJSONArray(boolean admin) {
