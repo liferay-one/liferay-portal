@@ -19,6 +19,7 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.junit.jupiter.api.AfterEach;
@@ -56,13 +57,23 @@ public class AIHubServiceTest {
 		_testAIHubService = new TestAIHubService();
 
 		Mockito.when(
-			_liferayOAuth2AccessTokenManager.getAuthorization("external-ai-hub")
+			_liferayOAuth2AccessTokenManager.getAuthorization(
+				"external-ai-hub-eu")
+		).thenReturn(
+			"Bearer external eu"
+		);
+
+		Mockito.when(
+			_liferayOAuth2AccessTokenManager.getAuthorization(
+				"external-ai-hub-us")
 		).thenReturn(
 			"Bearer external"
 		);
 
 		ReflectionTestUtils.setField(
-			_testAIHubService, "_externalAIHubHomePageURL", _AI_HUB_URL);
+			_testAIHubService, "_externalAIHubEUHomePageURL", _AI_HUB_EU_URL);
+		ReflectionTestUtils.setField(
+			_testAIHubService, "_externalAIHubUSHomePageURL", _AI_HUB_URL);
 		ReflectionTestUtils.setField(
 			_testAIHubService, "_liferayOAuth2AccessTokenManager",
 			_liferayOAuth2AccessTokenManager);
@@ -86,11 +97,45 @@ public class AIHubServiceTest {
 	}
 
 	@Test
+	public void testGetAIHubRegionNormalizesValue() {
+		Assertions.assertEquals("EU", _testAIHubService.getAIHubRegion(" eu "));
+		Assertions.assertEquals("US", _testAIHubService.getAIHubRegion("US"));
+		Assertions.assertNull(_testAIHubService.getAIHubRegion(""));
+		Assertions.assertNull(_testAIHubService.getAIHubRegion("BR"));
+		Assertions.assertNull(_testAIHubService.getAIHubRegion(null));
+	}
+
+	@Test
+	public void testGetAIHubURLUsesHomePageURLOfRegion() {
+		Assertions.assertEquals(
+			_AI_HUB_EU_URL, _testAIHubService.getAIHubURL("EU"));
+		Assertions.assertEquals(_AI_HUB_URL, _testAIHubService.getAIHubURL(""));
+		Assertions.assertEquals(
+			_AI_HUB_URL, _testAIHubService.getAIHubURL("US"));
+	}
+
+	@Test
+	public void testPatchProvisioningCallsEURegion() {
+		_testAIHubService.response = "{\"status\": \"updated\"}";
+
+		_testAIHubService.patchProvisioning("EU", "a1tTEST", new JSONObject());
+
+		Assertions.assertEquals(
+			List.of("Bearer external eu"), _testAIHubService.authorizations);
+		Assertions.assertEquals(
+			URI.create(
+				_AI_HUB_EU_URL +
+					"/o/ai-hub/v1.0/provisioning/by-external-reference-code" +
+						"/a1tTEST"),
+			_testAIHubService.uris.get(0));
+	}
+
+	@Test
 	public void testPatchProvisioningPatchesByExternalReferenceCode() {
 		_testAIHubService.response = "{\"status\": \"updated\"}";
 
 		JSONObject jsonObject = _testAIHubService.patchProvisioning(
-			"a1tTEST",
+			"US", "a1tTEST",
 			new JSONObject(
 			).put(
 				"accountId", 5
@@ -118,7 +163,127 @@ public class AIHubServiceTest {
 			StandardCharsets.UTF_8);
 
 		Assertions.assertNull(
-			_testAIHubService.patchProvisioning("a1tTEST", new JSONObject()));
+			_testAIHubService.patchProvisioning(
+				"US", "a1tTEST", new JSONObject()));
+	}
+
+	@Test
+	public void testProvisionKeepsIdentityProviderNameOfPayload() {
+		_testAIHubService.response = "{\"status\": \"provisioned\"}";
+
+		_testAIHubService.provision(
+			"US",
+			new JSONObject(
+			).put(
+				"identityProviderName", "okta"
+			));
+
+		JSONObject jsonObject = new JSONObject(_testAIHubService.bodies.get(0));
+
+		Assertions.assertEquals(
+			"okta", jsonObject.getString("identityProviderName"));
+	}
+
+	@Test
+	public void testProvisionOmitsIdentityProviderNameInEURegion() {
+		_testAIHubService.response = "{\"status\": \"provisioned\"}";
+
+		_testAIHubService.provision(
+			"EU",
+			new JSONObject(
+			).put(
+				"accountEntryName", "acme"
+			).put(
+				"userAccounts",
+				new JSONArray(
+				).put(
+					new JSONObject(
+					).put(
+						"emailAddress", "john.doe@example.com"
+					)
+				)
+			));
+
+		JSONObject jsonObject = new JSONObject(_testAIHubService.bodies.get(0));
+
+		Assertions.assertFalse(jsonObject.has("identityProviderName"));
+
+		JSONArray userAccountsJSONArray = jsonObject.getJSONArray(
+			"userAccounts");
+
+		Assertions.assertFalse(
+			userAccountsJSONArray.getJSONObject(
+				0
+			).has(
+				"screenName"
+			));
+	}
+
+	@Test
+	public void testProvisionPostsIdentityProviderNameOfAccountEntryName() {
+		_testAIHubService.response = "{\"status\": \"provisioned\"}";
+
+		_testAIHubService.provision(
+			"US",
+			new JSONObject(
+			).put(
+				"accountEntryName", "Acme Corp. 2"
+			));
+
+		Assertions.assertEquals(
+			"AcmeCorp2",
+			new JSONObject(
+				_testAIHubService.bodies.get(0)
+			).getString(
+				"identityProviderName"
+			));
+	}
+
+	@Test
+	public void testProvisionPostsScreenNameOfUserAccounts() {
+		_testAIHubService.response = "{\"status\": \"provisioned\"}";
+
+		_testAIHubService.provision(
+			"US",
+			new JSONObject(
+			).put(
+				"userAccounts",
+				new JSONArray(
+				).put(
+					new JSONObject(
+					).put(
+						"emailAddress", "john.doe+us@example.com"
+					)
+				).put(
+					new JSONObject(
+					).put(
+						"emailAddress", "jane@example.com"
+					).put(
+						"screenName", "jane.roe"
+					)
+				)
+			));
+
+		JSONArray userAccountsJSONArray = new JSONObject(
+			_testAIHubService.bodies.get(0)
+		).getJSONArray(
+			"userAccounts"
+		);
+
+		Assertions.assertEquals(
+			"john.doe-us",
+			userAccountsJSONArray.getJSONObject(
+				0
+			).getString(
+				"screenName"
+			));
+		Assertions.assertEquals(
+			"jane.roe",
+			userAccountsJSONArray.getJSONObject(
+				1
+			).getString(
+				"screenName"
+			));
 	}
 
 	@Test
@@ -126,6 +291,7 @@ public class AIHubServiceTest {
 		_testAIHubService.response = "{\"status\": \"provisioned\"}";
 
 		JSONObject jsonObject = _testAIHubService.provision(
+			"US",
 			new JSONObject(
 			).put(
 				"accountId", 5
@@ -141,20 +307,68 @@ public class AIHubServiceTest {
 	}
 
 	@Test
+	public void testProvisionPostsToEURegion() {
+		_testAIHubService.response = "{\"status\": \"provisioned\"}";
+
+		_testAIHubService.provision("EU", new JSONObject());
+
+		Assertions.assertEquals(
+			List.of("Bearer external eu"), _testAIHubService.authorizations);
+		Assertions.assertEquals(
+			URI.create(_AI_HUB_EU_URL + "/o/ai-hub/v1.0/provisioning"),
+			_testAIHubService.uris.get(0));
+	}
+
+	@Test
+	public void testProvisionPostsToUSRegionWithoutRegion() {
+		_testAIHubService.response = "{\"status\": \"provisioned\"}";
+
+		_testAIHubService.provision("", new JSONObject());
+
+		Assertions.assertEquals(
+			List.of("Bearer external"), _testAIHubService.authorizations);
+		Assertions.assertEquals(
+			URI.create(_AI_HUB_URL + "/o/ai-hub/v1.0/provisioning"),
+			_testAIHubService.uris.get(0));
+	}
+
+	@Test
 	public void testProvisionReturnsNullOnWebClientResponseException() {
 		_testAIHubService.runtimeException = WebClientResponseException.create(
 			503, "Service Unavailable", HttpHeaders.EMPTY,
 			"unavailable".getBytes(StandardCharsets.UTF_8),
 			StandardCharsets.UTF_8);
 
-		Assertions.assertNull(_testAIHubService.provision(new JSONObject()));
+		Assertions.assertNull(
+			_testAIHubService.provision("US", new JSONObject()));
+	}
+
+	@Test
+	public void testProvisionThrowsWithUnsupportedRegion() {
+		Assertions.assertThrows(
+			IllegalArgumentException.class,
+			() -> _testAIHubService.provision("BR", new JSONObject()));
+
+		Assertions.assertTrue(_testAIHubService.uris.isEmpty());
+	}
+
+	@Test
+	public void testProvisionThrowsWithoutHomePageURLOfRegion() {
+		ReflectionTestUtils.setField(
+			_testAIHubService, "_externalAIHubEUHomePageURL", "");
+
+		Assertions.assertThrows(
+			IllegalStateException.class,
+			() -> _testAIHubService.provision("EU", new JSONObject()));
+
+		Assertions.assertTrue(_testAIHubService.uris.isEmpty());
 	}
 
 	@Test
 	public void testPurchaseQuotaPrepaidBlockPostsToAccount() {
 		_testAIHubService.response = "{}";
 
-		_testAIHubService.purchaseQuotaPrepaidBlock(5, new JSONObject());
+		_testAIHubService.purchaseQuotaPrepaidBlock(5, "", new JSONObject());
 
 		Assertions.assertEquals(
 			URI.create(
@@ -164,11 +378,26 @@ public class AIHubServiceTest {
 	}
 
 	@Test
+	public void testPurchaseQuotaPrepaidBlockPostsToEURegion() {
+		_testAIHubService.response = "{}";
+
+		_testAIHubService.purchaseQuotaPrepaidBlock(5, "EU", new JSONObject());
+
+		Assertions.assertEquals(
+			List.of("Bearer external eu"), _testAIHubService.authorizations);
+		Assertions.assertEquals(
+			URI.create(
+				_AI_HUB_EU_URL +
+					"/o/ai-hub-pricing/v1.0/accounts/5/quota-blocks/purchase"),
+			_testAIHubService.uris.get(0));
+	}
+
+	@Test
 	public void testPurchaseQuotaPrepaidBlockThrowsWithoutResponse() {
 		Assertions.assertThrows(
 			IllegalStateException.class,
 			() -> _testAIHubService.purchaseQuotaPrepaidBlock(
-				5, new JSONObject()));
+				5, "US", new JSONObject()));
 	}
 
 	@Test
@@ -176,7 +405,7 @@ public class AIHubServiceTest {
 		_testAIHubService.response = "{\"id\": 9}";
 
 		JSONObject jsonObject = _testAIHubService.putAIHubEnvironment(
-			"ENV-1", new JSONObject());
+			"", "ENV-1", new JSONObject());
 
 		Assertions.assertEquals(9, jsonObject.getInt("id"));
 
@@ -185,6 +414,21 @@ public class AIHubServiceTest {
 
 		Assertions.assertEquals(
 			_AI_HUB_URL, bodyJSONObject.getString("aiHubURL"));
+		Assertions.assertEquals("US", bodyJSONObject.getString("region"));
+	}
+
+	@Test
+	public void testPutAIHubEnvironmentAddsRegionAndAIHubURLOfEURegion() {
+		_testAIHubService.response = "{\"id\": 9}";
+
+		_testAIHubService.putAIHubEnvironment("EU", "ENV-1", new JSONObject());
+
+		JSONObject bodyJSONObject = new JSONObject(
+			_testAIHubService.bodies.get(0));
+
+		Assertions.assertEquals(
+			_AI_HUB_EU_URL, bodyJSONObject.getString("aiHubURL"));
+		Assertions.assertEquals("EU", bodyJSONObject.getString("region"));
 	}
 
 	@Test
@@ -192,7 +436,8 @@ public class AIHubServiceTest {
 		_testAIHubService.runtimeException = new IllegalStateException();
 
 		Assertions.assertNull(
-			_testAIHubService.putAIHubEnvironment("ENV-1", new JSONObject()));
+			_testAIHubService.putAIHubEnvironment(
+				"US", "ENV-1", new JSONObject()));
 	}
 
 	@Test
@@ -246,6 +491,8 @@ public class AIHubServiceTest {
 			).build(),
 			exchangeFunction);
 	}
+
+	private static final String _AI_HUB_EU_URL = "https://eu.aihub.example.com";
 
 	private static final String _AI_HUB_URL = "https://aihub.example.com";
 
