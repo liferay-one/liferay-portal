@@ -265,6 +265,27 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testCalculateTaxSkipsOrderOfAPersonWithoutACountry()
+		throws Exception {
+
+		Order order = _createTaxableOrder(
+			null, _createOrderItem("ITEM-1", 11L, "SKU-1"));
+
+		com.liferay.headless.commerce.admin.order.client.dto.v1_0.Account
+			account = order.getAccount();
+
+		account.setType(1);
+
+		OrderResource orderResource = _calculateTax(order);
+
+		Mockito.verify(
+			orderResource, Mockito.never()
+		).patchOrder(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(Order.class)
+		);
+	}
+
+	@Test
 	public void testCalculateTaxSkipsOrderOutsideTaxJurisdiction()
 		throws Exception {
 

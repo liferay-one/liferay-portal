@@ -473,7 +473,8 @@ public class AppLicenseKeyGenerationServiceTest {
 			_toEntitlement(3L, null, 1.0, "SKU-CLOUD", null),
 			_toEntitlement(
 				4L, LicenseKeyGenerationConstants.LICENSE_KEY_FAMILY_DXP, null,
-				1.0, "SKU-DXP", null));
+				1.0, "SKU-DXP", null),
+			_toEntitlement(5L, null, 1.0, "SKU-UNTYPED", null));
 		_stubProduct("SKU-APP", _toApp("PRDCT-APP", null, null));
 		_stubProduct(
 			"SKU-CLOUD",
@@ -488,6 +489,9 @@ public class AppLicenseKeyGenerationServiceTest {
 			_toProduct(
 				"PRDCT-FREE", "Free", null, null,
 				ProductSpecificationConstants.TYPE_CLIENT_EXTENSION));
+		_stubProduct(
+			"SKU-UNTYPED",
+			_toProduct("PRDCT-UNTYPED", "Paid", null, null, null));
 
 		_licenseKeyCounts.put(1L, 1);
 
