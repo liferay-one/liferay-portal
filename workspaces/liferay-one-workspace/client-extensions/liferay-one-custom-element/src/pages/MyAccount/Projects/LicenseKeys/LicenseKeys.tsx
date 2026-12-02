@@ -47,6 +47,7 @@ import {
 	CLOUD_NATIVE_LICENSE_KEY_FAMILY,
 	DXP_LICENSE_KEY_FAMILY,
 	getCloudNativeEnvironmentId,
+	getDXPEnvironmentProductName,
 	getLicenseKeyFamilyLabel,
 } from './GenerateActivationKey/utils';
 import useActivationKeyActions from './hooks/useActivationKeyActions';
@@ -153,7 +154,7 @@ function toDXPActivationKey(
 		name: activationCode.installationId,
 		offlineActivated:
 			activationCode.activationMode === ACTIVATION_MODE_OFFLINE,
-		productName: getLicenseKeyFamilyLabel(DXP_LICENSE_KEY_FAMILY),
+		productName: getDXPEnvironmentProductName(environmentType.type),
 		productVersion: '',
 		startDate: toActivationKeyDate(environmentType.startDate),
 		startDateValue: toActivationKeyDateValue(environmentType.startDate),

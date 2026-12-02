@@ -14,8 +14,8 @@ import {
 import {useObjectItems} from '~/hooks/useObjectItems';
 import {Word} from '~/i18n';
 import {
-	getLicenseKeyFamilyLabel,
 	getLicenseKeyFamilyRank,
+	getLicenseKeyProductName,
 } from '~/pages/MyAccount/Projects/LicenseKeys/GenerateActivationKey/utils';
 import {isUnassignedProject} from '~/pages/MyAccount/Projects/utils/isUnassignedProject';
 import SearchBuilder from '~/services/fetcher/SearchBuilder';
@@ -80,8 +80,6 @@ const ACTIVATION_KEY_FIELDS = [
 const COMPLIMENTARY_KEY_TYPE = 'complimentary';
 
 const NEW_KEY_WINDOW_DAYS = 15;
-
-const PORTAL_PRODUCT_EXTERNAL_ID = 'Portal';
 
 const PROJECT_LICENSE_KEY_FIELDS = [
 	'active',
@@ -171,22 +169,6 @@ function getDateValue(value?: string): string {
 	return value ? toUTCDateString(new Date(value)) : '';
 }
 
-function getUnaggregatedProductName(node: LicenseKeyNode): string {
-	const app =
-		Boolean(node.productExternalId) &&
-		node.productExternalId !== PORTAL_PRODUCT_EXTERNAL_ID;
-
-	if (app && node.productName) {
-		return node.productName;
-	}
-
-	return (
-		getLicenseKeyFamilyLabel(node.licenseKeyFamily ?? '') ||
-		node.productName ||
-		''
-	);
-}
-
 function toUnaggregatedActivationKey(
 	node: LicenseKeyNode
 ): ProjectActivationKey {
@@ -211,7 +193,10 @@ function toUnaggregatedActivationKey(
 		licenseKeyFamily: node.licenseKeyFamily ?? '',
 		licenseKeyId: node.id ? String(node.id) : '',
 		name: node.name ?? '',
-		productName: getUnaggregatedProductName(node),
+		productName: getLicenseKeyProductName(
+			node.licenseKeyFamily ?? '',
+			node.productName
+		),
 		productVersion: node.productVersion ?? '',
 		startDate: formatDate(node.startDate),
 		startDateValue: getDateValue(node.startDate),
@@ -326,6 +311,12 @@ export function useProjectActivationKeys() {
 				leadingLicenseKey?.licenseKeyFamily ||
 				'';
 
+			const familyLicenseKey = activationKeyLicenseKeys.find(
+				(activationKeyLicenseKey) =>
+					activationKeyLicenseKey.licenseKeyFamily ===
+					licenseKeyFamily
+			);
+
 			return {
 				activationKeyId: node.id ? String(node.id) : '',
 				active: node.active,
@@ -338,7 +329,10 @@ export function useProjectActivationKeys() {
 				licenseKeyFamily,
 				name: licenseKey?.name ?? '',
 				productName:
-					getLicenseKeyFamilyLabel(licenseKeyFamily) ||
+					getLicenseKeyProductName(
+						licenseKeyFamily,
+						familyLicenseKey?.productName
+					) ||
 					leadingLicenseKey?.productName ||
 					'',
 				productVersion: licenseKey?.productVersion ?? '',
