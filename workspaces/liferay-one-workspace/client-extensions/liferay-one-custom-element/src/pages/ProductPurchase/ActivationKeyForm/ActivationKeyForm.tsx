@@ -224,6 +224,8 @@ const ActivationKeyForm = () => {
 
 		try {
 			await LicenseKeys.licenseKeyTypeFreeDomainsCheck({
+				accountExternalReferenceCode:
+					selectedAccount.externalReferenceCode,
 				domains: formFields.domain,
 				owner: formFields.businessEmailAddress,
 			});
