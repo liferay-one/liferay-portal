@@ -119,6 +119,7 @@ export default {
 	'ai-hub-account-name': 'AI Hub Account Name',
 	'ai-hub-details': 'AI Hub Details',
 	'ai-hub-information': 'AI Hub Information',
+	'ai-hub-region': 'AI Hub Region',
 	'ai-hub-url': 'AI Hub URL',
 	'all': 'All',
 	'all-commerce-modules-are-enabled-by-default':
@@ -690,6 +691,7 @@ export default {
 	'error-details': 'Error Details',
 	'error-downloading-attachment': 'Error downloading attachment.',
 	'eula': 'EULA',
+	'europe-eu': 'Europe (EU)',
 	'event-description': 'Event Description',
 	'event-details': 'Event Details',
 	'event-history': 'Event History',
@@ -2186,6 +2188,7 @@ export default {
 	'under-review': 'Under Review',
 	'uninstall': 'Uninstall',
 	'unit': 'Unit',
+	'united-states-us': 'United States (US)',
 	'unknown-member': 'Unknown member',
 	'unlimited': 'Unlimited',
 	'unlock-exclusive-benefits-with-a-business-account':
@@ -2422,6 +2425,8 @@ export default {
 		'You will receive an invoice via email with all the details needed to complete your payment. After you complete the payment, you can activate your license from the customer dashboard.',
 	'you-will-receive-an-invoice-via-email-with-the-instructions-to-complete-your-bank-transfer-payment':
 		'You will receive an invoice via email with the instructions to complete your bank transfer payment.',
+	'your-ai-hub-data-will-be-hosted-in-this-region-it-cannot-be-changed-after-purchase':
+		'Your AI Hub data will be hosted in this region. It cannot be changed after purchase.',
 	'your-ai-hub-is-ready': 'Your AI Hub is Ready',
 	'your-analytics-cloud-workspace-will-be-provisioned-in-1-2-business-days-an-email-will-be-sent-once-your-workspace-is-ready':
 		'Your Analytics Cloud workspace will be provisioned in 1-2 business days. An email will be sent once your workspace is ready.',

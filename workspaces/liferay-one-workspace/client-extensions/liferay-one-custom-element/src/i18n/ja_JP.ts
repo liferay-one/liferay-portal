@@ -97,6 +97,7 @@ export default {
 	'ai-hub-account-name': 'AI Hubアカウント名',
 	'ai-hub-details': 'AI Hubの詳細',
 	'ai-hub-information': 'AI Hubの情報',
+	'ai-hub-region': 'AI Hubのリージョン',
 	'ai-hub-url': 'AI HubのURL',
 	'all': 'すべて',
 	'all-commerce-modules-are-enabled-by-default':
@@ -574,6 +575,7 @@ export default {
 	'error-downloading-attachment':
 		'添付ファイルのダウンロード中にエラーが発生しました。',
 	'eula': 'EULA',
+	'europe-eu': 'ヨーロッパ (EU)',
 	'event-description': 'イベントの内容',
 	'event-details': 'イベントの詳細',
 	'event-history': 'イベント履歴',
@@ -1772,6 +1774,7 @@ export default {
 		'パブリッシャープロフィールを更新できませんでした',
 	'under-review': '審査中',
 	'uninstall': 'アンインストール',
+	'united-states-us': 'アメリカ合衆国 (US)',
 	'unknown-member': '不明なメンバー',
 	'unlimited': '無制限',
 	'unlock-exclusive-benefits-with-a-business-account':
@@ -1974,6 +1977,8 @@ export default {
 		'支払いを完了するために必要なすべての詳細が記載された請求書がメールで届きます。支払いが完了したら、カスタマーダッシュボードからライセンスをアクティベートできます。',
 	'you-will-receive-an-invoice-via-email-with-the-instructions-to-complete-your-bank-transfer-payment':
 		'銀行振込による支払いを完了するための手順が記載された請求書がメールで届きます。',
+	'your-ai-hub-data-will-be-hosted-in-this-region-it-cannot-be-changed-after-purchase':
+		'AI Hubのデータはこのリージョンでホストされます。購入後は変更できません。',
 	'your-ai-hub-is-ready': 'AI Hubの準備が整いました',
 	'your-analytics-cloud-workspace-will-be-provisioned-in-1-2-business-days-an-email-will-be-sent-once-your-workspace-is-ready':
 		'Analytics Cloud のワークスペースは1 〜 2 営業日でプロビジョニングされます。ワークスペースの準備ができると、メールが届きます。',
