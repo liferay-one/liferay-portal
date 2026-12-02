@@ -221,7 +221,7 @@ public class EntitlementService extends OneBaseService {
 		}
 
 		Order order = _commerceOrderService.fetchCommerceOrder(
-			orderItem.getOrderId());
+			orderItem.getOrderId(), _NESTED_FIELDS_ORDER);
 
 		if (!CommerceOrderUtil.isCompleted(order)) {
 			if (_log.isInfoEnabled()) {
@@ -241,7 +241,8 @@ public class EntitlementService extends OneBaseService {
 	public void generateOrderEntitlements(long commerceOrderId)
 		throws Exception {
 
-		Order order = _commerceOrderService.fetchCommerceOrder(commerceOrderId);
+		Order order = _commerceOrderService.fetchCommerceOrder(
+			commerceOrderId, _NESTED_FIELDS_ORDER);
 
 		if (!CommerceOrderUtil.isCompleted(order)) {
 			return;
@@ -1374,6 +1375,12 @@ public class EntitlementService extends OneBaseService {
 
 	private static final String _NESTED_FIELDS_ENTITLEMENT_DEFINITION =
 		"entitlementDefinitionToEntitlement";
+
+	// Entitlements only read the order's custom fields. Requesting the billing
+	// address would make DXP look up its country, which fails for an address
+	// without one.
+
+	private static final String _NESTED_FIELDS_ORDER = "customFields";
 
 	private static final Log _log = LogFactory.getLog(EntitlementService.class);
 

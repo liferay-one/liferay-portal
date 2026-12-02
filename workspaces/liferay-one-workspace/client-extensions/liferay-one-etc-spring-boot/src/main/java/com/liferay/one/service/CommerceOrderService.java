@@ -459,7 +459,13 @@ public class CommerceOrderService extends OneBaseService {
 	}
 
 	public Order fetchCommerceOrder(long commerceOrderId) throws Exception {
-		OrderResource orderResource = _buildOrderResource();
+		return fetchCommerceOrder(commerceOrderId, _NESTED_FIELDS_ORDER);
+	}
+
+	public Order fetchCommerceOrder(long commerceOrderId, String nestedFields)
+		throws Exception {
+
+		OrderResource orderResource = _buildOrderResource(nestedFields);
 
 		try {
 			return orderResource.getOrder(commerceOrderId);
@@ -1137,6 +1143,10 @@ public class CommerceOrderService extends OneBaseService {
 	}
 
 	private OrderResource _buildOrderResource() {
+		return _buildOrderResource(_NESTED_FIELDS_ORDER);
+	}
+
+	private OrderResource _buildOrderResource(String nestedFields) {
 		return OrderResource.builder(
 		).endpoint(
 			getDXPEndpointAddress(), lxcDXPServerProtocol
@@ -1146,10 +1156,7 @@ public class CommerceOrderService extends OneBaseService {
 			HttpHeaders.USER_AGENT,
 			UserAgentUtil.getUserAgent(OrderResource.class)
 		).parameters(
-			"nestedFields",
-			"account,billingAddress,customFields,orderItems," +
-				"orderItems.customFields",
-			"orderItems.pageSize", "-1"
+			"nestedFields", nestedFields, "orderItems.pageSize", "-1"
 		).build();
 	}
 
@@ -2710,6 +2717,10 @@ public class CommerceOrderService extends OneBaseService {
 		"id,orderItems.productId,orderItems.skuExternalReferenceCode";
 
 	private static final String _LANGUAGE_ID_DEFAULT = "en_US";
+
+	private static final String _NESTED_FIELDS_ORDER =
+		"account,billingAddress,customFields,orderItems," +
+			"orderItems.customFields";
 
 	private static final int _PAGE_SIZE = 500;
 
