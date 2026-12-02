@@ -24,6 +24,7 @@ import com.liferay.one.model.Project;
 import com.liferay.one.model.ProjectMembership;
 import com.liferay.one.model.SaaSUsageStrategy;
 import com.liferay.one.model.SubscriptionUpgrade;
+import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.model.UsageDefinition;
 import com.liferay.one.permission.EnvironmentActivationPermission;
 import com.liferay.one.permission.ProjectPermission;
@@ -174,6 +175,25 @@ public class ProjectRestController extends OneBaseRestController {
 		}
 
 		return new ResponseEntity<>(jsonArray.toString(), HttpStatus.OK);
+	}
+
+	@GetMapping("/{externalReferenceCode}/subscription-upgrades/{key}/price")
+	public ResponseEntity<String> getSubscriptionUpgradesPrice(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode,
+			@PathVariable("key") String key)
+		throws Exception {
+
+		_projectPermission.check(ActionKeys.VIEW, jwt, externalReferenceCode);
+
+		SubscriptionUpgradePrice subscriptionUpgradePrice =
+			_subscriptionUpgradeService.getSubscriptionUpgradePrice(
+				key, externalReferenceCode,
+				_userAccountService.getMyUserAccount(jwt));
+
+		return new ResponseEntity<>(
+			String.valueOf(subscriptionUpgradePrice.toJSONObject()),
+			HttpStatus.OK);
 	}
 
 	@GetMapping("/{externalReferenceCode}/usage")
