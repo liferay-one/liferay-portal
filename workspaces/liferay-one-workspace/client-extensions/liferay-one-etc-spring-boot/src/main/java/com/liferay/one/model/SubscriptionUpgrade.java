@@ -17,10 +17,12 @@ import org.json.JSONObject;
 public final class SubscriptionUpgrade {
 
 	public SubscriptionUpgrade(
-		Instant contractEndDateInstant, String currentSkuExternalReferenceCode,
-		String key, String targetProduct, long targetProductId,
+		Entitlement baseEntitlement, Instant contractEndDateInstant,
+		String currentSkuExternalReferenceCode, String key,
+		String targetProduct, long targetProductId,
 		String targetSkuExternalReferenceCode, String type) {
 
+		_baseEntitlement = baseEntitlement;
 		_contractEndDateInstant = Objects.requireNonNull(
 			contractEndDateInstant);
 		_currentSkuExternalReferenceCode = currentSkuExternalReferenceCode;
@@ -29,6 +31,10 @@ public final class SubscriptionUpgrade {
 		_targetProductId = targetProductId;
 		_targetSkuExternalReferenceCode = targetSkuExternalReferenceCode;
 		_type = type;
+	}
+
+	public Entitlement getBaseEntitlement() {
+		return _baseEntitlement;
 	}
 
 	public Instant getContractEndDateInstant() {
@@ -78,6 +84,7 @@ public final class SubscriptionUpgrade {
 		);
 	}
 
+	private final Entitlement _baseEntitlement;
 	private final Instant _contractEndDateInstant;
 	private final String _currentSkuExternalReferenceCode;
 	private final String _key;
