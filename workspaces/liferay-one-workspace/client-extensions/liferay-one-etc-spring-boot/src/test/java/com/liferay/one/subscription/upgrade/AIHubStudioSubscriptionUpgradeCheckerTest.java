@@ -95,13 +95,16 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 
 	@Test
 	public void testCheckActivate() throws Exception {
+		Entitlement entitlement =
+			SubscriptionUpgradeCheckerTestUtil.createEntitlement(
+				1, 1, _SKU_ACTIVATE);
+
 		SubscriptionUpgrade subscriptionUpgrade =
-			_aiHubStudioSubscriptionUpgradeChecker.check(
-				List.of(
-					SubscriptionUpgradeCheckerTestUtil.createEntitlement(
-						1, 1, _SKU_ACTIVATE)));
+			_aiHubStudioSubscriptionUpgradeChecker.check(List.of(entitlement));
 
 		Assertions.assertNotNull(subscriptionUpgrade);
+		Assertions.assertSame(
+			entitlement, subscriptionUpgrade.getBaseEntitlement());
 		Assertions.assertEquals(
 			_CONTRACT_END_DATE_INSTANT,
 			subscriptionUpgrade.getContractEndDateInstant());
