@@ -368,6 +368,8 @@ public class SalesforceService extends BaseService {
 				"aiHubAccountName",
 				aiHubFormJSONObject.optString("aiHubAccountName")
 			).put(
+				"aiHubRegion", aiHubFormJSONObject.optString("aiHubRegion")
+			).put(
 				"projectContacts",
 				new JSONArray(
 				).put(
