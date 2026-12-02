@@ -24,14 +24,14 @@ public class SubscriptionUpgradeTest {
 		Assertions.assertThrows(
 			NullPointerException.class,
 			() -> new SubscriptionUpgrade(
-				null, "SKU_ACTIVATE", "ai-hub-studio", "AI Hub Studio", 100,
-				"SKU_STUDIO", "ai-hub"));
+				null, null, "SKU_ACTIVATE", "ai-hub-studio", "AI Hub Studio",
+				100, "SKU_STUDIO", "ai-hub"));
 	}
 
 	@Test
 	public void testToJSONObject() {
 		SubscriptionUpgrade subscriptionUpgrade = new SubscriptionUpgrade(
-			Instant.parse("2027-10-31T00:00:00Z"), "SKU_ACTIVATE",
+			null, Instant.parse("2027-10-31T00:00:00Z"), "SKU_ACTIVATE",
 			"ai-hub-studio", "AI Hub Studio", 100, "SKU_STUDIO", "ai-hub");
 
 		JSONObject jsonObject = subscriptionUpgrade.toJSONObject();
@@ -49,6 +49,7 @@ public class SubscriptionUpgradeTest {
 			"SKU_STUDIO",
 			jsonObject.getString("targetSkuExternalReferenceCode"));
 		Assertions.assertEquals("ai-hub", jsonObject.getString("type"));
+		Assertions.assertFalse(jsonObject.has("baseEntitlement"));
 	}
 
 }

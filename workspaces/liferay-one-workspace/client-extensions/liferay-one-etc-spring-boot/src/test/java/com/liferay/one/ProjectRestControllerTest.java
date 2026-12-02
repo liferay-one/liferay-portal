@@ -25,6 +25,7 @@ import com.liferay.one.model.LDPUsageStrategy;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.ProjectMembership;
 import com.liferay.one.model.SubscriptionUpgrade;
+import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.model.UsageDefinition;
 import com.liferay.one.permission.EnvironmentActivationPermission;
 import com.liferay.one.permission.ProjectPermission;
@@ -42,6 +43,8 @@ import com.liferay.one.service.UserAssignmentService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+
+import java.math.BigDecimal;
 
 import java.time.Instant;
 
@@ -342,6 +345,61 @@ public class ProjectRestControllerTest {
 	}
 
 	@Test
+	public void testGetSubscriptionUpgradesPrice() throws Exception {
+		UserAccount userAccount = new UserAccount();
+
+		Mockito.when(
+			_userAccountService.getMyUserAccount(null)
+		).thenReturn(
+			userAccount
+		);
+
+		Mockito.when(
+			_subscriptionUpgradeService.getSubscriptionUpgradePrice(
+				"liferay-platform-cmp", _PROJECT_EXTERNAL_REFERENCE_CODE,
+				userAccount)
+		).thenReturn(
+			new SubscriptionUpgradePrice(
+				Instant.parse("2027-05-31T00:00:00Z"), null, "USD", null,
+				"liferay-platform-cmp", 0, 7, new BigDecimal("58.08"),
+				new BigDecimal("10000.00"), null, null,
+				new BigDecimal("5808.22"))
+		);
+
+		ResponseEntity<String> responseEntity =
+			_projectRestController.getSubscriptionUpgradesPrice(
+				null, _PROJECT_EXTERNAL_REFERENCE_CODE, "liferay-platform-cmp");
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
+
+		Assertions.assertEquals(
+			"2027-05-31T00:00:00Z", jsonObject.getString("contractEndDate"));
+		Assertions.assertEquals("USD", jsonObject.getString("currencyCode"));
+		Assertions.assertEquals(
+			"liferay-platform-cmp", jsonObject.getString("key"));
+		Assertions.assertEquals(7, jsonObject.getLong("remainingMonths"));
+		Assertions.assertEquals(
+			new BigDecimal("5808.22"), jsonObject.getBigDecimal("total"));
+	}
+
+	@Test
+	public void testGetSubscriptionUpgradesPriceChecksViewPermission()
+		throws Exception {
+
+		_denyProjectPermission(ActionKeys.VIEW);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> _projectRestController.getSubscriptionUpgradesPrice(
+				null, _PROJECT_EXTERNAL_REFERENCE_CODE,
+				"liferay-platform-cmp"));
+
+		Mockito.verifyNoInteractions(_subscriptionUpgradeService);
+	}
+
+	@Test
 	public void testGetSubscriptionUpgradesReturnsTheSubscriptionUpgrades()
 		throws Exception {
 
@@ -359,7 +417,7 @@ public class ProjectRestControllerTest {
 		).thenReturn(
 			List.of(
 				new SubscriptionUpgrade(
-					Instant.parse("2027-10-31T00:00:00Z"), "SKU_ACTIVATE",
+					null, Instant.parse("2027-10-31T00:00:00Z"), "SKU_ACTIVATE",
 					"ai-hub-studio", "AI Hub Studio", 100, "SKU_STUDIO",
 					"ai-hub"))
 		);
