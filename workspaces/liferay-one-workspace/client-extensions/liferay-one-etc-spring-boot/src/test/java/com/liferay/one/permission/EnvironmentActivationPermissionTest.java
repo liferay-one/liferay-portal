@@ -64,6 +64,75 @@ public class EnvironmentActivationPermissionTest {
 	}
 
 	@Test
+	public void testCheckAccountFreeLicenseKeyActivationGrantsAccountAdministratorEveryKey()
+		throws Exception {
+
+		EnvironmentActivationPermission environmentActivationPermission =
+			_createPermission(
+				_createUserAccount(
+					new String[0], _ACCOUNT_ERC,
+					new String[] {RoleConstants.NAME_ACCOUNT_ADMINISTRATOR}),
+				null, null);
+
+		EnvironmentActivationPermission.AccountLicenseKeyActivation
+			accountLicenseKeyActivation =
+				environmentActivationPermission.
+					checkAccountFreeLicenseKeyActivation(_ACCOUNT_ERC, null);
+
+		Assertions.assertEquals(
+			_ACCOUNT_ID,
+			accountLicenseKeyActivation.getAccount(
+			).getId());
+		Assertions.assertFalse(accountLicenseKeyActivation.isFreeOnly());
+	}
+
+	@Test
+	public void testCheckAccountFreeLicenseKeyActivationGrantsEveryPartnerRoleOnlyFreeKeys()
+		throws Exception {
+
+		for (String roleName :
+				RoleConstants.namesPartnerAccountRolesWithAdmin) {
+
+			if (roleName.equals(RoleConstants.NAME_PARTNER_MANAGER)) {
+				continue;
+			}
+
+			EnvironmentActivationPermission environmentActivationPermission =
+				_createPermission(
+					_createUserAccount(
+						new String[0], _ACCOUNT_ERC, new String[] {roleName}),
+					null, null);
+
+			EnvironmentActivationPermission.AccountLicenseKeyActivation
+				accountLicenseKeyActivation =
+					environmentActivationPermission.
+						checkAccountFreeLicenseKeyActivation(
+							_ACCOUNT_ERC, null);
+
+			Assertions.assertTrue(
+				accountLicenseKeyActivation.isFreeOnly(), roleName);
+		}
+	}
+
+	@Test
+	public void testCheckAccountFreeLicenseKeyActivationThrowsForAccountMember()
+		throws Exception {
+
+		EnvironmentActivationPermission environmentActivationPermission =
+			_createPermission(
+				_createUserAccount(
+					new String[0], _ACCOUNT_ERC,
+					new String[] {RoleConstants.NAME_ACCOUNT_MEMBER}),
+				null, null);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() ->
+				environmentActivationPermission.
+					checkAccountFreeLicenseKeyActivation(_ACCOUNT_ERC, null));
+	}
+
+	@Test
 	public void testCheckAccountLicenseKeyActivationGrantsAccountAdministrator()
 		throws Exception {
 
@@ -238,6 +307,24 @@ public class EnvironmentActivationPermissionTest {
 			() ->
 				environmentActivationPermission.
 					checkAccountLicenseKeyActivation(_OTHER_ACCOUNT_ERC, null));
+	}
+
+	@Test
+	public void testCheckAccountLicenseKeyActivationThrowsForPartnerMember()
+		throws Exception {
+
+		EnvironmentActivationPermission environmentActivationPermission =
+			_createPermission(
+				_createUserAccount(
+					new String[0], _ACCOUNT_ERC,
+					new String[] {RoleConstants.NAME_PARTNER_MEMBER}),
+				null, null);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() ->
+				environmentActivationPermission.
+					checkAccountLicenseKeyActivation(_ACCOUNT_ERC, null));
 	}
 
 	@Test

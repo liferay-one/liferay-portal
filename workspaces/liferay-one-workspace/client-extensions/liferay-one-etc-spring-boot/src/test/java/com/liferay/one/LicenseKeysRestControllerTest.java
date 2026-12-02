@@ -34,6 +34,7 @@ import com.liferay.one.service.ProductVersionService;
 import com.liferay.one.service.ProjectService;
 import com.liferay.one.service.SubscriptionEntryService;
 import com.liferay.one.service.UserAccountService;
+import com.liferay.one.util.KeyedLock;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 
@@ -869,6 +870,7 @@ public class LicenseKeysRestControllerTest {
 			_createController();
 
 		licenseKeysRestController.postLicenseKeysTypeFreeDomainsCheck(
+			_jwt,
 			"{\"domains\": \"example.com\", \"owner\": \"owner@example.com\"}");
 
 		Mockito.verify(
@@ -898,11 +900,86 @@ public class LicenseKeysRestControllerTest {
 				() ->
 					licenseKeysRestController.
 						postLicenseKeysTypeFreeDomainsCheck(
+							_jwt,
 							"{\"domains\": \"example.com\", \"owner\": " +
 								"\"owner@example.com\"}"));
 
 		Assertions.assertEquals(
 			HttpStatus.CONFLICT, responseStatusException.getStatusCode());
+	}
+
+	@Test
+	public void testPostLicenseKeysTypeFreeDomainsCheckThrowsConflictWhenTheAccountHasTheDomain()
+		throws Exception {
+
+		LicenseKeysRestController licenseKeysRestController =
+			_createController();
+
+		Mockito.when(
+			_account.getId()
+		).thenReturn(
+			_ACCOUNT_ID
+		);
+
+		Mockito.when(
+			_accountService.getAccount("ACCNT-1", _jwt)
+		).thenReturn(
+			_account
+		);
+
+		Mockito.when(
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				_ACCOUNT_ID, "example.com", 0L)
+		).thenReturn(
+			Mockito.mock(LicenseKey.class)
+		);
+
+		ResponseStatusException responseStatusException =
+			Assertions.assertThrows(
+				ResponseStatusException.class,
+				() ->
+					licenseKeysRestController.
+						postLicenseKeysTypeFreeDomainsCheck(
+							_jwt,
+							"{\"accountExternalReferenceCode\": " +
+								"\"ACCNT-1\", \"domains\": " +
+									"\"example.com\", \"owner\": " +
+										"\"owner@example.com\"}"));
+
+		Assertions.assertEquals(
+			HttpStatus.CONFLICT, responseStatusException.getStatusCode());
+	}
+
+	@Test
+	public void testPostLicenseKeysTypeFreeRefusesADomainWithAnActiveFreeKey()
+		throws Exception {
+
+		LicenseKeysRestController licenseKeysRestController =
+			_createController();
+
+		_stubTypeFreeOrder(_toFreeEntitlement());
+
+		Mockito.when(
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				_ACCOUNT_ID, "example.com", 0L)
+		).thenReturn(
+			Mockito.mock(LicenseKey.class)
+		);
+
+		Assertions.assertThrows(
+			LicenseKeyEntitlementException.class,
+			() -> licenseKeysRestController.postLicenseKeysTypeFree(
+				_jwt,
+				"{\"domains\": \"example.com\", \"orderId\": \"999\", " +
+					"\"owner\": \"owner@example.com\"}"));
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).completeOrder(
+			Mockito.anyLong(), Mockito.anyInt()
+		);
+
+		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
 	}
 
 	@Test
@@ -1029,6 +1106,40 @@ public class LicenseKeysRestControllerTest {
 
 		Assertions.assertEquals(
 			HttpStatus.BAD_REQUEST, responseStatusException.getStatusCode());
+
+		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
+	}
+
+	@Test
+	public void testPostLicenseKeysTypeFreeReturnsTheActiveKeyOfTheSameOrder()
+		throws Exception {
+
+		LicenseKeysRestController licenseKeysRestController =
+			_createController();
+
+		_stubTypeFreeOrder(_toFreeEntitlement());
+
+		LicenseKey licenseKey = Mockito.mock(LicenseKey.class);
+
+		Mockito.when(
+			licenseKey.getOrderId()
+		).thenReturn(
+			"999"
+		);
+
+		Mockito.when(
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				_ACCOUNT_ID, "example.com", 0L)
+		).thenReturn(
+			licenseKey
+		);
+
+		Assertions.assertSame(
+			licenseKey,
+			licenseKeysRestController.postLicenseKeysTypeFree(
+				_jwt,
+				"{\"domains\": \"example.com\", \"orderId\": \"999\", " +
+					"\"owner\": \"other@example.com\"}"));
 
 		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
 	}
@@ -1199,6 +1310,9 @@ public class LicenseKeysRestControllerTest {
 		ReflectionTestUtils.setField(
 			licenseKeysRestController, "_environmentActivationPermission",
 			_environmentActivationPermission);
+
+		ReflectionTestUtils.setField(
+			licenseKeysRestController, "_keyedLock", new KeyedLock());
 
 		ReflectionTestUtils.setField(
 			licenseKeysRestController, "_licenseKeyExporter",

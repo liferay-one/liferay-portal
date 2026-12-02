@@ -1357,6 +1357,39 @@ public class LicenseKeyGenerationServiceTest {
 	}
 
 	@Test
+	public void testGenerateActivationKeyForAccountGeneratesAFreeKeyWithNoActivationLeft()
+		throws Exception {
+
+		_stubFreeUnassignedEntitlement();
+
+		_stubLicensedProducts();
+
+		_stubActivationKey();
+
+		Mockito.when(
+			_licenseKeyService.getActiveUnassignedLicenseKeyCounts(
+				_ACCOUNT_ID, Collections.emptyList())
+		).thenReturn(
+			HashMapBuilder.put(
+				1L, 1
+			).build()
+		);
+
+		_licenseKeyGenerationService.generateActivationKey(
+			_toAccount(), _toAccountFreeGenerateRequest(null, null));
+
+		Mockito.verify(
+			_licenseKeyService
+		).addLicenseKeyTypeFree(
+			Mockito.eq(_ACCOUNT_ID), Mockito.eq(7L), Mockito.eq("example.com"),
+			Mockito.anyLong(), Mockito.eq(1L), Mockito.any(),
+			Mockito.eq("Environment"), Mockito.isNull(),
+			Mockito.eq("owner@example.com"), Mockito.eq("2026.Q3"),
+			Mockito.isNull(), Mockito.any()
+		);
+	}
+
+	@Test
 	public void testGenerateActivationKeyForAccountGeneratesTheFreeKeyOfTheOrder()
 		throws Exception {
 
@@ -1367,7 +1400,7 @@ public class LicenseKeyGenerationServiceTest {
 		_stubActivationKey();
 
 		_licenseKeyGenerationService.generateActivationKey(
-			_toAccount(), _toAccountFreeGenerateRequest(null));
+			_toAccount(), _toAccountFreeGenerateRequest("999", null));
 
 		Mockito.verify(
 			_licenseKeyService
@@ -1416,6 +1449,68 @@ public class LicenseKeyGenerationServiceTest {
 	}
 
 	@Test
+	public void testGenerateActivationKeyForAccountRefusesAFreeKeyForAnActiveDomain()
+		throws Exception {
+
+		_stubFreeUnassignedEntitlement();
+
+		_stubLicensedProducts();
+
+		Mockito.when(
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				_ACCOUNT_ID, "example.com", 0L)
+		).thenReturn(
+			Mockito.mock(LicenseKey.class)
+		);
+
+		Assertions.assertThrows(
+			LicenseKeyEntitlementException.class,
+			() -> _licenseKeyGenerationService.generateActivationKey(
+				_toAccount(), _toAccountFreeGenerateRequest(null, null)));
+
+		Mockito.verify(
+			_licenseKeyService, Mockito.never()
+		).addLicenseKeyTypeFree(
+			Mockito.anyLong(), Mockito.anyLong(), Mockito.any(),
+			Mockito.anyLong(), Mockito.anyLong(), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any()
+		);
+	}
+
+	@Test
+	public void testGenerateActivationKeyForAccountRefusesAFreeRenewalAfterAnotherRenewal()
+		throws Exception {
+
+		_stubFreeUnassignedEntitlement();
+
+		_stubLicensedProducts();
+
+		_stubRenewedFreeActivationKey(_ACCOUNT_ID, 30);
+
+		Mockito.when(
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				_ACCOUNT_ID, "old.example.com,localhost", 5L)
+		).thenReturn(
+			Mockito.mock(LicenseKey.class)
+		);
+
+		Assertions.assertThrows(
+			LicenseKeyEntitlementException.class,
+			() -> _licenseKeyGenerationService.generateActivationKey(
+				_toAccount(), _toAccountFreeGenerateRequest(null, "ACTVK-9")));
+
+		Mockito.verify(
+			_licenseKeyService, Mockito.never()
+		).addLicenseKeyTypeFree(
+			Mockito.anyLong(), Mockito.anyLong(), Mockito.any(),
+			Mockito.anyLong(), Mockito.anyLong(), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any()
+		);
+	}
+
+	@Test
 	public void testGenerateActivationKeyForAccountRefusesAFreeRenewalBeforeItsWindow()
 		throws Exception {
 
@@ -1427,13 +1522,46 @@ public class LicenseKeyGenerationServiceTest {
 			Assertions.assertThrows(
 				LicenseKeyEntitlementException.class,
 				() -> _licenseKeyGenerationService.generateActivationKey(
-					_toAccount(), _toAccountFreeGenerateRequest("ACTVK-9")));
+					_toAccount(),
+					_toAccountFreeGenerateRequest(null, "ACTVK-9")));
 
 		Assertions.assertEquals(
 			"A free key is renewed from 90 days before it expires",
 			licenseKeyEntitlementException.getMessage());
 
 		_verifyNoActivationKeyAdded();
+	}
+
+	@Test
+	public void testGenerateActivationKeyForAccountRefusesASecondFreeKeyOfTheOrder()
+		throws Exception {
+
+		_stubFreeUnassignedEntitlement();
+
+		_stubLicensedProducts();
+
+		Mockito.when(
+			_licenseKeyService.getActiveUnassignedLicenseKeyCounts(
+				_ACCOUNT_ID, Collections.emptyList())
+		).thenReturn(
+			HashMapBuilder.put(
+				1L, 1
+			).build()
+		);
+
+		Assertions.assertThrows(
+			LicenseKeyEntitlementException.class,
+			() -> _licenseKeyGenerationService.generateActivationKey(
+				_toAccount(), _toAccountFreeGenerateRequest("999", null)));
+
+		Mockito.verify(
+			_licenseKeyService, Mockito.never()
+		).addLicenseKeyTypeFree(
+			Mockito.anyLong(), Mockito.anyLong(), Mockito.any(),
+			Mockito.anyLong(), Mockito.anyLong(), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any()
+		);
 	}
 
 	@Test
@@ -1511,7 +1639,8 @@ public class LicenseKeyGenerationServiceTest {
 			Assertions.assertThrows(
 				LicenseKeyEntitlementException.class,
 				() -> _licenseKeyGenerationService.generateActivationKey(
-					_toAccount(), _toAccountFreeGenerateRequest("ACTVK-9")));
+					_toAccount(),
+					_toAccountFreeGenerateRequest(null, "ACTVK-9")));
 
 		Assertions.assertEquals(
 			"The activation key being renewed belongs to another account",
@@ -1533,7 +1662,13 @@ public class LicenseKeyGenerationServiceTest {
 		_stubRenewedFreeActivationKey(_ACCOUNT_ID, 30);
 
 		_licenseKeyGenerationService.generateActivationKey(
-			_toAccount(), _toAccountFreeGenerateRequest("ACTVK-9"));
+			_toAccount(), _toAccountFreeGenerateRequest(null, "ACTVK-9"));
+
+		Mockito.verify(
+			_licenseKeyService
+		).fetchActiveLicenseKeyTypeFree(
+			_ACCOUNT_ID, "old.example.com,localhost", 5L
+		);
 
 		Mockito.verify(
 			_licenseKeyService
@@ -1543,12 +1678,6 @@ public class LicenseKeyGenerationServiceTest {
 			Mockito.eq(1L), Mockito.any(), Mockito.eq("Environment"),
 			Mockito.eq("998"), Mockito.eq("old@example.com"),
 			Mockito.eq("2026.Q3"), Mockito.isNull(), Mockito.any()
-		);
-
-		Mockito.verify(
-			_licenseKeyService
-		).getActiveUnassignedLicenseKeyCounts(
-			_ACCOUNT_ID, Collections.singletonList(99L)
 		);
 
 		Mockito.verify(
@@ -1995,6 +2124,41 @@ public class LicenseKeyGenerationServiceTest {
 			_entitlementService, Mockito.never()
 		).updateEntitlementDates(
 			Mockito.any(), Mockito.anyLong(), Mockito.any()
+		);
+	}
+
+	@Test
+	public void testGenerateActivationKeyFreeGeneratesAKeyWithNoActivationLeft()
+		throws Exception {
+
+		_stubEntitlements(
+			_toEntitlementOfKeyType(1L, 1.0, "free"),
+			_toEntitlementOfKeyType(2L, 5.0, "production"));
+
+		_stubLicensedProducts();
+
+		_stubActivationKey();
+
+		Mockito.when(
+			_licenseKeyService.getActiveLicenseKeyCounts(
+				Mockito.anyList(), Mockito.anyCollection(), Mockito.anyString())
+		).thenReturn(
+			HashMapBuilder.put(
+				1L, 1
+			).build()
+		);
+
+		_licenseKeyGenerationService.generateActivationKey(
+			_toFreeGenerateRequest("example.com"));
+
+		Mockito.verify(
+			_licenseKeyService
+		).addLicenseKeyTypeFree(
+			Mockito.anyLong(), Mockito.eq(7L), Mockito.eq("example.com"),
+			Mockito.anyLong(), Mockito.eq(1L), Mockito.any(),
+			Mockito.eq("Environment"), Mockito.isNull(),
+			Mockito.eq("owner@example.com"), Mockito.eq("2026.Q3"),
+			Mockito.eq("PROJ-1"), Mockito.any()
 		);
 	}
 
@@ -3974,11 +4138,11 @@ public class LicenseKeyGenerationServiceTest {
 
 	private LicenseKeyGenerationService.GenerateRequest
 		_toAccountFreeGenerateRequest(
-			String renewedActivationKeyExternalReferenceCode) {
+			String orderId, String renewedActivationKeyExternalReferenceCode) {
 
 		return new LicenseKeyGenerationService.GenerateRequest(
 			Collections.singletonList(1L), null, "example.com", "Environment",
-			"free", 0, "999", "owner@example.com", null, null,
+			"free", 0, orderId, "owner@example.com", null, null,
 			renewedActivationKeyExternalReferenceCode, Collections.emptyList(),
 			null, 1L, "2026.Q3", false);
 	}

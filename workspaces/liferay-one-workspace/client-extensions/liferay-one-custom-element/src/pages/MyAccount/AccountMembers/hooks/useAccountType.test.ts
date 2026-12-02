@@ -9,7 +9,7 @@ import {
 	MANAGEABLE_ACCOUNT_ROLES,
 	PARTNER_ACCOUNT_ROLES,
 	STANDARD_ACCOUNT_ROLES,
-} from '~/pages/MyAccount/AccountMembers/accountRoles';
+} from '~/utils/accountRoleConstants';
 
 import {useAccountType} from './useAccountType';
 

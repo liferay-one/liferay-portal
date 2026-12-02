@@ -361,8 +361,8 @@ public class ActivationKeysRestControllerTest {
 			_createController();
 
 		Mockito.when(
-			_environmentActivationPermission.checkAccountLicenseKeyActivation(
-				_ACCOUNT_ERC, null)
+			_environmentActivationPermission.
+				checkAccountFreeLicenseKeyActivation(_ACCOUNT_ERC, null)
 		).thenThrow(
 			new PrincipalException()
 		);
@@ -524,6 +524,38 @@ public class ActivationKeysRestControllerTest {
 	}
 
 	@Test
+	public void testGetActivationKeysGenerateFormForAccountOffersOnlyTheFreeKeysToAPartner()
+		throws Exception {
+
+		ActivationKeysRestController activationKeysRestController =
+			_createController();
+
+		Account account = _stubAccount();
+
+		_stubAccountLicenseKeyActivation(account, true);
+
+		JSONObject freeGenerateFormJSONObject = new JSONObject(
+		).put(
+			"products", new JSONArray()
+		);
+
+		Mockito.when(
+			_licenseKeyGenerateFormService.getFreeGenerateForm(account, null)
+		).thenReturn(
+			freeGenerateFormJSONObject
+		);
+
+		ResponseEntity<String> responseEntity =
+			activationKeysRestController.getActivationKeysGenerateForm(
+				_ACCOUNT_ERC, null, null, null);
+
+		Assertions.assertEquals(
+			freeGenerateFormJSONObject.toString(), responseEntity.getBody());
+
+		Mockito.verifyNoInteractions(_appLicenseKeyGenerationService);
+	}
+
+	@Test
 	public void testGetActivationKeysGenerateFormForAccountRefusesARenewalOfAPaidKey()
 		throws Exception {
 
@@ -569,6 +601,8 @@ public class ActivationKeysRestControllerTest {
 
 		ActivationKeysRestController activationKeysRestController =
 			_createController();
+
+		_stubAccountLicenseKeyActivation(null, false);
 
 		Assertions.assertThrows(
 			NoSuchAccountException.class,
@@ -906,6 +940,44 @@ public class ActivationKeysRestControllerTest {
 	}
 
 	@Test
+	public void testGetActivationKeysSummaryForAccountIsGeneratableByAPartnerWithTheFreeKeys()
+		throws Exception {
+
+		ActivationKeysRestController activationKeysRestController =
+			_createController();
+
+		Account account = _stubAccount();
+
+		_stubAccountLicenseKeyActivation(account, true);
+
+		Mockito.when(
+			_licenseKeyGenerateFormService.getFreeSummary(account)
+		).thenReturn(
+			new JSONObject(
+			).put(
+				"cloudNativeKeyTypes", new JSONArray()
+			).put(
+				"generatable", true
+			)
+		);
+
+		ResponseEntity<String> responseEntity =
+			activationKeysRestController.getActivationKeysSummary(
+				_ACCOUNT_ERC, null, null);
+
+		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
+
+		Assertions.assertTrue(jsonObject.getBoolean("generatable"));
+
+		Mockito.verify(
+			_licenseKeyGenerateFormService, Mockito.never()
+		).getSummary(
+			Mockito.anyBoolean(), Mockito.any(Account.class),
+			Mockito.anyBoolean()
+		);
+	}
+
+	@Test
 	public void testGetActivationKeysSummaryForAccountIsGeneratableByTheLicenseKeys()
 		throws Exception {
 
@@ -917,6 +989,34 @@ public class ActivationKeysRestControllerTest {
 		throws Exception {
 
 		_assertGetActivationKeysSummaryForAccount(false);
+	}
+
+	@Test
+	public void testGetActivationKeysSummaryForAccountIsNotGeneratableByAPartnerWithoutTheFreeKeys()
+		throws Exception {
+
+		ActivationKeysRestController activationKeysRestController =
+			_createController();
+
+		Account account = _stubAccount();
+
+		_stubAccountLicenseKeyActivation(account, true);
+
+		Mockito.when(
+			_licenseKeyGenerateFormService.getFreeSummary(account)
+		).thenThrow(
+			new RuntimeException("Unavailable")
+		);
+
+		ResponseEntity<String> responseEntity =
+			activationKeysRestController.getActivationKeysSummary(
+				_ACCOUNT_ERC, null, null);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
+
+		Assertions.assertFalse(jsonObject.getBoolean("generatable"));
 	}
 
 	@Test
@@ -1570,22 +1670,70 @@ public class ActivationKeysRestControllerTest {
 	}
 
 	@Test
-	public void testPostActivationKeysGenerateForAccountRefusesAFreeKeyWithoutARenewal()
+	public void testPostActivationKeysGenerateForAccountGeneratesAFreeKeyWithoutARenewal()
 		throws Exception {
 
 		ActivationKeysRestController activationKeysRestController =
 			_createController();
 
-		_stubAccount();
+		Account account = _stubAccount();
+
+		Mockito.when(
+			_licenseKeyGenerationService.generateActivationKey(
+				Mockito.eq(account),
+				Mockito.any(LicenseKeyGenerationService.GenerateRequest.class))
+		).thenReturn(
+			new ActivationKey(
+				new JSONObject(
+				).put(
+					"externalReferenceCode", "ACTVK-3"
+				).put(
+					"id", 9L
+				))
+		);
+
+		activationKeysRestController.postActivationKeysGenerate(
+			null,
+			_toAccountGenerateJSON(
+				"free"
+			).put(
+				"domains", "example.com"
+			).toString());
+
+		Mockito.verify(
+			_licenseKeyGenerationService
+		).generateActivationKey(
+			Mockito.eq(account),
+			Mockito.any(LicenseKeyGenerationService.GenerateRequest.class)
+		);
+
+		Mockito.verify(
+			_environmentActivationPermission, Mockito.never()
+		).checkAccountLicenseKeyActivation(
+			Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
+	public void testPostActivationKeysGenerateForAccountRefusesAPaidKeyToAPartner()
+		throws Exception {
+
+		ActivationKeysRestController activationKeysRestController =
+			_createController();
+
+		Mockito.when(
+			_environmentActivationPermission.checkAccountLicenseKeyActivation(
+				_ACCOUNT_ERC, null)
+		).thenThrow(
+			new PrincipalException()
+		);
 
 		Assertions.assertThrows(
-			LicenseKeyEntitlementException.class,
+			PrincipalException.class,
 			() -> activationKeysRestController.postActivationKeysGenerate(
 				null,
 				_toAccountGenerateJSON(
-					"free"
-				).put(
-					"domains", "example.com"
+					"production"
 				).toString()));
 
 		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
@@ -2447,6 +2595,8 @@ public class ActivationKeysRestControllerTest {
 			_ACCOUNT_ID
 		);
 
+		_stubAccountLicenseKeyActivation(account, false);
+
 		Mockito.when(
 			_environmentActivationPermission.checkAccountLicenseKeyActivation(
 				_ACCOUNT_ERC, null)
@@ -2455,6 +2605,19 @@ public class ActivationKeysRestControllerTest {
 		);
 
 		return account;
+	}
+
+	private void _stubAccountLicenseKeyActivation(
+			Account account, boolean freeOnly)
+		throws Exception {
+
+		Mockito.when(
+			_environmentActivationPermission.
+				checkAccountFreeLicenseKeyActivation(_ACCOUNT_ERC, null)
+		).thenReturn(
+			new EnvironmentActivationPermission.AccountLicenseKeyActivation(
+				account, freeOnly)
+		);
 	}
 
 	private ActivationKey _stubActivationKey(long activationKeyId)
