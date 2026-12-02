@@ -6,14 +6,20 @@
 package com.liferay.one.service;
 
 import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
+import com.liferay.one.constants.EnvironmentConstants;
 import com.liferay.one.util.HTTPTimeoutUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.time.Duration;
+
+import java.util.regex.Pattern;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,16 +37,49 @@ import reactor.util.retry.Retry;
 @Component
 public class AIHubService extends OneBaseService {
 
+	public String getAIHubRegion(String value) {
+		if (Validator.isNull(value)) {
+			return null;
+		}
+
+		String aiHubRegion = StringUtil.toUpperCase(value.trim());
+
+		if (aiHubRegion.equals(EnvironmentConstants.AI_HUB_REGION_EU) ||
+			aiHubRegion.equals(EnvironmentConstants.AI_HUB_REGION_US)) {
+
+			return aiHubRegion;
+		}
+
+		return null;
+	}
+
+	public String getAIHubURL(String aiHubRegion) {
+		return _getHomePageURL(aiHubRegion);
+	}
+
 	public JSONObject patchProvisioning(
-		String externalReferenceCode, JSONObject jsonObject) {
+		String aiHubRegion, String externalReferenceCode,
+		JSONObject jsonObject) {
+
+		String homePageURL = _getHomePageURL(aiHubRegion);
+
+		String authorization =
+			_liferayOAuth2AccessTokenManager.getAuthorization(
+				_getExternalReferenceCode(aiHubRegion));
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				StringBundler.concat(
+					"Updating AI Hub account with external reference code ",
+					externalReferenceCode, " in region ",
+					_getAIHubRegionName(aiHubRegion), " at ", homePageURL));
+		}
 
 		try {
 			String response = patch(
-				_liferayOAuth2AccessTokenManager.getAuthorization(
-					"external-ai-hub"),
-				jsonObject.toString(),
+				authorization, jsonObject.toString(),
 				UriComponentsBuilder.fromUriString(
-					_externalAIHubHomePageURL
+					homePageURL
 				).path(
 					"/o/ai-hub/v1.0/provisioning/by-external-reference-code" +
 						"/{externalReferenceCode}"
@@ -67,14 +106,61 @@ public class AIHubService extends OneBaseService {
 		}
 	}
 
-	public JSONObject provision(JSONObject jsonObject) {
+	public JSONObject provision(String aiHubRegion, JSONObject jsonObject) {
+		String homePageURL = _getHomePageURL(aiHubRegion);
+
+		String aiHubRegionName = _getAIHubRegionName(aiHubRegion);
+
+		if (aiHubRegionName.equals(EnvironmentConstants.AI_HUB_REGION_US)) {
+			if (!jsonObject.has("identityProviderName")) {
+				jsonObject.put(
+					"identityProviderName",
+					_identityProviderNamePattern.matcher(
+						jsonObject.optString("accountEntryName")
+					).replaceAll(
+						""
+					));
+			}
+
+			JSONArray userAccountsJSONArray = jsonObject.optJSONArray(
+				"userAccounts");
+
+			if (userAccountsJSONArray != null) {
+				for (int i = 0; i < userAccountsJSONArray.length(); i++) {
+					JSONObject userAccountJSONObject =
+						userAccountsJSONArray.optJSONObject(i);
+
+					if ((userAccountJSONObject == null) ||
+						userAccountJSONObject.has("screenName")) {
+
+						continue;
+					}
+
+					userAccountJSONObject.put(
+						"screenName",
+						_getScreenName(
+							userAccountJSONObject.optString("emailAddress")));
+				}
+			}
+		}
+
+		String authorization =
+			_liferayOAuth2AccessTokenManager.getAuthorization(
+				_getExternalReferenceCode(aiHubRegion));
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				StringBundler.concat(
+					"Provisioning AI Hub account ",
+					jsonObject.optString("accountEntryName"), " in region ",
+					_getAIHubRegionName(aiHubRegion), " at ", homePageURL));
+		}
+
 		try {
 			String response = post(
-				_liferayOAuth2AccessTokenManager.getAuthorization(
-					"external-ai-hub"),
-				jsonObject.toString(),
+				authorization, jsonObject.toString(),
 				UriComponentsBuilder.fromUriString(
-					_externalAIHubHomePageURL
+					homePageURL
 				).path(
 					"/o/ai-hub/v1.0/provisioning"
 				).build(
@@ -98,14 +184,26 @@ public class AIHubService extends OneBaseService {
 	}
 
 	public void purchaseQuotaPrepaidBlock(
-		long accountEntryId, JSONObject jsonObject) {
+		long accountEntryId, String aiHubRegion, JSONObject jsonObject) {
+
+		String homePageURL = _getHomePageURL(aiHubRegion);
+
+		String authorization =
+			_liferayOAuth2AccessTokenManager.getAuthorization(
+				_getExternalReferenceCode(aiHubRegion));
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				StringBundler.concat(
+					"Purchasing AI Hub prepaid block ", jsonObject,
+					" for account ", accountEntryId, " in region ",
+					_getAIHubRegionName(aiHubRegion), " at ", homePageURL));
+		}
 
 		String response = post(
-			_liferayOAuth2AccessTokenManager.getAuthorization(
-				"external-ai-hub"),
-			jsonObject.toString(),
+			authorization, jsonObject.toString(),
 			UriComponentsBuilder.fromUriString(
-				_externalAIHubHomePageURL
+				homePageURL
 			).path(
 				"/o/ai-hub-pricing/v1.0/accounts/" + accountEntryId +
 					"/quota-blocks/purchase"
@@ -128,9 +226,14 @@ public class AIHubService extends OneBaseService {
 	}
 
 	public JSONObject putAIHubEnvironment(
-		String externalReferenceCode, JSONObject jsonObject) {
+		String aiHubRegion, String externalReferenceCode,
+		JSONObject jsonObject) {
 
-		jsonObject.put("aiHubURL", _externalAIHubHomePageURL);
+		jsonObject.put(
+			"aiHubURL", _getHomePageURL(aiHubRegion)
+		).put(
+			"region", _getAIHubRegionName(aiHubRegion)
+		);
 
 		try {
 			return new JSONObject(
@@ -178,12 +281,91 @@ public class AIHubService extends OneBaseService {
 			));
 	}
 
+	private String _getAIHubRegionName(String aiHubRegion) {
+		if (Validator.isNull(aiHubRegion)) {
+			return EnvironmentConstants.AI_HUB_REGION_US;
+		}
+
+		return aiHubRegion;
+	}
+
+	private String _getExternalReferenceCode(String aiHubRegion) {
+		String aiHubRegionName = _getAIHubRegionName(aiHubRegion);
+
+		if (aiHubRegionName.equals(EnvironmentConstants.AI_HUB_REGION_EU)) {
+			return _EXTERNAL_REFERENCE_CODE_EU;
+		}
+
+		if (aiHubRegionName.equals(EnvironmentConstants.AI_HUB_REGION_US)) {
+			return _EXTERNAL_REFERENCE_CODE_US;
+		}
+
+		throw new IllegalArgumentException(
+			"Unsupported AI Hub region " + aiHubRegion);
+	}
+
+	private String _getHomePageURL(String aiHubRegion) {
+		String aiHubRegionName = _getAIHubRegionName(aiHubRegion);
+
+		if (!aiHubRegionName.equals(EnvironmentConstants.AI_HUB_REGION_EU) &&
+			!aiHubRegionName.equals(EnvironmentConstants.AI_HUB_REGION_US)) {
+
+			throw new IllegalArgumentException(
+				"Unsupported AI Hub region " + aiHubRegion);
+		}
+
+		String homePageURL = _externalAIHubUSHomePageURL;
+
+		if (aiHubRegionName.equals(EnvironmentConstants.AI_HUB_REGION_EU)) {
+			homePageURL = _externalAIHubEUHomePageURL;
+		}
+
+		// An empty home page URL makes the web client call the One DXP, so
+		// fail before any request is sent
+
+		if (Validator.isNull(homePageURL)) {
+			throw new IllegalStateException(
+				"No AI Hub home page URL is configured for region " +
+					aiHubRegionName);
+		}
+
+		return homePageURL;
+	}
+
+	private String _getScreenName(String emailAddress) {
+		int index = emailAddress.indexOf('@');
+
+		if (index > 0) {
+			emailAddress = emailAddress.substring(0, index);
+		}
+
+		return _screenNamePattern.matcher(
+			emailAddress
+		).replaceAll(
+			"-"
+		);
+	}
+
+	private static final String _EXTERNAL_REFERENCE_CODE_EU =
+		"external-ai-hub-eu";
+
+	private static final String _EXTERNAL_REFERENCE_CODE_US =
+		"external-ai-hub-us";
+
 	private static final long _RETRY_MAX_ATTEMPTS = 3;
 
 	private static final Log _log = LogFactory.getLog(AIHubService.class);
 
-	@Value("${external.ai.hub.oauth2.headless.server.home.page.url:}")
-	private String _externalAIHubHomePageURL;
+	private static final Pattern _identityProviderNamePattern = Pattern.compile(
+		"[^A-Za-z0-9]");
+	private static final Pattern _screenNamePattern = Pattern.compile(
+		"[^A-Za-z0-9._-]");
+
+	@Value("${external.ai.hub.eu.oauth2.headless.server.home.page.url:}")
+	private String _externalAIHubEUHomePageURL;
+
+	@Value("${external.ai.hub.us.oauth2.headless.server.home.page.url:}")
+	private String _externalAIHubUSHomePageURL;
 
 	@Autowired
 	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;

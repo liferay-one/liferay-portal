@@ -24,6 +24,10 @@ public class EnvironmentConstants {
 
 	public static final String ACTIVATION_STATUS_PENDING = "pending";
 
+	public static final String AI_HUB_REGION_EU = "EU";
+
+	public static final String AI_HUB_REGION_US = "US";
+
 	public static final String MANIFEST_STATUS_ACTIVE = "active";
 
 	public static final String MANIFEST_STATUS_INACTIVE = "inactive";

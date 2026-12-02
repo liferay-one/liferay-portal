@@ -322,11 +322,20 @@ public class CommerceOrderService extends OneBaseService {
 
 			Map<String, String> pendingCustomFields = new HashMap<>();
 
-			if (orderMetadataJSONObject.has("aiHubAccountEntryId")) {
-				orderMetadataJSONObject.remove("aiHubAccountEntryId");
-
+			if (_normalizeAIHubOrderMetadata(order, orderMetadataJSONObject)) {
 				pendingCustomFields.put(
 					"order-metadata", orderMetadataJSONObject.toString());
+
+				// The Salesforce opportunity reads the order metadata from the
+				// order, so the order must hold the normalized AI Hub region
+
+				Map<String, Object> customFields = new HashMap<>(
+					(Map<String, Object>)order.getCustomFields());
+
+				customFields.put(
+					"order-metadata", orderMetadataJSONObject.toString());
+
+				order.setCustomFields(() -> customFields);
 			}
 
 			String salesforceProjectId = orderMetadataJSONObject.optString(
@@ -769,6 +778,7 @@ public class CommerceOrderService extends OneBaseService {
 				return;
 			}
 
+			JSONObject aiHubOrderMetadataJSONObject = null;
 			Map<String, String> customFields = new HashMap<>();
 			JSONObject provisionJSONObject = null;
 
@@ -780,8 +790,13 @@ public class CommerceOrderService extends OneBaseService {
 					customFields.put("projectName", project.getName());
 				}
 
+				aiHubOrderMetadataJSONObject = _getAIHubOrderMetadataJSONObject(
+					order,
+					orderMetadataJSONObject.getString("salesforceProjectId"));
+
 				provisionJSONObject = _getSEOStudioProvisionJSONObject(
-					order, orderMetadataJSONObject);
+					aiHubOrderMetadataJSONObject, order,
+					orderMetadataJSONObject);
 			}
 			catch (SEOStudioEligibilityException
 						seoStudioEligibilityException) {
@@ -807,7 +822,31 @@ public class CommerceOrderService extends OneBaseService {
 				return;
 			}
 
+			String aiHubRegion = null;
+
+			try {
+				aiHubRegion = _getAIHubRegion(
+					aiHubOrderMetadataJSONObject.optString("aiHubRegion"));
+
+				// Fails when the region has no AI Hub home page URL
+
+				_aiHubService.getAIHubURL(aiHubRegion);
+			}
+			catch (IllegalArgumentException | IllegalStateException exception) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						StringBundler.concat(
+							"Unable to provision AEO and SEO Studio for order ",
+							orderId, " in the region of its AI Hub so it ",
+							"stays pending until the next run"),
+						exception);
+				}
+
+				return;
+			}
+
 			JSONObject aiHubJSONObject = _aiHubService.patchProvisioning(
+				aiHubRegion,
 				orderMetadataJSONObject.getString("salesforceProjectId"),
 				provisionJSONObject);
 
@@ -826,6 +865,8 @@ public class CommerceOrderService extends OneBaseService {
 			customFields.put(
 				"order-metadata",
 				orderMetadataJSONObject.put(
+					"aiHubRegion", aiHubRegion
+				).put(
 					"seoStudio", aiHubJSONObject
 				).toString());
 
@@ -850,14 +891,23 @@ public class CommerceOrderService extends OneBaseService {
 	 * of the right project without them.
 	 * </p>
 	 *
+	 * <p>
+	 * The AI Hub form always has an AI Hub region. A missing or unsupported
+	 * region is written as the US region. An order that already has an AI Hub
+	 * form keeps the region of its checkout, and gets the region only when its
+	 * form has none. A warning is added only when this update writes the US
+	 * region because the region is missing or unsupported.
+	 * </p>
+	 *
 	 * @return <code>true</code> when the order has an AI Hub form after the
 	 *         update
 	 */
 	public boolean updateAIHubOrderMetadata(
-			String aiHubAccountName, long orderId,
+			String aiHubAccountName, String aiHubRegion, long orderId,
 			SalesforceOpportunity salesforceOpportunity,
 			List<SalesforceOpportunityLineItem> salesforceOpportunityLineItems,
-			SalesforceProjectContactRole salesforceProjectContactRole)
+			SalesforceProjectContactRole salesforceProjectContactRole,
+			List<String> warningMessages)
 		throws Exception {
 
 		Order order = fetchCommerceOrder(orderId);
@@ -872,7 +922,49 @@ public class CommerceOrderService extends OneBaseService {
 		JSONObject orderMetadataJSONObject =
 			CommerceOrderUtil.getOrderMetadataJSONObject(order);
 
-		if (orderMetadataJSONObject.has("aiHubForm")) {
+		String normalizedAIHubRegion = _aiHubService.getAIHubRegion(
+			aiHubRegion);
+
+		boolean defaultAIHubRegion = false;
+
+		if (normalizedAIHubRegion == null) {
+			defaultAIHubRegion = true;
+			normalizedAIHubRegion = EnvironmentConstants.AI_HUB_REGION_US;
+		}
+
+		JSONObject aiHubFormJSONObject = orderMetadataJSONObject.optJSONObject(
+			"aiHubForm");
+
+		if (aiHubFormJSONObject != null) {
+			String aiHubFormAIHubRegion = aiHubFormJSONObject.optString(
+				"aiHubRegion");
+
+			if (Validator.isNull(aiHubFormAIHubRegion)) {
+				aiHubFormJSONObject.put("aiHubRegion", normalizedAIHubRegion);
+
+				if (defaultAIHubRegion) {
+					_addAIHubRegionWarning(
+						salesforceOpportunity, warningMessages);
+				}
+
+				patchOrderCustomFields(
+					orderId,
+					Map.of(
+						"order-metadata", orderMetadataJSONObject.toString()));
+			}
+			else if (Validator.isNotNull(aiHubRegion) &&
+					 !Objects.equals(
+						 aiHubFormAIHubRegion, normalizedAIHubRegion) &&
+					 _log.isWarnEnabled()) {
+
+				_log.warn(
+					StringBundler.concat(
+						"Order ", orderId, " keeps the AI Hub region ",
+						aiHubFormAIHubRegion, " of its checkout and ignores ",
+						"the AI Hub region ", aiHubRegion,
+						" of its Salesforce project"));
+			}
+
 			return true;
 		}
 
@@ -882,15 +974,21 @@ public class CommerceOrderService extends OneBaseService {
 			Validator.isNotNull(aiHubAccountName) &&
 			Validator.isNotNull(projectId)) {
 
-			JSONObject aiHubFormJSONObject = new JSONObject(
+			aiHubFormJSONObject = new JSONObject(
 			).put(
 				"administratorEmailAddress",
 				salesforceProjectContactRole.getEmailAddress()
 			).put(
 				"aiHubAccountName", aiHubAccountName
 			).put(
+				"aiHubRegion", normalizedAIHubRegion
+			).put(
 				"salesforceProjectId", projectId
 			);
+
+			if (defaultAIHubRegion) {
+				_addAIHubRegionWarning(salesforceOpportunity, warningMessages);
+			}
 
 			if (Validator.isNotNull(
 					salesforceProjectContactRole.getFirstName())) {
@@ -1100,6 +1198,21 @@ public class CommerceOrderService extends OneBaseService {
 		return _upsertOrder(externalReferenceCode, order);
 	}
 
+	private void _addAIHubRegionWarning(
+		SalesforceOpportunity salesforceOpportunity,
+		List<String> warningMessages) {
+
+		String warningMessage = StringBundler.concat(
+			"Opportunity ", salesforceOpportunity.getId(),
+			" has no valid AI Hub region, so AI Hub uses the US region");
+
+		warningMessages.add(warningMessage);
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(warningMessage);
+		}
+	}
+
 	private void _assignDefaultCurrency(Order order) throws Exception {
 		com.liferay.headless.admin.user.client.dto.v1_0.Account account =
 			_accountService.fetchAccount(order.getAccountId());
@@ -1176,7 +1289,7 @@ public class CommerceOrderService extends OneBaseService {
 			CommerceOrderUtil.getOrderMetadataJSONObject(order);
 
 		if (!orderMetadataJSONObject.has("aiHubQuotaBlockSize")) {
-			long accountEntryId = _getAIHubAccountEntryId(
+			Environment environment = _getAIHubEnvironment(
 				order,
 				orderMetadataJSONObject.optString("salesforceProjectId"));
 
@@ -1187,7 +1300,8 @@ public class CommerceOrderService extends OneBaseService {
 			}
 
 			_aiHubService.purchaseQuotaPrepaidBlock(
-				accountEntryId,
+				GetterUtil.getLong(environment.getExternalEnvironmentId()),
+				environment.getRegion(),
 				new JSONObject(
 				).put(
 					"size", quotaBlockSize
@@ -1302,7 +1416,7 @@ public class CommerceOrderService extends OneBaseService {
 		);
 	}
 
-	private long _getAIHubAccountEntryId(
+	private Environment _getAIHubEnvironment(
 			Order order, String salesforceProjectId)
 		throws Exception {
 
@@ -1338,7 +1452,7 @@ public class CommerceOrderService extends OneBaseService {
 					" has no external environment ID"));
 		}
 
-		return accountEntryId;
+		return environment;
 	}
 
 	private String _getAIHubEnvironmentExternalReferenceCode(
@@ -1357,6 +1471,11 @@ public class CommerceOrderService extends OneBaseService {
 
 		JSONObject aiHubOrderMetadataJSONObject = null;
 
+		// The project of an AI Hub order is only in its order metadata, and
+		// renewals and amendments have no AI Hub form, so the filter cannot
+		// select one order. One filtered call reads the completed AI Hub
+		// orders of the account, and the newest order of the project wins.
+
 		List<Order> aiHubOrders = getOrders(
 			StringBundler.concat(
 				"accountId/any(x:x eq ", order.getAccountId(),
@@ -1365,6 +1484,7 @@ public class CommerceOrderService extends OneBaseService {
 				") and orderTypeExternalReferenceCode eq 'AI_HUB'"));
 
 		long aiHubOrderId = 0;
+		Set<String> aiHubRegions = new TreeSet<>();
 
 		for (Order aiHubOrder : aiHubOrders) {
 			JSONObject orderMetadataJSONObject = null;
@@ -1386,14 +1506,34 @@ public class CommerceOrderService extends OneBaseService {
 				(orderMetadataJSONObject.optLong("aiHubAccountEntryId") <= 0) ||
 				!Objects.equals(
 					orderMetadataJSONObject.optString("salesforceProjectId"),
-					salesforceProjectId) ||
-				(aiHubOrder.getId() <= aiHubOrderId)) {
+					salesforceProjectId)) {
 
+				continue;
+			}
+
+			String aiHubRegion = orderMetadataJSONObject.optString(
+				"aiHubRegion");
+
+			if (Validator.isNull(aiHubRegion)) {
+				aiHubRegion = EnvironmentConstants.AI_HUB_REGION_US;
+			}
+
+			aiHubRegions.add(aiHubRegion);
+
+			if (aiHubOrder.getId() <= aiHubOrderId) {
 				continue;
 			}
 
 			aiHubOrderMetadataJSONObject = orderMetadataJSONObject;
 			aiHubOrderId = aiHubOrder.getId();
+		}
+
+		if ((aiHubRegions.size() > 1) && _log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"The AI Hub orders of project ", salesforceProjectId,
+					" have the AI Hub regions ", aiHubRegions, " so order ",
+					aiHubOrderId, " is used"));
 		}
 
 		return aiHubOrderMetadataJSONObject;
@@ -1446,6 +1586,21 @@ public class CommerceOrderService extends OneBaseService {
 		}
 
 		return quotaBlockSize;
+	}
+
+	private String _getAIHubRegion(String value) {
+		if (Validator.isNull(value)) {
+			return EnvironmentConstants.AI_HUB_REGION_US;
+		}
+
+		String aiHubRegion = _aiHubService.getAIHubRegion(value);
+
+		if (aiHubRegion == null) {
+			throw new IllegalArgumentException(
+				"Unsupported AI Hub region " + value);
+		}
+
+		return aiHubRegion;
 	}
 
 	private Double _getAIHubTokenBlockSize(String skuExternalReferenceCode)
@@ -2026,14 +2181,12 @@ public class CommerceOrderService extends OneBaseService {
 	}
 
 	private JSONObject _getSEOStudioProvisionJSONObject(
-			Order order, JSONObject orderMetadataJSONObject)
+			JSONObject aiHubOrderMetadataJSONObject, Order order,
+			JSONObject orderMetadataJSONObject)
 		throws Exception {
 
 		String salesforceProjectId = orderMetadataJSONObject.getString(
 			"salesforceProjectId");
-
-		JSONObject aiHubOrderMetadataJSONObject =
-			_getAIHubOrderMetadataJSONObject(order, salesforceProjectId);
 
 		if (aiHubOrderMetadataJSONObject == null) {
 			throw new SEOStudioEligibilityException(
@@ -2265,6 +2418,56 @@ public class CommerceOrderService extends OneBaseService {
 		return false;
 	}
 
+	private boolean _normalizeAIHubOrderMetadata(
+		Order order, JSONObject orderMetadataJSONObject) {
+
+		boolean modified = false;
+
+		// Only the provisioning writes these keys at the root of the order
+		// metadata, so drop the values that the browser sent
+
+		for (String key : _AI_HUB_ORDER_METADATA_KEYS) {
+			if (!orderMetadataJSONObject.has(key)) {
+				continue;
+			}
+
+			orderMetadataJSONObject.remove(key);
+
+			modified = true;
+		}
+
+		JSONObject aiHubFormJSONObject = orderMetadataJSONObject.optJSONObject(
+			"aiHubForm");
+
+		if (aiHubFormJSONObject == null) {
+			return modified;
+		}
+
+		String value = aiHubFormJSONObject.optString("aiHubRegion");
+
+		String aiHubRegion = _aiHubService.getAIHubRegion(value);
+
+		if (aiHubRegion == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Order ", order.getId(),
+						" has no valid AI Hub region, so AI Hub uses the US ",
+						"region"));
+			}
+
+			aiHubRegion = EnvironmentConstants.AI_HUB_REGION_US;
+		}
+
+		if (!Objects.equals(aiHubRegion, value)) {
+			aiHubFormJSONObject.put("aiHubRegion", aiHubRegion);
+
+			modified = true;
+		}
+
+		return modified;
+	}
+
 	private void _patchOrderExternalReferenceCode(
 			Order order, String externalReferenceCode)
 		throws Exception {
@@ -2460,6 +2663,9 @@ public class CommerceOrderService extends OneBaseService {
 			JSONObject aiHubFormJSONObject =
 				orderMetadataJSONObject.getJSONObject("aiHubForm");
 
+			String aiHubRegion = _getAIHubRegion(
+				aiHubFormJSONObject.optString("aiHubRegion"));
+
 			JSONObject userAccountJSONObject = _getUserAccountJSONObject(
 				aiHubFormJSONObject.getString("administratorEmailAddress"),
 				aiHubFormJSONObject.optString(
@@ -2513,14 +2719,14 @@ public class CommerceOrderService extends OneBaseService {
 			}
 
 			JSONObject aiHubJSONObject = _aiHubService.provision(
-				provisionJSONObject);
+				aiHubRegion, provisionJSONObject);
 
 			if (aiHubJSONObject != null) {
 				long accountEntryId = aiHubJSONObject.getLong("accountEntryId");
 
 				try {
 					_putAIHubEnvironment(
-						accountEntryId, aiHubFormJSONObject, order,
+						accountEntryId, aiHubFormJSONObject, aiHubRegion, order,
 						orderMetadataJSONObject, userAccountJSONObject);
 				}
 				catch (Exception exception) {
@@ -2532,7 +2738,12 @@ public class CommerceOrderService extends OneBaseService {
 				}
 
 				orderMetadataJSONObject.put(
-					"aiHubAccountEntryId", accountEntryId);
+					"aiHubAccountEntryId", accountEntryId
+				).put(
+					"aiHubRegion", aiHubRegion
+				).put(
+					"aiHubURL", _aiHubService.getAIHubURL(aiHubRegion)
+				);
 
 				patchOrderCustomFields(
 					order.getId(),
@@ -2548,8 +2759,8 @@ public class CommerceOrderService extends OneBaseService {
 	}
 
 	private void _putAIHubEnvironment(
-			long accountEntryId, JSONObject aiHubFormJSONObject, Order order,
-			JSONObject orderMetadataJSONObject,
+			long accountEntryId, JSONObject aiHubFormJSONObject,
+			String aiHubRegion, Order order, JSONObject orderMetadataJSONObject,
 			JSONObject userAccountJSONObject)
 		throws Exception {
 
@@ -2606,7 +2817,7 @@ public class CommerceOrderService extends OneBaseService {
 				order, salesforceProjectId);
 
 		JSONObject jsonObject = _aiHubService.putAIHubEnvironment(
-			externalReferenceCode, environmentJSONObject);
+			aiHubRegion, externalReferenceCode, environmentJSONObject);
 
 		if (jsonObject == null) {
 			_log.error(
@@ -2718,6 +2929,10 @@ public class CommerceOrderService extends OneBaseService {
 	private static final int _ACCOUNT_TYPE_BUSINESS = 2;
 
 	private static final int _ACCOUNT_TYPE_PERSON = 1;
+
+	private static final String[] _AI_HUB_ORDER_METADATA_KEYS = {
+		"aiHubAccountEntryId", "aiHubRegion", "aiHubURL"
+	};
 
 	private static final String _FIELDS_ORDER_DATES = "id,orderDate";
 
