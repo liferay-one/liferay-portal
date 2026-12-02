@@ -20,6 +20,7 @@ import com.liferay.one.salesforce.model.SalesforceOpportunity;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.salesforce.model.SalesforceProject;
 import com.liferay.one.salesforce.model.SalesforceProjectContactRole;
+import com.liferay.one.service.AIHubService;
 import com.liferay.one.service.AccountService;
 import com.liferay.one.service.CommerceAccountCurrencyService;
 import com.liferay.one.service.CommerceOrderItemService;
@@ -875,6 +876,7 @@ public class SalesforceOpportunityPubsubSubscriber
 		SalesforceProjectContactRole administratorSalesforceProjectContactRole =
 			null;
 		String aiHubAccountName = null;
+		String aiHubRegion = null;
 
 		boolean purchase = false;
 
@@ -908,14 +910,16 @@ public class SalesforceOpportunityPubsubSubscriber
 					salesforceOpportunity.getProjectId())) {
 
 				aiHubAccountName = salesforceProject.getAIHubAccountName();
+				aiHubRegion = _aiHubService.getAIHubRegion(
+					salesforceProject.getAIHubRegion());
 			}
 		}
 
 		try {
 			boolean aiHubForm = _commerceOrderService.updateAIHubOrderMetadata(
-				aiHubAccountName, order.getId(), salesforceOpportunity,
-				salesforceOpportunityLineItems,
-				administratorSalesforceProjectContactRole);
+				aiHubAccountName, aiHubRegion, order.getId(),
+				salesforceOpportunity, salesforceOpportunityLineItems,
+				administratorSalesforceProjectContactRole, warningMessages);
 
 			if (purchase && !aiHubForm) {
 				_addWarning(
@@ -948,6 +952,9 @@ public class SalesforceOpportunityPubsubSubscriber
 
 	@Autowired
 	private AccountService _accountService;
+
+	@Autowired
+	private AIHubService _aiHubService;
 
 	@Autowired
 	private CommerceAccountCurrencyService _commerceAccountCurrencyService;

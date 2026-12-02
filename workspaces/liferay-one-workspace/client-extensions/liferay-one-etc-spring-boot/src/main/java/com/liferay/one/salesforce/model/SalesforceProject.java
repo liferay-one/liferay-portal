@@ -15,6 +15,7 @@ public class SalesforceProject {
 	public SalesforceProject(JSONObject jsonObject) {
 		_accountId = jsonObject.optString("Account__c");
 		_aiHubAccountName = jsonObject.optString("AI_Hub_Account_Name__c");
+		_aiHubRegion = jsonObject.optString("AI_Hub_Region__c");
 		_allowedEmailDomains = jsonObject.optString("Allowed_Email_Domains__c");
 		_dataCenterLocation = jsonObject.optString("Data_Center_Location__c");
 		_friendlyWorkspaceURL = jsonObject.optString(
@@ -29,6 +30,10 @@ public class SalesforceProject {
 
 	public String getAIHubAccountName() {
 		return _aiHubAccountName;
+	}
+
+	public String getAIHubRegion() {
+		return _aiHubRegion;
 	}
 
 	public String getAccountId() {
@@ -69,6 +74,7 @@ public class SalesforceProject {
 
 	private final String _accountId;
 	private final String _aiHubAccountName;
+	private final String _aiHubRegion;
 	private final String _allowedEmailDomains;
 	private final String _dataCenterLocation;
 	private final String _friendlyWorkspaceURL;
