@@ -6,6 +6,7 @@
 import {ReactNode} from 'react';
 import {DetailedCard} from '~/components/DetailedCard/DetailedCard';
 import i18n from '~/i18n';
+import {getAIHubRegionLabel} from '~/utils/aiHubEnvironmentUtils';
 
 import './AIHubEnvironment.css';
 
@@ -33,6 +34,10 @@ export default function AIHubEnvironment({environment}: AIHubEnvironmentProps) {
 		{
 			label: i18n.translate('administration-email'),
 			value: environment?.adminEmailAddress ?? '',
+		},
+		{
+			label: i18n.translate('ai-hub-region'),
+			value: getAIHubRegionLabel(environment?.region),
 		},
 		{
 			label: i18n.translate('token-monthly-allowance'),

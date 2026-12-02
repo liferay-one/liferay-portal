@@ -98,6 +98,7 @@ export default {
 	'ai-hub-account-name': 'Nombre de la cuenta de AI Hub',
 	'ai-hub-details': 'Detalles de AI Hub',
 	'ai-hub-information': 'Información de AI Hub',
+	'ai-hub-region': 'Región de AI Hub',
 	'ai-hub-url': 'URL de AI Hub',
 	'all': 'Todos',
 	'all-commerce-modules-are-enabled-by-default':
@@ -583,6 +584,7 @@ export default {
 	'error-details': 'Detalles del error',
 	'error-downloading-attachment': 'Error al descargar el archivo adjunto.',
 	'eula': 'EULA',
+	'europe-eu': 'Europa (EU)',
 	'event-description': 'Descripción del Evento',
 	'event-details': 'Detalles del Evento',
 	'event-history': 'Historial de eventos',
@@ -1802,6 +1804,7 @@ export default {
 		'No se pudo actualizar el perfil de publicador',
 	'under-review': 'En revisión',
 	'uninstall': 'Desinstalar',
+	'united-states-us': 'Estados Unidos (US)',
 	'unknown-member': 'Miembro desconocido',
 	'unlimited': 'Ilimitado',
 	'unlink': 'Desvincular',
@@ -2013,6 +2016,8 @@ export default {
 		'Recibirás una factura por correo electrónico con todos los datos necesarios para completar el pago. Después de completarlo, podrás activar tu licencia desde el panel del cliente.',
 	'you-will-receive-an-invoice-via-email-with-the-instructions-to-complete-your-bank-transfer-payment':
 		'Recibirás una factura por correo electrónico con las instrucciones para completar el pago por transferencia bancaria.',
+	'your-ai-hub-data-will-be-hosted-in-this-region-it-cannot-be-changed-after-purchase':
+		'Los datos de tu AI Hub se alojarán en esta región. No se puede cambiar después de la compra.',
 	'your-ai-hub-is-ready': 'Tu AI Hub está listo',
 	'your-analytics-cloud-workspace-will-be-provisioned-in-1-2-business-days-an-email-will-be-sent-once-your-workspace-is-ready':
 		'Tu espacio de trabajo de Analytics Cloud se aprovisionará en 1-2 días laborables. Te enviaremos un correo electrónico cuando el espacio de trabajo esté listo.',
