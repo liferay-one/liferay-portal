@@ -5,6 +5,7 @@
 
 package com.liferay.one;
 
+import com.liferay.headless.admin.user.client.dto.v1_0.Account;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
@@ -33,6 +34,7 @@ import com.liferay.one.service.LicenseKeyService;
 import com.liferay.one.service.ProductVersionService;
 import com.liferay.one.service.ProjectService;
 import com.liferay.one.service.SubscriptionEntryService;
+import com.liferay.one.util.KeyedLock;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -288,45 +290,41 @@ public class LicenseKeysRestController extends OneBaseRestController {
 			return licenseKey;
 		}
 
-		_completeOrder(order);
-
-		_entitlementService.generateOrderEntitlements(orderId);
-
-		Entitlement entitlement = _fetchFreeEntitlement(order);
-
-		if (entitlement == null) {
-			throw new LicenseKeyEntitlementException(
-				"Order " + orderId + " grants no free key");
-		}
-
-		ActivationKey activationKey =
-			_licenseKeyGenerationService.generateActivationKey(
-				_accountService.getAccount(order.getAccountId()),
-				new LicenseKeyGenerationService.GenerateRequest(
-					Collections.singletonList(entitlement.getEntitlementId()),
-					null, domains, LicenseKeyGenerationConstants.FREE_TIER_NAME,
-					LicenseConstants.TYPE_FREE, 0, String.valueOf(orderId),
-					owner, null, null, null, Collections.emptyList(), null,
-					entitlement.getEntitlementId(),
-					_productVersionService.getFreeTierProductVersion(), false));
-
-		List<LicenseKey> licenseKeys =
-			_licenseKeyService.getLicenseKeysByActivationKeyId(
-				activationKey.getActivationKeyId());
-
-		return licenseKeys.get(0);
+		return _keyedLock.withLock(
+			LicenseKeyGenerationService.getFreeLicenseKeyLockKey(
+				order.getAccountId()),
+			() -> _addLicenseKeyTypeFree(domains, order, owner));
 	}
 
 	@PostMapping("/type-free-domains-check")
-	public void postLicenseKeysTypeFreeDomainsCheck(@RequestBody String json)
+	public void postLicenseKeysTypeFreeDomainsCheck(
+			@AuthenticationPrincipal Jwt jwt, @RequestBody String json)
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject(json);
 
+		String domains = jsonObject.optString("domains");
+
 		LicenseKey licenseKey = _licenseKeyService.fetchLicenseKeyTypeFree(
-			jsonObject.optString("domains"), jsonObject.optString("owner"));
+			domains, jsonObject.optString("owner"));
 
 		if (licenseKey != null) {
+			throw _toLicenseKeyTypeFreeConflictException();
+		}
+
+		String accountExternalReferenceCode = jsonObject.optString(
+			"accountExternalReferenceCode");
+
+		if (Validator.isNull(accountExternalReferenceCode)) {
+			return;
+		}
+
+		Account account = _accountService.getAccount(
+			accountExternalReferenceCode, jwt);
+
+		if (_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				account.getId(), domains, 0) != null) {
+
 			throw _toLicenseKeyTypeFreeConflictException();
 		}
 	}
@@ -352,6 +350,56 @@ public class LicenseKeysRestController extends OneBaseRestController {
 				ClassNameConstants.LICENSE_KEY, licenseKeyId,
 				userAccount.getId());
 		}
+	}
+
+	private LicenseKey _addLicenseKeyTypeFree(
+			String domains, Order order, String owner)
+		throws Exception {
+
+		LicenseKey activeLicenseKey =
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				order.getAccountId(), domains, 0);
+
+		if (activeLicenseKey != null) {
+			if (Objects.equals(
+					String.valueOf(order.getId()),
+					activeLicenseKey.getOrderId())) {
+
+				return activeLicenseKey;
+			}
+
+			throw new LicenseKeyEntitlementException(
+				"A free key is already active for this domain");
+		}
+
+		_completeOrder(order);
+
+		_entitlementService.generateOrderEntitlements(order.getId());
+
+		Entitlement entitlement = _fetchFreeEntitlement(order);
+
+		if (entitlement == null) {
+			throw new LicenseKeyEntitlementException(
+				"Order " + order.getId() + " grants no free key");
+		}
+
+		ActivationKey activationKey =
+			_licenseKeyGenerationService.generateActivationKey(
+				_accountService.getAccount(order.getAccountId()),
+				new LicenseKeyGenerationService.GenerateRequest(
+					Collections.singletonList(entitlement.getEntitlementId()),
+					null, domains, LicenseKeyGenerationConstants.FREE_TIER_NAME,
+					LicenseConstants.TYPE_FREE, 0,
+					String.valueOf(order.getId()), owner, null, null, null,
+					Collections.emptyList(), null,
+					entitlement.getEntitlementId(),
+					_productVersionService.getFreeTierProductVersion(), false));
+
+		List<LicenseKey> licenseKeys =
+			_licenseKeyService.getLicenseKeysByActivationKeyId(
+				activationKey.getActivationKeyId());
+
+		return licenseKeys.get(0);
 	}
 
 	private void _checkAllFound(
@@ -484,6 +532,9 @@ public class LicenseKeysRestController extends OneBaseRestController {
 
 	@Autowired
 	private EnvironmentActivationPermission _environmentActivationPermission;
+
+	@Autowired
+	private KeyedLock _keyedLock;
 
 	@Autowired
 	private LicenseKeyExporter _licenseKeyExporter;
