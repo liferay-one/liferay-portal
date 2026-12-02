@@ -383,9 +383,14 @@ public class AppLicenseKeyGenerationService {
 			return false;
 		}
 
-		return ProductSpecificationConstants.licensableAppTypes.contains(
-			CommerceProductUtil.getSpecificationValue(
-				product, ProductSpecificationConstants.KEY_TYPE));
+		String type = CommerceProductUtil.getSpecificationValue(
+			product, ProductSpecificationConstants.KEY_TYPE);
+
+		if (type == null) {
+			return false;
+		}
+
+		return ProductSpecificationConstants.licensableAppTypes.contains(type);
 	}
 
 	private boolean _isOrderCompleted(
