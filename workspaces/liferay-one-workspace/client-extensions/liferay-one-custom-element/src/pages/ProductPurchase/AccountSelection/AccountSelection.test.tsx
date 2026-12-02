@@ -69,18 +69,26 @@ const steps = [
 
 function mockLayoutContext({
 	isSingleAccount = false,
+	memberAccounts,
+	orderableAccounts,
 	product = seoStudioProduct,
 	selectedAccount = accounts[0],
 }: {
 	isSingleAccount?: boolean;
+	memberAccounts?: unknown[];
+	orderableAccounts?: unknown[];
 	product?: unknown;
 	selectedAccount?: unknown;
 } = {}) {
+	const layoutAccounts =
+		orderableAccounts ?? (isSingleAccount ? [accounts[0]] : accounts);
+
 	vi.mocked(useProductPurchaseLayoutContext).mockReturnValue({
-		accounts: isSingleAccount ? [accounts[0]] : accounts,
+		accounts: layoutAccounts,
 		actions: {nextStep},
 		isLoadingAccounts: false,
 		isSingleAccount,
+		memberAccounts: memberAccounts ?? layoutAccounts,
 		product,
 		selectedAccount,
 		setSelectedAccount: vi.fn(),
@@ -230,5 +238,44 @@ describe('[FLOW-SEO-STUDIO-SIGNUP] AccountSelection AI Hub eligibility gate', ()
 		expect(nextStep).toHaveBeenCalledTimes(1);
 		expect(getPlacedOrders).not.toHaveBeenCalled();
 		expect(openModal).not.toHaveBeenCalled();
+	});
+});
+
+describe('[FLOW-PRODUCT-PURCHASE-ENTRY] AccountSelection accounts that cannot purchase', () => {
+	const purchaseMessage =
+		'You cannot purchase for your accounts. Ask an account administrator for a role that can purchase, or create a new account.';
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+
+		vi.mocked(useLocation).mockReturnValue({
+			state: null,
+		} as ReturnType<typeof useLocation>);
+		vi.mocked(useNavigate).mockReturnValue(navigate);
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('asks for a role that can purchase when the user cannot purchase for any account', () => {
+		mockLayoutContext({
+			memberAccounts: accounts,
+			orderableAccounts: [],
+			product: {},
+			selectedAccount: {},
+		});
+
+		renderAccountSelection();
+
+		expect(screen.getByText(purchaseMessage)).toBeInTheDocument();
+	});
+
+	it('does not ask for a role when the user can purchase for an account', () => {
+		mockLayoutContext({product: {}});
+
+		renderAccountSelection();
+
+		expect(screen.queryByText(purchaseMessage)).not.toBeInTheDocument();
 	});
 });

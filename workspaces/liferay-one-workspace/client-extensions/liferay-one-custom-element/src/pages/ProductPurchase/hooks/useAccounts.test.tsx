@@ -37,9 +37,21 @@ const loadedAccounts: Record<string, Partial<Account>> = {
 	},
 };
 
-function mockAccountBriefs(accountBriefs: {id: number}[]) {
+function mockAccountBriefs(
+	accountBriefs: {id: number; roleBriefs?: {name: string}[]}[],
+	userAccountModel: {
+		isAdmin?: boolean;
+		isProvisioningAdministrator?: boolean;
+	} = {}
+) {
 	vi.mocked(useOneContext).mockReturnValue({
-		myUserAccount: {accountBriefs},
+		myUserAccount: {
+			accountBriefs: accountBriefs.map((accountBrief) => ({
+				roleBriefs: [{name: 'Account Buyer'}],
+				...accountBrief,
+			})),
+		},
+		userAccountModel,
 	} as unknown as ReturnType<typeof useOneContext>);
 }
 
@@ -147,6 +159,154 @@ describe('[HOOK-PRODUCTPURCHASE-USEACCOUNTS] useAccounts', () => {
 		);
 
 		expect(getAccount).toHaveBeenCalledWith(5);
+	});
+
+	it('leaves out a business account where the user has no role that can order', async () => {
+		mockAccountBriefs([
+			{id: 5},
+			{id: 6, roleBriefs: [{name: 'Account Member'}]},
+		]);
+
+		vi.spyOn(HeadlessAdminUser, 'getAccount').mockResolvedValue(
+			{} as Account
+		);
+
+		const {result} = renderHook(() => useAccounts(), {wrapper});
+
+		await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+		expect(result.current.accounts).toEqual([
+			loadedAccounts[
+				'/o/headless-admin-user/v1.0/accounts/5?nestedFields=accountUserAccounts'
+			],
+		]);
+	});
+
+	it('keeps an account where the user is a Partner Manager or a Partner Account Admin', async () => {
+		mockAccountBriefs([
+			{id: 5, roleBriefs: [{name: 'Partner Account Admin'}]},
+			{id: 6, roleBriefs: [{name: 'Partner Manager'}]},
+		]);
+
+		vi.spyOn(HeadlessAdminUser, 'getAccount').mockResolvedValue(
+			{} as Account
+		);
+
+		const {result} = renderHook(() => useAccounts(), {wrapper});
+
+		await waitFor(() =>
+			expect(result.current.accounts).toEqual([
+				loadedAccounts[
+					'/o/headless-admin-user/v1.0/accounts/5?nestedFields=accountUserAccounts'
+				],
+				loadedAccounts[
+					'/o/headless-admin-user/v1.0/accounts/6?nestedFields=accountUserAccounts'
+				],
+			])
+		);
+	});
+
+	it('leaves out an account where the user holds only partner roles that cannot purchase', async () => {
+		mockAccountBriefs([
+			{
+				id: 6,
+				roleBriefs: [
+					{name: 'Partner Marketing User'},
+					{name: 'Partner Member'},
+					{name: 'Partner Sales User'},
+					{name: 'Partner Technical User'},
+				],
+			},
+		]);
+
+		vi.spyOn(HeadlessAdminUser, 'getAccount').mockResolvedValue(
+			{} as Account
+		);
+
+		const {result} = renderHook(() => useAccounts(), {wrapper});
+
+		await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+		expect(result.current.accounts).toEqual([]);
+		expect(result.current.memberAccounts).toEqual([
+			loadedAccounts[
+				'/o/headless-admin-user/v1.0/accounts/6?nestedFields=accountUserAccounts'
+			],
+		]);
+	});
+
+	it.each([['isAdmin'], ['isProvisioningAdministrator']])(
+		'keeps every member account when %s is true',
+		async (role) => {
+			mockAccountBriefs(
+				[
+					{id: 5, roleBriefs: []},
+					{id: 6, roleBriefs: []},
+				],
+				{[role]: true}
+			);
+
+			vi.spyOn(HeadlessAdminUser, 'getAccount').mockResolvedValue(
+				{} as Account
+			);
+
+			const {result} = renderHook(() => useAccounts(), {wrapper});
+
+			await waitFor(() =>
+				expect(result.current.accounts).toEqual([
+					loadedAccounts[
+						'/o/headless-admin-user/v1.0/accounts/5?nestedFields=accountUserAccounts'
+					],
+					loadedAccounts[
+						'/o/headless-admin-user/v1.0/accounts/6?nestedFields=accountUserAccounts'
+					],
+				])
+			);
+		}
+	);
+
+	it('keeps a person account where the user has no account role', async () => {
+		const personAccount = {
+			externalReferenceCode: 'ACCNT-7',
+			id: 7,
+			name: 'Person Account',
+			type: 'person',
+		};
+
+		vi.mocked(fetcher).mockResolvedValue(personAccount);
+
+		mockAccountBriefs([{id: 7, roleBriefs: []}]);
+
+		vi.spyOn(HeadlessAdminUser, 'getAccount').mockResolvedValue(
+			{} as Account
+		);
+
+		const {result} = renderHook(() => useAccounts(), {wrapper});
+
+		await waitFor(() =>
+			expect(result.current.accounts).toEqual([personAccount])
+		);
+	});
+
+	it('does not select the commerce context account when the user cannot order on it', async () => {
+		mockAccountBriefs([
+			{id: 5, roleBriefs: [{name: 'Account Member'}]},
+			{id: 6},
+		]);
+
+		vi.spyOn(HeadlessAdminUser, 'getAccount').mockResolvedValue(
+			loadedAccounts[
+				'/o/headless-admin-user/v1.0/accounts/5?nestedFields=accountUserAccounts'
+			] as Account
+		);
+
+		const {result} = renderHook(() => useAccounts(), {wrapper});
+
+		await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+		await waitFor(() =>
+			expect(result.current.selectedAccount.id).toBeUndefined()
+		);
 	});
 
 	it('uses an account set with an ERC without fetching it again', async () => {

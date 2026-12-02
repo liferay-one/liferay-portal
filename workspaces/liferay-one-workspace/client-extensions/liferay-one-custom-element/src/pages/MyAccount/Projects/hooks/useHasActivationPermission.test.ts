@@ -7,13 +7,15 @@ import {renderHook} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {useOneContext} from '~/context/OneContextProvider';
 import {useFetch} from '~/hooks/useFetch';
-import {
-	LIFERAY_SALES,
-	PARTNER_MANAGER,
-} from '~/pages/MyAccount/AccountMembers/accountRoles';
 import {PROJECT_ADMIN_ERC} from '~/pages/MyAccount/ProjectMembers/projectRoles';
 import {useActivationKeySummary} from '~/pages/MyAccount/Projects/LicenseKeys/hooks/useActivationKeySummary';
 import {ONE_TIME_PURCHASES} from '~/pages/MyAccount/Projects/utils/constants';
+import {
+	ACCOUNT_ADMINISTRATOR,
+	LIFERAY_SALES,
+	PARTNER_MANAGER,
+	PARTNER_MEMBER,
+} from '~/utils/accountRoleConstants';
 
 import {
 	useHasActivationPermission,
@@ -28,12 +30,14 @@ vi.mock('~/hooks/useFetch', () => ({
 	useFetch: vi.fn(),
 }));
 
+const {mockedUseActivationKeyScope} = vi.hoisted(() => ({
+	mockedUseActivationKeyScope: vi.fn(),
+}));
+
 vi.mock(
 	'~/pages/MyAccount/Projects/LicenseKeys/hooks/useActivationKeyScope',
 	() => ({
-		useActivationKeyScope: () => ({
-			projectExternalReferenceCode: 'PRJCT-1',
-		}),
+		useActivationKeyScope: mockedUseActivationKeyScope,
 	})
 );
 
@@ -58,7 +62,7 @@ const mockedUseOneContext = vi.mocked(useOneContext);
 
 function mockContext({
 	accountRoleNames = [],
-	myUserAccount = {id: 42},
+	myUserAccount,
 	userAccountModel = {},
 }: {
 	accountRoleNames?: string[];
@@ -66,7 +70,20 @@ function mockContext({
 	userAccountModel?: Record<string, unknown>;
 }) {
 	mockedUseOneContext.mockReturnValue({
-		myUserAccount,
+		myUserAccount:
+			myUserAccount === undefined
+				? {
+						accountBriefs: [
+							{
+								externalReferenceCode: 'ACCNT-1',
+								roleBriefs: accountRoleNames.map((name) => ({
+									name,
+								})),
+							},
+						],
+						id: 42,
+					}
+				: myUserAccount,
 		userAccountModel: {
 			hasAccountRoleName: (roleName: string) =>
 				accountRoleNames.includes(roleName),
@@ -115,6 +132,9 @@ describe('[HOOK-MYACCOUNT-PROJECTS-USEHASACTIVATIONPERMISSION] useHasActivationP
 	beforeEach(() => {
 		mockedUseFetch.mockReset();
 		mockedUseOneContext.mockReset();
+		mockedUseActivationKeyScope.mockReturnValue({
+			projectExternalReferenceCode: 'PRJCT-1',
+		});
 		mockMembership({});
 	});
 
@@ -248,6 +268,9 @@ describe('[HOOK-MYACCOUNT-PROJECTS-USEHASACTIVATIONPERMISSION] useHasLicenseKeyP
 		mockedUseActivationKeySummary.mockReset();
 		mockedUseFetch.mockReset();
 		mockedUseOneContext.mockReset();
+		mockedUseActivationKeyScope.mockReturnValue({
+			projectExternalReferenceCode: 'PRJCT-1',
+		});
 		mockMembership({});
 		mockSummary({provisionable: true});
 	});
@@ -307,6 +330,10 @@ describe('[HOOK-MYACCOUNT-PROJECTS-USEHASACTIVATIONPERMISSION] useHasLicenseKeyP
 	it('grants access to a license key manager account role on One Time Purchases without a membership request', () => {
 		mockContext({accountRoleNames: [LIFERAY_SALES]});
 
+		mockedUseActivationKeyScope.mockReturnValue({
+			accountExternalReferenceCode: 'ACCNT-1',
+		});
+
 		const {result} = renderHook(() =>
 			useHasLicenseKeyPermission(ONE_TIME_PURCHASES)
 		);
@@ -332,6 +359,10 @@ describe('[HOOK-MYACCOUNT-PROJECTS-USEHASACTIVATIONPERMISSION] useHasLicenseKeyP
 	it('denies other users on One Time Purchases without a membership request', () => {
 		mockContext({accountRoleNames: ['Account Member']});
 
+		mockedUseActivationKeyScope.mockReturnValue({
+			accountExternalReferenceCode: 'ACCNT-1',
+		});
+
 		const {result} = renderHook(() =>
 			useHasLicenseKeyPermission(ONE_TIME_PURCHASES)
 		);
@@ -339,6 +370,93 @@ describe('[HOOK-MYACCOUNT-PROJECTS-USEHASACTIVATIONPERMISSION] useHasLicenseKeyP
 		expect(getRequestedURL()).toBeNull();
 		expect(result.current.hasActivationPermission).toBe(false);
 		expect(result.current.hasGeneratePermission).toBe(false);
+	});
+
+	it('keeps only generate access for a partner role on One Time Purchases', () => {
+		mockContext({accountRoleNames: [PARTNER_MEMBER]});
+
+		mockedUseActivationKeyScope.mockReturnValue({
+			accountExternalReferenceCode: 'ACCNT-1',
+		});
+
+		const {result} = renderHook(() =>
+			useHasLicenseKeyPermission(ONE_TIME_PURCHASES)
+		);
+
+		expect(result.current.hasActivationPermission).toBe(false);
+		expect(result.current.hasGeneratePermission).toBe(true);
+	});
+
+	it('denies generate access for a partner role on another account', () => {
+		mockContext({accountRoleNames: [PARTNER_MEMBER]});
+
+		mockedUseActivationKeyScope.mockReturnValue({
+			accountExternalReferenceCode: 'ACCNT-2',
+		});
+
+		const {result} = renderHook(() =>
+			useHasLicenseKeyPermission(ONE_TIME_PURCHASES)
+		);
+
+		expect(result.current.hasGeneratePermission).toBe(false);
+	});
+
+	it('grants access to an account administrator of the route account on One Time Purchases', () => {
+		mockContext({
+			myUserAccount: {
+				accountBriefs: [
+					{
+						externalReferenceCode: 'ACCNT-2',
+						roleBriefs: [{name: ACCOUNT_ADMINISTRATOR}],
+					},
+				],
+				id: 42,
+			},
+			userAccountModel: {isAccountAdministrator: false},
+		});
+
+		mockedUseActivationKeyScope.mockReturnValue({
+			accountExternalReferenceCode: 'ACCNT-2',
+		});
+
+		const {result} = renderHook(() =>
+			useHasLicenseKeyPermission(ONE_TIME_PURCHASES)
+		);
+
+		expect(getRequestedURL()).toBeNull();
+		expect(result.current.hasActivationPermission).toBe(true);
+	});
+
+	it('denies activation access to an account administrator of another account on One Time Purchases', () => {
+		mockContext({
+			accountRoleNames: [PARTNER_MEMBER],
+			userAccountModel: {isAccountAdministrator: true},
+		});
+
+		mockedUseActivationKeyScope.mockReturnValue({
+			accountExternalReferenceCode: 'ACCNT-1',
+		});
+
+		const {result} = renderHook(() =>
+			useHasLicenseKeyPermission(ONE_TIME_PURCHASES)
+		);
+
+		expect(result.current.hasActivationPermission).toBe(false);
+		expect(result.current.hasGeneratePermission).toBe(true);
+	});
+
+	it('denies activation access to a partner manager of another account on One Time Purchases', () => {
+		mockContext({accountRoleNames: [PARTNER_MANAGER]});
+
+		mockedUseActivationKeyScope.mockReturnValue({
+			accountExternalReferenceCode: 'ACCNT-2',
+		});
+
+		const {result} = renderHook(() =>
+			useHasLicenseKeyPermission(ONE_TIME_PURCHASES)
+		);
+
+		expect(result.current.hasActivationPermission).toBe(false);
 	});
 
 	it('keeps only generate access when the account does not allow self provisioning', () => {

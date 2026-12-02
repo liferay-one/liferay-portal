@@ -279,6 +279,48 @@ describe('SubscriptionStep', () => {
 		expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled();
 	});
 
+	it('continues with an unlimited free key type that has no activations left', () => {
+		render(
+			<SubscriptionStepWrapper
+				defaultValues={{
+					keyType: 'free',
+					productExternalReferenceCode: 'DXP',
+				}}
+				generateForm={{
+					bundleProducts: [],
+					products: [
+						{
+							developerVersions: [],
+							entitlementId: 41,
+							externalReferenceCode: 'DXP',
+							keyTypes: [
+								{
+									entitlementId: 41,
+									key: 'free',
+									licenseEntryType: 'free',
+									productKey: '',
+									subscriptions: [
+										{
+											...toSubscription(41),
+											availableCount: 0,
+										},
+									],
+									unlimited: true,
+									virtualCluster: false,
+								},
+							],
+							licenseKeyFamily: 'dxp',
+							name: 'Liferay DXP',
+							versions: [],
+						},
+					],
+				}}
+			/>
+		);
+
+		expect(screen.getByRole('button', {name: 'Next'})).toBeEnabled();
+	});
+
 	it('downloads an app license developer key from the subscription', () => {
 		render(
 			<SubscriptionStepWrapper
