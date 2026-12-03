@@ -7,6 +7,10 @@ import {Liferay} from '~/services/liferay/liferay';
 
 export default {
 	'1-data-source': '1 Data Source',
+	'1-day-x-percent': '1 day ({0}%)',
+	'1-month-and-1-day-x-percent': '1 month and 1 day ({0}%)',
+	'1-month-and-x-days-x-percent': '1 month and {0} days ({1}%)',
+	'1-month-x-percent': '1 month ({0}%)',
 	'1-ticket': '1 Ticket',
 	'7-days-trials': '7 Days Trials',
 	'30-day-trial': '30-day Trial',
@@ -298,6 +302,8 @@ export default {
 	'by': 'by',
 	'by-checking-this-box-and-clicking-next-below-i-as-an-authorized-representative-of-x-acknowledge-that-x-accepts-the-x-terms-and-conditions-and-privacy-policy-x-these-terms-will-govern-x-s-use-of-liferay-analytics-cloud-unless-x-has-entered-into-a-separate-agreement-with-liferay-that-governs-x-s-use-of-liferay-analytics-cloud':
 		"By checking this box and clicking “Next”, below, I, as an authorized representative of {0}, acknowledge that {0} accepts the {1} Terms and Conditions and Privacy Policy. {2} These terms will govern {0}'s use of Liferay Analytics Cloud unless {0} has entered into a separate agreement with Liferay that governs {0}'s use of Liferay Analytics Cloud.",
+	'by-confirming-you-will-receive-a-sales-order-to-review-and-sign-your-order-will-be-processed-and-the-payment-charged-under-your-payment-agreements-once-we-receive-the-signed-document':
+		'By confirming, you will receive a sales order to review and sign. Your order will be processed, and the payment charged under your payment agreements, once we receive the signed document.',
 	'by-requesting-a-publisher-account-you-agree-to-the':
 		'By requesting a Publisher account, you agree to the',
 	'by-x': 'By {0}',
@@ -388,6 +394,7 @@ export default {
 	'confirm-deletion': 'Confirm Deletion',
 	'confirm-uninstall': 'Confirm & Uninstall',
 	'confirm-uninstall-terms': 'Confirm Uninstall Terms',
+	'confirm-your-purchase': 'Confirm Your Purchase',
 	'confirmation-terms': 'Confirmation Terms',
 	'congratulations': 'Congratulations',
 	'connect': 'Connect',
@@ -409,6 +416,7 @@ export default {
 	'contacts': 'Contacts',
 	'content': 'Content',
 	'content-management-operations': 'Content Management Operations',
+	'content-marketing-platform': 'Content Marketing Platform',
 	'content-media-type': 'Content Media Type',
 	'content-policy': 'Content Policy',
 	'continue': 'Continue',
@@ -432,6 +440,7 @@ export default {
 	'copy-this-token-to-your-liferay-dxp-instance':
 		'Copy this token to your Liferay DXP Instance',
 	'cost': 'Cost',
+	'cost-breakdown': 'Cost Breakdown',
 	'could-not-find-ssa-account': 'Could not find SSA account',
 	'could-not-upload-the-file-a-package-with-this-filename-already-exists':
 		'Could not upload the file. A package with this filename already exists.',
@@ -461,6 +470,8 @@ export default {
 	'critical-incident-contacts': 'Critical Incident Contacts',
 	'crm': 'CRM',
 	'currency-code': 'Currency Code',
+	'current-contract-ends-x-the-contract-end-date-remains-unchanged':
+		'Current contract ends {0}. The contract end date remains unchanged.',
 	'current-usage-could-not-be-loaded-the-limits-shown-come-from-your-entitlements':
 		'Current usage could not be loaded. The limits shown come from your entitlements.',
 	'current-version': 'Current Version',
@@ -544,6 +555,7 @@ export default {
 	'developer-licenses-are-limited-to-5-unique-addresses-and-should-not-be-used-for-full-scale-production-deployments':
 		'Developer licenses are limited to 5 unique addresses and should not be used for full-scale production deployments.',
 	'development-framework': 'Development Framework',
+	'did-you-not-receive-the-email': 'Did you not receive the email?',
 	'differences': 'Differences',
 	'differs-from-salesforce': 'Differs From Salesforce',
 	'digital-sales-room': 'Digital Sales Room',
@@ -801,6 +813,7 @@ export default {
 	'getting-started-with-liferay-enterprise-search-article':
 		'Getting Started with Liferay Enterprise Search article.',
 	'github-username': 'GitHub Username',
+	'go-back': 'Go Back',
 	'go-back-to-marketplace': 'Go Back to Marketplace',
 	'go-live': 'Go Live',
 	'go-to-account': 'Go to Account',
@@ -938,6 +951,7 @@ export default {
 	'ip-addresses': 'IP Addresses',
 	'it-looks-like-this-project-does-not-have-any-contracts-yet-please-contact-your-administrator-or-liferay-sales-to-set-one-up-before-purchasing':
 		'It looks like this project does not have any contracts yet. Please contact your administrator or Liferay sales to set one up before purchasing.',
+	'item': 'Item',
 	'items': 'Items',
 	'jira-issue-key': 'Jira Issue Key',
 	'job-title': 'Job Title',
@@ -1369,6 +1383,7 @@ export default {
 	'pay-with-invoice': 'Pay with Invoice',
 	'payload': 'Payload',
 	'payment': 'Payment',
+	'payment-agreement': 'Payment Agreement',
 	'payment-failed': 'Payment Failed',
 	'payment-method': 'Payment Method',
 	'payment-methods': 'Payment Methods',
@@ -1430,6 +1445,8 @@ export default {
 		'Please review before submitting. Once sent, you will not be able to edit any information until this submission is fully reviewed by Liferay.',
 	'please-review-the-order-summary-below-and-flag-the-checkbox-to-complete-your-purchase':
 		'Please review the order summary below and flag the checkbox to complete your purchase',
+	'please-review-the-order-summary-below-to-complete-your-purchase':
+		'Please review the order summary below to complete your purchase.',
 	'please-select-an-actual-event-date-that-has-already-occurred-or-is-today':
 		'Please select an actual event date that has already occurred or is today.',
 	'please-select-the-account-you-wish-to-link-to-your-liferay-dxp-below':
@@ -1601,6 +1618,7 @@ export default {
 	'related-records': 'Related Records',
 	'relationship-tree': 'Relationship Tree',
 	'reload': 'Reload',
+	'remaining-term': 'Remaining Term',
 	'remove': 'Remove',
 	'remove-all-roles': 'Remove all roles',
 	'remove-member': 'Remove Member',
@@ -1833,6 +1851,8 @@ export default {
 	'step-x-of-x': 'Step {0} of {1}',
 	'storage': 'Storage',
 	'storefront': 'Storefront',
+	'streamline-how-you-create-and-publish-content-add-our-content-marketing-platform-to-your-liferay-platform-now':
+		'Streamline how you create and publish content. Add our Content Marketing Platform to your Liferay Platform now.',
 	'street-address': 'Street Address',
 	'submit': 'Submit',
 	'submit-solution': 'Submit Solution',
@@ -1900,6 +1920,8 @@ export default {
 	'thank-you-for-your-order-we-have-registered-your-request-and-will-send-you-the-invoice-by-email-with-all-the-details-to-complete-your-payment-check-your-spam-or-promotions-folder-if-you-dont-see-it-in-your-inbox-your-order-is-currently-pending-payment':
 		"Thank you for your order. We have registered your request and will send you the invoice by email with all the details to complete your payment. Check your Spam or Promotions folder if you don't see it in your inbox. Your order is currently pending payment.",
 	'thank-you-for-your-purchase': 'Thank You for Your Purchase!',
+	'thank-you-for-your-purchase-of-x-an-order-form-will-be-sent-to-your-email-via-docusign-please-review-sign-and-return-it-to-confirm-your-subscription-if-the-message-does-not-appear-in-your-inbox-please-check-your-spam-or-promotions-folder':
+		'Thank you for your purchase of {0}. An order form will be sent to your email via DocuSign. Please review, sign, and return it to confirm your subscription. If the message does not appear in your inbox, please check your Spam or Promotions folder.',
 	'thank-you-for-your-request': 'Thank You for Your Request!',
 	'the-account-already-matches-salesforce':
 		'The account already matches Salesforce.',
@@ -1922,6 +1944,8 @@ export default {
 		'The app submission is integrates with Liferay DXP version 7.4 or later.',
 	'the-approved-product-has-no-categories':
 		'The approved product has no categories.',
+	'the-billing-address-could-not-be-loaded':
+		'The billing address could not be loaded.',
 	'the-changes-were-saved-successfully':
 		'The changes were saved successfully.',
 	'the-cloud-app-is-client-extension-based-and-compatible-with-liferay-saas-it-fully-supports-and-deploys-on-extension-environments':
@@ -1976,6 +2000,8 @@ export default {
 		'The order must be completed before licensing this app.',
 	'the-overage-sku-matches-no-product':
 		'The overage SKU matches no product SKU.',
+	'the-price-of-this-upgrade-could-not-be-loaded':
+		'The price of this upgrade could not be loaded.',
 	'the-product-has-no-project-item-type-specification':
 		'The product has no project item type specification.',
 	'the-product-has-no-skus': 'The product has no SKUs.',
@@ -2007,6 +2033,8 @@ export default {
 		'The start date must be less than 30 days ago.',
 	'the-submission-was-sent-but-the-notification-emails-could-not-be-sent':
 		'The submission was sent, but the notification emails could not be sent.',
+	'the-upgrades-of-this-project-could-not-be-loaded':
+		'The upgrades of this project could not be loaded.',
 	'the-usage-definition-does-not-exist':
 		'The usage definition does not exist.',
 	'the-workspace-url-must-not-have-spaces':
@@ -2028,6 +2056,8 @@ export default {
 		'There was an unexpected error while attempting to deactivate the key. Please try again in a few moments.',
 	'this-account-has-already-started-a-trial-of-this-product':
 		'This account has already started a trial of this product.',
+	'this-account-has-no-billing-address-add-one-in-the-account-details-to-continue':
+		'This account has no billing address. Add one in the account details to continue.',
 	'this-account-has-no-default-billing-address-so-a-connected-dxp-cannot-install-products-for-it':
 		'This account has no default billing address, so a connected DXP cannot install products for it.',
 	'this-action-cannot-be-undone': 'This action cannot be undone.',
@@ -2100,6 +2130,10 @@ export default {
 	'this-table-allows-you-to-create-manage-and-track-your-business-events-please-note-that-business-events-closed-for-more-than-a-year-will-not-be-displayed-here':
 		'This table allows you to create, manage, and track your business events. Please note that business events closed for more than a year will not be displayed here.',
 	'this-ticket-has-been-closed': 'This ticket has been closed',
+	'this-transaction-will-be-processed-according-to-your-active-billing-and-payment-agreement':
+		'This transaction will be processed according to your active billing and payment agreement.',
+	'this-upgrade-is-not-available-for-the-selected-project':
+		'This upgrade is not available for the selected project.',
 	'this-user-is-already-a-member-of-the-project':
 		'This user is already a member of the project.',
 	'ticket': 'Ticket',
@@ -2134,6 +2168,7 @@ export default {
 	'topic': 'Topic',
 	'topics': 'Topics',
 	'total': 'Total',
+	'total-excl-taxes': 'Total (excl. taxes)',
 	'total-ram': 'Total RAM',
 	'total-storage': 'Total Storage',
 	'total-vcpu': 'Total vCPU',
@@ -2191,6 +2226,7 @@ export default {
 	'under-review': 'Under Review',
 	'uninstall': 'Uninstall',
 	'unit': 'Unit',
+	'unit-price': 'Unit Price',
 	'united-states-us': 'United States (US)',
 	'unknown-member': 'Unknown member',
 	'unlimited': 'Unlimited',
@@ -2205,6 +2241,8 @@ export default {
 	'unused-specifications': 'Unused Specifications',
 	'unused-usage-definitions': 'Unused Usage Definitions',
 	'upgrade': 'Upgrade',
+	'upgrade-now': 'Upgrade Now',
+	'upgrade-unavailable': 'Upgrade Unavailable',
 	'upload': 'Upload',
 	'upload-at-least-one-image-or-add-a-video-url':
 		'Upload at least one image, or add a video URL',
@@ -2330,6 +2368,7 @@ export default {
 	'x-cluster-nodes-keys': '{0} Cluster Nodes (Keys)',
 	'x-cpus-x-gb-ram': '{0} CPUs, {1} GB RAM',
 	'x-data-sources': '{0} Data Sources',
+	'x-days-x-percent': '{0} days ({1}%)',
 	'x-environments-x-cpus-x-gb-ram': '{0} Environments, {1} CPUs, {2} GB RAM',
 	'x-events': '/ {0} events',
 	'x-flagged': '{0} Flagged',
@@ -2349,6 +2388,9 @@ export default {
 		'{0} is "{1}" in Liferay and "{2}" in Salesforce.',
 	'x-items': '{0} Items',
 	'x-me': '{0} (me)',
+	'x-months-and-1-day-x-percent': '{0} months and 1 day ({1}%)',
+	'x-months-and-x-days-x-percent': '{0} months and {1} days ({2}%)',
+	'x-months-x-percent': '{0} months ({1}%)',
 	'x-more': '+{0} more',
 	'x-of-x': '{0} of {1}',
 	'x-of-x-available': '{0} of {1} available',

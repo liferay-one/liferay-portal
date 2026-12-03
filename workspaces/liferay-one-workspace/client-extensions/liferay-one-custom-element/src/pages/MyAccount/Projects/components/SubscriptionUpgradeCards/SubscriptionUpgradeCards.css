@@ -1,0 +1,17 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+.subscription-upgrade-card {
+	background-color: #f0f5ff;
+	border-radius: 10px;
+	box-sizing: border-box;
+	max-width: 100%;
+	width: 472px;
+}
+
+.subscription-upgrade-card-icon {
+	color: #0b5fff;
+	font-size: 24px;
+}

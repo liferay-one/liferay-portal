@@ -14,6 +14,7 @@ import {isUnassignedProject} from '~/pages/MyAccount/Projects/utils/isUnassigned
 import {Liferay} from '~/services/liferay/liferay';
 
 import SectionedDetailsCard from '../SectionedDetailsCard/SectionedDetailsCard';
+import SubscriptionUpgradeCards from '../SubscriptionUpgradeCards/SubscriptionUpgradeCards';
 
 import type {ProjectContract} from '~/hooks/useProjectCommerce';
 import type {
@@ -30,6 +31,7 @@ type DetailsTabProps = {
 	orderItems: ProductOrderItem[];
 	productName: string;
 	profile: DetailsProfile;
+	skuExternalReferenceCodes: string[];
 };
 
 const ENVIRONMENT_PROFILES: DetailsProfile[] = ['env-commerce', 'env-instance'];
@@ -41,6 +43,7 @@ export default function DetailsTab({
 	orderItems,
 	productName,
 	profile,
+	skuExternalReferenceCodes,
 }: DetailsTabProps) {
 	const {projectId} = useProject();
 
@@ -74,5 +77,13 @@ export default function DetailsTab({
 		securityIncidentContacts,
 	});
 
-	return <SectionedDetailsCard sections={sections} />;
+	return (
+		<div className="align-items-start d-flex flex-lg-nowrap flex-wrap">
+			<SectionedDetailsCard sections={sections} />
+
+			<SubscriptionUpgradeCards
+				skuExternalReferenceCodes={skuExternalReferenceCodes}
+			/>
+		</div>
+	);
 }
