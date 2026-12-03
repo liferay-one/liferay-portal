@@ -5,6 +5,9 @@
 
 package com.liferay.one;
 
+import com.liferay.headless.admin.user.client.resource.v1_0.UserAccountResource;
+import com.liferay.one.util.UserAgentUtil;
+
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
@@ -24,11 +27,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import org.springframework.http.HttpHeaders;
 
 /**
  * @author Allen Ziegenfus
  */
+@DisplayName("[PERF-HEADLESS-CLIENT-CONNECTIONS] HttpInvoker")
 public class HttpInvokerTest {
 
 	@BeforeEach
@@ -47,7 +54,7 @@ public class HttpInvokerTest {
 				_userAgents.add(
 					httpExchange.getRequestHeaders(
 					).getFirst(
-						"User-Agent"
+						HttpHeaders.USER_AGENT
 					));
 
 				URI requestURI = httpExchange.getRequestURI();
@@ -87,7 +94,6 @@ public class HttpInvokerTest {
 	public void testInvokeReusesConnection() throws Exception {
 		for (String clientName : _CLIENT_NAMES) {
 			_remotePorts.clear();
-			_userAgents.clear();
 
 			Assertions.assertEquals(200, _invoke(clientName, _uri));
 			Assertions.assertEquals(404, _invoke(clientName, _uri + "/error"));
@@ -95,10 +101,26 @@ public class HttpInvokerTest {
 
 			Assertions.assertEquals(
 				1, _remotePorts.size(), clientName + " " + _remotePorts);
-			Assertions.assertEquals(
-				Set.of("liferay-one-etc-spring-boot (" + clientName + ")"),
-				_userAgents);
 		}
+	}
+
+	@Test
+	public void testInvokeSendsTheUserAgentOfTheBuilder() throws Exception {
+		InetSocketAddress inetSocketAddress = _httpServer.getAddress();
+
+		UserAccountResource userAccountResource = UserAccountResource.builder(
+		).endpoint(
+			"localhost", inetSocketAddress.getPort(), "http"
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(UserAccountResource.class)
+		).build();
+
+		userAccountResource.getMyUserAccount();
+
+		Assertions.assertEquals(
+			Set.of("liferay-one-etc-spring-boot (headless-admin-user-client)"),
+			_userAgents);
 	}
 
 	private int _invoke(String clientName, String path) throws Exception {
