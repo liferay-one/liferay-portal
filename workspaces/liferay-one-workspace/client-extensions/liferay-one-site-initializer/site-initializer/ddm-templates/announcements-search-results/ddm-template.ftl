@@ -6,7 +6,25 @@
 			"pt_BR": "d 'de' MMMM 'de' yyyy"
 		}
 	datePattern = datePatterns[locale?string]!"MMMM d, yyyy"
+	searchDocuments = {}
+	taxonomyCategoryNames = {}
 />
+
+<#list searchResultsPortletDisplayContext.getDocuments() as document>
+	<#assign searchDocuments = searchDocuments + {document.get("entryClassPK"): document} />
+</#list>
+
+<#if entries?has_content && entries[0].isAssetCategoriesOrTagsVisible()>
+	<#assign
+		taxonomyCategories = restClient.get("/headless-admin-taxonomy/v1.0/sites/" + themeDisplay.getScopeGroupId()?c + "/taxonomy-categories?fields=id,name&pageSize=100")
+	/>
+
+	<#if taxonomyCategories.items?has_content>
+		<#list taxonomyCategories.items as taxonomyCategory>
+			<#assign taxonomyCategoryNames = taxonomyCategoryNames + {taxonomyCategory.id: taxonomyCategory.name} />
+		</#list>
+	</#if>
+</#if>
 
 <div class="lo-announcements-results">
 	<div class="color-neutral-8 lo-announcements-results-count mb-3 text-right">
@@ -17,8 +35,17 @@
 		<#if entries?has_content>
 			<#list entries as entry>
 				<#assign
-					structuredContent = restClient.get("/headless-delivery/v1.0/structured-contents/" + entry.getClassPK()?c + "?fields=datePublished,taxonomyCategoryBriefs")
+					entryTaxonomyCategoryNames = []
+					searchDocument = searchDocuments[entry.getClassPK()?c]!
 				/>
+
+				<#if searchDocument?has_content>
+					<#list searchDocument.getValues("assetCategoryIds") as assetCategoryId>
+						<#if taxonomyCategoryNames[assetCategoryId]??>
+							<#assign entryTaxonomyCategoryNames = entryTaxonomyCategoryNames + [taxonomyCategoryNames[assetCategoryId]] />
+						</#if>
+					</#list>
+				</#if>
 
 				<li>
 					<a class="d-block lo-announcement-card mb-3 one-card p-4 text-decoration-none" href="${entry.getViewURL()}">
@@ -33,16 +60,16 @@
 						</#if>
 
 						<div class="align-items-center d-flex flex-wrap lo-announcement-card-meta">
-							<#if structuredContent.datePublished?has_content>
+							<#if searchDocument?has_content && searchDocument.get("displayDate")?has_content>
 								<span class="lo-announcement-card-date">
-									${dateUtil.getDate(structuredContent.datePublished?datetime.iso, datePattern, locale, timeZone)}
+									${dateUtil.getDate(searchDocument.getDate("displayDate"), datePattern, locale, timeZone)}
 								</span>
 							</#if>
 
-							<#if entry.isAssetCategoriesOrTagsVisible() && structuredContent.taxonomyCategoryBriefs?has_content>
+							<#if entryTaxonomyCategoryNames?has_content>
 								<span class="d-inline-flex flex-wrap lo-badge">
-									<#list structuredContent.taxonomyCategoryBriefs as taxonomyCategoryBrief>
-										<span class="product-tag px-2 py-1 rounded text-nowrap">${taxonomyCategoryBrief.taxonomyCategoryName}</span>
+									<#list entryTaxonomyCategoryNames as entryTaxonomyCategoryName>
+										<span class="product-tag px-2 py-1 rounded text-nowrap">${entryTaxonomyCategoryName}</span>
 									</#list>
 								</span>
 							</#if>
