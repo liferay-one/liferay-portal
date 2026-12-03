@@ -546,6 +546,15 @@ public class EntitlementService extends OneBaseService {
 		return entitlements;
 	}
 
+	public List<Entitlement> getProjectEntitlements(
+			String projectExternalReferenceCode)
+		throws Exception {
+
+		return getEntitlements(
+			"r_projectToEntitlement_c_projectERC eq '" +
+				escapeODataString(projectExternalReferenceCode) + "'");
+	}
+
 	public Set<String> getSkuExternalReferenceCodes(
 			long accountEntryId, List<Long> contractIds)
 		throws Exception {

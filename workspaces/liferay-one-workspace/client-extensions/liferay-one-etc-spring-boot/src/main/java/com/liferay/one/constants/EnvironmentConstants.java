@@ -28,9 +28,17 @@ public class EnvironmentConstants {
 
 	public static final String AI_HUB_REGION_US = "US";
 
-	public static final String MANIFEST_STATUS_ACTIVE = "active";
+	public static final String LICENSE_STATUS_ACTIVE = "active";
 
-	public static final String MANIFEST_STATUS_INACTIVE = "inactive";
+	public static final String LICENSE_STATUS_DEACTIVATED = "deactivated";
+
+	public static final String LICENSE_STATUS_EXPIRED = "expired";
+
+	public static final String LICENSE_STATUS_SUSPENDED = "suspended";
+
+	public static final String LICENSE_STATUS_TERMINATED = "terminated";
+
+	public static final String LICENSE_STATUS_UNACTIVATED = "unactivated";
 
 	public static final String OFFERING_AI_HUB = "AI Hub";
 
