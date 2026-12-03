@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
 	openModal: vi.fn(),
 	openToast: vi.fn(),
 	patchProjectsEnvironmentsActive: vi.fn(),
+	useHasActivationPermission: vi.fn(),
 	useHasLicenseKeyPermission: vi.fn(),
 	useProjectEnvironments: vi.fn(),
 }));
@@ -38,6 +39,7 @@ vi.mock('~/services/spring-boot/Cloud', () => ({
 }));
 
 vi.mock('../../hooks/useHasActivationPermission', () => ({
+	useHasActivationPermission: () => mocks.useHasActivationPermission(),
 	useHasLicenseKeyPermission: () => mocks.useHasLicenseKeyPermission(),
 }));
 
@@ -71,6 +73,10 @@ describe('[ROUTE-MY-ACCOUNT-PRODUCTERC] CloudNativeActivation', () => {
 
 		vi.spyOn(Liferay.Util, 'openToast').mockImplementation(mocks.openToast);
 
+		mocks.useHasActivationPermission.mockReturnValue({
+			hasActivationPermission: true,
+			loading: false,
+		});
 		mocks.useHasLicenseKeyPermission.mockReturnValue({
 			hasActivationPermission: true,
 			loading: false,
@@ -153,6 +159,30 @@ describe('[ROUTE-MY-ACCOUNT-PRODUCTERC] CloudNativeActivation', () => {
 		expect(screen.getByText('CNE-OFFLINE')).toBeInTheDocument();
 		expect(
 			screen.queryByRole('button', {name: 'Unlink'})
+		).not.toBeInTheDocument();
+	});
+
+	it('does not offer the offline activation bundle without activation permission', () => {
+		mocks.useHasActivationPermission.mockReturnValue({
+			hasActivationPermission: false,
+			loading: false,
+		});
+
+		mockEnvironments([
+			{
+				activationMode: 'offline',
+				externalReferenceCode: 'CNE-OFFLINE',
+				status: 'active',
+			},
+		]);
+
+		render(<CloudNativeActivation />);
+
+		expect(screen.getByText('CNE-OFFLINE')).toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', {
+				name: 'Download Offline Activation Bundle',
+			})
 		).not.toBeInTheDocument();
 	});
 
