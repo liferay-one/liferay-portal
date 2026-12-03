@@ -7,7 +7,7 @@ The systems are AI Hub, which is a Liferay DXP, and the Liferay One Spring Boot 
 Terms used in this file:
 
 - **AI Hub account**: the account entry on AI Hub that holds one customer hub. AI Hub gives its numeric ID as `accountEntryId`.
-- **AI Hub form**: the `aiHubForm` object in the order metadata. It holds `aiHubAccountName` and `administratorEmailAddress`.
+- **AI Hub form**: the `aiHubForm` object in the order metadata. It holds `aiHubAccountName`, `administratorEmailAddress`, and `aiHubRegion`. The `aiHubRegion` value is `EU` or `US`. Liferay hosts the AI Hub data in that region.
 - **AI Hub environment**: the Environment object entry in Liferay One that records one AI Hub account for a project or an account.
 - **Quota block**: a prepaid number of Liferay tokens that AI Hub adds to an AI Hub account.
 - **Order metadata**: the `order-metadata` custom field of a Commerce order, a JSON document.
