@@ -17,8 +17,8 @@ import {
 import {
 	NEW_APP_DRAFT_STORAGE_KEY,
 	PNG_FILE,
-	ZIP_FILE,
 	deleteSubmittedProduct,
+	getZipFile,
 	gotoPublisherDashboard,
 	pickFirstMultiSelectOption,
 } from '../utils/publisherUtils';
@@ -72,7 +72,9 @@ async function fillAppProfile(page: Page, name: string): Promise<void> {
 	await pickFirstMultiSelectOption(page, 'Tags');
 }
 
-async function fillAppBuild(page: Page): Promise<void> {
+async function fillAppBuild(page: Page, name: string): Promise<void> {
+	const zipFile = getZipFile(name);
+
 	await page.getByRole('button', {name: 'Choose an Option'}).click();
 	await page.getByRole('menuitem', {name: /^Client Extension/}).click();
 
@@ -85,9 +87,9 @@ async function fillAppBuild(page: Page): Promise<void> {
 	await versionsDialog.getByRole('checkbox').first().check();
 	await versionsDialog.getByRole('button', {name: 'Confirm'}).click();
 
-	await page.locator('input[type=file]').setInputFiles(ZIP_FILE);
+	await page.locator('input[type=file]').setInputFiles(zipFile);
 
-	await expect(page.getByText(ZIP_FILE.name)).toBeVisible();
+	await expect(page.getByText(zipFile.name)).toBeVisible();
 }
 
 async function fillAppStorefront(page: Page): Promise<void> {
@@ -105,7 +107,7 @@ async function completeAppStepsThroughPricing(
 
 	await expect(stepHeading(page, 'Provide App Build')).toBeVisible();
 
-	await fillAppBuild(page);
+	await fillAppBuild(page, name);
 	await clickContinue(page);
 
 	await expect(stepHeading(page, 'Customize app storefront')).toBeVisible();
@@ -141,7 +143,7 @@ async function submitFreeApp(page: Page, name: string): Promise<void> {
 
 	await expect(stepHeading(page, 'Review and Submit App')).toBeVisible();
 
-	await expect(page.getByText(ZIP_FILE.name)).toBeVisible();
+	await expect(page.getByText(getZipFile(name).name)).toBeVisible();
 	await expect(page.getByText(PNG_FILE.name)).toBeVisible();
 
 	const submitButton = page.getByRole('button', {
@@ -241,7 +243,9 @@ test.describe('publish flows', () => {
 
 			await expect(continueButton).toBeDisabled();
 
-			await page.locator('input[type=file]').setInputFiles(ZIP_FILE);
+			await page
+				.locator('input[type=file]')
+				.setInputFiles(getZipFile(uniqueName('Build Step')));
 
 			await expect(continueButton).toBeEnabled();
 		});
