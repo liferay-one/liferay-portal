@@ -11,6 +11,7 @@ import ProductPurchaseShell from '~/pages/ProductPurchase/components/ProductPurc
 import commerceSchemas from '~/schemas/commerceSchemas';
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
 import HeadlessCommerceDeliveryCart from '~/services/headless/HeadlessCommerceDeliveryCart';
+import {Liferay} from '~/services/liferay/liferay';
 import CommerceOrders from '~/services/spring-boot/CommerceOrders';
 
 import BillingAddress from './components/BillingAddress/BillingAddress';
@@ -60,7 +61,9 @@ const PaymentMethod = () => {
 					}).catch(console.error);
 				}
 
-				await CommerceOrders.calculateTax(cartId).catch(console.error);
+				await productPurchaseCart
+					.queueCartWrite(() => CommerceOrders.calculateTax(cartId))
+					.catch(console.error);
 
 				productPurchaseCart.setCart(
 					await HeadlessCommerceDeliveryCart.getCart(cartId)
@@ -68,6 +71,14 @@ const PaymentMethod = () => {
 			}
 
 			nextStep();
+		}
+		catch (error) {
+			console.error(error);
+
+			Liferay.Util.openToast({
+				message: i18n.translate('an-unexpected-error-occurred'),
+				type: 'danger',
+			});
 		}
 		finally {
 			setLoading(false);

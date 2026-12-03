@@ -35,23 +35,14 @@ const useProductPurchaseCart = (
 	const currencyCode =
 		accountCurrency?.code ?? Liferay.CommerceContext.currency.currencyCode;
 
-	const {cart, cartItems, reset, setCart, setCartItems} = useCartContext();
+	const {cart, cartItems, queueCartWrite, reset, setCart, setCartItems} =
+		useCartContext();
 
 	const cartId = cart?.id;
 
 	const cartIdRef = useRef(cartId);
 
 	cartIdRef.current = cartId;
-
-	const cartWriteRef = useRef<Promise<unknown>>(Promise.resolve());
-
-	const queueCartWrite = useCallback(<T>(write: () => Promise<T>) => {
-		const queuedWrite = cartWriteRef.current.then(write);
-
-		cartWriteRef.current = queuedWrite.catch(() => undefined);
-
-		return queuedWrite;
-	}, []);
 
 	const updateCart = useCallback(
 		(id: number | string, data: Partial<Cart>) =>
@@ -266,6 +257,7 @@ const useProductPurchaseCart = (
 		cartItems,
 		isSyncingCart,
 		isUpdatingBillingAddress,
+		queueCartWrite,
 		removeCart,
 		removeFromCart,
 		reset,
