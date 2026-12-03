@@ -713,6 +713,10 @@ export default function LicenseKeys() {
 				}
 
 				if (row.cloudNative) {
+					if (!hasActivationPermission) {
+						return null;
+					}
+
 					if (row.offlineActivated) {
 						return (
 							<CloudNativeKebabActions
@@ -727,7 +731,7 @@ export default function LicenseKeys() {
 						);
 					}
 
-					if (!hasActivationPermission || !row.onlineActivated) {
+					if (!row.onlineActivated) {
 						return null;
 					}
 
