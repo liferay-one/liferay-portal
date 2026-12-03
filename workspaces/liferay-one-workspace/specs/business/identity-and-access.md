@@ -140,7 +140,7 @@ Terms used in this file:
 | ID | Requirement | Priority | Tickets | Verified By |
 | --- | --- | --- | --- | --- |
 | REQ-ACCESS-100 | A guest can read the publisher details and the custom field definitions. A guest cannot read any other object. | P0 | — | — |
-| REQ-ACCESS-101 | A guest can view the Become a Publisher page. | P2 | — | — |
+| REQ-ACCESS-101 | A guest cannot view the Become a Publisher page, so a guest cannot send a publisher request. Only a signed in user can view the page. | P2 | LPD-117595 | — |
 | REQ-ACCESS-102 | Every signed in user can read the entitlement definitions, the environments, the product versions, the usage definitions, the usage events, and the publisher details of the company. | P0 | — | — |
 | REQ-ACCESS-103 | Every signed in user can submit a Digital Sales Room request and a free DXP activation key request. | P1 | — | — |
 

@@ -310,7 +310,7 @@ All pages are in `client-extensions/liferay-one-site-initializer/site-initialize
 | `/support/large-file-uploader` | yes | Site Member, User | `03_support/05_large-file-uploader/page.json` |
 | `/support/ticket-attachments` | no | Site Member, User | `03_support/06_ticket-attachments/page.json` |
 
-The administrator always has access. A page that grants `VIEW` to Guest also lets every signed in user view it.
+The administrator always has access. A page that grants `VIEW` to Guest also lets every signed in user view it. A navigation menu shows a link only to a user who can view its page (`LayoutSiteNavigationMenuItemType.hasPermission`), so a guest does not see the Become a Publisher link in the footer.
 
 ## Frontend Gates
 
