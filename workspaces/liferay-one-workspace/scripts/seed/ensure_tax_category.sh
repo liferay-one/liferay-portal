@@ -11,13 +11,19 @@ source ../_common.sh
 #
 # Liferay has no headless API that writes a tax category: the
 # headless-commerce-admin-channel tax categories resource is read only, and the
-# batch engine has no import for it. This step therefore drives the action URL
-# of the Tax Categories portlet with an admin session, the same way
-# bootstrap/create_dxp_oauth_application.sh drives the OAuth2 admin portlet. The
+# batch engine has no import for it. This step therefore sends a request to the
+# action URL of the Tax Categories portlet with an admin session, the same way
+# bootstrap/create_dxp_oauth_application.sh uses the OAuth2 admin portlet. The
 # step is idempotent: it does nothing when a tax category with the name exists.
+# The external reference code is the one that the migration scripts of
+# liferay-one/scripts look for.
+#
+# 2026.Q1 has no tax category path by external reference code, and its tax
+# categories have no external reference code in a response. The check
+# therefore finds the tax category by its name. The list comes from the search
+# index, so a new tax category is not in the list at once.
 
-LOGIN_PORTLET="com_liferay_login_web_portlet_LoginPortlet"
-TAX_CATEGORY_EXTERNAL_REFERENCE_CODE="GENERAL_ELECTRONICALLY_SUPPLIED_SERVICES"
+TAX_CATEGORY_EXTERNAL_REFERENCE_CODE="GENERAL-ELECTRONICALLY-SUPPLIED-SERVICES"
 TAX_CATEGORY_NAME="General - Electronically Supplied Services"
 TAX_CATEGORY_PORTLET="com_liferay_commerce_product_tax_category_web_internal_portlet_CPTaxCategoryPortlet"
 
@@ -28,24 +34,27 @@ function main {
 
 	_acquire_oauth_token
 
-	if _has_tax_category
+	local status=0
+
+	_has_tax_category || status=${?}
+
+	if [[ ${status} -eq 0 ]]
 	then
 		echo "The tax category ${TAX_CATEGORY_NAME} exists."
 
 		return 0
 	fi
 
-	local cookie_jar
+	if [[ ${status} -ne 1 ]]
+	then
+		return 1
+	fi
 
-	cookie_jar=$(mktemp)
-
-	trap "rm -f '${cookie_jar}'" EXIT
-
-	_log_in "${cookie_jar}" || return 1
+	_log_in || return 1
 
 	local p_auth
 
-	p_auth=$(_curl_session "${cookie_jar}" "${TAX_CATEGORY_URL}&p_p_lifecycle=0" | _read_auth_token || true)
+	p_auth=$(_curl_session "${TAX_CATEGORY_URL}&p_p_lifecycle=0" | _read_auth_token || true)
 
 	if [[ -z ${p_auth} ]]
 	then
@@ -54,82 +63,71 @@ function main {
 		return 1
 	fi
 
-	_curl_session "${cookie_jar}" \
-		--data-urlencode "_${TAX_CATEGORY_PORTLET}_cmd=add" \
-		--data-urlencode "_${TAX_CATEGORY_PORTLET}_cpTaxCategoryId=0" \
-		--data-urlencode "_${TAX_CATEGORY_PORTLET}_externalReferenceCode=${TAX_CATEGORY_EXTERNAL_REFERENCE_CODE}" \
-		--data-urlencode "_${TAX_CATEGORY_PORTLET}_name_en_US=${TAX_CATEGORY_NAME}" \
-		--output /dev/null \
-		--request POST \
-		"${TAX_CATEGORY_URL}&p_p_lifecycle=1&_${TAX_CATEGORY_PORTLET}_jakarta.portlet.action=%2Fcp_tax_category%2Fedit_cp_tax_category&p_auth=${p_auth}"
+	local add_status
 
-	if ! _has_tax_category
-	then
-		echo "Unable to add the tax category ${TAX_CATEGORY_NAME}." >&2
+	add_status=$(
+		_curl_session \
+			--data-urlencode "_${TAX_CATEGORY_PORTLET}_cmd=add" \
+			--data-urlencode "_${TAX_CATEGORY_PORTLET}_cpTaxCategoryId=0" \
+			--data-urlencode "_${TAX_CATEGORY_PORTLET}_externalReferenceCode=${TAX_CATEGORY_EXTERNAL_REFERENCE_CODE}" \
+			--data-urlencode "_${TAX_CATEGORY_PORTLET}_name_en_US=${TAX_CATEGORY_NAME}" \
+			--output /dev/null \
+			--request POST \
+			--write-out "%{http_code}" \
+			"${TAX_CATEGORY_URL}&p_p_lifecycle=1&_${TAX_CATEGORY_PORTLET}_jakarta.portlet.action=%2Fcp_tax_category%2Fedit_cp_tax_category&p_auth=${p_auth}")
 
-		return 1
-	fi
+	local elapsed=0
+
+	until _has_tax_category
+	do
+		if [[ ${elapsed} -ge 60 ]]
+		then
+			echo "Unable to add the tax category ${TAX_CATEGORY_NAME}. The portlet action answered with status ${add_status}, and the tax category is not in the list after ${elapsed} seconds." >&2
+
+			return 1
+		fi
+
+		sleep 5
+
+		elapsed=$((elapsed + 5))
+	done
 
 	echo "Added the tax category ${TAX_CATEGORY_NAME}."
 }
 
-function _curl_session {
-	local cookie_jar="${1}"
-
-	shift
-
-	curl \
-		--cookie "${cookie_jar}" \
-		--cookie-jar "${cookie_jar}" \
-		--silent \
-		"${@}"
-}
+# Returns 0 when the tax category exists, 1 when it does not, and 2 when the
+# list cannot be read.
 
 function _has_tax_category {
-	_curl \
-		--fail \
-		--get \
-		--data-urlencode "search=${TAX_CATEGORY_NAME}" \
-		"${LIFERAY_URL}/o/headless-commerce-admin-channel/v1.0/tax-categories" |
-		python3 -c "
+	local response
+
+	response=$(
+		_curl \
+			--data-urlencode "pageSize=200" \
+			--data-urlencode "search=${TAX_CATEGORY_NAME}" \
+			--get \
+			--write-out "\n%{http_code}" \
+			"${LIFERAY_URL}/o/headless-commerce-admin-channel/v1.0/tax-categories")
+
+	local status="${response##*$'\n'}"
+
+	if [[ ${status} != "200" ]]
+	then
+		echo "Unable to read the tax categories. The server answered with status ${status}." >&2
+
+		return 2
+	fi
+
+	python3 -c "
 import json
 import sys
 
 name = sys.argv[1]
 
-items = json.load(sys.stdin).get('items', [])
+items = json.loads(sys.stdin.read()).get('items', [])
 
 sys.exit(0 if any(item['name'].get('en_US') == name for item in items) else 1)
-" "${TAX_CATEGORY_NAME}"
-}
-
-function _log_in {
-	local cookie_jar="${1}"
-
-	local login_url="${LIFERAY_URL}/web/guest/home?p_p_id=${LOGIN_PORTLET}&p_p_state=maximized"
-
-	local p_auth
-
-	p_auth=$(_curl_session "${cookie_jar}" "${login_url}" | _read_auth_token || true)
-
-	_curl_session "${cookie_jar}" \
-		--data-urlencode "_${LOGIN_PORTLET}_login=${LIFERAY_ADMIN_EMAIL}" \
-		--data-urlencode "_${LOGIN_PORTLET}_password=${LIFERAY_ADMIN_PASSWORD}" \
-		--location \
-		--output /dev/null \
-		--request POST \
-		"${login_url}&p_p_lifecycle=1&_${LOGIN_PORTLET}_jakarta.portlet.action=%2Flogin%2Flogin&p_auth=${p_auth}"
-
-	if ! grep --quiet $'\tID\t' "${cookie_jar}"
-	then
-		echo "Unable to log in to ${LIFERAY_URL} as ${LIFERAY_ADMIN_EMAIL}." >&2
-
-		return 1
-	fi
-}
-
-function _read_auth_token {
-	grep --extended-regexp --only-matching "authToken: '[A-Za-z0-9]+'" | head --lines 1 | cut --delimiter "'" --fields 2
+" "${TAX_CATEGORY_NAME}" <<< "${response%$'\n'*}"
 }
 
 main "${@}"
