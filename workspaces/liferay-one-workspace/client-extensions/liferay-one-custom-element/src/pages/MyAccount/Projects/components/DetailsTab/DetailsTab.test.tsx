@@ -30,6 +30,10 @@ vi.mock('~/hooks/useProjectContacts', () => ({useProjectContacts: vi.fn()}));
 
 vi.mock('~/hooks/useOrderDates', () => ({useOrderDates: vi.fn()}));
 
+vi.mock('../SubscriptionUpgradeCards/SubscriptionUpgradeCards', () => ({
+	default: () => null,
+}));
+
 const orderInfo = {
 	itemName: 'Liferay Self-Hosted',
 	orderDate: 'Oct 22, 2026',
@@ -47,6 +51,7 @@ function renderDetailsTab() {
 			orderItems={[]}
 			productName="Liferay Self-Hosted"
 			profile="basic"
+			skuExternalReferenceCodes={['SKU-DXP']}
 		/>
 	);
 }
