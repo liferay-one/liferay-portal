@@ -17,6 +17,8 @@ import com.liferay.portal.kernel.util.ListUtil;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -383,6 +385,138 @@ public class ProvisioningIssueServiceTest {
 		Assertions.assertDoesNotThrow(
 			() -> _invokeAddOpportunityInvoicedIssue(
 				"US", "", Collections.emptyList()));
+	}
+
+	@Test
+	public void testAddSubscriptionUpgradeOpportunityErrorIssue()
+		throws Exception {
+
+		_provisioningIssueService.addSubscriptionUpgradeOpportunityErrorIssue(
+			new RuntimeException("boom"), 55, "PROJECT");
+
+		ArgumentCaptor<Map<String, Object>> customFieldsArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+		ArgumentCaptor<JSONObject> descriptionArgumentCaptor =
+			ArgumentCaptor.forClass(JSONObject.class);
+		ArgumentCaptor<String> summaryArgumentCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.verify(
+			_jiraIssueService
+		).addIssue(
+			customFieldsArgumentCaptor.capture(),
+			descriptionArgumentCaptor.capture(),
+			Mockito.eq(_JIRA_ISSUE_PROVISIONING_ID),
+			Mockito.eq(_JIRA_PROJECT_SUPPORT_HC),
+			summaryArgumentCaptor.capture()
+		);
+
+		Assertions.assertEquals(
+			"Subscription Upgrade Opportunity Error for Order 55",
+			summaryArgumentCaptor.getValue());
+
+		String descriptionJSON = String.valueOf(
+			descriptionArgumentCaptor.getValue());
+
+		Assertions.assertTrue(
+			descriptionJSON.contains("an opportunity may already exist"));
+		Assertions.assertTrue(descriptionJSON.contains("boom"));
+		Assertions.assertTrue(
+			descriptionJSON.contains("marketplace deal ID 55"));
+		Assertions.assertTrue(descriptionJSON.contains("order 55"));
+		Assertions.assertTrue(descriptionJSON.contains("project PROJECT"));
+
+		Map<String, Object> customFields =
+			customFieldsArgumentCaptor.getValue();
+
+		JSONArray labelsJSONArray = (JSONArray)customFields.get("labels");
+
+		List<Object> labels = labelsJSONArray.toList();
+
+		Assertions.assertTrue(labels.contains("provisioning-error"));
+	}
+
+	@Test
+	public void testAddSubscriptionUpgradeOpportunityErrorIssueSwallowsFailure()
+		throws Exception {
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_jiraIssueService
+		).addIssue(
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any()
+		);
+
+		ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
+
+		_provisioningIssueService.addSubscriptionUpgradeOpportunityErrorIssue(
+			new RuntimeException(String.valueOf(UUID.randomUUID())),
+			threadLocalRandom.nextLong(), String.valueOf(UUID.randomUUID()));
+	}
+
+	@Test
+	public void testAddSubscriptionUpgradeOrderErrorIssue() throws Exception {
+		_provisioningIssueService.addSubscriptionUpgradeOrderErrorIssue(
+			new RuntimeException("boom"), 55, "PROJECT");
+
+		ArgumentCaptor<JSONObject> descriptionArgumentCaptor =
+			ArgumentCaptor.forClass(JSONObject.class);
+
+		Mockito.verify(
+			_jiraIssueService
+		).addIssue(
+			Mockito.anyMap(), descriptionArgumentCaptor.capture(),
+			Mockito.eq(_JIRA_ISSUE_PROVISIONING_ID),
+			Mockito.eq(_JIRA_PROJECT_SUPPORT_HC),
+			Mockito.eq("Subscription Upgrade Order Error for Order 55")
+		);
+
+		String descriptionJSON = String.valueOf(
+			descriptionArgumentCaptor.getValue());
+
+		Assertions.assertTrue(
+			descriptionJSON.contains("The order is still Pending"));
+		Assertions.assertTrue(
+			descriptionJSON.contains(
+				"Unable to process subscription upgrade order 55 for project " +
+					"PROJECT"));
+		Assertions.assertTrue(descriptionJSON.contains("boom"));
+	}
+
+	@Test
+	public void testAddSubscriptionUpgradeOrderWithoutOpportunityIssue()
+		throws Exception {
+
+		_provisioningIssueService.
+			addSubscriptionUpgradeOrderWithoutOpportunityIssue(55, "PROJECT");
+
+		ArgumentCaptor<JSONObject> descriptionArgumentCaptor =
+			ArgumentCaptor.forClass(JSONObject.class);
+
+		Mockito.verify(
+			_jiraIssueService
+		).addIssue(
+			Mockito.anyMap(), descriptionArgumentCaptor.capture(),
+			Mockito.eq(_JIRA_ISSUE_PROVISIONING_ID),
+			Mockito.eq(_JIRA_PROJECT_SUPPORT_HC),
+			Mockito.eq(
+				"Subscription Upgrade Order Without Opportunity for Order 55")
+		);
+
+		String descriptionJSON = String.valueOf(
+			descriptionArgumentCaptor.getValue());
+
+		Assertions.assertTrue(
+			descriptionJSON.contains("an opportunity may already exist"));
+		Assertions.assertFalse(descriptionJSON.contains("Error(s):"));
+		Assertions.assertTrue(
+			descriptionJSON.contains("marketplace deal ID 55"));
+		Assertions.assertTrue(
+			descriptionJSON.contains(
+				"Subscription upgrade order 55 for project PROJECT is " +
+					"Processing and has no Salesforce opportunity"));
 	}
 
 	private void _invokeAddOpportunityInvoicedIssue(

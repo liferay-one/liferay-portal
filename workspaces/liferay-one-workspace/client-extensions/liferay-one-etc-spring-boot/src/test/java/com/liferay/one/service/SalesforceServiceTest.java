@@ -11,22 +11,33 @@ import com.google.auth.oauth2.IdTokenCredentials;
 import com.google.auth.oauth2.IdTokenProvider;
 import com.google.auth.oauth2.ImpersonatedCredentials;
 
+import com.liferay.headless.admin.address.client.dto.v1_0.Country;
+import com.liferay.headless.admin.address.client.dto.v1_0.Region;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Account;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.BillingAddress;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.exception.SalesforceOpportunityException;
 import com.liferay.one.salesforce.model.SalesforceQuery;
 
 import java.math.BigDecimal;
 
 import java.net.URI;
 
+import java.time.Instant;
+import java.time.LocalDate;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import org.junit.jupiter.api.Assertions;
@@ -36,7 +47,9 @@ import org.junit.jupiter.api.Test;
 
 import org.mockito.Mockito;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
  * @author Felipe Veloso
@@ -99,6 +112,46 @@ public class SalesforceServiceTest {
 	}
 
 	@Test
+	public void testGetLineItemsJSONArrayIgnoresATermInTheOrderMetadata() {
+		Order order = new Order();
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				"{\"subscriptionUpgradeEndDate\": \"2099-12-31\", " +
+					"\"subscriptionUpgradeStartDate\": \"2026-01-01\"}"));
+		order.setOrderItems(
+			() -> new OrderItem[] {_createOrderItem(1, "PROD-1")});
+		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB_TOKEN");
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			null, "Subscription", order, null);
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assertions.assertFalse(jsonObject.has("endDate"));
+		Assertions.assertFalse(jsonObject.has("startDate"));
+	}
+
+	@Test
+	public void testGetLineItemsJSONArraySendsAnAIHubUpgradeAsARenewalUpgrade() {
+		Order order = new Order();
+
+		order.setOrderItems(
+			() -> new OrderItem[] {_createOrderItem(1, "PROD-1")});
+		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB");
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			LocalDate.of(2027, 10, 31), "Subscription", order,
+			LocalDate.of(2026, 12, 3));
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assertions.assertEquals(
+			"Renewal Upgrade", jsonObject.getString("orderType"));
+	}
+
+	@Test
 	public void testGetLineItemsJSONArraySendsEachOrderItemSku() {
 		Order order = new Order();
 
@@ -109,7 +162,7 @@ public class SalesforceServiceTest {
 		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB_TOKEN");
 
 		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
-			"Subscription", order);
+			null, "Subscription", order, null);
 
 		Assertions.assertEquals(2, jsonArray.length());
 
@@ -123,6 +176,75 @@ public class SalesforceServiceTest {
 
 		Assertions.assertEquals("PROD-2", jsonObject.getString("productId"));
 		Assertions.assertEquals(3, jsonObject.getInt("quantity"));
+	}
+
+	@Test
+	public void testGetLineItemsJSONArraySendsTheGivenTerm() {
+		Order order = new Order();
+
+		order.setCreateDate(
+			() -> Date.from(Instant.parse("2026-12-02T15:00:00Z")));
+		order.setOrderItems(
+			() -> new OrderItem[] {_createOrderItem(1, "PROD-1")});
+		order.setOrderTypeExternalReferenceCode(() -> "CMP");
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			LocalDate.of(2027, 10, 31), "Subscription", order,
+			LocalDate.of(2026, 12, 3));
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assertions.assertEquals("2027-10-31", jsonObject.getString("endDate"));
+		Assertions.assertEquals("New", jsonObject.getString("orderType"));
+		Assertions.assertEquals(
+			"2026-12-03", jsonObject.getString("startDate"));
+	}
+
+	@Test
+	public void testGetProjectJSONObjectOfASubscriptionUpgradeSendsNoAIHubFields() {
+		Order order = new Order();
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				"{\"aiHubForm\": {\"aiHubAccountName\": \"Customer\"}, " +
+					"\"salesforceContractId\": \"CONTRACT\", " +
+						"\"salesforceProjectId\": \"PROJECT\"}"));
+		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB");
+
+		JSONObject jsonObject = _salesforceService.getProjectJSONObject(
+			order, true, new UserAccount());
+
+		Assertions.assertFalse(jsonObject.has("aiHubAccountName"));
+		Assertions.assertEquals("CONTRACT", jsonObject.getString("contractId"));
+		Assertions.assertEquals("PROJECT", jsonObject.getString("projectId"));
+
+		JSONArray projectContactsJSONArray = jsonObject.getJSONArray(
+			"projectContacts");
+
+		Assertions.assertTrue(projectContactsJSONArray.isEmpty());
+
+		order.setOrderTypeExternalReferenceCode(() -> "CMP");
+
+		jsonObject = _salesforceService.getProjectJSONObject(
+			order, true, new UserAccount());
+
+		Assertions.assertFalse(jsonObject.has("projectContacts"));
+	}
+
+	@Test
+	public void testGetProjectJSONObjectRequiresTheAIHubFormOfAnAIHubOrder() {
+		Order order = new Order();
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata", "{\"salesforceProjectId\": \"PROJECT\"}"));
+		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB");
+
+		Assertions.assertThrows(
+			JSONException.class,
+			() -> _salesforceService.getProjectJSONObject(
+				order, false, new UserAccount()));
 	}
 
 	@Test
@@ -153,8 +275,8 @@ public class SalesforceServiceTest {
 		userAccount.setFamilyName(() -> "Doe");
 		userAccount.setGivenName(() -> "Jane");
 
-		JSONObject projectJSONObject = ReflectionTestUtils.invokeMethod(
-			_salesforceService, "_getProjectJSONObject", order, userAccount);
+		JSONObject projectJSONObject = _salesforceService.getProjectJSONObject(
+			order, false, userAccount);
 
 		Assertions.assertEquals(
 			"Acme AI", projectJSONObject.getString("aiHubAccountName"));
@@ -271,6 +393,134 @@ public class SalesforceServiceTest {
 			));
 	}
 
+	@Test
+	public void testPostSalesforceOpportunityOrThrowCarriesTheStatusOfAFailedRequest()
+		throws Exception {
+
+		_testPostSalesforceOpportunityOrThrowCarriesTheStatusOfAFailedRequest(
+			400);
+		_testPostSalesforceOpportunityOrThrowCarriesTheStatusOfAFailedRequest(
+			401);
+		_testPostSalesforceOpportunityOrThrowCarriesTheStatusOfAFailedRequest(
+			408);
+		_testPostSalesforceOpportunityOrThrowCarriesTheStatusOfAFailedRequest(
+			429);
+		_testPostSalesforceOpportunityOrThrowCarriesTheStatusOfAFailedRequest(
+			502);
+	}
+
+	@Test
+	public void testPostSalesforceOpportunityOrThrowPaysASubscriptionUpgradeOffline()
+		throws Exception {
+
+		SalesforceService salesforceService = _createSalesforceService(
+			Map.of());
+
+		salesforceService.postSalesforceOpportunityOrThrow(
+			_createCountry(), LocalDate.of(2027, 10, 31), "Subscription",
+			_createOpportunityOrder("CMP"), LocalDate.of(2026, 12, 3),
+			new UserAccount());
+
+		salesforceService.postSalesforceOpportunity(
+			_createCountry(), "Subscription",
+			_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount());
+
+		Assertions.assertEquals(2, _postBodies.size());
+
+		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
+
+		Assertions.assertEquals(
+			"Offline", jsonObject.getString("paymentMethodType"));
+
+		jsonObject = new JSONObject(_postBodies.get(1));
+
+		Assertions.assertEquals(
+			"Online", jsonObject.getString("paymentMethodType"));
+	}
+
+	@Test
+	public void testPostSalesforceOpportunityOrThrowProratesASubscriptionUpgrade()
+		throws Exception {
+
+		SalesforceService salesforceService = _createSalesforceService(
+			Map.of());
+
+		salesforceService.postSalesforceOpportunityOrThrow(
+			_createCountry(), LocalDate.of(2027, 10, 31), "Subscription",
+			_createOpportunityOrder("CMP"), LocalDate.of(2026, 12, 3),
+			new UserAccount());
+
+		salesforceService.postSalesforceOpportunity(
+			_createCountry(), "Subscription",
+			_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount());
+
+		Assertions.assertEquals(2, _postBodies.size());
+
+		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
+
+		Assertions.assertEquals("Prorated", jsonObject.getString("termType"));
+
+		jsonObject = new JSONObject(_postBodies.get(1));
+
+		Assertions.assertEquals(
+			"Single Year", jsonObject.getString("termType"));
+	}
+
+	@Test
+	public void testPostSalesforceOpportunityReturnsNullWhenTheRequestFails()
+		throws Exception {
+
+		SalesforceService salesforceService = _createSalesforceService(502);
+
+		Assertions.assertNull(
+			salesforceService.postSalesforceOpportunity(
+				_createCountry(), "Subscription",
+				_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount()));
+	}
+
+	private Country _createCountry() {
+		Country country = new Country();
+
+		country.setRegions(() -> new Region[0]);
+		country.setTitle_i18n(() -> Map.of("en_US", "United States"));
+
+		return country;
+	}
+
+	private Order _createOpportunityOrder(
+		String orderTypeExternalReferenceCode) {
+
+		Account account = new Account();
+
+		account.setExternalReferenceCode(() -> "ACCOUNT");
+
+		BillingAddress billingAddress = new BillingAddress();
+
+		billingAddress.setCity(() -> String.valueOf(UUID.randomUUID()));
+		billingAddress.setName(() -> String.valueOf(UUID.randomUUID()));
+		billingAddress.setStreet1(() -> String.valueOf(UUID.randomUUID()));
+		billingAddress.setZip(() -> String.valueOf(UUID.randomUUID()));
+
+		Order order = new Order();
+
+		order.setAccount(() -> account);
+		order.setBillingAddress(() -> billingAddress);
+		order.setCreateDate(
+			() -> Date.from(Instant.parse("2026-12-02T15:00:00Z")));
+		order.setCreatorEmailAddress(() -> "buyer@liferay.com");
+		order.setCurrencyCode(() -> "USD");
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata", "{\"salesforceProjectId\": \"PROJECT\"}"));
+		order.setId(() -> 55L);
+		order.setOrderItems(
+			() -> new OrderItem[] {_createOrderItem(1, "PROD-1")});
+		order.setOrderTypeExternalReferenceCode(
+			() -> orderTypeExternalReferenceCode);
+
+		return order;
+	}
+
 	private OrderItem _createOrderItem(
 		int quantity, String skuExternalReferenceCode) {
 
@@ -281,6 +531,35 @@ public class SalesforceServiceTest {
 		orderItem.setUnitPrice(() -> BigDecimal.TEN);
 
 		return orderItem;
+	}
+
+	private SalesforceService _createSalesforceService(int statusCode) {
+		SalesforceService salesforceService = new SalesforceService() {
+
+			@Override
+			protected String post(String authorization, String body, URI uri) {
+				throw WebClientResponseException.create(
+					statusCode, String.valueOf(UUID.randomUUID()),
+					HttpHeaders.EMPTY, new byte[0], null);
+			}
+
+		};
+
+		IdTokenCredentials idTokenCredentials = Mockito.mock(
+			IdTokenCredentials.class);
+
+		Mockito.when(
+			idTokenCredentials.getAccessToken()
+		).thenReturn(
+			new AccessToken("token", null)
+		);
+
+		ReflectionTestUtils.setField(
+			salesforceService, "_gcfBaseUrl", "https://gcf.liferay.com");
+		ReflectionTestUtils.setField(
+			salesforceService, "_idTokenCredentials", idTokenCredentials);
+
+		return salesforceService;
 	}
 
 	private SalesforceService _createSalesforceService(
@@ -325,6 +604,26 @@ public class SalesforceServiceTest {
 			salesforceService, "_idTokenCredentials", idTokenCredentials);
 
 		return salesforceService;
+	}
+
+	private void
+			_testPostSalesforceOpportunityOrThrowCarriesTheStatusOfAFailedRequest(
+				int statusCode)
+		throws Exception {
+
+		SalesforceService salesforceService = _createSalesforceService(
+			statusCode);
+
+		SalesforceOpportunityException salesforceOpportunityException =
+			Assertions.assertThrows(
+				SalesforceOpportunityException.class,
+				() -> salesforceService.postSalesforceOpportunityOrThrow(
+					_createCountry(), LocalDate.of(2027, 10, 31),
+					"Subscription", _createOpportunityOrder("CMP"),
+					LocalDate.of(2026, 12, 3), new UserAccount()));
+
+		Assertions.assertEquals(
+			statusCode, salesforceOpportunityException.getStatusCode());
 	}
 
 	private static final String _AUDIENCE =
