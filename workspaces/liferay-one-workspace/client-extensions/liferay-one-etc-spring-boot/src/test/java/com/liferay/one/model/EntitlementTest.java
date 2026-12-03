@@ -92,6 +92,38 @@ public class EntitlementTest {
 			new Entitlement(
 				_createJSONObject().put("endDate", "2020-01-01T00:00:00Z")
 			).isActive());
+		Assertions.assertFalse(
+			new Entitlement(
+				_createJSONObject().put("terminationStatus", "pending")
+			).isActive());
+	}
+
+	@Test
+	public void testIsInTerm() {
+		Assertions.assertTrue(
+			new Entitlement(
+				_createJSONObject()
+			).isInTerm());
+		Assertions.assertFalse(
+			new Entitlement(
+				_createJSONObject().put("startDate", _getFutureDate())
+			).isInTerm());
+		Assertions.assertTrue(
+			new Entitlement(
+				_createJSONObject().put(
+					"terminationStatus",
+					EntitlementConstants.TERMINATION_STATUS_SUSPENDED)
+			).isInTerm());
+		Assertions.assertTrue(
+			new Entitlement(
+				_createJSONObject().put(
+					"terminationStatus",
+					EntitlementConstants.TERMINATION_STATUS_TERMINATED)
+			).isInTerm());
+		Assertions.assertFalse(
+			new Entitlement(
+				_createJSONObject().put("endDate", "2020-01-01T00:00:00Z")
+			).isInTerm());
 	}
 
 	@Test
