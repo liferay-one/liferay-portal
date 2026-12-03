@@ -1006,6 +1006,8 @@ export default {
 		'(these terms and the eula together form the "agreement"). Please read these terms and the Liferay End User License Agreement carefully before accessing, downloading, installing or in any way using the software. By clicking your agreement to any of these or accessing, downloading, installing or in any way using the software, you signify your assent to and acceptance of the agreement and acknowledge that you have read and you understand terms of the agreement. If you are an individual acting on behalf of an entity, you represent that you have the authority to enter into this agreement on behalf of that entity. If you do not accept the terms of this agreement, then you must not access, download, install or in any way use the software. I have read and agree to all the terms and conditions below (check all boxes).',
 	'liferay-dxp-version': 'Liferay DXP Version',
 	'liferay-end-user-agreement': 'Liferay End User Agreement',
+	'liferay-hosts-your-ai-hub-data-in-this-region-you-cannot-change-the-region-after-purchase':
+		'Liferay hosts your AI Hub data in this region. You cannot change the region after purchase.',
 	'liferay-learn': 'Liferay Learn',
 	'liferay-one-did-not-find-exactly-one-product-of-the-ssa-saas-type':
 		'Liferay One did not find exactly one product of the SSA SaaS type.',
@@ -2432,8 +2434,6 @@ export default {
 		'You will receive an invoice via email with all the details needed to complete your payment. After you complete the payment, you can activate your license from the customer dashboard.',
 	'you-will-receive-an-invoice-via-email-with-the-instructions-to-complete-your-bank-transfer-payment':
 		'You will receive an invoice via email with the instructions to complete your bank transfer payment.',
-	'your-ai-hub-data-will-be-hosted-in-this-region-it-cannot-be-changed-after-purchase':
-		'Your AI Hub data will be hosted in this region. It cannot be changed after purchase.',
 	'your-ai-hub-is-ready': 'Your AI Hub is Ready',
 	'your-analytics-cloud-workspace-will-be-provisioned-in-1-2-business-days-an-email-will-be-sent-once-your-workspace-is-ready':
 		'Your Analytics Cloud workspace will be provisioned in 1-2 business days. An email will be sent once your workspace is ready.',
