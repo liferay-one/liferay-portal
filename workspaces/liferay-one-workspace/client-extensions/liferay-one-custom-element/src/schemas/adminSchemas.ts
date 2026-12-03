@@ -5,6 +5,7 @@
 
 import {z} from 'zod';
 import i18n from '~/i18n';
+import {AI_HUB_REGIONS} from '~/utils/aiHubEnvironmentUtils';
 import {
 	checkRegExp,
 	domainRegex,
@@ -32,7 +33,7 @@ export const adminSchemas = {
 			.string()
 			.email('Please fill in valid email'),
 		aiHubAccountName: z.string().min(3, 'AI Hub Account Name is required'),
-		aiHubRegion: z.enum(['EU', 'US'], {
+		aiHubRegion: z.enum(AI_HUB_REGIONS, {
 			errorMap: () => ({message: 'AI Hub Region is required'}),
 		}),
 	}),

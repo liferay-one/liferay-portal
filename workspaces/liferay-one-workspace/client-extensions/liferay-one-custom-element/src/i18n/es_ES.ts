@@ -855,6 +855,8 @@ export default {
 		'(estas condiciones y el EULA forman conjuntamente el "acuerdo"). Por favor, lea detenidamente estas condiciones y el Acuerdo de licencia de usuario final de Liferay antes de acceder, descargar, instalar o utilizar de cualquier forma el software. Al hacer clic en aceptar cualquiera de estas condiciones o al acceder, descargar, instalar o utilizar de cualquier forma el software, manifiesta su consentimiento y aceptación del acuerdo y reconoce que ha leído y comprende las condiciones del mismo. Si usted actúa en nombre de una entidad, declara que tiene la autoridad para celebrar este acuerdo en su nombre. Si no acepta las condiciones de este acuerdo, no debe acceder, descargar, instalar ni utilizar el software. He leído y acepto todos los términos y condiciones siguientes (marque todas las casillas).',
 	'liferay-dxp-version': 'Versión de Liferay DXP',
 	'liferay-end-user-agreement': 'Acuerdo de usuario final de Liferay',
+	'liferay-hosts-your-ai-hub-data-in-this-region-you-cannot-change-the-region-after-purchase':
+		'Liferay aloja los datos de tu AI Hub en esta región. No puedes cambiar la región después de la compra.',
 	'liferay-learn': 'Liferay Learn',
 	'liferay-one-did-not-find-exactly-one-product-of-the-ssa-saas-type':
 		'Liferay One no encontró exactamente un producto del tipo SSA SaaS.',
@@ -2016,8 +2018,6 @@ export default {
 		'Recibirás una factura por correo electrónico con todos los datos necesarios para completar el pago. Después de completarlo, podrás activar tu licencia desde el panel del cliente.',
 	'you-will-receive-an-invoice-via-email-with-the-instructions-to-complete-your-bank-transfer-payment':
 		'Recibirás una factura por correo electrónico con las instrucciones para completar el pago por transferencia bancaria.',
-	'your-ai-hub-data-will-be-hosted-in-this-region-it-cannot-be-changed-after-purchase':
-		'Los datos de tu AI Hub se alojarán en esta región. No se puede cambiar después de la compra.',
 	'your-ai-hub-is-ready': 'Tu AI Hub está listo',
 	'your-analytics-cloud-workspace-will-be-provisioned-in-1-2-business-days-an-email-will-be-sent-once-your-workspace-is-ready':
 		'Tu espacio de trabajo de Analytics Cloud se aprovisionará en 1-2 días laborables. Te enviaremos un correo electrónico cuando el espacio de trabajo esté listo.',

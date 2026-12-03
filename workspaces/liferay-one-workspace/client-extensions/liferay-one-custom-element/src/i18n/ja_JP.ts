@@ -838,6 +838,8 @@ export default {
 		'（これらの規約とEULAは、合わせて「契約」を構成します）。ソフトウェアにアクセス、ダウンロード、インストール、またはいかなる方法でも使用する前に、これらの規約とLiferayエンドユーザーライセンス契約を注意深くお読みください。これらのいずれかに同意をクリックするか、ソフトウェアにアクセス、ダウンロード、インストール、またはいかなる方法でも使用することにより、お客様は契約に同意および承諾したことを表明し、契約の条件を読んで理解したことを認めるものとします。組織を代表して個人として行動する場合、その組織を代表してこの契約を締結する権限を有することを表明するものとします。この契約の条件に同意しない場合は、ソフトウェアにアクセス、ダウンロード、インストール、またはいかなる方法でも使用してはなりません。以下のすべての利用規約を読み、同意します（すべてのボックスをチェックしてください）。',
 	'liferay-dxp-version': 'Liferay DXP バージョン',
 	'liferay-end-user-agreement': 'Liferayエンドユーザー契約',
+	'liferay-hosts-your-ai-hub-data-in-this-region-you-cannot-change-the-region-after-purchase':
+		'LiferayはこのリージョンでAI Hubのデータをホストします。購入後にリージョンを変更することはできません。',
 	'liferay-learn': 'Liferay Learn',
 	'liferay-one-did-not-find-exactly-one-product-of-the-ssa-saas-type':
 		'Liferay One は SSA SaaS タイプの製品を 1 つだけ見つけることができませんでした。',
@@ -1984,8 +1986,6 @@ export default {
 		'支払いを完了するために必要なすべての詳細が記載された請求書がメールで届きます。支払いが完了したら、カスタマーダッシュボードからライセンスをアクティベートできます。',
 	'you-will-receive-an-invoice-via-email-with-the-instructions-to-complete-your-bank-transfer-payment':
 		'銀行振込による支払いを完了するための手順が記載された請求書がメールで届きます。',
-	'your-ai-hub-data-will-be-hosted-in-this-region-it-cannot-be-changed-after-purchase':
-		'AI Hubのデータはこのリージョンでホストされます。購入後は変更できません。',
 	'your-ai-hub-is-ready': 'AI Hubの準備が整いました',
 	'your-analytics-cloud-workspace-will-be-provisioned-in-1-2-business-days-an-email-will-be-sent-once-your-workspace-is-ready':
 		'Analytics Cloud のワークスペースは1 〜 2 営業日でプロビジョニングされます。ワークスペースの準備ができると、メールが届きます。',
