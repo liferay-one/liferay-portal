@@ -25,7 +25,8 @@ async function addAnnouncement(
 	adminAPI: HeadlessAPI,
 	datePublished: string,
 	siteId: number,
-	title: string
+	title: string,
+	taxonomyCategoryIds: number[] = []
 ): Promise<Announcement> {
 	const {items: contentStructures} = await adminAPI.get<
 		HeadlessPage<{id: number; name: string}>
@@ -50,6 +51,7 @@ async function addAnnouncement(
 			],
 			contentStructureId: contentStructure!.id,
 			datePublished,
+			taxonomyCategoryIds,
 			title,
 			viewableBy: 'Anyone',
 		}
@@ -59,12 +61,23 @@ async function addAnnouncement(
 test.describe('[FLOW-ANNOUNCEMENTS] announcement dates and order', () => {
 	let newerAnnouncement: Announcement;
 	let olderAnnouncement: Announcement;
+	let taxonomyCategory: {id: number; name: string};
 	let token: string;
 
 	test.beforeEach(async ({adminAPI}) => {
 		token = uniqueName('Announcement').replace(/\s+/g, '');
 
 		const siteId = await getSiteId(adminAPI);
+
+		const {items: taxonomyCategories} = await adminAPI.get<
+			HeadlessPage<{id: number; name: string}>
+		>(
+			`/o/headless-admin-taxonomy/v1.0/sites/${siteId}/taxonomy-categories?pageSize=1`
+		);
+
+		expect(taxonomyCategories).toHaveLength(1);
+
+		taxonomyCategory = taxonomyCategories[0];
 
 		olderAnnouncement = await addAnnouncement(
 			adminAPI,
@@ -76,7 +89,8 @@ test.describe('[FLOW-ANNOUNCEMENTS] announcement dates and order', () => {
 			adminAPI,
 			NEWER_DATE_PUBLISHED,
 			siteId,
-			`${token} Newer`
+			`${token} Newer`,
+			[taxonomyCategory.id]
 		);
 	});
 
@@ -109,6 +123,26 @@ test.describe('[FLOW-ANNOUNCEMENTS] announcement dates and order', () => {
 
 		await expect(cards.nth(0)).toContainText(NEWER_DATE_TEXT);
 		await expect(cards.nth(1)).toContainText(OLDER_DATE_TEXT);
+	});
+
+	test('[FLOW-ANNOUNCEMENTS] the announcements page shows the category of each announcement', async ({
+		page,
+	}) => {
+		const card = page
+			.getByRole('listitem')
+			.filter({hasText: newerAnnouncement.title});
+
+		await expect(async () => {
+			await page.goto(
+				sitePath(
+					`/support/announcements?q=${encodeURIComponent(token)}`
+				)
+			);
+
+			await expect(card).toBeVisible();
+		}).toPass();
+
+		await expect(card).toContainText(taxonomyCategory.name);
 	});
 
 	test('[FLOW-ANNOUNCEMENTS] the announcements page lists the oldest first when sorted by oldest', async ({
@@ -151,13 +185,7 @@ test('[FLOW-ANNOUNCEMENTS] the home page announcement cards show the full publis
 	adminAPI,
 	page,
 }) => {
-	const datePublished = new Date();
-
-	if (datePublished.getUTCHours() < 12) {
-		datePublished.setUTCDate(datePublished.getUTCDate() - 1);
-	}
-
-	datePublished.setUTCHours(12, 0, 0, 0);
+	const datePublished = new Date(Date.now() - 60_000);
 
 	const announcement = await addAnnouncement(
 		adminAPI,
