@@ -5,6 +5,7 @@
 
 import {APIRequestContext, APIResponse, expect, test} from '@playwright/test';
 
+import {getSpringBootOAuth2Credentials} from '../helpers/getSpringBootOAuth2Credentials';
 import {
 	enumerateSpringBootRoutes,
 	getMatchingMethods,
@@ -28,8 +29,6 @@ const PUBLIC_ROUTE_PATHS = [
 
 const SPRING_BOOT_BASE_URL =
 	process.env.SPRING_BOOT_BASE_URL ?? 'http://localhost:58081';
-
-const SPRING_BOOT_OAUTH_APPLICATION_ERC = 'liferay-one-etc-spring-boot-oahs';
 
 const excludedURLPatterns = readExcludedURLPatterns();
 
@@ -57,32 +56,16 @@ function springBoot(url: string): string {
 async function fetchSpringBootAccessToken(
 	request: APIRequestContext
 ): Promise<string | undefined> {
-	const clientSecret = process.env.SPRING_BOOT_OAUTH_CLIENT_SECRET;
+	const credentials = await getSpringBootOAuth2Credentials(request, BASE_URL);
 
-	if (!clientSecret) {
+	if (!credentials) {
 		return undefined;
-	}
-
-	let clientId = process.env.SPRING_BOOT_OAUTH_CLIENT_ID;
-
-	if (!clientId) {
-		const applicationResponse = await request.get(
-			`${BASE_URL}/o/oauth2/application?externalReferenceCode=${SPRING_BOOT_OAUTH_APPLICATION_ERC}`
-		);
-
-		expect(
-			applicationResponse.ok(),
-			await applicationResponse.text()
-		).toBeTruthy();
-
-		clientId = ((await applicationResponse.json()) as {client_id: string})
-			.client_id;
 	}
 
 	const tokenResponse = await request.post(`${BASE_URL}/o/oauth2/token`, {
 		form: {
-			client_id: clientId,
-			client_secret: clientSecret,
+			client_id: credentials.clientId,
+			client_secret: credentials.clientSecret,
 			grant_type: 'client_credentials',
 			scope: 'Liferay.Headless.Admin.User.everything',
 		},
