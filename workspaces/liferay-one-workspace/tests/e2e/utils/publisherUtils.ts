@@ -7,7 +7,7 @@ import {Page, expect} from '@playwright/test';
 
 import HeadlessAPI, {HeadlessPage} from './HeadlessAPI';
 import {gotoAndExpectRender} from './customElementUtils';
-import {SITE_PATH, sitePath} from './environmentUtils';
+import {getSiteId, sitePath} from './environmentUtils';
 
 export const NEW_APP_DRAFT_STORAGE_KEY = 'marketplace:new-app-flow-draft';
 
@@ -123,11 +123,7 @@ export async function deleteSubmittedProduct(
 		submitted,
 	});
 
-	const {id: siteId} = await adminAPI.get<{id: number}>(
-		`/o/headless-admin-user/v1.0/sites/by-friendly-url-path/${SITE_PATH.split(
-			'/'
-		).pop()}`
-	);
+	const siteId = await getSiteId(adminAPI);
 
 	for (const {productId} of products) {
 		const {items: publisherAssets} = await adminAPI.get<{
