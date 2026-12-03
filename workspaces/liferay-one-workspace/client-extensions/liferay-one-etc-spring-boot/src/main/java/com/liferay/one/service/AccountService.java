@@ -20,6 +20,7 @@ import com.liferay.one.exception.DuplicateAccountException;
 import com.liferay.one.exception.NoSuchAccountException;
 import com.liferay.one.salesforce.model.SalesforceAccount;
 import com.liferay.one.util.KeyedLock;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -63,6 +64,9 @@ public class AccountService extends OneBaseService {
 					getDXPEndpointAddress(), lxcDXPServerProtocol
 				).header(
 					HttpHeaders.AUTHORIZATION, getAuthorization()
+				).header(
+					HttpHeaders.USER_AGENT,
+					UserAgentUtil.getUserAgent(AccountResource.class)
 				).parameter(
 					"nestedFields", "postalAddresses"
 				).build();
@@ -195,6 +199,9 @@ public class AccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AccountResource.class)
 		).build();
 
 		accountResource.postOrganizationAccounts(
@@ -207,6 +214,9 @@ public class AccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AccountResource.class)
 		).build();
 
 		try {
@@ -232,6 +242,9 @@ public class AccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AccountResource.class)
 		).build();
 
 		try {
@@ -329,6 +342,9 @@ public class AccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AccountResource.class)
 		).build();
 
 		return accountResource.patchAccount(accountId, account);
@@ -402,6 +418,9 @@ public class AccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AccountResource.class)
 		).build();
 
 		accountResource.deleteOrganizationAccounts(
@@ -420,6 +439,9 @@ public class AccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization(jwt)
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AccountResource.class)
 		).build();
 	}
 
@@ -688,6 +710,9 @@ public class AccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AccountResource.class)
 		).build();
 
 		Account account = new Account();

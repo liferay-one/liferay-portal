@@ -7,6 +7,7 @@ package com.liferay.one.service;
 
 import com.liferay.headless.commerce.admin.channel.client.dto.v1_0.Channel;
 import com.liferay.headless.commerce.admin.channel.client.resource.v1_0.ChannelResource;
+import com.liferay.one.util.UserAgentUtil;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -37,6 +38,9 @@ public class CommerceChannelService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(ChannelResource.class)
 		).build();
 	}
 

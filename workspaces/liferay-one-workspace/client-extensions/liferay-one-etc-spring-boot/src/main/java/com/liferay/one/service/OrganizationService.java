@@ -11,6 +11,7 @@ import com.liferay.headless.admin.user.client.pagination.Pagination;
 import com.liferay.headless.admin.user.client.resource.v1_0.OrganizationResource;
 import com.liferay.one.constants.CustomFieldConstants;
 import com.liferay.one.util.CustomFieldUtil;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.util.ArrayList;
@@ -153,6 +154,9 @@ public class OrganizationService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(OrganizationResource.class)
 		).parameters(
 			parameters
 		).build();

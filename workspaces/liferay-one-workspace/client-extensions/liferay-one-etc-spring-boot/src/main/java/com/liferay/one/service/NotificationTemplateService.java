@@ -7,6 +7,7 @@ package com.liferay.one.service;
 
 import com.liferay.notification.rest.client.dto.v1_0.NotificationTemplate;
 import com.liferay.notification.rest.client.resource.v1_0.NotificationTemplateResource;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -35,6 +36,9 @@ public class NotificationTemplateService extends OneBaseService {
 				getDXPEndpointAddress(), lxcDXPServerProtocol
 			).header(
 				HttpHeaders.AUTHORIZATION, getAuthorization()
+			).header(
+				HttpHeaders.USER_AGENT,
+				UserAgentUtil.getUserAgent(NotificationTemplateResource.class)
 			).build();
 
 		return _getProcessedTemplateJSONObject(

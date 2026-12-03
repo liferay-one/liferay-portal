@@ -11,6 +11,7 @@ import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsFileEntryResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsResource;
 import com.liferay.one.util.HTTPTimeoutUtil;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -141,6 +142,9 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 				getDXPEndpointAddress(), lxcDXPServerProtocol
 			).header(
 				HttpHeaders.AUTHORIZATION, getAuthorization()
+			).header(
+				HttpHeaders.USER_AGENT,
+				UserAgentUtil.getUserAgent(ProductVirtualSettingsResource.class)
 			).build();
 
 		ProductVirtualSettings productVirtualSettings =
@@ -158,6 +162,10 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 					getDXPEndpointAddress(), lxcDXPServerProtocol
 				).header(
 					HttpHeaders.AUTHORIZATION, getAuthorization()
+				).header(
+					HttpHeaders.USER_AGENT,
+					UserAgentUtil.getUserAgent(
+						ProductVirtualSettingsFileEntryResource.class)
 				).build();
 
 		return List.copyOf(

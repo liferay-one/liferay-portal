@@ -7,6 +7,7 @@ package com.liferay.one.service;
 
 import com.liferay.headless.admin.address.client.dto.v1_0.Country;
 import com.liferay.headless.admin.address.client.resource.v1_0.CountryResource;
+import com.liferay.one.util.UserAgentUtil;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,9 @@ public class CountryService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(CountryResource.class)
 		).build();
 
 		return countryResource.getCountryByA2(a2);

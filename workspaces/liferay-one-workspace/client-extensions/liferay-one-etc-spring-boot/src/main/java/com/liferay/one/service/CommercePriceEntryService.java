@@ -8,6 +8,7 @@ package com.liferay.one.service;
 import com.liferay.headless.commerce.admin.pricing.client.dto.v2_0.PriceEntry;
 import com.liferay.headless.commerce.admin.pricing.client.problem.Problem;
 import com.liferay.headless.commerce.admin.pricing.client.resource.v2_0.PriceEntryResource;
+import com.liferay.one.util.UserAgentUtil;
 
 import java.util.Objects;
 
@@ -77,6 +78,9 @@ public class CommercePriceEntryService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(PriceEntryResource.class)
 		).build();
 	}
 

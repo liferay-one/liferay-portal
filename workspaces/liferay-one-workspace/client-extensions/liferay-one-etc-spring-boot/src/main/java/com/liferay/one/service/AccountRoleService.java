@@ -9,6 +9,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.AccountRole;
 import com.liferay.headless.admin.user.client.pagination.Page;
 import com.liferay.headless.admin.user.client.pagination.Pagination;
 import com.liferay.headless.admin.user.client.resource.v1_0.AccountRoleResource;
+import com.liferay.one.util.UserAgentUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +70,9 @@ public class AccountRoleService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(AccountRoleResource.class)
 		).build();
 
 		Page<AccountRole> accountRolesPage =
