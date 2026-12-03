@@ -642,6 +642,20 @@ describe('[ROUTE-MY-ACCOUNT-ACTIVATION] LicenseKeys', () => {
 		).not.toBeInTheDocument();
 	});
 
+	it('does not offer to modify a Cloud Native environment without activation permission', () => {
+		mockGeneratePermission(false);
+		mockSummary({generatable: true});
+		mockCloudNativeEnvironment('offline');
+
+		renderLicenseKeys();
+
+		const row = screen.getByText('CNE Production').closest('tr');
+
+		expect(
+			within(row as HTMLElement).queryByRole('button')
+		).not.toBeInTheDocument();
+	});
+
 	it('offers only to modify a Cloud Native environment that was activated offline', async () => {
 		const user = userEvent.setup();
 
