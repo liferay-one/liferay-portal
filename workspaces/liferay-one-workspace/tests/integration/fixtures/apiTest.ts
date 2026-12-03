@@ -10,14 +10,16 @@ import {
 	DEFAULT_ADMIN_PASSWORD,
 } from '../../utils/constants';
 import {APIHelpers} from '../helpers/APIHelpers';
+import {getSpringBootOAuth2Credentials} from '../helpers/getSpringBootOAuth2Credentials';
 
 export const apiTest = test.extend<{api: APIHelpers}>({
 	api: async ({request}, use) => {
 		const clientId = process.env.OAUTH_CLIENT_ID;
 		const clientSecret = process.env.OAUTH_CLIENT_SECRET;
-		const springBootClientId = process.env.SPRING_BOOT_OAUTH_CLIENT_ID;
-		const springBootClientSecret =
-			process.env.SPRING_BOOT_OAUTH_CLIENT_SECRET;
+		const springBootOAuth2 = await getSpringBootOAuth2Credentials(
+			request,
+			process.env.BASE_URL ?? 'http://localhost:8080'
+		);
 
 		const helpers = new APIHelpers(request, {
 			...(clientId && clientSecret
@@ -28,13 +30,7 @@ export const apiTest = test.extend<{api: APIHelpers}>({
 							user: DEFAULT_ADMIN_EMAIL,
 						},
 					}),
-			...(springBootClientId &&
-				springBootClientSecret && {
-					springBootOAuth2: {
-						clientId: springBootClientId,
-						clientSecret: springBootClientSecret,
-					},
-				}),
+			springBootOAuth2,
 		});
 
 		await use(helpers);
