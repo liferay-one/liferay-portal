@@ -96,6 +96,95 @@ public class EnvironmentServiceTest {
 	}
 
 	@Test
+	public void testFetchCloudNativeEnvironmentByEnvironmentId()
+		throws Exception {
+
+		Environment environment = Mockito.mock(Environment.class);
+
+		Mockito.doReturn(
+			environment
+		).when(
+			_environmentService
+		).fetchEnvironment(
+			Mockito.anyString()
+		);
+
+		Assertions.assertSame(
+			environment,
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				"x'y"));
+
+		Mockito.verify(
+			_environmentService
+		).fetchEnvironment(
+			StringBundler.concat(
+				"(activationStatus eq '",
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+				"') and (externalEnvironmentId eq 'x''y') and (offering eq '",
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE, "')")
+		);
+
+		Mockito.verify(
+			_environmentService, Mockito.never()
+		).fetchEnvironmentByExternalReferenceCode(
+			Mockito.anyString()
+		);
+	}
+
+	@Test
+	public void testFetchCloudNativeEnvironmentByEnvironmentIdFallsBackToExternalReferenceCode()
+		throws Exception {
+
+		Environment environment = _mockEnvironmentByExternalReferenceCode(
+			EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, "",
+			EnvironmentConstants.OFFERING_CLOUD_NATIVE);
+
+		Assertions.assertSame(
+			environment,
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				"CNE-1"));
+	}
+
+	@Test
+	public void testFetchCloudNativeEnvironmentByEnvironmentIdIgnoresBackfilledEnvironment()
+		throws Exception {
+
+		_mockEnvironmentByExternalReferenceCode(
+			EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, "CNE-2",
+			EnvironmentConstants.OFFERING_CLOUD_NATIVE);
+
+		Assertions.assertNull(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				"CNE-1"));
+	}
+
+	@Test
+	public void testFetchCloudNativeEnvironmentByEnvironmentIdIgnoresOtherOffering()
+		throws Exception {
+
+		_mockEnvironmentByExternalReferenceCode(
+			EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, "",
+			EnvironmentConstants.OFFERING_DXP);
+
+		Assertions.assertNull(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				"CNE-1"));
+	}
+
+	@Test
+	public void testFetchCloudNativeEnvironmentByEnvironmentIdIgnoresUnlinkedEnvironment()
+		throws Exception {
+
+		_mockEnvironmentByExternalReferenceCode(
+			EnvironmentConstants.ACTIVATION_STATUS_INACTIVE, "",
+			EnvironmentConstants.OFFERING_CLOUD_NATIVE);
+
+		Assertions.assertNull(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				"CNE-1"));
+	}
+
+	@Test
 	public void testGetDXPEnvironmentsByInstallationId() throws Exception {
 		Mockito.doReturn(
 			List.of()
@@ -150,7 +239,7 @@ public class EnvironmentServiceTest {
 	}
 
 	@Test
-	public void testUpdateEnvironmentActivationStoresBase64PublicKey()
+	public void testUpdateEnvironmentActivationStoresExternalEnvironmentId()
 		throws Exception {
 
 		TestEnvironmentService testEnvironmentService =
@@ -164,10 +253,51 @@ public class EnvironmentServiceTest {
 			testEnvironmentService._body);
 
 		Assertions.assertEquals(
+			"ENV-1", bodyJSONObject.getString("externalEnvironmentId"));
+		Assertions.assertFalse(bodyJSONObject.has("externalReferenceCode"));
+		Assertions.assertEquals(
 			"publickey", bodyJSONObject.getString("publicKey"));
 
 		Assertions.assertEquals(
 			"/o/c/environments/7", testEnvironmentService._uri.getPath());
+	}
+
+	private Environment _mockEnvironmentByExternalReferenceCode(
+			String activationStatus, String externalEnvironmentId,
+			String offering)
+		throws Exception {
+
+		Environment environment = new Environment(
+			new JSONObject(
+			).put(
+				"activationStatus", activationStatus
+			).put(
+				"externalEnvironmentId", externalEnvironmentId
+			).put(
+				"externalReferenceCode", "CNE-1"
+			).put(
+				"id", 7
+			).put(
+				"offering", offering
+			));
+
+		Mockito.doReturn(
+			null
+		).when(
+			_environmentService
+		).fetchEnvironment(
+			Mockito.anyString()
+		);
+
+		Mockito.doReturn(
+			environment
+		).when(
+			_environmentService
+		).fetchEnvironmentByExternalReferenceCode(
+			"CNE-1"
+		);
+
+		return environment;
 	}
 
 	private static final long _ACCOUNT_ENTRY_ID = 40001;
