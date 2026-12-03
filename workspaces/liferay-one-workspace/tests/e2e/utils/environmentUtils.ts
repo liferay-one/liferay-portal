@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import type HeadlessAPI from './HeadlessAPI';
+
 function value(name: string, defaultValue: string): string {
 	return process.env[name]?.trim() || defaultValue;
 }
@@ -56,6 +58,16 @@ export const UNASSIGNED_PROJECT_NAME = value(
 	'ONE_UNASSIGNED_PROJECT_NAME',
 	'Omni Project 2'
 );
+
+export async function getSiteId(adminAPI: HeadlessAPI): Promise<number> {
+	const {id} = await adminAPI.get<{id: number}>(
+		`/o/headless-admin-user/v1.0/sites/by-friendly-url-path/${SITE_PATH.split(
+			'/'
+		).pop()}`
+	);
+
+	return id;
+}
 
 export function sitePath(path: string): string {
 	return `${SITE_PATH}${path}`;
