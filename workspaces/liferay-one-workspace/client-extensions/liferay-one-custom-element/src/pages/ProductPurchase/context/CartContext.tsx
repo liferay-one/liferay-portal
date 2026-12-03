@@ -44,6 +44,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 }
 
 type CartContextValue = CartState & {
+	queueCartWrite: <T>(write: () => Promise<T>) => Promise<T>;
 	reset: () => void;
 	setCart: (cart: Cart) => void;
 	setCartItems: (cartItems: CartItem[]) => void;
@@ -55,8 +56,16 @@ export function CartProvider({children}: {children: React.ReactNode}) {
 	const [state, dispatch] = useReducer(cartReducer, initialState);
 
 	const cartIdRef = useRef<number>(0);
-	const cartItemsUpdateRef = useRef<Promise<void>>(Promise.resolve());
 	const cartVersionRef = useRef<number>(0);
+	const cartWriteRef = useRef<Promise<unknown>>(Promise.resolve());
+
+	const queueCartWrite = useCallback(<T,>(write: () => Promise<T>) => {
+		const queuedWrite = cartWriteRef.current.then(write);
+
+		cartWriteRef.current = queuedWrite.catch(() => undefined);
+
+		return queuedWrite;
+	}, []);
 
 	const reset = useCallback(() => {
 		cartIdRef.current = 0;
@@ -70,26 +79,31 @@ export function CartProvider({children}: {children: React.ReactNode}) {
 		dispatch({cart, type: 'setCart'});
 	}, []);
 
-	const setCartItems = useCallback((cartItems: CartItem[]) => {
-		dispatch({cartItems, type: 'setCartItems'});
+	const setCartItems = useCallback(
+		(cartItems: CartItem[]) => {
+			dispatch({cartItems, type: 'setCartItems'});
 
-		const cartId = cartIdRef.current;
-		const cartVersion = cartVersionRef.current;
+			const cartId = cartIdRef.current;
+			const cartVersion = cartVersionRef.current;
 
-		cartItemsUpdateRef.current = cartItemsUpdateRef.current.then(() =>
-			HeadlessCommerceDeliveryCart.updateCart(cartId, {cartItems})
+			queueCartWrite(() =>
+				HeadlessCommerceDeliveryCart.updateCart(cartId, {cartItems})
+			)
 				.then((cart) => {
 					if (cartVersion === cartVersionRef.current) {
 						dispatch({cart, type: 'setCart'});
 					}
 				})
-				.catch((error) => console.error('Unable to update cart', error))
-		);
-	}, []);
+				.catch((error) =>
+					console.error('Unable to update cart', error)
+				);
+		},
+		[queueCartWrite]
+	);
 
 	const value = useMemo<CartContextValue>(
-		() => ({...state, reset, setCart, setCartItems}),
-		[reset, setCart, setCartItems, state]
+		() => ({...state, queueCartWrite, reset, setCart, setCartItems}),
+		[queueCartWrite, reset, setCart, setCartItems, state]
 	);
 
 	return (
