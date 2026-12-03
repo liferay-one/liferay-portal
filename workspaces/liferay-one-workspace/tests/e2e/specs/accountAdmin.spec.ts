@@ -99,6 +99,11 @@ async function createPendingProjectOrder(
 		),
 	]);
 
+	expect(
+		skus.items.length,
+		`The product ${PRODUCT_ERC} has no SKU`
+	).toBeGreaterThan(0);
+
 	await adminAPI.post(ORDERS_PATH, {
 		accountId: buyer.account.id,
 		channelId: channel.id,

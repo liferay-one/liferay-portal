@@ -441,14 +441,6 @@ test.describe('publish flows', () => {
 
 				submitted = true;
 
-				test.info().annotations.push({
-					description:
-						'AppPublish.updateProduct PATCHes productStatus and workflowStatusInfo 1 (pending), but the product stays at workflow status 2 (draft), so a submitted app never reaches the review queue. A submitted solution does reach pending.',
-					type: 'issue',
-				});
-
-				test.fail();
-
 				await page.reload();
 
 				await expect(
