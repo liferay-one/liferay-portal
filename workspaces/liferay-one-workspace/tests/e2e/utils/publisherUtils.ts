@@ -31,11 +31,16 @@ export const PNG_FILE = {
 	name: 'e2e-image.png',
 };
 
-export const ZIP_FILE = {
-	buffer: Buffer.from('504b0506000000000000000000000000000000000000', 'hex'),
-	mimeType: 'application/zip',
-	name: 'e2e-package.zip',
-};
+export function getZipFile(appName: string) {
+	return {
+		buffer: Buffer.from(
+			'504b0506000000000000000000000000000000000000',
+			'hex'
+		),
+		mimeType: 'application/zip',
+		name: `${appName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.zip`,
+	};
+}
 
 async function findProductsByName(
 	adminAPI: HeadlessAPI,
