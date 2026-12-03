@@ -6,13 +6,20 @@
 package com.liferay.one.subscription.upgrade;
 
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.constants.ProductSpecificationConstants;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.SubscriptionUpgrade;
+import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.util.CommerceProductUtil;
+import com.liferay.one.util.SubscriptionUpgradePriceUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+
+import java.math.BigDecimal;
+
+import java.time.LocalDate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +85,18 @@ public class CMPSubscriptionUpgradeChecker
 	@Override
 	public String getKey() {
 		return KEY;
+	}
+
+	@Override
+	public SubscriptionUpgradePrice getSubscriptionUpgradePrice(
+		LocalDate startLocalDate, SubscriptionUpgrade subscriptionUpgrade,
+		BigDecimal targetPrice) {
+
+		Order baseOrder = subscriptionUpgrade.getBaseOrder();
+
+		return SubscriptionUpgradePriceUtil.getCMPSubscriptionUpgradePrice(
+			subscriptionUpgrade.getContractEndDateInstant(),
+			baseOrder.getCurrencyCode(), KEY, startLocalDate, targetPrice);
 	}
 
 	private boolean _isCMP(Product product) {

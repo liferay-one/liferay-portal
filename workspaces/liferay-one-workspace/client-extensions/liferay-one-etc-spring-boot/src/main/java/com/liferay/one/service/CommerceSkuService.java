@@ -37,6 +37,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -160,7 +161,10 @@ public class CommerceSkuService extends OneBaseService {
 			HttpStatusCode httpStatusCode =
 				webClientResponseException.getStatusCode();
 
-			if (!httpStatusCode.is4xxClientError()) {
+			if (!httpStatusCode.is4xxClientError() ||
+				(httpStatusCode.value() == HttpStatus.FORBIDDEN.value()) ||
+				(httpStatusCode.value() == HttpStatus.UNAUTHORIZED.value())) {
+
 				throw webClientResponseException;
 			}
 

@@ -116,7 +116,11 @@ public class SubscriptionUpgradeCheckerHelper {
 		SubscriptionUpgrade subscriptionUpgrade = null;
 
 		for (Entitlement baseEntitlement : baseEntitlements) {
-			if (!hasComposablePricebook(baseEntitlement)) {
+			OrderItem baseOrderItem = fetchOrderItem(baseEntitlement);
+
+			Order baseOrder = fetchOrder(baseOrderItem);
+
+			if (!hasComposablePricebook(baseEntitlement, baseOrder)) {
 				continue;
 			}
 
@@ -153,7 +157,8 @@ public class SubscriptionUpgradeCheckerHelper {
 			}
 
 			subscriptionUpgrade = new SubscriptionUpgrade(
-				baseEntitlement, contractEndDateInstant,
+				baseEntitlement, baseOrder, baseOrderItem,
+				contractEndDateInstant,
 				baseEntitlement.getSkuExternalReferenceCode(), key,
 				targetProduct, targetProductId, targetSkuExternalReferenceCode,
 				type);
@@ -162,11 +167,10 @@ public class SubscriptionUpgradeCheckerHelper {
 		return subscriptionUpgrade;
 	}
 
-	public boolean hasComposablePricebook(Entitlement entitlement)
-		throws Exception {
+	public boolean hasComposablePricebook(
+		Entitlement entitlement, Order order) {
 
-		String salesforcePricebookId = _fetchSalesforcePricebookId(
-			fetchOrder(fetchOrderItem(entitlement)));
+		String salesforcePricebookId = _fetchSalesforcePricebookId(order);
 
 		if (Validator.isNotNull(salesforcePricebookId)) {
 			return ArrayUtil.contains(
