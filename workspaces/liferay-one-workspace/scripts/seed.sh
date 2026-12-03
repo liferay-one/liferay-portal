@@ -34,6 +34,7 @@ function main {
 
 	_run "Seeding test data." ./seed/seed_test_data.sh
 	_run "Ensuring product SKUs." ./seed/ensure_product_skus.sh
+	_run "Ensuring the electronic services tax category." ./seed/ensure_tax_category.sh
 	_run "Seeding journal articles." ./seed/seed_journal_articles.sh
 	_run "Activating seeded user accounts." ./seed/activate_user_accounts.sh
 	_run "Assigning user group and role memberships." ./seed/assign_user_memberships.sh
