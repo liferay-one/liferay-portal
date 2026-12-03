@@ -61,12 +61,13 @@ public class LicenseKeyGeneratorTest {
 			"DXP Production", LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1",
 			"Acme Corp", 3, 0, "Sizing 4", "Test license",
 			"BB86A2E5-5E43-37C8-9B3F-0A4D2D9DF3C1", new Date(1000000000000L),
-			new Date(2000000000000L));
+			new Date(2000000000000L), "active");
 
 		Assertions.assertEquals(
 			"BB86A2E5-5E43-37C8-9B3F-0A4D2D9DF3C1",
 			properties.get("installationId"));
 		Assertions.assertEquals("3", properties.get("maxClusterNodes"));
+		Assertions.assertEquals("active", properties.get("status"));
 		Assertions.assertFalse(properties.containsKey("hostNames"));
 		Assertions.assertFalse(properties.containsKey("ipAddresses"));
 		Assertions.assertFalse(properties.containsKey("macAddresses"));

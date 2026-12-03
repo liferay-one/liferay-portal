@@ -213,7 +213,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 	@Test
 	public void testGetProjectsDXPActivationCodes() throws Exception {
-		_mockDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
+		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
 
 		Mockito.when(
 			_environmentService.getDXPEnvironments(
@@ -285,7 +285,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 	@Test
 	public void testGetProjectsDXPActivationCodesAsAdmin() throws Exception {
-		_mockDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
+		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
 
 		Mockito.when(
 			_adminPermission.contains((Jwt)null)
@@ -645,6 +645,11 @@ public class DXPEnvironmentsRestControllerTest {
 				"/dxp/products/" + _PRODUCT_EXTERNAL_REFERENCE_CODE +
 					"/virtual-entry/" + _VIRTUAL_ENTRY_ID + "/download"
 			));
+		Assertions.assertFalse(addOnJSONObject.has("status"));
+		Assertions.assertFalse(addOnJSONObject.has("terminationStatus"));
+
+		Assertions.assertFalse(jsonObject.has("dxpTerminationStatus"));
+		Assertions.assertFalse(jsonObject.has("status"));
 
 		String licenseXML = new String(
 			Base64.getDecoder(
@@ -660,6 +665,8 @@ public class DXPEnvironmentsRestControllerTest {
 			licenseXML.contains("<license-version>7</license-version>"));
 		Assertions.assertTrue(
 			licenseXML.contains("<product-id>" + _APP_ENTRY_UUID));
+		Assertions.assertEquals(
+			2, StringUtil.count(licenseXML, "<status>active</status>"));
 
 		String portalLicenseXML = _getPortalLicenseXML(licenseXML);
 
@@ -681,13 +688,20 @@ public class DXPEnvironmentsRestControllerTest {
 		String key = _getPortalLicenseKey(licenseXML);
 
 		Assertions.assertEquals(
-			_encryptPortalLicenseKey(licenseXML, _INSTALLATION_ID), key);
+			_encryptPortalLicenseKey(
+				licenseXML, _INSTALLATION_ID,
+				EnvironmentConstants.LICENSE_STATUS_ACTIVE),
+			key);
 		Assertions.assertNotEquals(
-			_encryptPortalLicenseKey(licenseXML, "ANOTHER-INSTALLATION"), key);
-
-		Assertions.assertEquals(
-			EnvironmentConstants.MANIFEST_STATUS_ACTIVE,
-			jsonObject.getString("status"));
+			_encryptPortalLicenseKey(
+				licenseXML, "ANOTHER-INSTALLATION",
+				EnvironmentConstants.LICENSE_STATUS_ACTIVE),
+			key);
+		Assertions.assertNotEquals(
+			_encryptPortalLicenseKey(
+				licenseXML, _INSTALLATION_ID,
+				EnvironmentConstants.LICENSE_STATUS_DEACTIVATED),
+			key);
 
 		Mockito.verify(
 			_environmentService
@@ -813,9 +827,7 @@ public class DXPEnvironmentsRestControllerTest {
 		JSONObject jsonObject = new JSONObject(
 			(String)responseEntity.getBody());
 
-		Assertions.assertEquals(
-			EnvironmentConstants.MANIFEST_STATUS_ACTIVE,
-			jsonObject.getString("status"));
+		Assertions.assertTrue(jsonObject.has("licenseXML"));
 	}
 
 	@Test
@@ -845,18 +857,27 @@ public class DXPEnvironmentsRestControllerTest {
 		JSONObject jsonObject = new JSONObject(
 			(String)responseEntity.getBody());
 
+		Assertions.assertFalse(jsonObject.has("dxpTerminationStatus"));
+		Assertions.assertFalse(jsonObject.has("status"));
+
+		String licenseXML = new String(
+			Base64.getDecoder(
+			).decode(
+				jsonObject.getString("licenseXML")
+			),
+			StandardCharsets.UTF_8);
+
+		Assertions.assertTrue(
+			_getPortalLicenseXML(
+				licenseXML
+			).contains(
+				"<status>deactivated</status>"
+			));
 		Assertions.assertEquals(
-			EntitlementConstants.TERMINATION_STATUS_TERMINATED,
-			jsonObject.getString("dxpTerminationStatus"));
-		Assertions.assertEquals(
-			0,
-			jsonObject.getJSONArray(
-				"add-ons"
-			).length());
-		Assertions.assertFalse(jsonObject.has("licenseXML"));
-		Assertions.assertEquals(
-			EnvironmentConstants.MANIFEST_STATUS_INACTIVE,
-			jsonObject.getString("status"));
+			_encryptPortalLicenseKey(
+				licenseXML, _INSTALLATION_ID,
+				EnvironmentConstants.LICENSE_STATUS_DEACTIVATED),
+			_getPortalLicenseKey(licenseXML));
 
 		Mockito.verify(
 			_environmentService
@@ -864,6 +885,74 @@ public class DXPEnvironmentsRestControllerTest {
 			ArgumentMatchers.eq(_ENVIRONMENT_ID), ArgumentMatchers.any(),
 			ArgumentMatchers.eq("2027.q1.0")
 		);
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithInactiveDXPEntitlement()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_EXPIRED,
+			_getPortalLicenseStatus(
+				_createDXPEntitlement(
+					"2026-06-01T00:00:00Z", "DXP Self-Hosted Production",
+					"2026-01-01T00:00:00Z",
+					EntitlementConstants.TERMINATION_STATUS_ACTIVE,
+					EnvironmentConstants.TYPE_PRODUCTION)));
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_SUSPENDED,
+			_getPortalLicenseStatus(
+				_createDXPEntitlement(
+					"2030-01-01T00:00:00Z", "DXP Self-Hosted Production",
+					"2026-01-01T00:00:00Z",
+					EntitlementConstants.TERMINATION_STATUS_SUSPENDED,
+					EnvironmentConstants.TYPE_PRODUCTION)));
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_TERMINATED,
+			_getPortalLicenseStatus(
+				_createDXPEntitlement(
+					"2030-01-01T00:00:00Z", "DXP Self-Hosted Production",
+					"2026-01-01T00:00:00Z",
+					EntitlementConstants.TERMINATION_STATUS_TERMINATED,
+					EnvironmentConstants.TYPE_PRODUCTION)));
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_UNACTIVATED,
+			_getPortalLicenseStatus(
+				_createDXPEntitlement(
+					"2031-01-01T00:00:00Z", "DXP Self-Hosted Production",
+					"2030-01-01T00:00:00Z",
+					EntitlementConstants.TERMINATION_STATUS_ACTIVE,
+					EnvironmentConstants.TYPE_PRODUCTION)));
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithInactiveDXPEntitlements()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+
+		Entitlement activeEntitlement = _createDXPEntitlement(
+			EnvironmentConstants.TYPE_PRODUCTION);
+		Entitlement expiredEntitlement = _createDXPEntitlement(
+			"2026-06-01T00:00:00Z", "DXP Self-Hosted Production",
+			"2026-01-01T00:00:00Z",
+			EntitlementConstants.TERMINATION_STATUS_ACTIVE,
+			EnvironmentConstants.TYPE_PRODUCTION);
+		Entitlement terminatedEntitlement = _createDXPEntitlement(
+			"2031-01-01T00:00:00Z", "DXP Self-Hosted Production",
+			"2026-01-01T00:00:00Z",
+			EntitlementConstants.TERMINATION_STATUS_TERMINATED,
+			EnvironmentConstants.TYPE_PRODUCTION);
+
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_ACTIVE,
+			_getPortalLicenseStatus(
+				terminatedEntitlement, expiredEntitlement, activeEntitlement));
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_EXPIRED,
+			_getPortalLicenseStatus(terminatedEntitlement, expiredEntitlement));
 	}
 
 	@Test
@@ -916,13 +1005,13 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Mockito.verify(
 			_entitlementService
-		).getActiveEntitlements(
+		).getProjectEntitlements(
 			_PROJECT_EXTERNAL_REFERENCE_CODE
 		);
 
 		Mockito.verify(
 			_entitlementService, Mockito.never()
-		).getActiveEntitlements(
+		).getProjectEntitlements(
 			"OTHER-PROJECT"
 		);
 	}
@@ -934,7 +1023,7 @@ public class DXPEnvironmentsRestControllerTest {
 		_mockActivatedInstallation(_keyPair);
 
 		Mockito.when(
-			_entitlementService.getActiveEntitlements(
+			_entitlementService.getProjectEntitlements(
 				_PROJECT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			List.of(
@@ -993,9 +1082,40 @@ public class DXPEnvironmentsRestControllerTest {
 			).length());
 		Assertions.assertFalse(jsonObject.has("dxpTerminationStatus"));
 		Assertions.assertFalse(jsonObject.has("licenseXML"));
+		Assertions.assertFalse(jsonObject.has("status"));
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithTerminatedAddOnEntitlement()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+		_mockAddOn();
+
+		Mockito.when(
+			_entitlementService.getProjectEntitlements(
+				_PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			List.of(
+				_createDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION),
+				_createAddOnEntitlement(
+					EntitlementConstants.TERMINATION_STATUS_TERMINATED))
+		);
+
+		String licenseXML = _getManifestLicenseXML();
+
 		Assertions.assertEquals(
-			EnvironmentConstants.MANIFEST_STATUS_INACTIVE,
-			jsonObject.getString("status"));
+			EnvironmentConstants.LICENSE_STATUS_ACTIVE,
+			_getLicenseStatus(_getPortalLicenseXML(licenseXML)));
+
+		int index = licenseXML.indexOf("<product-id>" + _APP_ENTRY_UUID);
+
+		Assertions.assertTrue(index >= 0);
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_TERMINATED,
+			_getLicenseStatus(
+				licenseXML.substring(
+					index, licenseXML.indexOf("</license>", index))));
 	}
 
 	@Test
@@ -1055,7 +1175,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 	@Test
 	public void testPostProjectsDXPActivationCodes() throws Exception {
-		_mockDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
+		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
 
 		Mockito.when(
 			_environmentService.addDXPEnvironment(
@@ -1150,6 +1270,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertTrue(
 			licenseXML.contains(
 				"<installation-id>" + installationId + "</installation-id>"));
+		Assertions.assertTrue(licenseXML.contains("<status>active</status>"));
 	}
 
 	@Test
@@ -1329,6 +1450,18 @@ public class DXPEnvironmentsRestControllerTest {
 			));
 	}
 
+	private Entitlement _createAddOnEntitlement(String terminationStatus) {
+		return new Entitlement(
+			new JSONObject(
+			).put(
+				"id", 2L
+			).put(
+				"skuExternalReferenceCode", _SKU_EXTERNAL_REFERENCE_CODE
+			).put(
+				"terminationStatus", terminationStatus
+			));
+	}
+
 	private Entitlement _createDXPEntitlement(String type) {
 		return _createDXPEntitlement(
 			"2030-01-01T00:00:00Z", "DXP Self-Hosted Production Sizing 3",
@@ -1337,6 +1470,15 @@ public class DXPEnvironmentsRestControllerTest {
 
 	private Entitlement _createDXPEntitlement(
 		String effectiveEndDate, String name, String type) {
+
+		return _createDXPEntitlement(
+			effectiveEndDate, name, "2026-01-01T00:00:00Z",
+			EntitlementConstants.TERMINATION_STATUS_ACTIVE, type);
+	}
+
+	private Entitlement _createDXPEntitlement(
+		String effectiveEndDate, String name, String startDate,
+		String terminationStatus, String type) {
 
 		return new Entitlement(
 			new JSONObject(
@@ -1354,9 +1496,9 @@ public class DXPEnvironmentsRestControllerTest {
 			).put(
 				"name", name
 			).put(
-				"startDate", "2026-01-01T00:00:00Z"
+				"startDate", startDate
 			).put(
-				"terminationStatus", "active"
+				"terminationStatus", terminationStatus
 			));
 	}
 
@@ -1438,7 +1580,7 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	private String _encryptPortalLicenseKey(
-			String licenseXML, String installationId)
+			String licenseXML, String installationId, String status)
 		throws Exception {
 
 		return KeyGenerator.encrypt(
@@ -1448,7 +1590,7 @@ public class DXPEnvironmentsRestControllerTest {
 				"Sizing 3", "DXP Production", LicenseConstants.TYPE_PRODUCTION,
 				"7", 1, 0, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
 				"DXP Production", LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1",
-				_getLicenseDate(licenseXML, "start-date"), null));
+				_getLicenseDate(licenseXML, "start-date"), status));
 	}
 
 	private KeyPair _generateKeyPair() throws Exception {
@@ -1488,12 +1630,52 @@ public class DXPEnvironmentsRestControllerTest {
 		return dateFormat.parse(matcher.group(1));
 	}
 
+	private String _getLicenseStatus(String licenseXML) {
+		Matcher matcher = _statusPattern.matcher(licenseXML);
+
+		Assertions.assertTrue(matcher.find());
+
+		return matcher.group(1);
+	}
+
+	private String _getManifestLicenseXML() throws Exception {
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject jsonObject = new JSONObject(
+			(String)responseEntity.getBody());
+
+		return new String(
+			Base64.getDecoder(
+			).decode(
+				jsonObject.getString("licenseXML")
+			),
+			StandardCharsets.UTF_8);
+	}
+
 	private String _getPortalLicenseKey(String licenseXML) {
 		Matcher matcher = _keyPattern.matcher(_getPortalLicenseXML(licenseXML));
 
 		Assertions.assertTrue(matcher.find());
 
 		return matcher.group(1);
+	}
+
+	private String _getPortalLicenseStatus(Entitlement... entitlements)
+		throws Exception {
+
+		Mockito.when(
+			_entitlementService.getProjectEntitlements(
+				_PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			List.of(entitlements)
+		);
+
+		return _getLicenseStatus(
+			_getPortalLicenseXML(_getManifestLicenseXML()));
 	}
 
 	private String _getPortalLicenseXML(String licenseXML) {
@@ -1532,23 +1714,25 @@ public class DXPEnvironmentsRestControllerTest {
 		_mockDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
 	}
 
-	@SuppressWarnings("unchecked")
-	private void _mockAddOn() throws Exception {
+	private void _mockActiveDXPEntitlement(String type) throws Exception {
 		Mockito.when(
 			_entitlementService.getActiveEntitlements(
 				_PROJECT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
+			List.of(_createDXPEntitlement(type))
+		);
+	}
+
+	@SuppressWarnings("unchecked")
+	private void _mockAddOn() throws Exception {
+		Mockito.when(
+			_entitlementService.getProjectEntitlements(
+				_PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
 			List.of(
 				_createDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION),
-				new Entitlement(
-					new JSONObject(
-					).put(
-						"id", 2L
-					).put(
-						"skuExternalReferenceCode", _SKU_EXTERNAL_REFERENCE_CODE
-					).put(
-						"terminationStatus", "active"
-					)))
+				_createAddOnEntitlement(
+					EntitlementConstants.TERMINATION_STATUS_ACTIVE))
 		);
 
 		Mockito.when(
@@ -1633,7 +1817,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 	private void _mockDXPEntitlement(String type) throws Exception {
 		Mockito.when(
-			_entitlementService.getActiveEntitlements(
+			_entitlementService.getProjectEntitlements(
 				_PROJECT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			List.of(_createDXPEntitlement(type))
@@ -1762,6 +1946,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 	private static final Pattern _keyPattern = Pattern.compile(
 		"<key>(.*?)</key>");
+	private static final Pattern _statusPattern = Pattern.compile(
+		"<status>(.*?)</status>");
 
 	private AdminPermission _adminPermission;
 	private CommerceProductService _commerceProductService;
