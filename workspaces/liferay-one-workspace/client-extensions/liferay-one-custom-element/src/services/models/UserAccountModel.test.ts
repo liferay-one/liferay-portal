@@ -35,6 +35,7 @@ describe('[CLIENT-MODELS-USERACCOUNTMODEL] UserAccountModel', () => {
 		['Finance Administrator', 'isFinanceAdministrator'],
 		['Liferay Staff', 'isLiferayStaff'],
 		['Provisioning Administrator', 'isProvisioningAdministrator'],
+		['Provisioning Contact Worker', 'isProvisioningContactWorker'],
 		['Provisioning Worker', 'isProvisioningWorker'],
 	] as const)('reads the %s regular role into %s', (roleName, flag) => {
 		expect(createModel({roleBriefs: [{name: roleName}]})[flag]).toBe(true);
@@ -46,6 +47,7 @@ describe('[CLIENT-MODELS-USERACCOUNTMODEL] UserAccountModel', () => {
 		['Finance Administrator', false],
 		['Liferay Staff', false],
 		['Provisioning Administrator', true],
+		['Provisioning Contact Worker', true],
 		['Provisioning Worker', true],
 		['User', false],
 	] as const)(
@@ -63,6 +65,7 @@ describe('[CLIENT-MODELS-USERACCOUNTMODEL] UserAccountModel', () => {
 		['Finance Administrator', false],
 		['Liferay Staff', false],
 		['Provisioning Administrator', true],
+		['Provisioning Contact Worker', false],
 		['Provisioning Worker', true],
 		['User', false],
 	] as const)(
@@ -80,6 +83,7 @@ describe('[CLIENT-MODELS-USERACCOUNTMODEL] UserAccountModel', () => {
 		['Finance Administrator', false],
 		['Liferay Staff', true],
 		['Provisioning Administrator', true],
+		['Provisioning Contact Worker', false],
 		['Provisioning Worker', true],
 		['User', false],
 	] as const)(
@@ -97,6 +101,7 @@ describe('[CLIENT-MODELS-USERACCOUNTMODEL] UserAccountModel', () => {
 		['Finance Administrator', false],
 		['Liferay Staff', false],
 		['Provisioning Administrator', true],
+		['Provisioning Contact Worker', false],
 		['Provisioning Worker', false],
 		['User', false],
 	] as const)(
@@ -114,6 +119,7 @@ describe('[CLIENT-MODELS-USERACCOUNTMODEL] UserAccountModel', () => {
 		['Finance Administrator', true],
 		['Liferay Staff', true],
 		['Provisioning Administrator', true],
+		['Provisioning Contact Worker', true],
 		['Provisioning Worker', true],
 		['User', false],
 	] as const)(
@@ -130,6 +136,7 @@ describe('[CLIENT-MODELS-USERACCOUNTMODEL] UserAccountModel', () => {
 		['Finance Administrator', true],
 		['Liferay Staff', true],
 		['Provisioning Administrator', true],
+		['Provisioning Contact Worker', false],
 		['Provisioning Worker', false],
 		['User', false],
 	] as const)(
