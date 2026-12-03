@@ -182,6 +182,30 @@ public class CommerceOrderItemUtil {
 			messageEndDateInstant, getEndDateInstant(existingOrderItem));
 	}
 
+	public static CustomField[] toCustomFields(
+		Map<String, ?> customFieldValues) {
+
+		CustomField[] customFields = new CustomField[customFieldValues.size()];
+
+		int i = 0;
+
+		for (Map.Entry<String, ?> entry : customFieldValues.entrySet()) {
+			CustomField customField = new CustomField();
+
+			customField.setName(entry::getKey);
+
+			CustomValue customValue = new CustomValue();
+
+			customValue.setData(entry::getValue);
+
+			customField.setCustomValue(() -> customValue);
+
+			customFields[i++] = customField;
+		}
+
+		return customFields;
+	}
+
 	public static String toOptionsJSON(
 		String key, OrderItem orderItem, String value) {
 
