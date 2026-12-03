@@ -24,6 +24,7 @@ export type PersonaKey =
 	| 'PROJECT_REQUESTER'
 	| 'PROJECT_USER'
 	| 'PROVISIONING_ADMIN'
+	| 'PROVISIONING_CONTACT_WORKER'
 	| 'PROVISIONING_WORKER'
 	| 'PUBLISHER'
 	| 'SOLUTION_PUBLISHER'
@@ -75,6 +76,10 @@ const PERSONAS: Record<PersonaKey, {email: string; label: string}> = {
 	PROVISIONING_ADMIN: {
 		email: 'provisioning@liferay.com',
 		label: 'Provisioning Administrator',
+	},
+	PROVISIONING_CONTACT_WORKER: {
+		email: 'contactworker@liferay.com',
+		label: 'Provisioning Contact Worker',
 	},
 	PROVISIONING_WORKER: {
 		email: 'worker@liferay.com',
