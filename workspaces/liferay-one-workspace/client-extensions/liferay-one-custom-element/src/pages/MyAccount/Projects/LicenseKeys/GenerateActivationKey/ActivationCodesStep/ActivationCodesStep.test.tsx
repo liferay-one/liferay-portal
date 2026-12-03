@@ -69,6 +69,8 @@ function renderActivationCodesStep() {
 
 describe('ActivationCodesStep', () => {
 	beforeEach(() => {
+		vi.clearAllMocks();
+
 		vi.mocked(useProject).mockReturnValue({
 			projectId: 'PRJCT-1',
 		} as ReturnType<typeof useProject>);
@@ -143,6 +145,22 @@ describe('ActivationCodesStep', () => {
 			})
 		);
 
+		expect(
+			Cloud.postProjectsEnvironmentsActivationCodes
+		).toHaveBeenCalledWith('PRJCT-1', 'production');
+	});
+
+	it('generates a new activation code in place of the code of an unlinked environment', () => {
+		mockActivationCodes({
+			activationStatuses: ['inactive'],
+			availableCount: 1,
+		});
+
+		renderActivationCodesStep();
+
+		expect(
+			screen.queryByText('1a3c5e7b9d0f42648a2c4e6b8d0f1350')
+		).not.toBeInTheDocument();
 		expect(
 			Cloud.postProjectsEnvironmentsActivationCodes
 		).toHaveBeenCalledWith('PRJCT-1', 'production');

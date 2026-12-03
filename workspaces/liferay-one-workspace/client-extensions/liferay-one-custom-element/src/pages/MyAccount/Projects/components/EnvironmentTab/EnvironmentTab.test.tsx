@@ -81,6 +81,38 @@ describe('[ROUTE-MY-ACCOUNT-PRODUCTERC] EnvironmentTab', () => {
 		);
 	});
 
+	it('omits an unlinked Cloud Native environment', () => {
+		mockEnvironments([
+			{
+				activationMode: 'online',
+				id: 'ENV-ACTIVE',
+				name: 'Active Environment',
+				offering: 'Cloud Native',
+				projectExternalReferenceCode: 'PRJCT-A',
+				status: 'active',
+				type: 'production',
+			},
+			{
+				activationMode: 'online',
+				id: 'ENV-UNLINKED',
+				name: 'Unlinked Environment',
+				offering: 'Cloud Native',
+				projectExternalReferenceCode: 'PRJCT-A',
+				status: 'inactive',
+				type: 'production',
+			},
+		]);
+
+		render(
+			<EnvironmentTab environment={ENVIRONMENT} profile="cloud-native" />
+		);
+
+		expect(screen.getByText('Active Environment')).toBeInTheDocument();
+		expect(
+			screen.queryByText('Unlinked Environment')
+		).not.toBeInTheDocument();
+	});
+
 	it('omits the workspace link until the workspace is provisioned', () => {
 		mockEnvironments([]);
 

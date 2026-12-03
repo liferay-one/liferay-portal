@@ -119,6 +119,17 @@ describe('[CLIENT-SPRING-BOOT-CLOUD] Cloud', () => {
 		);
 	});
 
+	it('unlinks an environment by patching the active flag', async () => {
+		oAuth2Fetch.mockResolvedValue(new Response(null, {status: 204}));
+
+		await Cloud.patchProjectsEnvironmentsActive(false, 'CNE-1', 'PRJCT-1');
+
+		expect(oAuth2Fetch).toHaveBeenCalledWith(
+			'/cloud/projects/PRJCT-1/environments/CNE-1/active',
+			{body: '{"active":false}', method: 'PATCH'}
+		);
+	});
+
 	it('posts the activation request with earlyReturn', async () => {
 		oAuth2Fetch.mockResolvedValue(new Response(null, {status: 204}));
 

@@ -11,6 +11,7 @@ import {
 	findMatchingVersion,
 	getBundleProductUnavailableReason,
 	getBundleProducts,
+	getCloudNativeEnvironmentId,
 	getComplimentaryDescription,
 	getComplimentaryDurationDays,
 	getComplimentaryExpiration,
@@ -242,6 +243,26 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 			expect(
 				getBundleProducts(false, generateForm, 'PRDCT-UNKNOWN', false)
 			).toEqual([]);
+		});
+	});
+
+	describe('getCloudNativeEnvironmentId', () => {
+		it('returns the environment ID of the instance', () => {
+			expect(
+				getCloudNativeEnvironmentId({
+					externalEnvironmentId: 'ENV-INSTANCE-1',
+					externalReferenceCode: 'CNE-1',
+				})
+			).toBe('ENV-INSTANCE-1');
+		});
+
+		it('returns the external reference code of an environment that was not backfilled', () => {
+			expect(
+				getCloudNativeEnvironmentId({
+					externalEnvironmentId: '',
+					externalReferenceCode: 'CNE-1',
+				})
+			).toBe('CNE-1');
 		});
 	});
 
