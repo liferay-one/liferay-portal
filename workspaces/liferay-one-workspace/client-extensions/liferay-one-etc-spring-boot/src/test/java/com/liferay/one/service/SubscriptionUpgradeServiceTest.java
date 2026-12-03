@@ -18,12 +18,12 @@ import com.liferay.one.permission.AccountPermission;
 import com.liferay.one.subscription.upgrade.AIHubStudioSubscriptionUpgradeChecker;
 import com.liferay.one.subscription.upgrade.CMPSubscriptionUpgradeChecker;
 import com.liferay.one.subscription.upgrade.SubscriptionUpgradeChecker;
-import com.liferay.one.subscription.upgrade.SubscriptionUpgradeCheckerHelper;
 import com.liferay.one.subscription.upgrade.SubscriptionUpgradeCheckerTestUtil;
 
 import java.math.BigDecimal;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 import java.util.Collections;
@@ -65,9 +65,6 @@ public class SubscriptionUpgradeServiceTest {
 			_projectMembershipService);
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeService, "_projectService", _projectService);
-		ReflectionTestUtils.setField(
-			_subscriptionUpgradeService, "_subscriptionUpgradeCheckerHelper",
-			_subscriptionUpgradeCheckerHelper);
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeService, "_subscriptionUpgradeCheckers",
 			List.of(
@@ -112,59 +109,25 @@ public class SubscriptionUpgradeServiceTest {
 
 	@Test
 	public void testGetSubscriptionUpgradePrice() throws Exception {
-		_setUpSubscriptionUpgradePrice(new BigDecimal("500"));
+		_setUpSubscriptionUpgradePrice();
 
-		SubscriptionUpgradePrice subscriptionUpgradePrice =
+		Assertions.assertSame(
+			_subscriptionUpgradePrice,
 			_getSubscriptionUpgradePrice(
-				AIHubStudioSubscriptionUpgradeChecker.KEY);
+				AIHubStudioSubscriptionUpgradeChecker.KEY));
 
-		Assertions.assertEquals(
-			_subscriptionUpgrade1.getContractEndDateInstant(),
-			subscriptionUpgradePrice.getContractEndDateInstant());
-		Assertions.assertEquals(
-			"EUR", subscriptionUpgradePrice.getCurrencyCode());
-		Assertions.assertEquals(
-			new BigDecimal("500.00"),
-			subscriptionUpgradePrice.getCurrentMonthlyPrice());
-		Assertions.assertEquals(
-			AIHubStudioSubscriptionUpgradeChecker.KEY,
-			subscriptionUpgradePrice.getKey());
-		Assertions.assertEquals(
-			new BigDecimal("1380.00"),
-			subscriptionUpgradePrice.getTargetMonthlyPrice());
-		Assertions.assertEquals(
-			subscriptionUpgradePrice.getTargetCost(
-			).add(
-				subscriptionUpgradePrice.getCredit()
-			),
-			subscriptionUpgradePrice.getTotal());
-	}
-
-	@Test
-	public void testGetSubscriptionUpgradePriceWithCMP() throws Exception {
-		_setUpSubscriptionUpgradePrice(new BigDecimal("500"));
-
-		Mockito.when(
-			_subscriptionUpgradeChecker2.check(_entitlements)
-		).thenReturn(
-			_subscriptionUpgrade1
+		Mockito.verify(
+			_subscriptionUpgradeChecker2, Mockito.never()
+		).check(
+			_entitlements
 		);
-
-		SubscriptionUpgradePrice subscriptionUpgradePrice =
-			_getSubscriptionUpgradePrice(CMPSubscriptionUpgradeChecker.KEY);
-
-		Assertions.assertNull(subscriptionUpgradePrice.getCredit());
-		Assertions.assertEquals(
-			new BigDecimal("1380.00"),
-			subscriptionUpgradePrice.getTargetAnnualPrice());
-		Assertions.assertNotNull(subscriptionUpgradePrice.getTotal());
 	}
 
 	@Test
 	public void testGetSubscriptionUpgradePriceWithUnknownKey()
 		throws Exception {
 
-		_setUpSubscriptionUpgradePrice(new BigDecimal("500"));
+		_setUpSubscriptionUpgradePrice();
 
 		_assertNotFound("unknown");
 
@@ -172,39 +135,21 @@ public class SubscriptionUpgradeServiceTest {
 	}
 
 	@Test
-	public void testGetSubscriptionUpgradePriceWithoutOrder() throws Exception {
-		_setUpSubscriptionUpgradePrice(new BigDecimal("500"));
+	public void testGetSubscriptionUpgradePriceWithoutCheckerPrice()
+		throws Exception {
+
+		_setUpSubscriptionUpgradePrice();
 
 		Mockito.when(
-			_subscriptionUpgradeCheckerHelper.fetchOrder(_orderItem)
+			_subscriptionUpgradeChecker1.getSubscriptionUpgradePrice(
+				ArgumentMatchers.any(LocalDate.class),
+				ArgumentMatchers.same(_subscriptionUpgrade1),
+				ArgumentMatchers.eq(new BigDecimal("1380")))
 		).thenReturn(
 			null
 		);
 
 		_assertNotFound(AIHubStudioSubscriptionUpgradeChecker.KEY);
-
-		Mockito.verifyNoInteractions(_commerceSkuService);
-	}
-
-	@Test
-	public void testGetSubscriptionUpgradePriceWithoutPriceRule()
-		throws Exception {
-
-		_setUpSubscriptionUpgradePrice(new BigDecimal("500"));
-
-		Mockito.when(
-			_subscriptionUpgradeChecker2.getKey()
-		).thenReturn(
-			"other-upgrade"
-		);
-
-		Mockito.when(
-			_subscriptionUpgradeChecker2.check(_entitlements)
-		).thenReturn(
-			_subscriptionUpgrade1
-		);
-
-		_assertNotFound("other-upgrade");
 	}
 
 	@Test
@@ -220,7 +165,7 @@ public class SubscriptionUpgradeServiceTest {
 	public void testGetSubscriptionUpgradePriceWithoutSubscriptionUpgrade()
 		throws Exception {
 
-		_setUpSubscriptionUpgradePrice(new BigDecimal("500"));
+		_setUpSubscriptionUpgradePrice();
 
 		Mockito.when(
 			_subscriptionUpgradeChecker1.check(_entitlements)
@@ -235,7 +180,7 @@ public class SubscriptionUpgradeServiceTest {
 	public void testGetSubscriptionUpgradePriceWithoutTargetPrice()
 		throws Exception {
 
-		_setUpSubscriptionUpgradePrice(new BigDecimal("500"));
+		_setUpSubscriptionUpgradePrice();
 
 		Mockito.when(
 			_commerceSkuService.fetchPrice(
@@ -251,7 +196,7 @@ public class SubscriptionUpgradeServiceTest {
 	public void testGetSubscriptionUpgradePriceWithoutTargetPriceAmount()
 		throws Exception {
 
-		_setUpSubscriptionUpgradePrice(new BigDecimal("500"));
+		_setUpSubscriptionUpgradePrice();
 
 		Mockito.when(
 			_commerceSkuService.fetchPrice(
@@ -259,15 +204,6 @@ public class SubscriptionUpgradeServiceTest {
 		).thenReturn(
 			BigDecimal.ZERO
 		);
-
-		_assertNotFound(AIHubStudioSubscriptionUpgradeChecker.KEY);
-	}
-
-	@Test
-	public void testGetSubscriptionUpgradePriceWithoutUnitPrice()
-		throws Exception {
-
-		_setUpSubscriptionUpgradePrice(null);
 
 		_assertNotFound(AIHubStudioSubscriptionUpgradeChecker.KEY);
 	}
@@ -375,9 +311,7 @@ public class SubscriptionUpgradeServiceTest {
 		);
 	}
 
-	private void _setUpSubscriptionUpgradePrice(BigDecimal unitPrice)
-		throws Exception {
-
+	private void _setUpSubscriptionUpgradePrice() throws Exception {
 		_setUpAccountRole(RoleConstants.NAME_ACCOUNT_ADMINISTRATOR);
 
 		Mockito.when(
@@ -392,30 +326,22 @@ public class SubscriptionUpgradeServiceTest {
 			CMPSubscriptionUpgradeChecker.KEY
 		);
 
-		_orderItem.setUnitPrice(unitPrice);
-
-		Mockito.when(
-			_subscriptionUpgradeCheckerHelper.fetchOrderItem(
-				_subscriptionUpgrade1.getBaseEntitlement())
-		).thenReturn(
-			_orderItem
-		);
-
-		Order order = new Order();
-
-		order.setCurrencyCode("EUR");
-
-		Mockito.when(
-			_subscriptionUpgradeCheckerHelper.fetchOrder(_orderItem)
-		).thenReturn(
-			order
-		);
+		_order.setCurrencyCode("EUR");
 
 		Mockito.when(
 			_commerceSkuService.fetchPrice(
 				_ACCOUNT_ID, "EUR", 100, "SKU_STUDIO")
 		).thenReturn(
 			new BigDecimal("1380")
+		);
+
+		Mockito.when(
+			_subscriptionUpgradeChecker1.getSubscriptionUpgradePrice(
+				ArgumentMatchers.any(LocalDate.class),
+				ArgumentMatchers.same(_subscriptionUpgrade1),
+				ArgumentMatchers.eq(new BigDecimal("1380")))
+		).thenReturn(
+			_subscriptionUpgradePrice
 		);
 	}
 
@@ -434,6 +360,7 @@ public class SubscriptionUpgradeServiceTest {
 	private final EntitlementService _entitlementService = Mockito.mock(
 		EntitlementService.class);
 	private final List<Entitlement> _entitlements = List.of();
+	private final Order _order = new Order();
 	private final OrderItem _orderItem = new OrderItem();
 	private final ProjectMembershipService _projectMembershipService =
 		Mockito.mock(ProjectMembershipService.class);
@@ -443,6 +370,7 @@ public class SubscriptionUpgradeServiceTest {
 		new SubscriptionUpgrade(
 			SubscriptionUpgradeCheckerTestUtil.createEntitlement(
 				1, 1, "SKU_ACTIVATE"),
+			_order, _orderItem,
 			Instant.now(
 			).plus(
 				300, ChronoUnit.DAYS
@@ -451,15 +379,14 @@ public class SubscriptionUpgradeServiceTest {
 			"ai-hub");
 	private final SubscriptionUpgrade _subscriptionUpgrade2 =
 		new SubscriptionUpgrade(
-			null, Instant.now(), "SKU_LIFERAY_PLATFORM", "liferay-platform-cmp",
-			"CMP", 200, "SKU_CMP", "cmp");
+			null, null, null, Instant.now(), "SKU_LIFERAY_PLATFORM",
+			"liferay-platform-cmp", "CMP", 200, "SKU_CMP", "cmp");
 	private final SubscriptionUpgradeChecker _subscriptionUpgradeChecker1 =
 		Mockito.mock(SubscriptionUpgradeChecker.class);
 	private final SubscriptionUpgradeChecker _subscriptionUpgradeChecker2 =
 		Mockito.mock(SubscriptionUpgradeChecker.class);
-	private final SubscriptionUpgradeCheckerHelper
-		_subscriptionUpgradeCheckerHelper = Mockito.mock(
-			SubscriptionUpgradeCheckerHelper.class);
+	private final SubscriptionUpgradePrice _subscriptionUpgradePrice =
+		Mockito.mock(SubscriptionUpgradePrice.class);
 	private final SubscriptionUpgradeService _subscriptionUpgradeService =
 		new SubscriptionUpgradeService();
 	private final UserAccount _userAccount = new UserAccount();
