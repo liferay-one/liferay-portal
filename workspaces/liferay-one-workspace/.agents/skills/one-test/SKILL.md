@@ -47,7 +47,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/c/portal/status  
 curl -s http://localhost:58081/ready                                              # expect READY
 ```
 
-If the environment is not up, start it with the `one-env-up` skill. If `8080` returns `200` but a `/o/one/v1` test fails on authentication, the spec needs OAuth2 scopes. Populate `OAUTH_CLIENT_ID`/`OAUTH_CLIENT_SECRET` with `scripts/bootstrap/extract_oauth_credentials.sh <oauth-app-name>`. The basic auth admin path does not carry custom scopes.
+If the environment is not up, start it with the `one-env-up` skill. The integration specs call `liferay-one-etc-spring-boot` with a token of the `liferay-one-etc-spring-boot-oahs` client. Set `SPRING_BOOT_OAUTH_CLIENT_ID` and `SPRING_BOOT_OAUTH_CLIENT_SECRET` in `.env` to its credentials, which a local Liferay keeps in `/opt/liferay/routes/default/liferay-one-etc-spring-boot`. Without them, these calls answer `401` and the route probes skip. Leave `OAUTH_CLIENT_ID` and `OAUTH_CLIENT_SECRET` blank for a local run. When they are set, every portal call uses that client, and a client without the object scopes makes the object specs fail with `403`.
 
 ## 4. Run a Single Test
 
