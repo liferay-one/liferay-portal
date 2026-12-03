@@ -717,6 +717,16 @@
 			"status": "Active"
 		},
 		{
+			"alternateName": "contactworker",
+			"emailAddress": "contactworker@liferay.com",
+			"externalReferenceCode": "USER_PROVISIONING_CONTACT_WORKER",
+			"familyName": "Worker",
+			"givenName": "Provisioning Contact",
+			"name": "Provisioning Contact Worker",
+			"password": "test",
+			"status": "Active"
+		},
+		{
 			"alternateName": "worker",
 			"emailAddress": "worker@liferay.com",
 			"externalReferenceCode": "USER_PROVISIONING_WORKER",
