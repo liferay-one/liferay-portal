@@ -23,6 +23,8 @@ import {
 	uniqueName,
 } from '../utils/environmentUtils';
 
+const CLOUD_APP_NAME = 'Liferay Pre-Built 7 Day Trial';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const ORDERS_PATH = '/o/headless-commerce-admin-order/v1.0/orders';
@@ -280,11 +282,11 @@ test.describe('[FLOW-ADMIN-SSA-TRIALS] 7 day trials', () => {
 
 			await dialog
 				.getByPlaceholder('Search for the app name')
-				.fill('Sample Cloud App');
+				.fill(CLOUD_APP_NAME);
 
 			await page
-				.getByRole('option', {name: 'Sample Cloud App'})
-				.or(page.getByRole('menuitem', {name: 'Sample Cloud App'}))
+				.getByRole('option', {name: CLOUD_APP_NAME})
+				.or(page.getByRole('menuitem', {name: CLOUD_APP_NAME}))
 				.first()
 				.click();
 
@@ -311,7 +313,7 @@ test.describe('[FLOW-ADMIN-SSA-TRIALS] 7 day trials', () => {
 
 			const row = rowWithText(page, String(orderId));
 
-			await expect(row).toContainText('Sample Cloud App');
+			await expect(row).toContainText(CLOUD_APP_NAME);
 
 			await clickRowAction(row, 'Delete');
 

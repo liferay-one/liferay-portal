@@ -227,7 +227,7 @@ test.describe('[FLOW-PRODUCT-PURCHASE-ENTRY] entering the purchase wizard', () =
 
 		await signIn('ACCOUNT_ADMIN');
 
-		await page.goto(sitePath('/p/sample-marketplace-app'));
+		await page.goto(sitePath('/p/minium-theme'));
 
 		const getAppButton = page.locator('#get-app');
 
@@ -244,7 +244,7 @@ test.describe('[FLOW-PRODUCT-PURCHASE-ENTRY] entering the purchase wizard', () =
 		});
 	});
 
-	test('[FLOW-PRODUCT-PURCHASE-ENTRY] Account Selection lists every account, preselects the current one, and advances with the selected account', async ({
+	test('[FLOW-PRODUCT-PURCHASE-ENTRY] Account Selection lists every account where the user can purchase, preselects the current one, and advances with the selected account', async ({
 		adminAPI,
 		page,
 		signIn,
@@ -273,12 +273,16 @@ test.describe('[FLOW-PRODUCT-PURCHASE-ENTRY] entering the purchase wizard', () =
 			accountCards.locator('input[type="radio"]:checked')
 		).toHaveCount(1);
 
+		await expect(
+			accountCards.filter({hasText: 'No Project Test Account'})
+		).toHaveCount(0);
+
 		const continueButton = page.getByRole('button', {name: 'Continue'});
 
 		await expect(continueButton).toBeEnabled();
 
 		const selectedCard = accountCards.filter({
-			hasText: 'No Project Test Account',
+			hasText: 'Liferay Data Platform Test Account',
 		});
 
 		await selectedCard.click();
@@ -298,7 +302,7 @@ test.describe('[FLOW-PRODUCT-PURCHASE-ENTRY] entering the purchase wizard', () =
 		).toBeVisible();
 
 		await expect(
-			page.getByText('No Project Test Account').first()
+			page.getByText('Liferay Data Platform Test Account').first()
 		).toBeVisible();
 	});
 
@@ -492,19 +496,23 @@ test.describe('[FLOW-CHECKOUT-FREE] free app checkout', () => {
 
 		await page.goto(purchasePath(productId));
 
-		await expect(stepTitle(page, 'Summary')).toBeVisible({
+		await expect(stepTitle(page, 'Account Selection')).toBeVisible({
 			timeout: PORTAL_TIMEOUT,
 		});
 
-		await page.getByRole('checkbox').check();
-
-		await page.getByRole('button', {name: 'Get App'}).click();
+		await expect(
+			page.getByText(
+				'You cannot purchase for your accounts. Ask an account administrator for a role that can purchase, or create a new account.'
+			)
+		).toBeVisible();
 
 		await expect(
-			page.getByText('An unexpected error occurred.')
-		).toBeVisible({timeout: PORTAL_TIMEOUT});
+			page.locator('.product-purchase-account-card')
+		).toHaveCount(0);
 
-		await expect(page).not.toHaveURL(PURCHASE_COMPLETED_PATTERN);
+		await expect(
+			page.getByRole('button', {name: 'Continue'})
+		).toBeDisabled();
 
 		const orders = await getAccountOrders(adminAPI, buyer.account.id);
 

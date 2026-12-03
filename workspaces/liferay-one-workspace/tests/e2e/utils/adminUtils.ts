@@ -13,6 +13,8 @@ export const ADMIN_NAV_ITEMS = [
 	'Marketplace Orders',
 	'Marketplace Apps',
 	'Marketplace Solutions',
+	'Account Inspector',
+	'Product Inspector',
 	'Marketplace Finance Orders',
 	'Marketplace Payments',
 	'Publishers',

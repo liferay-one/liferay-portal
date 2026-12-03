@@ -28,9 +28,18 @@ test.describe('[FLOW-SITE-IDENTITY] site title and landing page', () => {
 	}) => {
 		await presetCookieConsent(page);
 
+		await page.goto(sitePath('/home'));
+
+		await page.locator('#account-menu-id').click();
+
+		await page
+			.locator('.account-dropdown')
+			.getByRole('link', {name: 'Sign In'})
+			.click();
+
 		const loginPage = new LoginPage(page);
 
-		await loginPage.goto();
+		await expect(loginPage.emailField).toBeVisible();
 
 		expect(new URL(page.url()).search).not.toContain('redirect');
 

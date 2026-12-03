@@ -210,7 +210,7 @@ test.describe('[FLOW-PUBLISHER-ONBOARDING] publisher dashboard', () => {
 
 			await gotoPublisherDashboard(page, 'publisher-profile');
 
-			await expect(page.getByText('3 Apps · 2 Solutions')).toBeVisible();
+			await expect(page.getByText('5 Apps · 1 Solutions')).toBeVisible();
 
 			await expect(
 				page.getByText('Test Supplier builds sample apps and solutions')
@@ -218,9 +218,6 @@ test.describe('[FLOW-PUBLISHER-ONBOARDING] publisher dashboard', () => {
 			await expect(page.getByText('info@testsupplier.com')).toBeVisible();
 			await expect(
 				page.getByText('sales@testsupplier.com')
-			).toBeVisible();
-			await expect(
-				page.getByText('billing@testsupplier.com')
 			).toBeVisible();
 		});
 
@@ -231,7 +228,7 @@ test.describe('[FLOW-PUBLISHER-ONBOARDING] publisher dashboard', () => {
 			test.slow();
 
 			const {items} = await adminAPI.get<{
-				items: Array<{id: number; phone: string}>;
+				items: Array<{id: number; supportEmail?: string}>;
 			}>(
 				`/o/c/publisherdetails?filter=${encodeURIComponent(
 					"publisherName eq 'Test Supplier'"
@@ -245,7 +242,7 @@ test.describe('[FLOW-PUBLISHER-ONBOARDING] publisher dashboard', () => {
 				'expected the seeded Test Supplier publisher details'
 			).toBeDefined();
 
-			const phone = `+1 555 ${Date.now().toString().slice(-7)}`;
+			const supportEmail = `support-${Date.now()}@testsupplier.com`;
 
 			try {
 				await gotoPublisherDashboard(page, 'publisher-profile');
@@ -258,18 +255,20 @@ test.describe('[FLOW-PUBLISHER-ONBOARDING] publisher dashboard', () => {
 					page.getByText('Edit Publisher Profile')
 				).toBeVisible();
 
-				await page.locator('#publisher-phone').fill(phone);
+				await page
+					.locator('#publisher-supportEmail')
+					.fill(supportEmail);
 
 				await page.getByRole('button', {name: 'Save'}).click();
 
 				await expect(page).toHaveURL(/#\/publisher-profile$/);
 
-				await expect(page.getByText(phone)).toBeVisible();
+				await expect(page.getByText(supportEmail)).toBeVisible();
 			}
 			finally {
 				await adminAPI.patch(
 					`/o/c/publisherdetails/${publisherDetails.id}`,
-					{phone: publisherDetails.phone}
+					{supportEmail: publisherDetails.supportEmail ?? ''}
 				);
 			}
 		});

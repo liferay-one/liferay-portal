@@ -56,11 +56,13 @@ test.describe('[FLOW-ADMIN-ROUTE-GATING] admin route gating', () => {
 		await gotoAdmin(page, 'mp-summary', undefined, adminNavLinks);
 
 		await expect(adminNavLinks(page)).toHaveText([
+			'Account Inspector',
+			'Product Inspector',
 			'Pub/Sub',
 			'Activation Key Uploads',
 		]);
 
-		await expect(page).toHaveURL(/#\/pub-sub$/);
+		await expect(page).toHaveURL(/#\/account-inspector$/);
 
 		await expect(
 			adminApp(page).getByText('Administrator Dashboard')

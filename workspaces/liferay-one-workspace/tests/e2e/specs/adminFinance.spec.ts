@@ -320,9 +320,9 @@ test.describe('[FLOW-ADMIN-FINANCE] publisher payments', () => {
 			'Liferay Supplier Account'
 		).filter({hasText: 'Q1 2026'});
 
-		await expect(liferaySupplierQ1).toContainText('$3,000.00');
-		await expect(liferaySupplierQ1).toContainText('$600.00');
-		await expect(liferaySupplierQ1).toContainText('$2,400.00');
+		await expect(liferaySupplierQ1).toContainText('$3,800.00');
+		await expect(liferaySupplierQ1).toContainText('$760.00');
+		await expect(liferaySupplierQ1).toContainText('$3,040.00');
 
 		await expect(
 			rowWithText(page, 'Liferay Supplier Account').filter({

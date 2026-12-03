@@ -15,18 +15,27 @@ export const apiTest = test.extend<{api: APIHelpers}>({
 	api: async ({request}, use) => {
 		const clientId = process.env.OAUTH_CLIENT_ID;
 		const clientSecret = process.env.OAUTH_CLIENT_SECRET;
+		const springBootClientId = process.env.SPRING_BOOT_OAUTH_CLIENT_ID;
+		const springBootClientSecret =
+			process.env.SPRING_BOOT_OAUTH_CLIENT_SECRET;
 
-		const helpers = new APIHelpers(
-			request,
-			clientId && clientSecret
+		const helpers = new APIHelpers(request, {
+			...(clientId && clientSecret
 				? {oAuth2: {clientId, clientSecret}}
 				: {
 						basicAuth: {
 							password: DEFAULT_ADMIN_PASSWORD,
 							user: DEFAULT_ADMIN_EMAIL,
 						},
-					}
-		);
+					}),
+			...(springBootClientId &&
+				springBootClientSecret && {
+					springBootOAuth2: {
+						clientId: springBootClientId,
+						clientSecret: springBootClientSecret,
+					},
+				}),
+		});
 
 		await use(helpers);
 	},

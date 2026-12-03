@@ -2,7 +2,7 @@
 
 Every liferay-one-etc-spring-boot REST endpoint. A unit test at the controller level (JUnit MockMvc) covers the contract, status codes, validation, and error handling of each endpoint. The plan tracks real integration coverage as journeys in flows.md. These journeys run through the OAuth2 proxy and against external systems.
 
-> Autoscaffolded from the code surface (143 items). Edit the Requirement, Type, Priority, and Status columns freely. `scaffoldPlan` preserves them on rerun. Do not edit the ID column. When the code anchor of a row changes, edit its Source column so that the row keeps its ID.
+> Autoscaffolded from the code surface (144 items). Edit the Requirement, Type, Priority, and Status columns freely. `scaffoldPlan` preserves them on rerun. Do not edit the ID column. When the code anchor of a row changes, edit its Source column so that the row keeps its ID.
 
 | ID | Requirement | Type | Priority | Status | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -61,6 +61,7 @@ Every liferay-one-etc-spring-boot REST endpoint. A unit test at the controller l
 | REST-GET-LICENSE-KEYS-LICENSEKEYID-DOWNLOAD | Streams the license key XML with download headers, enforcing account VIEW permission (403) and gating on version >= 2 (404 below); unknown id propagates as an error | unit | P0 | planned | rest:GET:/license-keys/{licenseKeyId}/download |
 | REST-GET-ORDERS-EXPORT | Exports the latest orders as orders.csv for an administrator only, newest first and at most 10,000, and neutralizes spreadsheet formulas in each cell | unit | P1 | planned | rest:GET:/orders/export |
 | REST-GET-PROJECTS-EXTERNALREFERENCECODE-JIRA-OBJECT-KEY | Returns the Jira object key for the project after enforcing VIEW permission (403); read-only lookup | unit | P2 | planned | rest:GET:/projects/{externalReferenceCode}/jira/object-key |
+| REST-GET-PROJECTS-EXTERNALREFERENCECODE-SUBSCRIPTION-UPGRADES | GET /projects/{externalReferenceCode}/subscription-upgrades checks VIEW on the project and lists the upgrades that the project can buy | unit | P1 | planned | rest:GET:/projects/{externalReferenceCode}/subscription-upgrades |
 | REST-GET-PROJECTS-EXTERNALREFERENCECODE-USAGE | Reports the project's aggregate usage, enforcing the project's business event permission (403) and rejecting an unparseable date range with 400 | unit | P1 | planned | rest:GET:/projects/{externalReferenceCode}/usage |
 | REST-GET-PROJECTS-EXTERNALREFERENCECODE-USAGE-EVENT-HISTORY | Returns the project's usage events over time under the same permission and date-range validation as the usage summary | unit | P1 | planned | rest:GET:/projects/{externalReferenceCode}/usage/event-history |
 | REST-GET-PROJECTS-EXTERNALREFERENCECODE-USAGE-EVENT-SUMMARY | Returns the project's usage totals per event type under the same permission and date-range validation as the usage summary | unit | P1 | planned | rest:GET:/projects/{externalReferenceCode}/usage/event-summary |
