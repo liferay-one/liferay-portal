@@ -16,8 +16,12 @@ import type {ProjectActivationKey} from '~/hooks/useProjectActivationKeys';
 const mocks = vi.hoisted(() => ({
 	handleNewKey: vi.fn(),
 	mutateDXPActivationCodes: vi.fn(),
+	mutateEnvironments: vi.fn(),
+	mutateSummary: vi.fn(),
 	openModal: vi.fn(),
+	openToast: vi.fn(),
 	patchDXPEnvironmentActive: vi.fn(),
+	patchProjectsEnvironmentsActive: vi.fn(),
 	useActivationKeyActions: vi.fn(),
 	useActivationKeyScope: vi.fn(),
 	useActivationKeySummary: vi.fn(),
@@ -31,6 +35,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('~/hooks/useConfirmationModal', () => ({
 	useConfirmationModal: () => ({openModal: mocks.openModal}),
+}));
+
+vi.mock('~/services/spring-boot/Cloud', () => ({
+	default: {
+		patchProjectsEnvironmentsActive: mocks.patchProjectsEnvironmentsActive,
+	},
 }));
 
 vi.mock('~/services/spring-boot/Projects', () => ({
@@ -79,6 +89,25 @@ vi.mock('~/hooks/useProjectEnvironments', () => ({
 	useProjectEnvironments: () => mocks.useProjectEnvironments(),
 }));
 
+function mockCloudNativeEnvironment(activationMode: string) {
+	mocks.useProjectEnvironments.mockReturnValue({
+		environments: [
+			{
+				activationMode,
+				externalEnvironmentId: 'ENV-INSTANCE-1',
+				externalReferenceCode: 'CNE-1',
+				name: 'CNE Production',
+				offering: 'Cloud Native',
+				projectExternalReferenceCode: 'PRJCT-001',
+				status: 'active',
+				type: 'production',
+			},
+		],
+		loading: false,
+		mutate: mocks.mutateEnvironments,
+	});
+}
+
 function mockGeneratePermission(hasGeneratePermission: boolean) {
 	mocks.useHasLicenseKeyPermission.mockReturnValue({
 		hasActivationPermission: hasGeneratePermission,
@@ -99,6 +128,7 @@ function mockSummary({
 	mocks.useActivationKeySummary.mockReturnValue({
 		error,
 		loading,
+		mutate: mocks.mutateSummary,
 		summary: generatable === undefined ? undefined : {generatable},
 	});
 }
@@ -209,6 +239,8 @@ Liferay.Util.SessionStorage = sessionStorage;
 describe('[ROUTE-MY-ACCOUNT-ACTIVATION] LicenseKeys', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+
+		vi.spyOn(Liferay.Util, 'openToast').mockImplementation(mocks.openToast);
 
 		mocks.useProject.mockReturnValue({projectId: 'PRJCT-001'});
 		mocks.useHasAdminPermission.mockReturnValue(true);
@@ -512,6 +544,119 @@ describe('[ROUTE-MY-ACCOUNT-ACTIVATION] LicenseKeys', () => {
 		expect(
 			within(row as HTMLElement).getByTitle('Inactive')
 		).toBeInTheDocument();
+	});
+
+	it('unlinks a Cloud Native environment that was activated online', async () => {
+		const user = userEvent.setup();
+
+		mockGeneratePermission(true);
+		mockSummary({generatable: true});
+		mockCloudNativeEnvironment('online');
+
+		renderLicenseKeys();
+
+		const row = screen.getByText('CNE Production').closest('tr');
+
+		expect(
+			within(row as HTMLElement).getByText('ENV-INSTANCE-1')
+		).toBeInTheDocument();
+
+		await user.click(within(row as HTMLElement).getByRole('button'));
+
+		expect(screen.queryByText('Modify')).not.toBeInTheDocument();
+
+		await user.click(screen.getByText('Unlink'));
+
+		expect(mocks.openModal).toHaveBeenCalledWith(
+			expect.objectContaining({
+				header: 'Unlink Cloud Native Environment',
+				status: 'danger',
+			})
+		);
+
+		await mocks.openModal.mock.calls[0][0].onConfirm();
+
+		expect(mocks.patchProjectsEnvironmentsActive).toHaveBeenCalledWith(
+			false,
+			'CNE-1',
+			'PRJCT-001'
+		);
+		expect(mocks.mutateEnvironments).toHaveBeenCalledTimes(1);
+		expect(mocks.mutateSummary).toHaveBeenCalledTimes(1);
+		expect(mocks.openToast).toHaveBeenCalledWith(
+			expect.objectContaining({type: 'success'})
+		);
+	});
+
+	it('reports a failed unlink of a Cloud Native environment', async () => {
+		const user = userEvent.setup();
+
+		mockGeneratePermission(true);
+		mockSummary({generatable: true});
+		mockCloudNativeEnvironment('online');
+		mocks.patchProjectsEnvironmentsActive.mockRejectedValueOnce(
+			new Error('Forbidden')
+		);
+
+		renderLicenseKeys();
+
+		const row = screen.getByText('CNE Production').closest('tr');
+
+		await user.click(within(row as HTMLElement).getByRole('button'));
+		await user.click(screen.getByText('Unlink'));
+
+		await mocks.openModal.mock.calls[0][0].onConfirm();
+
+		expect(mocks.mutateEnvironments).not.toHaveBeenCalled();
+		expect(mocks.openToast).toHaveBeenCalledWith({
+			message: 'An unexpected error occurred.',
+			type: 'danger',
+		});
+	});
+
+	it('does not offer to unlink a Cloud Native environment with no activation mode', () => {
+		mockGeneratePermission(true);
+		mockSummary({generatable: true});
+		mockCloudNativeEnvironment('');
+
+		renderLicenseKeys();
+
+		const row = screen.getByText('CNE Production').closest('tr');
+
+		expect(
+			within(row as HTMLElement).queryByRole('button')
+		).not.toBeInTheDocument();
+	});
+
+	it('does not offer to unlink a Cloud Native environment without activation permission', () => {
+		mockGeneratePermission(false);
+		mockSummary({generatable: true});
+		mockCloudNativeEnvironment('online');
+
+		renderLicenseKeys();
+
+		const row = screen.getByText('CNE Production').closest('tr');
+
+		expect(
+			within(row as HTMLElement).queryByRole('button')
+		).not.toBeInTheDocument();
+	});
+
+	it('offers only to modify a Cloud Native environment that was activated offline', async () => {
+		const user = userEvent.setup();
+
+		mockGeneratePermission(true);
+		mockSummary({generatable: true});
+		mockCloudNativeEnvironment('offline');
+
+		renderLicenseKeys();
+
+		const row = screen.getByText('CNE Production').closest('tr');
+
+		await user.click(within(row as HTMLElement).getByRole('button'));
+
+		expect(screen.getByText('Modify')).toBeInTheDocument();
+		expect(screen.queryByText('Unlink')).not.toBeInTheDocument();
 	});
 
 	it('renders the filter button as an icon only', () => {
