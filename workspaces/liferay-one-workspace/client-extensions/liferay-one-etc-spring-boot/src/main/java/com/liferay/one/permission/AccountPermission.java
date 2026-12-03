@@ -61,7 +61,7 @@ public class AccountPermission {
 		UserAccount userAccount = _userAccountService.getMyUserAccount(jwt);
 
 		if (!_isPortalManager(userAccount) &&
-			!_canAssignAllAccountMembers(userAccount)) {
+			!_isProvisioningWorker(userAccount)) {
 
 			throw new PrincipalException(
 				"Only an administrator, a Provisioning Administrator, or a " +
@@ -239,9 +239,8 @@ public class AccountPermission {
 
 	private boolean _canAssignAllAccountMembers(UserAccount userAccount) {
 		for (RoleBrief roleBrief : userAccount.getRoleBriefs()) {
-			if (Objects.equals(
-					roleBrief.getName(),
-					RoleConstants.NAME_PROVISIONING_WORKER)) {
+			if (RoleConstants.namesAccountContactManagers.contains(
+					roleBrief.getName())) {
 
 				return true;
 			}
@@ -255,7 +254,8 @@ public class AccountPermission {
 			String roleBriefName = roleBrief.getName();
 
 			if (roleBriefName.equals(RoleConstants.NAME_LIFERAY_STAFF) ||
-				roleBriefName.equals(RoleConstants.NAME_PROVISIONING_WORKER)) {
+				RoleConstants.namesAccountContactManagers.contains(
+					roleBriefName)) {
 
 				return true;
 			}
@@ -290,6 +290,19 @@ public class AccountPermission {
 			if (roleBriefName.equals(RoleConstants.NAME_ADMINISTRATOR) ||
 				roleBriefName.equals(
 					RoleConstants.NAME_PROVISIONING_ADMINISTRATOR)) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _isProvisioningWorker(UserAccount userAccount) {
+		for (RoleBrief roleBrief : userAccount.getRoleBriefs()) {
+			if (Objects.equals(
+					roleBrief.getName(),
+					RoleConstants.NAME_PROVISIONING_WORKER)) {
 
 				return true;
 			}

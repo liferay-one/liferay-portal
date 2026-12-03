@@ -231,6 +231,15 @@
 		],
 		"primKey": "0",
 		"resourceName": "[$OBJECT_DEFINITION_CLASS_NAME:Project$]",
+		"roleName": "Provisioning Contact Worker",
+		"scope": "1"
+	},
+	{
+		"actionIds": [
+			"VIEW"
+		],
+		"primKey": "0",
+		"resourceName": "[$OBJECT_DEFINITION_CLASS_NAME:Project$]",
 		"roleName": "Provisioning Worker",
 		"scope": "1"
 	},
@@ -241,6 +250,15 @@
 		"primKey": "0",
 		"resourceName": "[$OBJECT_DEFINITION_CLASS_NAME:ProjectMembership$]",
 		"roleName": "Provisioning Administrator",
+		"scope": "1"
+	},
+	{
+		"actionIds": [
+			"VIEW"
+		],
+		"primKey": "0",
+		"resourceName": "[$OBJECT_DEFINITION_CLASS_NAME:ProjectMembership$]",
+		"roleName": "Provisioning Contact Worker",
 		"scope": "1"
 	},
 	{
@@ -607,6 +625,18 @@
 	},
 	{
 		"actionIds": [
+			"VIEW",
+			"VIEW_ACCOUNT_ROLES",
+			"VIEW_ADDRESSES",
+			"VIEW_USERS"
+		],
+		"primKey": "0",
+		"resourceName": "com.liferay.account.model.AccountEntry",
+		"roleName": "Provisioning Contact Worker",
+		"scope": "1"
+	},
+	{
+		"actionIds": [
 			"UPDATE",
 			"VIEW",
 			"VIEW_ACCOUNT_ROLES",
@@ -661,6 +691,15 @@
 		"primKey": "0",
 		"resourceName": "com.liferay.account.model.AccountRole",
 		"roleName": "Provisioning Administrator",
+		"scope": "1"
+	},
+	{
+		"actionIds": [
+			"VIEW"
+		],
+		"primKey": "0",
+		"resourceName": "com.liferay.account.model.AccountRole",
+		"roleName": "Provisioning Contact Worker",
 		"scope": "1"
 	},
 	{
@@ -1540,6 +1579,15 @@
 		"actionIds": [
 			"VIEW"
 		],
+		"primKey": "[$ROLE_ID:Provisioning Contact Worker$]",
+		"resourceName": "com.liferay.portal.kernel.model.Role",
+		"roleName": "Provisioning Contact Worker",
+		"scope": "4"
+	},
+	{
+		"actionIds": [
+			"VIEW"
+		],
 		"primKey": "[$ROLE_ID:Provisioning Worker$]",
 		"resourceName": "com.liferay.portal.kernel.model.Role",
 		"roleName": "Provisioning Worker",
@@ -1570,6 +1618,15 @@
 		"primKey": "0",
 		"resourceName": "com.liferay.portal.kernel.model.User",
 		"roleName": "Provisioning Administrator",
+		"scope": "1"
+	},
+	{
+		"actionIds": [
+			"VIEW"
+		],
+		"primKey": "0",
+		"resourceName": "com.liferay.portal.kernel.model.User",
+		"roleName": "Provisioning Contact Worker",
 		"scope": "1"
 	},
 	{

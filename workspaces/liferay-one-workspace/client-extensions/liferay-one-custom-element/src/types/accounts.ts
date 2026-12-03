@@ -89,6 +89,7 @@ export type RegularRoleType =
 	| 'Finance Administrator'
 	| 'Liferay Staff'
 	| 'Provisioning Administrator'
+	| 'Provisioning Contact Worker'
 	| 'Provisioning Worker';
 
 export type RoleBrief = {
