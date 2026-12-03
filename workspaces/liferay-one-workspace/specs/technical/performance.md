@@ -12,4 +12,4 @@ This area covers the technical rules that keep pages fast to load in every featu
 
 | ID | Requirement | Priority | Tickets | Verified By |
 | --- | --- | --- | --- | --- |
-| TECH-PERFORMANCE-010 | The Spring Boot service uses one connection pool for all of its services and all of its generated headless clients. A later call to the same host uses an open connection again, also after an error response. Each call names the service and the client in its User-Agent header. | P1 | LPD-113785 | `CLS-HTTPINVOKER`, `CLS-ONEBASESERVICE` |
+| TECH-PERFORMANCE-010 | The Spring Boot service uses one connection pool for all of its services and all of its generated headless clients. A later call to the same host uses an open connection again, also after an error response. Each call names the service and the client in its User-Agent header. | P1 | LPD-113785 | `CLS-ONEBASESERVICE`, `CLS-USERAGENTUTIL`, `PERF-HEADLESS-CLIENT-CONNECTIONS` |
