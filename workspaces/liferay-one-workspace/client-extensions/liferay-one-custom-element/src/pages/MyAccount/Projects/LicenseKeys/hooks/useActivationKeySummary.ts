@@ -31,11 +31,11 @@ export function useActivationKeySummary(
 	scope?: ActivationKeyScope,
 	enabled = true
 ) {
-	const {data, error, isLoading} = useDataQuery<ActivationKeySummary>(
+	const {data, error, isLoading, mutate} = useDataQuery<ActivationKeySummary>(
 		activationKeySummaryQuery(scope, enabled)
 	);
 
-	return {error, loading: isLoading, summary: data};
+	return {error, loading: isLoading, mutate, summary: data};
 }
 
 export default useActivationKeySummary;

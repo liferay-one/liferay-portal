@@ -42,6 +42,7 @@ export type ProjectActivationKey = {
 	licenseKeyId?: string;
 	name: string;
 	offlineActivated?: boolean;
+	onlineActivated?: boolean;
 	productName: string;
 	productVersion: string;
 	projectExternalReferenceCode?: string;

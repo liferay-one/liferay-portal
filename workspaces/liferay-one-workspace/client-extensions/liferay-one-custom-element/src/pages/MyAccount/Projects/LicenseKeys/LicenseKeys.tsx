@@ -38,6 +38,7 @@ import FilterableListCard, {
 import {useHasLicenseKeyPermission} from '../hooks/useHasActivationPermission';
 import {useHasAdminPermission} from '../hooks/useHasAdminPermission';
 import {useRenewableKeyOptions} from '../hooks/useRenewableKeyOptions';
+import {useUnlinkCloudNativeEnvironment} from '../hooks/useUnlinkCloudNativeEnvironment';
 import useDXPActivationCodes from './GenerateActivationKey/hooks/useDXPActivationCodes';
 import {
 	ACTIVATION_STATUS_ACTIVE,
@@ -45,6 +46,7 @@ import {
 	ACTIVATION_STATUS_PENDING,
 	CLOUD_NATIVE_LICENSE_KEY_FAMILY,
 	DXP_LICENSE_KEY_FAMILY,
+	getCloudNativeEnvironmentId,
 	getLicenseKeyFamilyLabel,
 } from './GenerateActivationKey/utils';
 import useActivationKeyActions from './hooks/useActivationKeyActions';
@@ -67,6 +69,8 @@ import type {
 } from '~/services/spring-boot/Projects';
 
 const ACTIVATION_MODE_OFFLINE = 'offline';
+
+const ACTIVATION_MODE_ONLINE = 'online';
 
 const CLOUD_NATIVE_OFFERING = 'Cloud Native';
 
@@ -109,7 +113,7 @@ function toCloudNativeActivationKey(
 		cloudNative: true,
 		complimentary: false,
 		description: '',
-		environmentId: environment.externalReferenceCode,
+		environmentId: getCloudNativeEnvironmentId(environment),
 		expirationDate: toActivationKeyDate(keyType?.endDate),
 		expirationDateValue: toActivationKeyDateValue(keyType?.endDate),
 		id: environment.externalReferenceCode,
@@ -117,6 +121,7 @@ function toCloudNativeActivationKey(
 		name: environment.name,
 		offlineActivated:
 			environment.activationMode === ACTIVATION_MODE_OFFLINE,
+		onlineActivated: environment.activationMode === ACTIVATION_MODE_ONLINE,
 		productName: getLicenseKeyFamilyLabel(CLOUD_NATIVE_LICENSE_KEY_FAMILY),
 		productVersion: '',
 		startDate: toActivationKeyDate(keyType?.startDate),
@@ -404,10 +409,14 @@ async function copyActivationCode(activationCode: string) {
 }
 
 type CloudNativeKebabActionsProps = {
-	onModify: () => void;
+	onModify?: () => void;
+	onUnlink?: () => void;
 };
 
-function CloudNativeKebabActions({onModify}: CloudNativeKebabActionsProps) {
+function CloudNativeKebabActions({
+	onModify,
+	onUnlink,
+}: CloudNativeKebabActionsProps) {
 	return (
 		<ClayDropDown
 			trigger={
@@ -421,15 +430,20 @@ function CloudNativeKebabActions({onModify}: CloudNativeKebabActionsProps) {
 			}
 		>
 			<ClayDropDown.ItemList>
-				<ClayDropDown.Item
-					onClick={(event) => {
-						event.stopPropagation();
+				{onModify && (
+					<ClayDropDown.Item onClick={stopAnd(onModify)}>
+						{translate('modify')}
+					</ClayDropDown.Item>
+				)}
 
-						onModify();
-					}}
-				>
-					{translate('modify')}
-				</ClayDropDown.Item>
+				{onUnlink && (
+					<ClayDropDown.Item
+						className="text-danger"
+						onClick={stopAnd(onUnlink)}
+					>
+						{translate('unlink')}
+					</ClayDropDown.Item>
+				)}
 			</ClayDropDown.ItemList>
 		</ClayDropDown>
 	);
@@ -441,8 +455,11 @@ export default function LicenseKeys() {
 	const [searchParams] = useSearchParams();
 
 	const {activationKeys, loading, revalidate} = useProjectActivationKeys();
-	const {environments, loading: loadingEnvironments} =
-		useProjectEnvironments();
+	const {
+		environments,
+		loading: loadingEnvironments,
+		mutate: mutateEnvironments,
+	} = useProjectEnvironments();
 	const {hasActivationPermission, hasGeneratePermission} =
 		useHasLicenseKeyPermission(projectId);
 	const admin = useHasAdminPermission();
@@ -451,6 +468,7 @@ export default function LicenseKeys() {
 	const {
 		error: summaryError,
 		loading: loadingSummary,
+		mutate: mutateSummary,
 		summary,
 	} = useActivationKeySummary(scope, hasGeneratePermission);
 
@@ -464,6 +482,10 @@ export default function LicenseKeys() {
 		mutate: mutateDXPActivationCodes,
 	} = useDXPActivationCodes(isUnassignedProject(projectId) ? '' : projectId);
 	const {openModal} = useConfirmationModal();
+	const unlinkCloudNativeEnvironment = useUnlinkCloudNativeEnvironment(
+		() => Promise.all([mutateEnvironments(), mutateSummary()]),
+		projectId
+	);
 
 	const rows = useMemo(
 		() => [
@@ -691,18 +713,28 @@ export default function LicenseKeys() {
 				}
 
 				if (row.cloudNative) {
-					if (!row.offlineActivated) {
+					if (row.offlineActivated) {
+						return (
+							<CloudNativeKebabActions
+								onModify={() =>
+									navigate(
+										`generate?modify=${encodeURIComponent(
+											row.environmentId ?? ''
+										)}`
+									)
+								}
+							/>
+						);
+					}
+
+					if (!hasActivationPermission || !row.onlineActivated) {
 						return null;
 					}
 
 					return (
 						<CloudNativeKebabActions
-							onModify={() =>
-								navigate(
-									`generate?modify=${encodeURIComponent(
-										row.environmentId ?? ''
-									)}`
-								)
+							onUnlink={() =>
+								unlinkCloudNativeEnvironment(row.id)
 							}
 						/>
 					);

@@ -11,6 +11,7 @@ import i18n from '~/i18n';
 import {buildEnvironmentSections} from '~/pages/MyAccount/Projects/utils/buildEnvironmentSections';
 import {filterEnvironmentsByProject} from '~/pages/MyAccount/Projects/utils/filterEnvironmentsByProject';
 
+import {ACTIVATION_STATUS_INACTIVE} from '../../LicenseKeys/GenerateActivationKey/utils';
 import AIHubEnvironment from '../AIHubEnvironment/AIHubEnvironment';
 import DSREnvironment from '../DSREnvironment/DSREnvironment';
 import DXPConnections from '../DXPConnections/DXPConnections';
@@ -19,6 +20,7 @@ import EnvironmentCards from '../EnvironmentCards/EnvironmentCards';
 import LDPTokenCard from '../LDPTokenCard/LDPTokenCard';
 import SectionedDetailsCard from '../SectionedDetailsCard/SectionedDetailsCard';
 
+import type {ProjectEnvironment} from '~/hooks/useProjectEnvironments';
 import type {ProductEnvironmentInfo} from '~/hooks/useProjectOrders';
 import type {EnvironmentProfile} from '~/pages/MyAccount/Projects/utils/resolveEnvironmentProfile';
 
@@ -45,6 +47,14 @@ const ENVIRONMENT_OFFERING_BY_PROFILE: Record<
 	'workspace': 'LDP',
 };
 
+function isUnlinkedCloudNativeEnvironment(environment: ProjectEnvironment) {
+	return (
+		environment.offering ===
+			ENVIRONMENT_OFFERING_BY_PROFILE['cloud-native'] &&
+		environment.status === ACTIVATION_STATUS_INACTIVE
+	);
+}
+
 function ProductEnvironment({
 	environment,
 	profile,
@@ -62,7 +72,11 @@ function ProductEnvironment({
 
 	const matchingEnvironments = filterEnvironmentsByProject(
 		projectId,
-		environments.filter((item) => item.offering === expectedOffering)
+		environments.filter(
+			(item) =>
+				item.offering === expectedOffering &&
+				!isUnlinkedCloudNativeEnvironment(item)
+		)
 	);
 
 	const [environmentEntry] = matchingEnvironments;
