@@ -7,6 +7,11 @@ package com.liferay.one.subscription.upgrade;
 
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.SubscriptionUpgrade;
+import com.liferay.one.model.SubscriptionUpgradePrice;
+
+import java.math.BigDecimal;
+
+import java.time.LocalDate;
 
 import java.util.List;
 
@@ -19,5 +24,9 @@ public interface SubscriptionUpgradeChecker {
 		throws Exception;
 
 	public String getKey();
+
+	public SubscriptionUpgradePrice getSubscriptionUpgradePrice(
+		LocalDate startLocalDate, SubscriptionUpgrade subscriptionUpgrade,
+		BigDecimal targetPrice);
 
 }

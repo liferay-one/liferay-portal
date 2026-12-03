@@ -6,12 +6,21 @@
 package com.liferay.one.subscription.upgrade;
 
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Sku;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.constants.ProductSpecificationConstants;
 import com.liferay.one.constants.SkuOptionConstants;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.SubscriptionUpgrade;
+import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.service.CommerceSkuService;
+import com.liferay.one.util.SubscriptionUpgradePriceUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
+
+import java.math.BigDecimal;
+
+import java.time.LocalDate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,6 +82,36 @@ public class AIHubStudioSubscriptionUpgradeChecker
 	@Override
 	public String getKey() {
 		return KEY;
+	}
+
+	@Override
+	public SubscriptionUpgradePrice getSubscriptionUpgradePrice(
+		LocalDate startLocalDate, SubscriptionUpgrade subscriptionUpgrade,
+		BigDecimal targetPrice) {
+
+		OrderItem baseOrderItem = subscriptionUpgrade.getBaseOrderItem();
+
+		if (baseOrderItem.getUnitPrice() == null) {
+			if (_log.isWarnEnabled()) {
+				Entitlement baseEntitlement =
+					subscriptionUpgrade.getBaseEntitlement();
+
+				_log.warn(
+					StringBundler.concat(
+						"Unable to get the unit price of order item ",
+						baseOrderItem.getId(), " for project ",
+						baseEntitlement.getProjectExternalReferenceCode()));
+			}
+
+			return null;
+		}
+
+		Order baseOrder = subscriptionUpgrade.getBaseOrder();
+
+		return SubscriptionUpgradePriceUtil.getAIHubSubscriptionUpgradePrice(
+			subscriptionUpgrade.getContractEndDateInstant(),
+			baseOrder.getCurrencyCode(), baseOrderItem.getUnitPrice(), KEY,
+			startLocalDate, targetPrice);
 	}
 
 	private String _fetchStudioSkuExternalReferenceCode(
