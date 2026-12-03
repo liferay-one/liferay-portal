@@ -460,6 +460,7 @@ Not account restricted: `accountEntryToEnvironment` is `disassociate`, and Lifer
 | FK `projectId` (relationship) | long | `projectToEnvironment`, disassociate |
 | `projectId` | string | The Liferay Cloud project ID the customer types on the PaaS or SaaS activation form, e.g. `acme` in `https://acme.liferay.net`. Not the Liferay Project; that link is `projectToEnvironment` |
 | `name` | string | Reported by the environment on activation |
+| `externalEnvironmentId` | string | The ID of the environment in the system that runs it. For Cloud Native, it is the environment ID of the instance, set on activation (LPD-118876). For DXP, it is the installation ID. For AI Hub, it is the account entry ID. Activation does not change the external reference code. A Cloud Native environment that was activated before LPD-118876 has its environment ID in the external reference code until a backfill copies it to this field |
 | `offering` | string | `AI Hub` · `Analytics Cloud` · `Cloud Native` · `DSR` · `LDP` · `On-Prem` · `PaaS` · `SaaS` |
 | `type` | string | `non-production` · `production` · `uat`; cloud only |
 | `region` | string | Cloud only; blank for on-prem |

@@ -425,6 +425,7 @@ All classes are in `client-extensions/liferay-one-etc-spring-boot/src/main/java/
 | `GET /cloud/projects/{projectExternalReferenceCode}/environments/activation-codes` | EnvironmentActivationPermission | yes | `CloudRestController.java:195` |
 | `POST /cloud/projects/{projectExternalReferenceCode}/environments/activation-codes` | EnvironmentActivationPermission | yes | `CloudRestController.java:714` |
 | `GET /cloud/projects/{projectExternalReferenceCode}/environments/offline` | EnvironmentActivationPermission | yes | `CloudRestController.java:250` |
+| `PATCH /cloud/projects/{projectExternalReferenceCode}/environments/{environmentExternalReferenceCode}/active` | EnvironmentActivationPermission (`checkLicenseKeyActivation`, which also admits Partner Manager) | yes | `CloudRestController.patchProjectsEnvironmentsActive` |
 | `POST /commerce-orders/{commerceOrderId}/calculate-tax` | CommerceOrderPermission | yes | `CommerceOrdersRestController.java:26` |
 | `POST /commerce-orders/{commerceOrderId}/complete-cloud-app` | CommerceOrderPermission | yes | `CommerceOrdersRestController.java:37` |
 | `POST /commerce-orders/{commerceOrderId}/complete-settled` | CommerceOrderPermission | yes | `CommerceOrdersRestController.java:48` |
