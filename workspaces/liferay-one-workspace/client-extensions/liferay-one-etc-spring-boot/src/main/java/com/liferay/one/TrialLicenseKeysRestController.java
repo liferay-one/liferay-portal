@@ -11,6 +11,7 @@ import com.liferay.one.service.TrialLicenseKeyService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.logging.Log;
@@ -86,14 +87,20 @@ public class TrialLicenseKeysRestController extends OneBaseRestController {
 			return null;
 		}
 
+		productVersion = productVersion.trim();
+
+		if (_dxpVersions.contains(productVersion)) {
+			return productVersion;
+		}
+
 		String quarterlyRelease = ProductVersion.extractQuarterlyRelease(
 			productVersion);
 
 		if (Validator.isNull(quarterlyRelease)) {
 			throw new ResponseStatusException(
 				HttpStatus.BAD_REQUEST,
-				"The product version must be a quarterly release such as " +
-					"2026.Q4");
+				"The product version must be 7.0, 7.1, 7.2, 7.3, 7.4, or a " +
+					"quarterly release such as 2026.Q4");
 		}
 
 		return quarterlyRelease;
@@ -142,6 +149,11 @@ public class TrialLicenseKeysRestController extends OneBaseRestController {
 
 	private static final Log _log = LogFactory.getLog(
 		TrialLicenseKeysRestController.class);
+
+	private static final Set<String> _dxpVersions = Set.of(
+		ProductVersion.DXP_VERSION_7_0, ProductVersion.DXP_VERSION_7_1,
+		ProductVersion.DXP_VERSION_7_2, ProductVersion.DXP_VERSION_7_3,
+		ProductVersion.DXP_VERSION_7_4);
 
 	@Autowired
 	private TrialLicenseKeyPermission _trialLicenseKeyPermission;
