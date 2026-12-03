@@ -76,17 +76,6 @@
 			"type": "oneToMany"
 		},
 		{
-			"deletionType": "cascade",
-			"externalReferenceCode": "R_ENTITLEMENT_DEFINITION_TO_SKU",
-			"label": {
-				"en_US": "Entitlement Definition to SKU"
-			},
-			"name": "entitlementDefinitionToSku",
-			"objectDefinitionExternalReferenceCode1": "C_ENTITLEMENT_DEFINITION",
-			"objectDefinitionExternalReferenceCode2": "C_ENTITLEMENT_DEFINITION_SKU",
-			"type": "oneToMany"
-		},
-		{
 			"deletionType": "disassociate",
 			"externalReferenceCode": "R_ENTITLEMENT_TO_LICENSE_KEY",
 			"label": {
