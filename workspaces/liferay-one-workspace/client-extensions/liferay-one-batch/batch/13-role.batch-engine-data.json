@@ -166,6 +166,11 @@
 			"roleType": "regular"
 		},
 		{
+			"externalReferenceCode": "C_PROVISIONING_CONTACT_WORKER",
+			"name": "Provisioning Contact Worker",
+			"roleType": "regular"
+		},
+		{
 			"externalReferenceCode": "C_PROVISIONING_WORKER",
 			"name": "Provisioning Worker",
 			"roleType": "regular"

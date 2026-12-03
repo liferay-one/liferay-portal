@@ -66,6 +66,9 @@ public class RoleConstants {
 	public static final String NAME_PROVISIONING_ADMINISTRATOR =
 		"Provisioning Administrator";
 
+	public static final String NAME_PROVISIONING_CONTACT_WORKER =
+		"Provisioning Contact Worker";
+
 	public static final String NAME_PROVISIONING_WORKER = "Provisioning Worker";
 
 	public static final String NAME_SECURITY_INCIDENT_CONTACT =
@@ -80,6 +83,10 @@ public class RoleConstants {
 	public static final List<String> ercsSupportProjectTicket =
 		Collections.unmodifiableList(
 			Arrays.asList(ERC_PROJECT_ADMIN, ERC_PROJECT_REQUESTER));
+	public static final List<String> namesAccountContactManagers =
+		Collections.unmodifiableList(
+			Arrays.asList(
+				NAME_PROVISIONING_CONTACT_WORKER, NAME_PROVISIONING_WORKER));
 	public static final List<String> namesAccountManager =
 		Collections.unmodifiableList(
 			Arrays.asList(NAME_ACCOUNT_ADMINISTRATOR, NAME_SSA_ADMIN));
