@@ -73,6 +73,15 @@ public class TrialLicenseKeyServiceTest {
 	}
 
 	@Test
+	public void testGetDXPTrialLicenseKeyXMLUsesDXPVersion() throws Exception {
+		_assertDXPVersion(5, "7.0");
+		_assertDXPVersion(6, "7.1");
+		_assertDXPVersion(6, "7.2");
+		_assertDXPVersion(6, "7.3");
+		_assertDXPVersion(6, "7.4");
+	}
+
+	@Test
 	public void testGetDXPTrialLicenseKeyXMLUsesProductVersion()
 		throws Exception {
 
@@ -104,6 +113,20 @@ public class TrialLicenseKeyServiceTest {
 
 		Assertions.assertTrue(
 			xml.contains("<product-version>2026.Q4</product-version>"));
+	}
+
+	private void _assertDXPVersion(int licenseVersion, String productVersion)
+		throws Exception {
+
+		String xml = _trialLicenseKeyService.getDXPTrialLicenseKeyXML(
+			_LICENSE_LIFETIME, _OWNER, productVersion, _START_TIME);
+
+		Assertions.assertTrue(
+			xml.contains(
+				"<product-version>" + productVersion + "</product-version>"));
+		Assertions.assertTrue(
+			xml.contains(
+				"<license-version>" + licenseVersion + "</license-version>"));
 	}
 
 	private String _read(String fileName) throws Exception {
