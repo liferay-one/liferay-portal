@@ -128,6 +128,20 @@ class CloudOAuth2 extends OneSpringBootOAuth2 {
 		return environmentId;
 	}
 
+	async patchProjectsEnvironmentsActive(
+		active: boolean,
+		environmentExternalReferenceCode: string,
+		projectExternalReferenceCode: string
+	) {
+		await this.patch(
+			`/projects/${encodeURIComponent(projectExternalReferenceCode)}` +
+				`/environments/${encodeURIComponent(
+					environmentExternalReferenceCode
+				)}/active`,
+			{active}
+		);
+	}
+
 	async postEnvironmentsActivationRequest(
 		environmentProfile: string,
 		fields: Record<string, unknown>,
