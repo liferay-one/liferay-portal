@@ -209,6 +209,12 @@ E26 shipped, so its two journeys left the stub list above and run as real e2e te
 | FLOW-MULTI-CURRENCY-CHECKOUT | A buyer whose billing address is in another country gets checkout totals in that country's currency, and the cart CommerceOrder is recreated in that currency (a German address prices the summary in euros and moves the cart to EUR). Spec: `e2e/specs/productPurchase.spec.ts` (E26, LPD-88263) | e2e | P1 | planned | spec:flow#multi-currency-checkout |
 | FLOW-LOCALIZATION | The custom element renders its labels in the page language for every language it ships (en_US, es_ES, pt_BR, ja_JP) on the admin and My Account page groups; a Spanish locale other than es_ES falls back to English (pinned defect). Spec: `e2e/specs/localization.spec.ts` (E26, LPD-88263) | e2e | P1 | planned | spec:flow#localization |
 
+## Outbound Connections
+
+| ID | Requirement | Type | Priority | Status | Source |
+| --- | --- | --- | --- | --- | --- |
+| PERF-HEADLESS-CLIENT-CONNECTIONS | Each of the eight released client jars uses one connection for three calls, also after a 404, and a call through a client builder sends the User-Agent that the builder sets | unit | P1 | planned | spec:performance#headless-client-connections |
+
 ## Surface coverage matrix
 
 Proof that the journeys above collectively exercise every unit-tested surface in
