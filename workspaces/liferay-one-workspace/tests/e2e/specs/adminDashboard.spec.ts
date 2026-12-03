@@ -381,16 +381,6 @@ test.describe('[FLOW-ADMIN-DASHBOARD] marketplace orders', () => {
 			adminApp(page).getByRole('button', {name: 'Export'})
 		).toBeEnabled();
 
-		test.info().annotations.push({
-			description:
-				'The Export button calls GET /orders/export on the Spring Boot ' +
-				'client extension, which has no /orders controller, so the ' +
-				'request returns 404 and no file is downloaded.',
-			type: 'issue',
-		});
-
-		test.fail();
-
 		const downloadPromise = page.waitForEvent('download', {
 			timeout: 15000,
 		});
@@ -421,7 +411,7 @@ test.describe('[FLOW-ADMIN-DASHBOARD] order dashboards', () => {
 		await openOrderAction(page, order.id, 'Customer Dashboard');
 
 		await expect(page).toHaveURL(
-			new RegExp(`/my-account#/${escapeRegExp(ACCOUNT_ERC)}/project/`),
+			new RegExp(`/my-account/#/${escapeRegExp(ACCOUNT_ERC)}/project/`),
 			{timeout: 30000}
 		);
 
@@ -578,7 +568,7 @@ test.describe('[FLOW-ADMIN-DASHBOARD] marketplace solutions', () => {
 		).toBeVisible();
 
 		await expect(
-			app.getByText('Company Profile', {exact: true})
+			app.getByRole('heading', {exact: true, name: 'Description'})
 		).toBeVisible();
 
 		await app.getByRole('link', {name: 'Back to Solutions'}).click();

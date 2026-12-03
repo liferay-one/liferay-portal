@@ -27,6 +27,7 @@ type Feature = {
 	denial?: (page: Page) => Locator;
 	goto: (page: Page) => Promise<void>;
 	name: string;
+	revealAction?: (page: Page) => Promise<void>;
 };
 
 const FETCH_ERROR_TEXT = 'An error occurred while fetching the data.';
@@ -46,8 +47,6 @@ const KNOWN_DEFECTS: Record<string, string> = {
 		'Account Details renders no edit control for any role, so a partner administrator cannot change the account details the matrix grants them.',
 	'Project User — Submit support ticket':
 		'The Support menu offers Submit a Request, an external Jira Service Management link, to every signed in user, so a Project User is not limited to viewing tickets.',
-	'Project User — Ticket Attachments (view)':
-		'Ticket Attachments shows New Attachment to every project member; the upload is refused only after the user picks a ticket, by the Spring Boot access check.',
 };
 
 function myAccountPath(path: string) {
@@ -95,6 +94,8 @@ async function assertAccess(page: Page, feature: Feature, access: Access) {
 	).toBeVisible({timeout: RENDER_TIMEOUT});
 
 	if (feature.action) {
+		await feature.revealAction?.(page);
+
 		const action = feature.action(page).first();
 
 		if (access === 'full') {
@@ -160,18 +161,18 @@ const PROJECTS: Feature = {
 	action: (page) =>
 		page.getByRole('menuitem', {name: new RegExp(UNASSIGNED_PROJECT_NAME)}),
 	content: (page) => page.getByText(PROJECT_NAME, {exact: true}),
-	goto: async (page) => {
-		await gotoAndExpectRender(page, myAccountPath('/project'));
-
-		await expectSettled(page);
-
+	goto: (page) => gotoAndExpectRender(page, myAccountPath('/project')),
+	name: 'Projects',
+	revealAction: async (page) => {
 		const selector = page.getByRole('button', {name: 'Select Project'});
 
-		if (await selector.count()) {
-			await selector.click();
-		}
+		await expect(
+			selector,
+			'expected Projects to offer the project selector'
+		).toBeEnabled({timeout: RENDER_TIMEOUT});
+
+		await selector.click();
 	},
-	name: 'Projects',
 };
 
 const ACCOUNT_LEVEL_MATRIX: Array<{
@@ -350,9 +351,9 @@ const PROJECT_LEVEL_MATRIX: Array<{
 	},
 	{
 		access: {
-			'Account Admin': 'full',
-			'Project Admin': 'full',
-			'Project Requester': 'full',
+			'Account Admin': 'view',
+			'Project Admin': 'view',
+			'Project Requester': 'view',
 			'Project User': 'view',
 		},
 		feature: TICKET_ATTACHMENTS,

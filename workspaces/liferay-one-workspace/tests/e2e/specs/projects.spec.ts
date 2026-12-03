@@ -93,6 +93,11 @@ const USAGE_METRICS = Object.fromEntries(
 );
 
 async function openItem(page: Page, name: string) {
+	await page
+		.locator('liferay-one-custom-element[route="my-account"]')
+		.getByPlaceholder('Search')
+		.fill(name);
+
 	await tableRow(page, name).locator('td').first().click();
 
 	await expectSettled(page);

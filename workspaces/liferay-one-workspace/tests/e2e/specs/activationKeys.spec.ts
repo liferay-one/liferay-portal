@@ -12,6 +12,10 @@ import {expectSettled, gotoMyAccount, tableRow} from '../utils/myAccountUtils';
 
 const ACTIVATION_PATH = `${ACCOUNT_ERC}/project/${PROJECT_ERC}/activation`;
 
+const DXP_PROJECT_ACTIVATION_PATH = `${ACCOUNT_ERC}/project/${
+	process.env.ONE_DXP_PROJECT_ERC?.trim() || 'PRJCT-001-2'
+}/activation`;
+
 const LICENSE_KEY_ERC =
 	process.env.ONE_LICENSE_KEY_ERC?.trim() ||
 	'C_LICENSE_KEY_OMNI_STANDALONE_1';
@@ -194,9 +198,7 @@ test.describe('[FLOW-ACTIVATION-KEYS] activation keys', () => {
 
 		await expect(tableRow(page, LICENSE_KEY_ENVIRONMENT)).toBeVisible();
 
-		await expect(page.getByRole('button', {name: 'New Key'})).toHaveCount(
-			0
-		);
+		await expect(page.getByRole('button', {name: 'New Key'})).toBeVisible();
 
 		await openRowActions(page, LICENSE_KEY_ENVIRONMENT);
 
@@ -297,8 +299,12 @@ test.describe('[FLOW-ACTIVATION-KEYS] activation keys', () => {
 			await openRowActions(page, LICENSE_KEY_ENVIRONMENT);
 
 			await expect(
+				page.getByRole('menuitem', {name: 'Reactivate'})
+			).toBeVisible();
+
+			await expect(
 				page.getByRole('menuitem', {name: 'Download'})
-			).toBeDisabled();
+			).toHaveCount(0);
 
 			await page.keyboard.press('Escape');
 
@@ -375,12 +381,12 @@ test.describe('[FLOW-ACTIVATION-KEYS] activation keys', () => {
 	}) => {
 		await signIn('ACCOUNT_ADMIN');
 
-		await gotoMyAccount(page, ACTIVATION_PATH);
+		await gotoMyAccount(page, DXP_PROJECT_ACTIVATION_PATH);
 
 		await page.getByRole('button', {name: 'New Key'}).click();
 
 		await expect(page).toHaveURL(
-			new RegExp(`#/${ACTIVATION_PATH}/generate`)
+			new RegExp(`#/${DXP_PROJECT_ACTIVATION_PATH}/generate`)
 		);
 
 		await expectSettled(page);
@@ -397,9 +403,11 @@ test.describe('[FLOW-ACTIVATION-KEYS] activation keys', () => {
 
 		const next = page.getByRole('button', {exact: true, name: 'Next'});
 
-		await page
-			.locator('select[name="productExternalReferenceCode"]')
-			.selectOption({label: 'Liferay DXP'});
+		await expect(
+			page.locator(
+				'select[name="productExternalReferenceCode"] option:checked'
+			)
+		).toHaveText('Liferay DXP');
 
 		await page
 			.locator('select[name="keyType"]')
@@ -411,7 +419,9 @@ test.describe('[FLOW-ACTIVATION-KEYS] activation keys', () => {
 
 		await page.getByRole('button', {name: 'Cancel'}).click();
 
-		await expect(page).toHaveURL(new RegExp(`#/${ACTIVATION_PATH}$`));
+		await expect(page).toHaveURL(
+			new RegExp(`#/${DXP_PROJECT_ACTIVATION_PATH}$`)
+		);
 	});
 
 	test('[FLOW-ACTIVATION-KEYS] [ROUTE-MY-ACCOUNT-GENERATE] [MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] keeps the product selected when one of its contract terms is used up', async ({

@@ -6,7 +6,7 @@
 import {Page} from '@playwright/test';
 
 import {expect, oneTest as test} from '../fixtures/oneTest';
-import HeadlessAPI from '../utils/HeadlessAPI';
+import HeadlessAPI, {HeadlessPage} from '../utils/HeadlessAPI';
 import SpringBootStub from '../utils/SpringBootStub';
 import {uniqueName} from '../utils/environmentUtils';
 import {PersonaKey} from '../utils/getPersona';
@@ -31,6 +31,8 @@ type LicensingSettingName =
 
 type LicensingSettings = Record<LicensingSettingName, boolean | undefined>;
 
+const CHANNEL_ERC = 'LIFERAY_ONE_CHANNEL';
+
 const LICENSING_SETTINGS: {label: string; name: LicensingSettingName}[] = [
 	{label: 'Complimentary Key', name: 'allowComplimentary'},
 	{label: 'Permanent Licenses', name: 'allowPermanentLicenses'},
@@ -44,6 +46,12 @@ const MANAGER_PERSONAS: PersonaKey[] = [
 	'PROVISIONING_ADMIN',
 	'PROVISIONING_WORKER',
 ];
+
+const ORDER_STATUS_PENDING = 1;
+
+const ORDERS_PATH = '/o/headless-commerce-admin-order/v1.0/orders';
+
+const PRODUCT_ERC = 'marketplace-product-18657298';
 
 type LicensingFixture = {
 	buyer: TemporaryBuyer;
@@ -61,11 +69,47 @@ async function createLicensingFixture(
 		projectName,
 	});
 
+	try {
+		await createPendingProjectOrder(adminAPI, buyer, projectName);
+	}
+	catch (error) {
+		await deleteTemporaryBuyer(adminAPI, buyer);
+
+		throw error;
+	}
+
 	return {
 		buyer,
 		projectERC: `${buyer.account.externalReferenceCode}-PROJECT`,
 		projectName,
 	};
+}
+
+async function createPendingProjectOrder(
+	adminAPI: HeadlessAPI,
+	buyer: TemporaryBuyer,
+	projectName: string
+) {
+	const [channel, skus] = await Promise.all([
+		adminAPI.get<{id: number}>(
+			`/o/headless-commerce-admin-channel/v1.0/channels/by-externalReferenceCode/${CHANNEL_ERC}`
+		),
+		adminAPI.get<HeadlessPage<{id: number}>>(
+			`/o/headless-commerce-admin-catalog/v1.0/products/by-externalReferenceCode/${PRODUCT_ERC}/skus`
+		),
+	]);
+
+	await adminAPI.post(ORDERS_PATH, {
+		accountId: buyer.account.id,
+		channelId: channel.id,
+		currencyCode: 'USD',
+		customFields: {projectName},
+		orderItems: [
+			{finalPrice: 0, quantity: 1, skuId: skus.items[0].id, unitPrice: 0},
+		],
+		orderStatus: ORDER_STATUS_PENDING,
+		orderTypeExternalReferenceCode: 'DXP_APP',
+	});
 }
 
 function getProject(adminAPI: HeadlessAPI, projectERC: string) {

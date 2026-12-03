@@ -32,7 +32,7 @@ import org.springframework.test.util.ReflectionTestUtils;
  * @author Felipe Veloso
  */
 @DisplayName(
-	"[SVC-SUBSCRIPTIONUPGRADECHECKERHELPER] SubscriptionUpgradeCheckerHelper"
+	"[CLS-SUBSCRIPTIONUPGRADECHECKERHELPER] SubscriptionUpgradeCheckerHelper"
 )
 public class SubscriptionUpgradeCheckerHelperTest {
 
