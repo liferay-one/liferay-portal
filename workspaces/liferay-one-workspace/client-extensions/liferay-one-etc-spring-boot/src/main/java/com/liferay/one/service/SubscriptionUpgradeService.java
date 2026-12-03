@@ -7,7 +7,6 @@ package com.liferay.one.service;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
-import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.Project;
@@ -15,11 +14,7 @@ import com.liferay.one.model.ProjectMembership;
 import com.liferay.one.model.SubscriptionUpgrade;
 import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.permission.AccountPermission;
-import com.liferay.one.subscription.upgrade.AIHubStudioSubscriptionUpgradeChecker;
-import com.liferay.one.subscription.upgrade.CMPSubscriptionUpgradeChecker;
 import com.liferay.one.subscription.upgrade.SubscriptionUpgradeChecker;
-import com.liferay.one.subscription.upgrade.SubscriptionUpgradeCheckerHelper;
-import com.liferay.one.util.SubscriptionUpgradePriceUtil;
 import com.liferay.petra.string.StringBundler;
 
 import java.math.BigDecimal;
@@ -54,24 +49,30 @@ public class SubscriptionUpgradeService {
 		Project project = _projectService.getProject(
 			projectExternalReferenceCode);
 
-		SubscriptionUpgrade subscriptionUpgrade = _fetchSubscriptionUpgrade(
-			key, project, userAccount);
+		if (!_hasSubscriptionUpgradeRole(project, userAccount)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+
+		SubscriptionUpgradeChecker subscriptionUpgradeChecker =
+			_fetchSubscriptionUpgradeChecker(key);
+
+		if (subscriptionUpgradeChecker == null) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+
+		SubscriptionUpgrade subscriptionUpgrade =
+			subscriptionUpgradeChecker.check(
+				_entitlementService.getUnexpiredEntitlements(
+					projectExternalReferenceCode));
 
 		if (subscriptionUpgrade == null) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
 
-		OrderItem orderItem = _subscriptionUpgradeCheckerHelper.fetchOrderItem(
-			subscriptionUpgrade.getBaseEntitlement());
-
-		Order order = _subscriptionUpgradeCheckerHelper.fetchOrder(orderItem);
-
-		if (order == null) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-		}
+		Order baseOrder = subscriptionUpgrade.getBaseOrder();
 
 		BigDecimal targetPrice = _commerceSkuService.fetchPrice(
-			project.getAccountId(), order.getCurrencyCode(),
+			project.getAccountId(), baseOrder.getCurrencyCode(),
 			subscriptionUpgrade.getTargetProductId(),
 			subscriptionUpgrade.getTargetSkuExternalReferenceCode());
 
@@ -81,46 +82,23 @@ public class SubscriptionUpgradeService {
 					StringBundler.concat(
 						"Unable to get the price of SKU ",
 						subscriptionUpgrade.getTargetSkuExternalReferenceCode(),
-						" in currency ", order.getCurrencyCode(),
+						" in currency ", baseOrder.getCurrencyCode(),
 						" for project ", projectExternalReferenceCode));
 			}
 
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
 
-		LocalDate startLocalDate = LocalDate.now(ZoneOffset.UTC);
+		SubscriptionUpgradePrice subscriptionUpgradePrice =
+			subscriptionUpgradeChecker.getSubscriptionUpgradePrice(
+				LocalDate.now(ZoneOffset.UTC), subscriptionUpgrade,
+				targetPrice);
 
-		if (Objects.equals(key, AIHubStudioSubscriptionUpgradeChecker.KEY)) {
-			if (orderItem.getUnitPrice() == null) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						StringBundler.concat(
-							"Unable to get the unit price of order item ",
-							orderItem.getId(), " for project ",
-							projectExternalReferenceCode));
-				}
-
-				throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-			}
-
-			return SubscriptionUpgradePriceUtil.
-				getAIHubSubscriptionUpgradePrice(
-					subscriptionUpgrade.getContractEndDateInstant(),
-					order.getCurrencyCode(), orderItem.getUnitPrice(), key,
-					startLocalDate, targetPrice);
+		if (subscriptionUpgradePrice == null) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
 
-		if (Objects.equals(key, CMPSubscriptionUpgradeChecker.KEY)) {
-			return SubscriptionUpgradePriceUtil.getCMPSubscriptionUpgradePrice(
-				subscriptionUpgrade.getContractEndDateInstant(),
-				order.getCurrencyCode(), key, startLocalDate, targetPrice);
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn("Unable to price subscription upgrade " + key);
-		}
-
-		throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		return subscriptionUpgradePrice;
 	}
 
 	public List<SubscriptionUpgrade> getSubscriptionUpgrades(
@@ -164,21 +142,14 @@ public class SubscriptionUpgradeService {
 		return subscriptionUpgrades;
 	}
 
-	private SubscriptionUpgrade _fetchSubscriptionUpgrade(
-			String key, Project project, UserAccount userAccount)
-		throws Exception {
-
-		if (!_hasSubscriptionUpgradeRole(project, userAccount)) {
-			return null;
-		}
+	private SubscriptionUpgradeChecker _fetchSubscriptionUpgradeChecker(
+		String key) {
 
 		for (SubscriptionUpgradeChecker subscriptionUpgradeChecker :
 				_subscriptionUpgradeCheckers) {
 
 			if (Objects.equals(subscriptionUpgradeChecker.getKey(), key)) {
-				return subscriptionUpgradeChecker.check(
-					_entitlementService.getUnexpiredEntitlements(
-						project.getExternalReferenceCode()));
+				return subscriptionUpgradeChecker;
 			}
 		}
 
@@ -231,9 +202,6 @@ public class SubscriptionUpgradeService {
 
 	@Autowired
 	private ProjectService _projectService;
-
-	@Autowired
-	private SubscriptionUpgradeCheckerHelper _subscriptionUpgradeCheckerHelper;
 
 	@Autowired
 	private List<SubscriptionUpgradeChecker> _subscriptionUpgradeCheckers;

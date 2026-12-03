@@ -5,6 +5,9 @@
 
 package com.liferay.one.model;
 
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+
 import java.time.Instant;
 
 import java.util.Objects;
@@ -17,12 +20,15 @@ import org.json.JSONObject;
 public final class SubscriptionUpgrade {
 
 	public SubscriptionUpgrade(
-		Entitlement baseEntitlement, Instant contractEndDateInstant,
+		Entitlement baseEntitlement, Order baseOrder, OrderItem baseOrderItem,
+		Instant contractEndDateInstant,
 		String currentSkuExternalReferenceCode, String key,
 		String targetProduct, long targetProductId,
 		String targetSkuExternalReferenceCode, String type) {
 
 		_baseEntitlement = baseEntitlement;
+		_baseOrder = baseOrder;
+		_baseOrderItem = baseOrderItem;
 		_contractEndDateInstant = Objects.requireNonNull(
 			contractEndDateInstant);
 		_currentSkuExternalReferenceCode = currentSkuExternalReferenceCode;
@@ -35,6 +41,14 @@ public final class SubscriptionUpgrade {
 
 	public Entitlement getBaseEntitlement() {
 		return _baseEntitlement;
+	}
+
+	public Order getBaseOrder() {
+		return _baseOrder;
+	}
+
+	public OrderItem getBaseOrderItem() {
+		return _baseOrderItem;
 	}
 
 	public Instant getContractEndDateInstant() {
@@ -85,6 +99,8 @@ public final class SubscriptionUpgrade {
 	}
 
 	private final Entitlement _baseEntitlement;
+	private final Order _baseOrder;
+	private final OrderItem _baseOrderItem;
 	private final Instant _contractEndDateInstant;
 	private final String _currentSkuExternalReferenceCode;
 	private final String _key;
