@@ -1203,6 +1203,32 @@ public class EntitlementServiceTest {
 	}
 
 	@Test
+	public void testGetActiveEntitlementsByNamesSkipsTerminatedEntitlements()
+		throws Exception {
+
+		ArgumentCaptor<String> filterCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.doReturn(
+			Collections.emptyList()
+		).when(
+			_entitlementService
+		).getAllProjectedItems(
+			Mockito.anyString(), Mockito.anyString(), filterCaptor.capture(),
+			Mockito.any()
+		);
+
+		_entitlementService.getActiveEntitlementsByNames(
+			Collections.singletonList(EntitlementConstants.NAME_PARTNER));
+
+		String filterString = filterCaptor.getValue();
+
+		Assertions.assertTrue(
+			filterString.contains(_FILTER_STRING_TERMINATION_STATUS),
+			filterString);
+	}
+
+	@Test
 	public void testGetActiveEntitlementsForAccountAddsTheFreeEntitlements()
 		throws Exception {
 
@@ -1238,6 +1264,31 @@ public class EntitlementServiceTest {
 		}
 
 		Assertions.assertEquals(Arrays.asList(1L, 2L), entitlementIds);
+	}
+
+	@Test
+	public void testGetActiveEntitlementsSkipsTerminatedEntitlements()
+		throws Exception {
+
+		ArgumentCaptor<String> filterCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.doReturn(
+			Collections.emptyList()
+		).when(
+			_entitlementService
+		).getEntitlements(
+			filterCaptor.capture()
+		);
+
+		_entitlementService.getActiveEntitlements(
+			_PROJECT_EXTERNAL_REFERENCE_CODE);
+
+		String filterString = filterCaptor.getValue();
+
+		Assertions.assertTrue(
+			filterString.contains(_FILTER_STRING_TERMINATION_STATUS),
+			filterString);
 	}
 
 	@Test
@@ -1462,7 +1513,35 @@ public class EntitlementServiceTest {
 	}
 
 	@Test
-	public void testHasUnterminatedActiveEntitlementWithSuspendedEntitlement()
+	public void testHasActiveEntitlementSkipsTerminatedEntitlements()
+		throws Exception {
+
+		ArgumentCaptor<String> filterCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.doReturn(
+			Collections.emptyList()
+		).when(
+			_entitlementService
+		).getEntitlements(
+			filterCaptor.capture()
+		);
+
+		Assertions.assertFalse(
+			_entitlementService.hasActiveEntitlement(
+				Collections.singletonList(_ACCOUNT_ID),
+				Collections.singletonList(EntitlementConstants.NAME_PARTNER),
+				Collections.emptyList()));
+
+		String filterString = filterCaptor.getValue();
+
+		Assertions.assertTrue(
+			filterString.contains(_FILTER_STRING_TERMINATION_STATUS),
+			filterString);
+	}
+
+	@Test
+	public void testHasActiveEntitlementWithSuspendedEntitlement()
 		throws Exception {
 
 		_setUpEntitlements(
@@ -1471,30 +1550,14 @@ public class EntitlementServiceTest {
 				EntitlementConstants.TERMINATION_STATUS_SUSPENDED));
 
 		Assertions.assertTrue(
-			_entitlementService.hasUnterminatedActiveEntitlement(
+			_entitlementService.hasActiveEntitlement(
 				Collections.singletonList(_ACCOUNT_ID),
 				Collections.singletonList(EntitlementConstants.NAME_PARTNER),
 				Collections.emptyList()));
 	}
 
 	@Test
-	public void testHasUnterminatedActiveEntitlementWithTerminatedEntitlement()
-		throws Exception {
-
-		_setUpEntitlements(
-			_createEntitlementWithContract(
-				_CONTRACT_ID,
-				EntitlementConstants.TERMINATION_STATUS_TERMINATED));
-
-		Assertions.assertFalse(
-			_entitlementService.hasUnterminatedActiveEntitlement(
-				Collections.singletonList(_ACCOUNT_ID),
-				Collections.singletonList(EntitlementConstants.NAME_PARTNER),
-				Collections.emptyList()));
-	}
-
-	@Test
-	public void testHasUnterminatedActiveUnassignedEntitlementFiltersUnassignedEntitlements()
+	public void testHasActiveUnassignedEntitlementFiltersUnassignedEntitlements()
 		throws Exception {
 
 		ArgumentCaptor<String> filterCaptor = ArgumentCaptor.forClass(
@@ -1510,7 +1573,7 @@ public class EntitlementServiceTest {
 		);
 
 		Assertions.assertTrue(
-			_entitlementService.hasUnterminatedActiveUnassignedEntitlement(
+			_entitlementService.hasActiveUnassignedEntitlement(
 				_ACCOUNT_ID, EntitlementConstants.namesJSMProjects));
 
 		String filterString = filterCaptor.getValue();
@@ -1525,20 +1588,8 @@ public class EntitlementServiceTest {
 					"'"));
 		Assertions.assertTrue(
 			filterString.contains("r_projectToEntitlement_c_projectId eq '0'"));
-	}
-
-	@Test
-	public void testHasUnterminatedActiveUnassignedEntitlementWithTerminatedEntitlement()
-		throws Exception {
-
-		_setUpEntitlements(
-			_createEntitlementWithContract(
-				_CONTRACT_ID,
-				EntitlementConstants.TERMINATION_STATUS_TERMINATED));
-
-		Assertions.assertFalse(
-			_entitlementService.hasUnterminatedActiveUnassignedEntitlement(
-				_ACCOUNT_ID, EntitlementConstants.namesJSMProjects));
+		Assertions.assertTrue(
+			filterString.contains(_FILTER_STRING_TERMINATION_STATUS));
 	}
 
 	@Test
@@ -2245,6 +2296,9 @@ public class EntitlementServiceTest {
 	private static final long _ACCOUNT_ID = 40001;
 
 	private static final long _CONTRACT_ID = 60001;
+
+	private static final String _FILTER_STRING_TERMINATION_STATUS =
+		"(terminationStatus eq null or terminationStatus ne 'terminated')";
 
 	private static final long _ORDER_ID = 9001;
 

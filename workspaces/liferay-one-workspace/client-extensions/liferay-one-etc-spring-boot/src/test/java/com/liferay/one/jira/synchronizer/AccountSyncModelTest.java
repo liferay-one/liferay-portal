@@ -187,7 +187,7 @@ public class AccountSyncModelTest {
 		_whenPartner(false);
 
 		Mockito.when(
-			_entitlementService.hasUnterminatedActiveUnassignedEntitlement(
+			_entitlementService.hasActiveUnassignedEntitlement(
 				1L, EntitlementConstants.namesJSMProjects)
 		).thenReturn(
 			true
@@ -204,7 +204,7 @@ public class AccountSyncModelTest {
 
 		Mockito.verify(
 			_entitlementService, Mockito.never()
-		).hasUnterminatedActiveUnassignedEntitlement(
+		).hasActiveUnassignedEntitlement(
 			Mockito.anyLong(), Mockito.anyList()
 		);
 	}
@@ -219,7 +219,7 @@ public class AccountSyncModelTest {
 	@Test
 	public void testIsSupportedWhenEntitlementFails() throws Exception {
 		Mockito.when(
-			_entitlementService.hasUnterminatedActiveEntitlement(
+			_entitlementService.hasActiveEntitlement(
 				Mockito.anyCollection(), Mockito.anyList(),
 				Mockito.anyCollection())
 		).thenThrow(
@@ -231,7 +231,7 @@ public class AccountSyncModelTest {
 
 		Mockito.verify(
 			_entitlementService
-		).hasUnterminatedActiveEntitlement(
+		).hasActiveEntitlement(
 			Mockito.anyCollection(), Mockito.anyList(), Mockito.anyCollection()
 		);
 	}
@@ -247,7 +247,7 @@ public class AccountSyncModelTest {
 
 	private void _whenPartner(boolean partner) throws Exception {
 		Mockito.when(
-			_entitlementService.hasUnterminatedActiveEntitlement(
+			_entitlementService.hasActiveEntitlement(
 				Collections.singletonList(1L),
 				Collections.singletonList(EntitlementConstants.NAME_PARTNER),
 				Collections.emptyList())

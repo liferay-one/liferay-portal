@@ -228,24 +228,6 @@ public class ProjectSyncModelTest {
 		Assertions.assertTrue(_projectSyncModel.isSupported());
 	}
 
-	@Test
-	public void testIsSupportedWhenProjectHasTerminatedEntitlement()
-		throws Exception {
-
-		_whenEntitlements(
-			_createEntitlement(
-				EntitlementConstants.NAME_ACTIVE_SUBSCRIPTION,
-				EntitlementConstants.TERMINATION_STATUS_TERMINATED));
-
-		Mockito.when(
-			_accountSyncModel.isSupported()
-		).thenReturn(
-			false
-		);
-
-		Assertions.assertFalse(_projectSyncModel.isSupported());
-	}
-
 	private void _assertUserAccountsAreNull() {
 		Assertions.assertNull(_projectSyncModel.getProjectMembers());
 		Assertions.assertNull(_projectSyncModel.getCustomerUserAccounts());
