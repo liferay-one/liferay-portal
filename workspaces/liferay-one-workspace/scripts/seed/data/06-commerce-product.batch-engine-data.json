@@ -442,9 +442,6 @@
 				}
 			],
 			"productType": "simple",
-			"shippingConfiguration": {
-				"shippable": false
-			},
 			"shortDescription": {
 				"en_US": "Streamlined experiences for agent success"
 			},
@@ -547,9 +544,6 @@
 				}
 			],
 			"productType": "simple",
-			"shippingConfiguration": {
-				"shippable": false
-			},
 			"shortDescription": {
 				"en_US": "Enable Zendesk™ chat integration in Liferay DXP to support your customers in real-time."
 			},
@@ -637,9 +631,6 @@
 				}
 			],
 			"productType": "simple",
-			"shippingConfiguration": {
-				"shippable": false
-			},
 			"shortDescription": {
 				"en_US": "The Perfect Customer Portal to complement your SugarCRM Solution"
 			},
