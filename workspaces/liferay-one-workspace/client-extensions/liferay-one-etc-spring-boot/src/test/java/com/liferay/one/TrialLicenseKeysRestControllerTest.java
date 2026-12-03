@@ -103,8 +103,10 @@ public class TrialLicenseKeysRestControllerTest {
 	public void testGetTrialLicenseKeysDXPRejectsInvalidProductVersion()
 		throws Exception {
 
-		_assertBadRequest(_LICENSE_LIFETIME, _OWNER, "7.4");
 		_assertBadRequest(_LICENSE_LIFETIME, _OWNER, "2026.Q5");
+		_assertBadRequest(_LICENSE_LIFETIME, _OWNER, "6.2");
+		_assertBadRequest(_LICENSE_LIFETIME, _OWNER, "7.4.13");
+		_assertBadRequest(_LICENSE_LIFETIME, _OWNER, "7.5");
 	}
 
 	@Test
@@ -120,6 +122,29 @@ public class TrialLicenseKeysRestControllerTest {
 
 		_assertBadRequest(0, _OWNER, null);
 		_assertBadRequest(-1, _OWNER, null);
+	}
+
+	@Test
+	public void testGetTrialLicenseKeysDXPWithDXPVersion() throws Exception {
+		for (String productVersion :
+				new String[] {"7.0", "7.1", "7.2", "7.3", "7.4"}) {
+
+			Mockito.when(
+				_trialLicenseKeyService.getDXPTrialLicenseKeyXML(
+					_LICENSE_LIFETIME, _OWNER, productVersion, _START_TIME)
+			).thenReturn(
+				"<license>" + productVersion + "</license>"
+			);
+
+			ResponseEntity<String> responseEntity =
+				_trialLicenseKeysRestController.getTrialLicenseKeysDXP(
+					_jwt, _LICENSE_LIFETIME, _OWNER, " " + productVersion + " ",
+					_START_TIME);
+
+			Assertions.assertEquals(
+				"<license>" + productVersion + "</license>",
+				responseEntity.getBody());
+		}
 	}
 
 	@Test
