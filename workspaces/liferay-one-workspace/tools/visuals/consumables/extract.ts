@@ -150,8 +150,9 @@ const USAGE_SOURCE_DIR = path.join(
 
 /**
  * The units that UsageUnitUtil converts. A quantity converts between two of
- * them, or between two units that are both outside this list. Any other
- * pair throws.
+ * them, or between two units that are both outside this list. A missing unit
+ * converts only to another missing unit or to a unit outside this list. Any
+ * other pair throws.
  */
 const BYTE_UNITS = new Set(['bytes', 'gb', 'gib', 'tb', 'tib']);
 
@@ -222,13 +223,21 @@ export function extract(): IExtraction {
 						(skuOption: any) => skuOption.key === OPTION_KEY
 					)?.value ?? null;
 
+				const existingSku = skus.get(erc);
+
+				if (existingSku) {
+					problems.push(
+						`The SKU ${erc} is in both ${existingSku.file} and ${relative(catalog.productsFile)}, so the second file replaces the first.`
+					);
+				}
+
 				skus.set(erc, {
 					declared: !role || declaredRoles.has(role),
 					erc,
 					file: relative(catalog.productsFile),
 					label: _getSkuLabel(product, sku),
 					productERC: product.externalReferenceCode,
-					productName: product.name?.en_US ?? product.name ?? null,
+					productName: product.name?.en_US ?? null,
 					role,
 				});
 
@@ -244,6 +253,16 @@ export function extract(): IExtraction {
 
 	for (const catalog of CATALOGS) {
 		for (const usageDefinition of _items(catalog.usageDefinitionsFile)) {
+			const existingMetric = metrics.get(
+				usageDefinition.externalReferenceCode
+			);
+
+			if (existingMetric) {
+				problems.push(
+					`The usage definition ${usageDefinition.externalReferenceCode} is in both ${existingMetric.file} and ${relative(catalog.usageDefinitionsFile)}, so the second file replaces the first.`
+				);
+			}
+
 			metrics.set(usageDefinition.externalReferenceCode, {
 				bucketSize: usageDefinition.overageBucketSize ?? null,
 				definitions: [],
@@ -743,18 +762,22 @@ function _isMetricName(name: string, metricERC: string) {
 }
 
 function _isConvertible(fromUnit: null | string, toUnit: null | string) {
-	if (!fromUnit || !toUnit) {
+	const from = fromUnit?.toLowerCase() || null;
+	const to = toUnit?.toLowerCase() || null;
+
+	if (from === to) {
 		return true;
 	}
 
-	if (fromUnit.toLowerCase() === toUnit.toLowerCase()) {
-		return true;
+	if (!from) {
+		return !BYTE_UNITS.has(to!);
 	}
 
-	return (
-		BYTE_UNITS.has(fromUnit.toLowerCase()) ===
-		BYTE_UNITS.has(toUnit.toLowerCase())
-	);
+	if (!to) {
+		return !BYTE_UNITS.has(from);
+	}
+
+	return BYTE_UNITS.has(from) === BYTE_UNITS.has(to);
 }
 
 /**
