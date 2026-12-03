@@ -163,6 +163,13 @@ public class CloudRestControllerTest {
 			_createProject()
 		);
 
+		Mockito.when(
+			_environmentActivationPermission.checkLicenseKeyActivation(
+				null, _PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			_createProject()
+		);
+
 		ReflectionTestUtils.setField(
 			_cloudRestController, "_accountService", _accountService);
 		ReflectionTestUtils.setField(
@@ -211,8 +218,8 @@ public class CloudRestControllerTest {
 		_mockCloudEnabledProduct();
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
 		);
@@ -246,8 +253,8 @@ public class CloudRestControllerTest {
 		_mockCloudEnabledProduct();
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
 		);
@@ -285,8 +292,8 @@ public class CloudRestControllerTest {
 		throws Exception {
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
 		);
@@ -315,8 +322,8 @@ public class CloudRestControllerTest {
 		throws Exception {
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			null
 		);
@@ -336,8 +343,8 @@ public class CloudRestControllerTest {
 		_mockCloudEnabledProduct();
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
 		);
@@ -1063,6 +1070,168 @@ public class CloudRestControllerTest {
 	}
 
 	@Test
+	public void testPatchProjectsEnvironmentsActive() throws Exception {
+		Mockito.when(
+			_environmentService.fetchEnvironmentByExternalReferenceCode(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			_createActivatedEnvironment(
+				_ACTIVATION_CODE, EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+				"public-key")
+		);
+
+		ResponseEntity<?> responseEntity =
+			_cloudRestController.patchProjectsEnvironmentsActive(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE, "{\"active\": false}");
+
+		Assertions.assertEquals(
+			HttpStatus.NO_CONTENT, responseEntity.getStatusCode());
+
+		Mockito.verify(
+			_environmentActivationPermission
+		).checkLicenseKeyActivation(
+			null, _PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+
+		Mockito.verify(
+			_environmentService
+		).updateEnvironmentActivationStatus(
+			EnvironmentConstants.ACTIVATION_STATUS_INACTIVE, null,
+			_ENVIRONMENT_ID
+		);
+	}
+
+	@Test
+	public void testPatchProjectsEnvironmentsActiveWithActiveTrue()
+		throws Exception {
+
+		ResponseEntity<?> responseEntity =
+			_cloudRestController.patchProjectsEnvironmentsActive(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE, "{\"active\": true}");
+
+		Assertions.assertEquals(
+			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+
+		_assertEnvironmentNotUnlinked();
+	}
+
+	@Test
+	public void testPatchProjectsEnvironmentsActiveWithAnotherOffering()
+		throws Exception {
+
+		_assertEnvironmentNotFound(
+			_createLinkedEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+				EnvironmentConstants.OFFERING_DXP,
+				_PROJECT_EXTERNAL_REFERENCE_CODE));
+	}
+
+	@Test
+	public void testPatchProjectsEnvironmentsActiveWithAnotherProject()
+		throws Exception {
+
+		_assertEnvironmentNotFound(
+			_createLinkedEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE, "PRJCT-006"));
+	}
+
+	@Test
+	public void testPatchProjectsEnvironmentsActiveWithOfflineEnvironment()
+		throws Exception {
+
+		Mockito.when(
+			_environmentService.fetchEnvironmentByExternalReferenceCode(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			_createActivatedEnvironment(
+				_ACTIVATION_CODE, EnvironmentConstants.ACTIVATION_MODE_OFFLINE,
+				"public-key")
+		);
+
+		ResponseEntity<?> responseEntity =
+			_cloudRestController.patchProjectsEnvironmentsActive(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE, "{\"active\": false}");
+
+		Assertions.assertEquals(
+			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+
+		_assertEnvironmentNotUnlinked();
+	}
+
+	@Test
+	public void testPatchProjectsEnvironmentsActiveWithPendingEnvironment()
+		throws Exception {
+
+		Mockito.when(
+			_environmentService.fetchEnvironmentByExternalReferenceCode(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			_createLinkedEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_PENDING,
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE)
+		);
+
+		ResponseEntity<?> responseEntity =
+			_cloudRestController.patchProjectsEnvironmentsActive(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE, "{\"active\": false}");
+
+		Assertions.assertEquals(
+			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+
+		_assertEnvironmentNotUnlinked();
+	}
+
+	@Test
+	public void testPatchProjectsEnvironmentsActiveWithUnknownEnvironment()
+		throws Exception {
+
+		_assertEnvironmentNotFound(null);
+	}
+
+	@Test
+	public void testPatchProjectsEnvironmentsActiveWithUnknownProject() {
+		Assertions.assertThrows(
+			ProjectNotFoundException.class,
+			() -> _cloudRestController.patchProjectsEnvironmentsActive(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE, "PRJCT-006",
+				"{\"active\": false}"));
+	}
+
+	@Test
+	public void testPatchProjectsEnvironmentsActiveWithUnlinkedEnvironment()
+		throws Exception {
+
+		Mockito.when(
+			_environmentService.fetchEnvironmentByExternalReferenceCode(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			_createActivatedEnvironment(
+				_ACTIVATION_CODE, EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+				"public-key"),
+			_createLinkedEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE)
+		);
+
+		ResponseEntity<?> responseEntity =
+			_cloudRestController.patchProjectsEnvironmentsActive(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE, "{\"active\": false}");
+
+		Assertions.assertEquals(
+			HttpStatus.CONFLICT, responseEntity.getStatusCode());
+
+		_assertEnvironmentNotUnlinked();
+	}
+
+	@Test
 	public void testPostEnvironmentsActivation() throws Exception {
 		Mockito.when(
 			_environmentService.fetchCloudNativeEnvironmentByActivationCode(
@@ -1105,7 +1274,7 @@ public class CloudRestControllerTest {
 		throws Exception {
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createActivatedEnvironment(
@@ -1133,7 +1302,7 @@ public class CloudRestControllerTest {
 		throws Exception {
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createActivatedEnvironment(
@@ -1155,7 +1324,7 @@ public class CloudRestControllerTest {
 		throws Exception {
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
@@ -1265,6 +1434,28 @@ public class CloudRestControllerTest {
 			"No cloud native environment exists for activation code " +
 				"e9e3f0ef8e4d4a2e requested by environment CNE-1",
 			noSuchActivationCodeException.getMessage());
+
+		_assertEnvironmentNotActivated();
+	}
+
+	@Test
+	public void testPostEnvironmentsActivationRejectsUnlinkedActivationCode()
+		throws Exception {
+
+		Mockito.when(
+			_environmentService.fetchCloudNativeEnvironmentByActivationCode(
+				Mockito.anyString())
+		).thenReturn(
+			_createCloudNativeEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				"CNE-1-unlinked", EnvironmentConstants.TYPE_PRODUCTION)
+		);
+
+		Assertions.assertThrows(
+			ActivationCodeAlreadyUsedException.class,
+			() -> _cloudRestController.postEnvironmentsActivation(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				_createActivationToken()));
 
 		_assertEnvironmentNotActivated();
 	}
@@ -1723,8 +1914,8 @@ public class CloudRestControllerTest {
 		_mockCloudEnabledProduct();
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
 		);
@@ -1770,8 +1961,8 @@ public class CloudRestControllerTest {
 		throws Exception {
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
 		);
@@ -1803,8 +1994,8 @@ public class CloudRestControllerTest {
 		_mockCloudEnabledProduct();
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
 		);
@@ -1849,8 +2040,8 @@ public class CloudRestControllerTest {
 		_mockCloudEnabledProduct();
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE, null)
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
 		);
@@ -1945,7 +2136,7 @@ public class CloudRestControllerTest {
 		String environmentId = "CNE-TOKEN";
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				environmentId)
 		).thenReturn(
 			null
@@ -2144,7 +2335,7 @@ public class CloudRestControllerTest {
 		_mockVirtualEntryDownload();
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			null
@@ -2412,7 +2603,7 @@ public class CloudRestControllerTest {
 		throws Exception {
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			activatedEnvironment
@@ -2436,7 +2627,36 @@ public class CloudRestControllerTest {
 		);
 	}
 
+	private void _assertEnvironmentNotFound(Environment environment)
+		throws Exception {
+
+		Mockito.when(
+			_environmentService.fetchEnvironmentByExternalReferenceCode(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			environment
+		);
+
+		ResponseEntity<?> responseEntity =
+			_cloudRestController.patchProjectsEnvironmentsActive(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE, "{\"active\": false}");
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+
+		_assertEnvironmentNotUnlinked();
+	}
+
 	private void _assertEnvironmentNotManuallyActivated() throws Exception {
+		Mockito.verify(
+			_environmentService, Mockito.never()
+		).updateEnvironmentActivationStatus(
+			Mockito.anyString(), Mockito.any(), Mockito.anyLong()
+		);
+	}
+
+	private void _assertEnvironmentNotUnlinked() throws Exception {
 		Mockito.verify(
 			_environmentService, Mockito.never()
 		).updateEnvironmentActivationStatus(
@@ -2640,6 +2860,28 @@ public class CloudRestControllerTest {
 		return new Entitlement(jsonObject);
 	}
 
+	private Environment _createLinkedEnvironment(
+		String activationStatus, String offering,
+		String projectExternalReferenceCode) {
+
+		return new Environment(
+			new JSONObject(
+			).put(
+				"activationMode", EnvironmentConstants.ACTIVATION_MODE_ONLINE
+			).put(
+				"activationStatus", activationStatus
+			).put(
+				"externalReferenceCode", _ENVIRONMENT_EXTERNAL_REFERENCE_CODE
+			).put(
+				"id", _ENVIRONMENT_ID
+			).put(
+				"offering", offering
+			).put(
+				"r_projectToEnvironment_c_projectERC",
+				projectExternalReferenceCode
+			));
+	}
+
 	private String _createManifestBody(String dxpVersion) throws Exception {
 		JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder();
 
@@ -2798,7 +3040,7 @@ public class CloudRestControllerTest {
 			EnvironmentConstants.TYPE_PRODUCTION);
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			environment
@@ -2878,7 +3120,7 @@ public class CloudRestControllerTest {
 		);
 
 		Mockito.when(
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
