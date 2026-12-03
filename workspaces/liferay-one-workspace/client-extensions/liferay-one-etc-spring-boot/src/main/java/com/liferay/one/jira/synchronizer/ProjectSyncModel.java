@@ -127,8 +127,7 @@ public class ProjectSyncModel {
 
 		for (Entitlement entitlement : activeEntitlements) {
 			if (EntitlementConstants.namesJSMProjects.contains(
-					entitlement.getName()) &&
-				!entitlement.isTerminated()) {
+					entitlement.getName())) {
 
 				return true;
 			}

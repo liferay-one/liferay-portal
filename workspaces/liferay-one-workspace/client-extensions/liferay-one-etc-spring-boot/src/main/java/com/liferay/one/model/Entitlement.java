@@ -177,11 +177,33 @@ public final class Entitlement {
 	}
 
 	public boolean isActive() {
-		if (isExpired() || isTerminated() ||
+		if (isInTerm() &&
 			Objects.equals(
 				getTerminationStatus(),
-				EntitlementConstants.TERMINATION_STATUS_SUSPENDED)) {
+				EntitlementConstants.TERMINATION_STATUS_ACTIVE)) {
 
+			return true;
+		}
+
+		return false;
+	}
+
+	public boolean isExpired() {
+		Instant effectiveEndDateInstant = getEffectiveEndDateInstant();
+
+		if (effectiveEndDateInstant == null) {
+			return false;
+		}
+
+		return effectiveEndDateInstant.isBefore(Instant.now());
+	}
+
+	public boolean isGeneratesActivationKey() {
+		return _generatesActivationKey;
+	}
+
+	public boolean isInTerm() {
+		if (isExpired()) {
 			return false;
 		}
 
@@ -202,20 +224,6 @@ public final class Entitlement {
 		}
 
 		return true;
-	}
-
-	public boolean isExpired() {
-		Instant effectiveEndDateInstant = getEffectiveEndDateInstant();
-
-		if (effectiveEndDateInstant == null) {
-			return false;
-		}
-
-		return effectiveEndDateInstant.isBefore(Instant.now());
-	}
-
-	public boolean isGeneratesActivationKey() {
-		return _generatesActivationKey;
 	}
 
 	public boolean isSelfServiceTrial() {
