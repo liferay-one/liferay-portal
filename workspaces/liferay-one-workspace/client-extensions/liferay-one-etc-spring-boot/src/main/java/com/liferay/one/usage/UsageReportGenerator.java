@@ -208,6 +208,21 @@ public class UsageReportGenerator {
 		}
 	}
 
+	protected static String getExternalReferenceCode(
+		String key, String prefix, String projectExternalReferenceCode,
+		YearMonth yearMonth) {
+
+		return StringBundler.concat(
+			prefix,
+			_toExternalReferenceCodeSegment(projectExternalReferenceCode), "_",
+			_toExternalReferenceCodeSegment(key), "_",
+			yearMonth.format(_yearMonthDateTimeFormatter));
+	}
+
+	private static String _toExternalReferenceCodeSegment(String value) {
+		return StringUtil.toUpperCase(StringUtil.replace(value, '-', '_'));
+	}
+
 	private String _fetchContractExternalReferenceCode(
 			List<Entitlement> entitlements)
 		throws Exception {
@@ -459,12 +474,10 @@ public class UsageReportGenerator {
 		String projectExternalReferenceCode, UsageDefinition usageDefinition,
 		YearMonth yearMonth) {
 
-		return StringBundler.concat(
-			_EXTERNAL_REFERENCE_CODE_PREFIX,
-			_toExternalReferenceCodeSegment(projectExternalReferenceCode), "_",
-			_toExternalReferenceCodeSegment(
-				usageDefinition.getExternalReferenceCode()),
-			"_", yearMonth.format(_yearMonthDateTimeFormatter));
+		return getExternalReferenceCode(
+			usageDefinition.getExternalReferenceCode(),
+			_EXTERNAL_REFERENCE_CODE_PREFIX, projectExternalReferenceCode,
+			yearMonth);
 	}
 
 	private long _getOverageBucketSize(UsageDefinition usageDefinition) {
@@ -691,10 +704,6 @@ public class UsageReportGenerator {
 				_commerceSkuService.fetchConsumptionRole(
 					skuExternalReferenceCode));
 		}
-	}
-
-	private String _toExternalReferenceCodeSegment(String value) {
-		return StringUtil.toUpperCase(StringUtil.replace(value, '-', '_'));
 	}
 
 	private long _toLong(Double value) {
