@@ -196,6 +196,10 @@
 			"group": "staff",
 			"purpose": "Administers provisioning: accounts, orders, license keys, activation keys, and the objects. The sidecar gives it every action on every account."
 		},
+		"Provisioning Contact Worker": {
+			"group": "staff",
+			"purpose": "Channel and partner staff who manage contacts. It views every account, its addresses, its members, and its projects, and invites, changes, and removes the members of every account and project. It cannot change an account, its keys, its licensing settings, or its tickets, and it cannot sync an account to JSM."
+		},
 		"Provisioning Worker": {
 			"group": "staff",
 			"purpose": "Support and provisioning staff. It views every account and its keys, generates, renews, activates, and deactivates keys, including virtual cluster keys, changes account custom fields and account notes in the Control Panel, invites, changes, and removes the members of every account and project, and reads users and ticket attachments. It cannot generate an enterprise or OEM key."

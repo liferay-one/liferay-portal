@@ -38,7 +38,11 @@ export class UserAccountModel {
 	}
 
 	get canManageAllAccountMembers() {
-		return Boolean(this.canManageAllAccounts || this.isProvisioningWorker);
+		return Boolean(
+			this.canManageAllAccounts ||
+				this.isProvisioningContactWorker ||
+				this.isProvisioningWorker
+		);
 	}
 
 	get canManageAllAccounts() {
@@ -55,6 +59,7 @@ export class UserAccountModel {
 				this.isFinanceAdministrator ||
 				this.isLiferayStaff ||
 				this.isProvisioningAdministrator ||
+				this.isProvisioningContactWorker ||
 				this.isProvisioningWorker
 		);
 	}
@@ -92,6 +97,10 @@ export class UserAccountModel {
 
 	get isProvisioningAdministrator() {
 		return this.hasRegularRole('Provisioning Administrator');
+	}
+
+	get isProvisioningContactWorker() {
+		return this.hasRegularRole('Provisioning Contact Worker');
 	}
 
 	get isProvisioningWorker() {
