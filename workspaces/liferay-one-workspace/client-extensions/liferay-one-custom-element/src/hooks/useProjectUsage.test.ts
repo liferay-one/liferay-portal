@@ -99,6 +99,43 @@ describe('[HOOK-USEPROJECTUSAGE] useProjectUsage', () => {
 		]);
 	});
 
+	it('converts a byte allotment to the unit of the usage definition', () => {
+		mockProjectId('PRJCT-1');
+
+		mockFetch({
+			'/o/c/entitlements': [
+				toEntitlement(1, 10, {
+					quantity: 1,
+					r_entitlementDefinitionToEntitlement_c_entitlementDefinition:
+						{
+							r_usageDefinitionToEntitlementDefinition_c_usageDefinitionId: 10,
+							unit: 'TiB',
+						},
+				}),
+				toEntitlement(2, 20, {
+					quantity: 4,
+					r_entitlementDefinitionToEntitlement_c_entitlementDefinition:
+						{
+							r_usageDefinitionToEntitlementDefinition_c_usageDefinitionId: 20,
+							unit: 'vCPU',
+						},
+				}),
+			],
+			'/o/c/usagedefinitions': [
+				{id: 10, unit: 'GiB'},
+				{id: 20, unit: 'cores'},
+			],
+			'/o/c/usageevents': [],
+		});
+
+		const {result} = renderHook(() => useProjectUsage());
+
+		expect(result.current.usage).toEqual([
+			expect.objectContaining({included: 1024, unit: 'GiB'}),
+			expect.objectContaining({included: 4, unit: 'cores'}),
+		]);
+	});
+
 	it('consumes only the latest month for a monthly period', () => {
 		mockProjectId('PRJCT-1');
 
