@@ -7,6 +7,8 @@ import i18n from '~/i18n';
 
 export const AI_HUB_REGIONS = ['EU', 'US'] as const;
 
+export type AIHubRegion = (typeof AI_HUB_REGIONS)[number];
+
 export function getAIHubEnvironmentExternalReferenceCode(
 	ownerExternalReferenceCode: string
 ) {

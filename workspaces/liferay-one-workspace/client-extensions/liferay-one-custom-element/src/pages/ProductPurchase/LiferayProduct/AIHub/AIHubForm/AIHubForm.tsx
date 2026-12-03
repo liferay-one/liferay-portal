@@ -22,6 +22,7 @@ import useCommerceRegions from '~/pages/ProductPurchase/hooks/useCommerceRegions
 import {adminSchemas as zodSchema} from '~/schemas/adminSchemas';
 import {Liferay} from '~/services/liferay/liferay';
 import {
+	AIHubRegion,
 	AI_HUB_REGIONS,
 	getAIHubRegionLabel,
 } from '~/utils/aiHubEnvironmentUtils';
@@ -30,6 +31,13 @@ import phones from '~/utils/phones';
 import './AIHubForm.css';
 
 import '../../LiferayProduct.css';
+
+type AIHubFormValues = Omit<
+	z.infer<typeof zodSchema.aiHubForm>,
+	'aiHubRegion'
+> & {
+	aiHubRegion: AIHubRegion | '';
+};
 
 const setValuesOptions = {
 	shouldDirty: true,
@@ -52,14 +60,13 @@ const AIHubForm = () => {
 		register,
 		setValue,
 		watch,
-	} = useForm<z.infer<typeof zodSchema.aiHubForm>>({
+	} = useForm<AIHubFormValues>({
 		defaultValues: {
 			administratorEmailAddress:
 				(form?.administratorEmailAddress as string) ||
 				Liferay.ThemeDisplay.getUserEmailAddress(),
 			aiHubAccountName: (form?.aiHubAccountName as string) || '',
-			aiHubRegion:
-				(form?.aiHubRegion as 'EU' | 'US') || ('' as 'EU' | 'US'),
+			aiHubRegion: (form?.aiHubRegion as AIHubRegion) || '',
 			businessEmailAddress:
 				(form?.businessEmailAddress as string) ||
 				Liferay.ThemeDisplay.getUserEmailAddress(),
@@ -95,7 +102,7 @@ const AIHubForm = () => {
 		}
 	}, [selectedAccount, previousStep]);
 
-	const onSubmit = async (form: z.infer<typeof zodSchema.aiHubForm>) => {
+	const onSubmit = async (form: AIHubFormValues) => {
 		setForm(form);
 
 		nextStep();
@@ -306,7 +313,7 @@ const AIHubForm = () => {
 								errors as Record<string, {message?: string}>
 							}
 							helpText={i18n.translate(
-								'your-ai-hub-data-will-be-hosted-in-this-region-it-cannot-be-changed-after-purchase'
+								'liferay-hosts-your-ai-hub-data-in-this-region-you-cannot-change-the-region-after-purchase'
 							)}
 							label={i18n.translate('ai-hub-region')}
 							options={AI_HUB_REGIONS.map((region) => ({
