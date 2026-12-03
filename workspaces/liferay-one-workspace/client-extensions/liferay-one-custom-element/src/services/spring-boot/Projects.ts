@@ -12,6 +12,10 @@ import type {
 	ProjectLicensingSetting,
 	ProjectLicensingSettings,
 } from '~/types/projects';
+import type {
+	SubscriptionUpgrade,
+	SubscriptionUpgradePricing,
+} from '~/types/subscriptionUpgrade';
 
 export type DXPActivationCode = {
 	activationCode: string;
@@ -128,6 +132,21 @@ class ProjectsOAuth2 extends OneSpringBootOAuth2 {
 
 		return this.get(
 			`/${projectExternalReferenceCode}/usage?${searchParams.toString()}`
+		);
+	}
+
+	async getSubscriptionUpgradePrice(
+		projectExternalReferenceCode: string,
+		key: string
+	) {
+		return this.get<SubscriptionUpgradePricing>(
+			`/${projectExternalReferenceCode}/subscription-upgrades/${key}/price`
+		);
+	}
+
+	async getSubscriptionUpgrades(projectExternalReferenceCode: string) {
+		return this.get<SubscriptionUpgrade[]>(
+			`/${projectExternalReferenceCode}/subscription-upgrades`
 		);
 	}
 
