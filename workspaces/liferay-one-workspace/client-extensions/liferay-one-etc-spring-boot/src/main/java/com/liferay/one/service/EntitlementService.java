@@ -640,6 +640,17 @@ public class EntitlementService extends OneBaseService {
 	}
 
 	public boolean hasActiveEntitlement(
+			Collection<Long> accountEntryIds, List<String> names,
+			Collection<String> projectExternalReferenceCodes)
+		throws Exception {
+
+		List<Entitlement> entitlements = getActiveEntitlements(
+			accountEntryIds, names, projectExternalReferenceCodes);
+
+		return !entitlements.isEmpty();
+	}
+
+	public boolean hasActiveEntitlement(
 			String projectExternalReferenceCode, String... entitlementNames)
 		throws Exception {
 
@@ -652,6 +663,25 @@ public class EntitlementService extends OneBaseService {
 				"r_projectToEntitlement_c_projectERC eq '" +
 					escapeODataString(projectExternalReferenceCode) + "'",
 				Arrays.asList(entitlementNames)));
+
+		return !entitlements.isEmpty();
+	}
+
+	public boolean hasActiveUnassignedEntitlement(
+			long accountEntryId, List<String> names)
+		throws Exception {
+
+		if (names.isEmpty()) {
+			return false;
+		}
+
+		List<Entitlement> entitlements = _getActiveEntitlements(
+			_getEntitlementNamesFilterString(
+				StringBundler.concat(
+					"(r_accountEntryToEntitlement_accountEntryId eq '",
+					accountEntryId,
+					"') and (r_projectToEntitlement_c_projectId eq '0')"),
+				names));
 
 		return !entitlements.isEmpty();
 	}
@@ -678,49 +708,6 @@ public class EntitlementService extends OneBaseService {
 			"r_projectToEntitlement_c_projectERC eq '" +
 				escapeODataString(projectExternalReferenceCode) + "'",
 			Arrays.asList(entitlementNames));
-	}
-
-	public boolean hasUnterminatedActiveEntitlement(
-			Collection<Long> accountEntryIds, List<String> names,
-			Collection<String> projectExternalReferenceCodes)
-		throws Exception {
-
-		for (Entitlement entitlement :
-				getActiveEntitlements(
-					accountEntryIds, names, projectExternalReferenceCodes)) {
-
-			if (!entitlement.isTerminated()) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	public boolean hasUnterminatedActiveUnassignedEntitlement(
-			long accountEntryId, List<String> names)
-		throws Exception {
-
-		if (names.isEmpty()) {
-			return false;
-		}
-
-		for (Entitlement entitlement :
-				_getActiveEntitlements(
-					_getEntitlementNamesFilterString(
-						StringBundler.concat(
-							"(r_accountEntryToEntitlement_accountEntryId eq '",
-							accountEntryId,
-							"') and (r_projectToEntitlement_c_projectId eq ",
-							"'0')"),
-						names))) {
-
-			if (!entitlement.isTerminated()) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	public boolean isCustomer(long accountEntryId) throws Exception {
@@ -1092,14 +1079,10 @@ public class EntitlementService extends OneBaseService {
 	}
 
 	private String _getActiveFilterString(String filterString) {
-		Instant instant = Instant.now(
-		).truncatedTo(
-			ChronoUnit.MILLIS
-		);
-
 		return StringBundler.concat(
-			_getUnexpiredFilterString(instant), " and (", filterString,
-			") and (startDate eq null or startDate le ", instant, ")");
+			_getInTermFilterString(filterString),
+			" and (terminationStatus eq null or terminationStatus ne '",
+			EntitlementConstants.TERMINATION_STATUS_TERMINATED, "')");
 	}
 
 	private String _getEntitlementNamesFilterString(
@@ -1140,6 +1123,17 @@ public class EntitlementService extends OneBaseService {
 		}
 
 		return EntitlementConstants.STATE_ACTIVE;
+	}
+
+	private String _getInTermFilterString(String filterString) {
+		Instant instant = Instant.now(
+		).truncatedTo(
+			ChronoUnit.MILLIS
+		);
+
+		return StringBundler.concat(
+			_getUnexpiredFilterString(instant), " and (", filterString,
+			") and (startDate eq null or startDate le ", instant, ")");
 	}
 
 	private Instant _getLatestInstant(

@@ -104,12 +104,12 @@ public class AccountSyncModel {
 		_supported = new MemoizedValue<>(
 			"support entitlements for account " + externalReferenceCode, _log,
 			() ->
-				entitlementService.hasUnterminatedActiveEntitlement(
+				entitlementService.hasActiveEntitlement(
 					Collections.singletonList(account.getId()),
 					Collections.singletonList(
 						EntitlementConstants.NAME_PARTNER),
 					Collections.emptyList()) ||
-				entitlementService.hasUnterminatedActiveUnassignedEntitlement(
+				entitlementService.hasActiveUnassignedEntitlement(
 					account.getId(), EntitlementConstants.namesJSMProjects));
 		_userAccountBucket = new MemoizedValue<>(
 			"user account bucket for account " + externalReferenceCode, _log,
