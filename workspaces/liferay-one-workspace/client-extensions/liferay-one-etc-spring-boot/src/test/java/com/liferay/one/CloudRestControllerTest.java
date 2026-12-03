@@ -1908,6 +1908,38 @@ public class CloudRestControllerTest {
 	}
 
 	@Test
+	public void testPostEnvironmentsOfflineActivationBundleRejectsUnauthorizedProject()
+		throws Exception {
+
+		Mockito.when(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				_ENVIRONMENT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION)
+		);
+
+		Mockito.when(
+			_environmentActivationPermission.check(
+				null, _PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenThrow(
+			new PrincipalException()
+		);
+
+		JSONObject jsonObject = new JSONObject(
+		).put(
+			"dxpVersion", "DXP 2025.Q3.1"
+		);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> _cloudRestController.postEnvironmentsOfflineActivationBundle(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				jsonObject.toString()));
+
+		Mockito.verifyNoInteractions(_entitlementService);
+	}
+
+	@Test
 	public void testPostEnvironmentsOfflineActivationBundleRejectsUnentitledSubscriptions()
 		throws Exception {
 
