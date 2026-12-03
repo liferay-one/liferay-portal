@@ -9,6 +9,14 @@ import {isUnassignedProject} from '~/pages/MyAccount/Projects/utils/isUnassigned
 
 import type {APIResponse} from '~/types/api';
 
+const BYTES_BY_UNIT = new Map<string, number>([
+	['bytes', 1],
+	['gb', 1000 ** 3],
+	['gib', 1024 ** 3],
+	['tb', 1000 ** 4],
+	['tib', 1024 ** 4],
+]);
+
 const ENTITLEMENT_NAME_EVENTS_ADD_ON_BUCKET = 'events-add-on-bucket';
 
 const ENTITLEMENT_NAME_EVENTS_OVERAGE_BUCKET = 'events-overage-bucket';
@@ -27,6 +35,7 @@ export type ProjectUsage = {
 
 type EntitlementDefinitionNode = {
 	r_usageDefinitionToEntitlementDefinition_c_usageDefinitionId?: number;
+	unit?: string;
 };
 
 type EntitlementNode = {
@@ -50,12 +59,32 @@ type UsageEventNode = {
 	r_entitlementToUsageEvent_c_entitlementId?: number;
 };
 
+type Allotment = {
+	quantity: number;
+	unit?: string;
+};
+
 type Allowance = {
 	addOnBucketCount: number;
+	allotments: Allotment[];
 	entitlementIds: number[];
-	included: number;
 	unlimited: boolean;
 };
+
+function convertQuantity(
+	quantity: number,
+	fromUnit: string | undefined,
+	toUnit: string | undefined
+): number {
+	const fromBytes = BYTES_BY_UNIT.get(fromUnit?.toLowerCase() ?? '');
+	const toBytes = BYTES_BY_UNIT.get(toUnit?.toLowerCase() ?? '');
+
+	if (fromBytes === undefined || toBytes === undefined) {
+		return quantity;
+	}
+
+	return (quantity * fromBytes) / toBytes;
+}
 
 function totalOf(events: UsageEventNode[]): number {
 	return events.reduce((total, event) => total + (event.quantity ?? 0), 0);
@@ -102,10 +131,11 @@ export function useProjectUsage() {
 	const allowancesByDefinitionId = new Map<number, Allowance>();
 
 	for (const entitlement of entitlementsData?.items ?? []) {
+		const entitlementDefinition =
+			entitlement.r_entitlementDefinitionToEntitlement_c_entitlementDefinition;
+
 		const usageDefinitionId =
-			entitlement
-				.r_entitlementDefinitionToEntitlement_c_entitlementDefinition
-				?.r_usageDefinitionToEntitlementDefinition_c_usageDefinitionId;
+			entitlementDefinition?.r_usageDefinitionToEntitlementDefinition_c_usageDefinitionId;
 
 		if (
 			!usageDefinitionId ||
@@ -116,8 +146,8 @@ export function useProjectUsage() {
 
 		const allowance = allowancesByDefinitionId.get(usageDefinitionId) ?? {
 			addOnBucketCount: 0,
+			allotments: [],
 			entitlementIds: [],
-			included: 0,
 			unlimited: false,
 		};
 
@@ -127,7 +157,10 @@ export function useProjectUsage() {
 			allowance.addOnBucketCount += entitlement.quantity ?? 0;
 		}
 		else {
-			allowance.included += entitlement.quantity ?? 0;
+			allowance.allotments.push({
+				quantity: entitlement.quantity ?? 0,
+				unit: entitlementDefinition?.unit,
+			});
 		}
 
 		allowance.unlimited =
@@ -190,7 +223,16 @@ export function useProjectUsage() {
 						? totalOfLatestMonth(events)
 						: totalOf(events),
 				included:
-					allowance.included +
+					allowance.allotments.reduce(
+						(total, allotment) =>
+							total +
+							convertQuantity(
+								allotment.quantity,
+								allotment.unit,
+								definition.unit
+							),
+						0
+					) +
 					allowance.addOnBucketCount *
 						(definition.overageBucketSize ?? 0),
 				period: definition.period ?? '',
