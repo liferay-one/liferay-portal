@@ -133,6 +133,15 @@ export function getBundleProducts(
 	);
 }
 
+export function getCloudNativeEnvironmentId(environment: {
+	externalEnvironmentId?: string;
+	externalReferenceCode: string;
+}): string {
+	return (
+		environment.externalEnvironmentId || environment.externalReferenceCode
+	);
+}
+
 export function getComplimentaryDescription(
 	subscription: GenerateFormSubscription
 ): string {

@@ -21,7 +21,7 @@ import Cloud, {
 import WizardFooter from '../../../CloudAppInstall/WizardFooter/WizardFooter';
 import useCloudNativeActivationCodes from '../hooks/useCloudNativeActivationCodes';
 import {GenerateActivationKeyOfflineEnvironment} from '../types';
-import {ACTIVATION_STATUS_ACTIVE} from '../utils';
+import {ACTIVATION_STATUS_ACTIVE, ACTIVATION_STATUS_INACTIVE} from '../utils';
 
 type ActivationCodesStepProps = {
 	keyType: string;
@@ -54,7 +54,9 @@ export default function ActivationCodesStep({
 		(current) => current.type === keyType
 	);
 
-	const activationCodes = environmentType?.activationCodes ?? [];
+	const activationCodes = (environmentType?.activationCodes ?? []).filter(
+		(current) => current.activationStatus !== ACTIVATION_STATUS_INACTIVE
+	);
 
 	const unusedActivationCode = activationCodes.find(
 		(current) => current.activationStatus !== ACTIVATION_STATUS_ACTIVE

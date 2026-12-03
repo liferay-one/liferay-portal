@@ -106,6 +106,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -130,8 +131,8 @@ public class CloudRestController extends OneBaseRestController {
 		throws Exception {
 
 		Environment environment =
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				environmentId, jwt);
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				environmentId);
 
 		if (environment == null) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -277,7 +278,7 @@ public class CloudRestController extends OneBaseRestController {
 					"bundledEntitlementIds",
 					new JSONArray(environment.getBundledEntitlementIds())
 				).put(
-					"environmentId", environment.getExternalReferenceCode()
+					"environmentId", _getEnvironmentId(environment)
 				).put(
 					"environmentName", environment.getName()
 				).put(
@@ -423,6 +424,103 @@ public class CloudRestController extends OneBaseRestController {
 
 		return _toResponseEntity(
 			HttpStatus.BAD_REQUEST, "Unable to parse the signed JWT");
+	}
+
+	@PatchMapping(
+		"/projects/{projectExternalReferenceCode}/environments" +
+			"/{environmentExternalReferenceCode}/active"
+	)
+	public ResponseEntity<?> patchProjectsEnvironmentsActive(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable String environmentExternalReferenceCode,
+			@PathVariable String projectExternalReferenceCode,
+			@RequestBody String json)
+		throws Exception {
+
+		Project project =
+			_environmentActivationPermission.checkLicenseKeyActivation(
+				jwt, projectExternalReferenceCode);
+
+		if (project == null) {
+			throw new ProjectNotFoundException();
+		}
+
+		if (getRequiredBoolean(new JSONObject(json), "active")) {
+			return _toResponseEntity(
+				HttpStatus.BAD_REQUEST,
+				"An unlinked cloud native environment cannot be linked again");
+		}
+
+		Environment environment =
+			_environmentService.fetchEnvironmentByExternalReferenceCode(
+				environmentExternalReferenceCode);
+
+		if ((environment == null) ||
+			!Objects.equals(
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE,
+				environment.getOffering()) ||
+			!Objects.equals(
+				projectExternalReferenceCode,
+				environment.getProjectExternalReferenceCode())) {
+
+			return _toResponseEntity(
+				HttpStatus.NOT_FOUND,
+				"The cloud native environment was not found");
+		}
+
+		if (!Objects.equals(
+				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+				environment.getActivationMode())) {
+
+			return _toResponseEntity(
+				HttpStatus.BAD_REQUEST,
+				"Only a cloud native environment that was activated online " +
+					"can be unlinked");
+		}
+
+		if (!Objects.equals(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+				environment.getActivationStatus())) {
+
+			return _toResponseEntity(
+				HttpStatus.BAD_REQUEST,
+				"Only an active cloud native environment can be unlinked");
+		}
+
+		return _keyedLock.withLock(
+			StringBundler.concat(
+				projectExternalReferenceCode, StringPool.POUND,
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE, StringPool.POUND,
+				environment.getType()),
+			() -> {
+				Environment lockedEnvironment =
+					_environmentService.fetchEnvironmentByExternalReferenceCode(
+						environmentExternalReferenceCode);
+
+				if ((lockedEnvironment == null) ||
+					!Objects.equals(
+						lockedEnvironment.getActivationStatus(),
+						EnvironmentConstants.ACTIVATION_STATUS_ACTIVE)) {
+
+					return _toResponseEntity(
+						HttpStatus.CONFLICT,
+						"The cloud native environment was already unlinked");
+				}
+
+				_environmentService.updateEnvironmentActivationStatus(
+					EnvironmentConstants.ACTIVATION_STATUS_INACTIVE, null,
+					lockedEnvironment.getId());
+
+				if (_log.isInfoEnabled()) {
+					_log.info(
+						StringBundler.concat(
+							"Unlinked cloud native environment ",
+							_getEnvironmentId(lockedEnvironment),
+							" for project ", projectExternalReferenceCode));
+				}
+
+				return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+			});
 	}
 
 	@PostMapping("/environments/{environmentId}/activation")
@@ -610,8 +708,8 @@ public class CloudRestController extends OneBaseRestController {
 		}
 
 		Environment environment =
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
-				environmentId, jwt);
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
+				environmentId);
 
 		if (environment == null) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -828,8 +926,27 @@ public class CloudRestController extends OneBaseRestController {
 			String environmentName, String publicKey)
 		throws Exception {
 
+		// The object does not keep the environment ID unique, so the lock
+		// stops two activation codes from activating the same environment.
+		// The lock is in process, which is enough while LCP.json runs one
+		// instance of this client extension.
+
+		_keyedLock.withLock(
+			StringBundler.concat(
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE, StringPool.POUND,
+				environmentId),
+			() -> _activateUnlockedEnvironment(
+				activationCode, activationMode, environmentId, environmentName,
+				publicKey));
+	}
+
+	private void _activateUnlockedEnvironment(
+			String activationCode, String activationMode, String environmentId,
+			String environmentName, String publicKey)
+		throws Exception {
+
 		Environment activatedEnvironment =
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				environmentId);
 
 		if (activatedEnvironment != null) {
@@ -862,9 +979,15 @@ public class CloudRestController extends OneBaseRestController {
 				activationCode, environmentId);
 		}
 
+		// An unlinked environment keeps its activation code with the inactive
+		// status, and that code must not activate an environment again
+
 		if (Objects.equals(
 				environment.getActivationStatus(),
-				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE)) {
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE) ||
+			Objects.equals(
+				environment.getActivationStatus(),
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE)) {
 
 			throw new ActivationCodeAlreadyUsedException(
 				environment.getExternalReferenceCode(), activationCode,
@@ -1341,7 +1464,7 @@ public class CloudRestController extends OneBaseRestController {
 		throws Exception {
 
 		Environment environment =
-			_environmentService.fetchEnvironmentByExternalReferenceCode(
+			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				environmentId);
 
 		if (environment == null) {
@@ -1353,6 +1476,14 @@ public class CloudRestController extends OneBaseRestController {
 			environment.getPublicKey(), SignedJWT.parse(body));
 
 		return environment;
+	}
+
+	private String _getEnvironmentId(Environment environment) {
+		if (Validator.isNotNull(environment.getExternalEnvironmentId())) {
+			return environment.getExternalEnvironmentId();
+		}
+
+		return environment.getExternalReferenceCode();
 	}
 
 	private String _getFileName(
@@ -1402,7 +1533,7 @@ public class CloudRestController extends OneBaseRestController {
 
 		if (cloudNativeEntitlement == null) {
 			throw new CloudNativeEntitlementException(
-				environment.getExternalReferenceCode());
+				_getEnvironmentId(environment));
 		}
 
 		Instant nowInstant = Instant.now();
@@ -1457,8 +1588,7 @@ public class CloudRestController extends OneBaseRestController {
 				addOnsJSONArray, _getAccountName(environment), productName,
 				ProductVersion.extractQuarterlyRelease(dxpVersion),
 				expirationDate, licenseEntryName, licenseEntryType,
-				maxClusterNodes, environment.getExternalReferenceCode(),
-				startDate)
+				maxClusterNodes, _getEnvironmentId(environment), startDate)
 		).put(
 			"maxClusterNodes", maxClusterNodes
 		);
@@ -1512,7 +1642,7 @@ public class CloudRestController extends OneBaseRestController {
 		if (_log.isWarnEnabled()) {
 			_log.warn(
 				StringBundler.concat(
-					"Environment ", environment.getExternalReferenceCode(),
+					"Environment ", _getEnvironmentId(environment),
 					" is not entitled to product ",
 					product.getExternalReferenceCode()));
 		}
@@ -1557,7 +1687,7 @@ public class CloudRestController extends OneBaseRestController {
 		).put(
 			"activationStatus", environment.getActivationStatus()
 		).put(
-			"environmentId", environment.getExternalReferenceCode()
+			"environmentId", _getEnvironmentId(environment)
 		).put(
 			"environmentName", environment.getName()
 		);
