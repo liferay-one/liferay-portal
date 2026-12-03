@@ -5,15 +5,13 @@
 
 import {expect, oneTest as test} from '../fixtures/oneTest';
 import HeadlessAPI, {HeadlessPage} from '../utils/HeadlessAPI';
-import {SITE_PATH, sitePath, uniqueName} from '../utils/environmentUtils';
+import {getSiteId, sitePath, uniqueName} from '../utils/environmentUtils';
 
 type Announcement = {
 	friendlyUrlPath: string;
 	id: number;
 	title: string;
 };
-
-const FULL_DATE = /\b[A-Z][a-z]+ \d{1,2}, \d{4}\b/;
 
 const NEWER_DATE_PUBLISHED = '2002-03-04T12:00:00Z';
 
@@ -22,8 +20,6 @@ const NEWER_DATE_TEXT = 'March 4, 2002';
 const OLDER_DATE_PUBLISHED = '2001-02-03T12:00:00Z';
 
 const OLDER_DATE_TEXT = 'February 3, 2001';
-
-const SHORT_DATE = /\b\d{1,2}\/\d{1,2}\/\d{2}\b/;
 
 async function addAnnouncement(
 	adminAPI: HeadlessAPI,
@@ -58,16 +54,6 @@ async function addAnnouncement(
 			viewableBy: 'Anyone',
 		}
 	);
-}
-
-async function getSiteId(adminAPI: HeadlessAPI): Promise<number> {
-	const {id} = await adminAPI.get<{id: number}>(
-		`/o/headless-admin-user/v1.0/sites/by-friendly-url-path/${SITE_PATH.split(
-			'/'
-		).pop()}`
-	);
-
-	return id;
 }
 
 test.describe('[FLOW-ANNOUNCEMENTS] announcement dates and order', () => {
@@ -162,11 +148,47 @@ test.describe('[FLOW-ANNOUNCEMENTS] announcement dates and order', () => {
 });
 
 test('[FLOW-ANNOUNCEMENTS] the home page announcement cards show the full publish date', async ({
+	adminAPI,
 	page,
 }) => {
-	await page.goto(sitePath('/home'));
+	const datePublished = new Date();
 
-	await expect(page.getByText(FULL_DATE).first()).toBeVisible();
+	if (datePublished.getUTCHours() < 12) {
+		datePublished.setUTCDate(datePublished.getUTCDate() - 1);
+	}
 
-	await expect(page.getByText(SHORT_DATE)).toHaveCount(0);
+	datePublished.setUTCHours(12, 0, 0, 0);
+
+	const announcement = await addAnnouncement(
+		adminAPI,
+		datePublished.toISOString(),
+		await getSiteId(adminAPI),
+		uniqueName('Announcement')
+	);
+
+	try {
+		const card = page
+			.getByRole('link')
+			.filter({hasText: announcement.title});
+
+		await expect(async () => {
+			await page.goto(sitePath('/home'));
+
+			await expect(card).toBeVisible();
+		}).toPass();
+
+		await expect(card).toContainText(
+			datePublished.toLocaleDateString('en-US', {
+				day: 'numeric',
+				month: 'long',
+				timeZone: 'UTC',
+				year: 'numeric',
+			})
+		);
+	}
+	finally {
+		await adminAPI.deleteIfExists(
+			`/o/headless-delivery/v1.0/structured-contents/${announcement.id}`
+		);
+	}
 });
