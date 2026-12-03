@@ -165,6 +165,13 @@ Terms used in this file:
 | --- | --- | --- | --- | --- |
 | REQ-ORDERS-140 | When a PaaS Experience order item is canceled, the system deletes the Okta application of the account. It keeps the application when the account has another approved PaaS Experience item that has not ended. | P1 | LPD-89439, LPD-107697 | `REST-POST-OBJECT-ACTION-COMMERCE-ORDER-ITEM-UPDATE` |
 
+## Subscription Upgrades
+
+| ID | Requirement | Priority | Tickets | Verified By |
+| --- | --- | --- | --- | --- |
+| REQ-ORDERS-160 | A project lists the subscription upgrades that it can buy. Only an Account Administrator, an Account Buyer, or a Project Administrator sees them, and any other user gets an empty list. A check that fails does not hide the other upgrades. | P1 | LPD-109320 | `REST-GET-PROJECTS-EXTERNALREFERENCECODE-SUBSCRIPTION-UPGRADES`, `SVC-SUBSCRIPTIONUPGRADESERVICE`, `CLS-SUBSCRIPTIONUPGRADE`, `CLS-SUBSCRIPTIONUPGRADECHECKER` |
+| REQ-ORDERS-161 | An active AI Hub Activate subscription can upgrade to AI Hub Studio, and an active Liferay Platform subscription can add CMP. The base subscription needs an order from a composable price book and a contract that ends in the future, and the upgrade ends with that contract. When more than one subscription qualifies, the contract that ends last applies. A target subscription that is not expired hides the upgrade, but a CMP trial does not. | P1 | LPD-109320 | `CLS-AIHUBSTUDIOSUBSCRIPTIONUPGRADECHECKER`, `CLS-CMPSUBSCRIPTIONUPGRADECHECKER`, `CLS-SUBSCRIPTIONUPGRADECHECKERHELPER` |
+
 ## Not Yet Built
 
 | ID | Requirement | Priority | Tickets | Verified By |

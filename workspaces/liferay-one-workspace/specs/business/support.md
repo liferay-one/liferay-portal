@@ -92,7 +92,7 @@ Terms used in this file:
 
 | ID | Requirement | Priority | Tickets | Verified By |
 | --- | --- | --- | --- | --- |
-| REQ-SUPPORT-060 | The business events pages of a project are the list, the add page, the details page, the edit page, and the history page. | P1 | LPD-90459 | `ROUTE-BUSINESS-EVENTS-PROJECTERC-BUSINESS-EVENTS`, `ROUTE-BUSINESS-EVENTS-ADD`, `ROUTE-BUSINESS-EVENTS-ID`, `ROUTE-BUSINESS-EVENTS-EDIT`, `ROUTE-BUSINESS-EVENTS-ACTIVITY-HISTORY` |
+| REQ-SUPPORT-060 | The business events pages of a project are the list, the add page, the details page, the edit page, and the history page. | P1 | LPD-90459 | `ROUTE-BUSINESS-EVENTS-PROJECTERC-BUSINESS-EVENTS`, `ROUTE-BUSINESS-EVENTS-PROJECTERC`, `ROUTE-BUSINESS-EVENTS-ADD`, `ROUTE-BUSINESS-EVENTS-ID`, `ROUTE-BUSINESS-EVENTS-EDIT`, `ROUTE-BUSINESS-EVENTS-ACTIVITY-HISTORY` |
 | REQ-SUPPORT-061 | The pages show the add, edit, record actual date, and cancel actions only to Administrators, account administrators, and the project administrator or project requester of the project. Other members and Liferay Staff can only view. | P0 | LPD-90455, LPD-95398, LPD-111430 | `HOOK-BUSINESSEVENTS-USEHASALLEVENTSPERMISSIONS`, `FLOW-ROLE-PROJECT-PERMISSIONS` |
 | REQ-SUPPORT-062 | A user cannot edit, record the actual date of, or cancel a business event that is Canceled or Completed. | P1 | LPD-90455 | `HOOK-BUSINESSEVENTS-USEHASALLEVENTSPERMISSIONS`, `ROUTE-BUSINESS-EVENTS-EDIT` |
 | REQ-SUPPORT-063 | The add page shows the form only when the project has a support account in Jira. A project without one cannot add business events. | P1 | LPD-90455 | `HOOK-BUSINESSEVENTS-USECANVIEWTICKETS`, `REST-GET-PROJECTS-EXTERNALREFERENCECODE-JIRA-OBJECT-KEY`, `REST-GET-ACCOUNTS-EXTERNALREFERENCECODE-JIRA-OBJECT-KEY` |
@@ -117,6 +117,12 @@ Terms used in this file:
 | --- | --- | --- | --- | --- |
 | REQ-SUPPORT-080 | A project product shows the help and support tab only when the product has a learning link or at least one support detail. | P1 | LPD-90056 | `MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG` |
 | REQ-SUPPORT-081 | When the product has a learning link, the tab shows that link. Otherwise the tab shows the support web address, the publisher website, the support email address, the support phone number, and the usage terms that the product has. | P2 | LPD-90056 | `MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG` |
+
+## Support Page
+
+| ID | Requirement | Priority | Tickets | Verified By |
+| --- | --- | --- | --- | --- |
+| REQ-SUPPORT-100 | The Support page has no content of its own, so a guest who opens /support goes to one of its child pages. The sitemap of the One site does not list /support, and it lists the child pages. | P2 | LPD-115574 | `FLOW-SUPPORT-PAGE` |
 
 ## Not Yet Built
 
