@@ -16,14 +16,20 @@
 
 <#if entries?has_content && entries[0].isAssetCategoriesOrTagsVisible()>
 	<#assign
-		taxonomyCategories = restClient.get("/headless-admin-taxonomy/v1.0/sites/" + themeDisplay.getScopeGroupId()?c + "/taxonomy-categories?fields=id,name&pageSize=100")
+		taxonomyCategoriesURL = "/headless-admin-taxonomy/v1.0/sites/" + themeDisplay.getScopeGroupId()?c + "/taxonomy-categories?fields=id,name&pageSize=100&page="
+		taxonomyCategories = restClient.get(taxonomyCategoriesURL + "1")
+		taxonomyCategoryItems = taxonomyCategories.items![]
 	/>
 
-	<#if taxonomyCategories.items?has_content>
-		<#list taxonomyCategories.items as taxonomyCategory>
-			<#assign taxonomyCategoryNames = taxonomyCategoryNames + {taxonomyCategory.id: taxonomyCategory.name} />
+	<#if (taxonomyCategories.lastPage!1) gt 1>
+		<#list 2..taxonomyCategories.lastPage as taxonomyCategoriesPage>
+			<#assign taxonomyCategoryItems = taxonomyCategoryItems + restClient.get(taxonomyCategoriesURL + taxonomyCategoriesPage?c).items![] />
 		</#list>
 	</#if>
+
+	<#list taxonomyCategoryItems as taxonomyCategory>
+		<#assign taxonomyCategoryNames = taxonomyCategoryNames + {taxonomyCategory.id: taxonomyCategory.name} />
+	</#list>
 </#if>
 
 <div class="lo-announcements-results">
@@ -60,7 +66,7 @@
 						</#if>
 
 						<div class="align-items-center d-flex flex-wrap lo-announcement-card-meta">
-							<#if searchDocument?has_content && searchDocument.get("displayDate")?has_content>
+							<#if entry.isCreationDateVisible() && searchDocument?has_content && searchDocument.get("displayDate")?has_content>
 								<span class="lo-announcement-card-date">
 									${dateUtil.getDate(searchDocument.getDate("displayDate"), datePattern, locale, timeZone)}
 								</span>
