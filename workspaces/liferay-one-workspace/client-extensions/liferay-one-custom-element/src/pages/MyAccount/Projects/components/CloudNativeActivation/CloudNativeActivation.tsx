@@ -29,7 +29,10 @@ import {
 	ACTIVATION_STATUS_INACTIVE,
 	getCloudNativeEnvironmentId,
 } from '../../LicenseKeys/GenerateActivationKey/utils';
-import {useHasLicenseKeyPermission} from '../../hooks/useHasActivationPermission';
+import {
+	useHasActivationPermission,
+	useHasLicenseKeyPermission,
+} from '../../hooks/useHasActivationPermission';
 import {useUnlinkCloudNativeEnvironment} from '../../hooks/useUnlinkCloudNativeEnvironment';
 import OfflineActivationBundleModal from '../OfflineActivationBundleModal/OfflineActivationBundleModal';
 import OfflineActivationModal from '../OfflineActivationModal/OfflineActivationModal';
@@ -43,6 +46,8 @@ const ACTIVATION_MODE_ONLINE = 'online';
 export default function CloudNativeActivation() {
 	const {projectId} = useProject();
 	const {environments, loading, mutate} = useProjectEnvironments();
+	const {hasActivationPermission: hasDownloadPermission} =
+		useHasActivationPermission(projectId);
 	const {hasActivationPermission} = useHasLicenseKeyPermission(projectId);
 	const onUnlink = useUnlinkCloudNativeEnvironment(mutate, projectId);
 
@@ -213,22 +218,23 @@ export default function CloudNativeActivation() {
 									</ClayTable.Cell>
 
 									<ClayTable.Cell className="text-center">
-										{environment.activationMode ===
-											ACTIVATION_MODE_OFFLINE && (
-											<Button
-												displayType="link"
-												onClick={() =>
-													setDownloadingEnvironment(
-														environment
-													)
-												}
-												small
-											>
-												{translate(
-													'download-offline-activation-bundle'
-												)}
-											</Button>
-										)}
+										{hasDownloadPermission &&
+											environment.activationMode ===
+												ACTIVATION_MODE_OFFLINE && (
+												<Button
+													displayType="link"
+													onClick={() =>
+														setDownloadingEnvironment(
+															environment
+														)
+													}
+													small
+												>
+													{translate(
+														'download-offline-activation-bundle'
+													)}
+												</Button>
+											)}
 
 										{hasActivationPermission &&
 											environment.activationMode ===

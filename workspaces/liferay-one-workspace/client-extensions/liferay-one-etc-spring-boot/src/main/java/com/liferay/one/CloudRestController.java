@@ -715,6 +715,8 @@ public class CloudRestController extends OneBaseRestController {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}
 
+		_checkEnvironmentActivationPermission(environment, jwt);
+
 		if (!_productVersionService.isQuarterlyPatchVersion(
 				LicenseKeyGenerationConstants.PRODUCT_GROUP_DXP, dxpVersion)) {
 
