@@ -11,6 +11,7 @@ import {useCartContext} from '../context/CartContext';
 import useProductPurchaseCart from './useProductPurchaseCart';
 
 import type {ChannelCurrency} from '~/types/commerce';
+import type {Cart, CartItem} from '~/types/orders';
 import type {DeliveryProduct} from '~/types/product';
 
 vi.mock('~/services/headless/HeadlessCommerceDeliveryCart', () => ({
@@ -51,6 +52,7 @@ const product = {id: 100, productId: 10} as DeliveryProduct;
 let cartContext: {
 	cart: unknown;
 	cartItems: {productId: number; quantity: number; skuId: number}[];
+	queueCartWrite: <T>(write: () => Promise<T>) => Promise<T>;
 	reset: ReturnType<typeof vi.fn>;
 	setCart: ReturnType<typeof vi.fn>;
 	setCartItems: ReturnType<typeof vi.fn>;
@@ -60,9 +62,18 @@ function mockCartContext(
 	cart: unknown,
 	cartItems: {productId: number; quantity: number; skuId: number}[] = []
 ) {
+	let cartWrite: Promise<unknown> = Promise.resolve();
+
 	cartContext = {
 		cart,
 		cartItems,
+		queueCartWrite: <T>(write: () => Promise<T>) => {
+			const queuedWrite = cartWrite.then(write);
+
+			cartWrite = queuedWrite.catch(() => undefined);
+
+			return queuedWrite;
+		},
 		reset: vi.fn(),
 		setCart: vi.fn(),
 		setCartItems: vi.fn(),
@@ -255,6 +266,75 @@ describe('[HOOK-PRODUCTPURCHASE-USEPRODUCTPURCHASECART] useProductPurchaseCart',
 				resolveBillingAddressUpdate({id: 5});
 
 				await billingAddressUpdate;
+				await cartUpdate;
+			});
+
+			expect(cartAPI.updateCart).toHaveBeenNthCalledWith(2, 5, {
+				billingAddressId: 60,
+			});
+		});
+
+		it('waits for a cart items update of the cart context before it writes', async () => {
+			const actualCartContext = await vi.importActual<
+				typeof import('../context/CartContext')
+			>('../context/CartContext');
+
+			vi.mocked(useCartContext).mockImplementation(
+				actualCartContext.useCartContext
+			);
+
+			let resolveCartItemsUpdate: (cart: unknown) => void = () => {};
+
+			cartAPI.updateCart
+				.mockReturnValueOnce(
+					new Promise((resolve) => {
+						resolveCartItemsUpdate = resolve;
+					}) as never
+				)
+				.mockResolvedValueOnce({id: 5} as never);
+
+			const {result} = renderHook(
+				() => ({
+					cartContext: actualCartContext.useCartContext(),
+					productPurchaseCart: useProductPurchaseCart(
+						undefined,
+						1,
+						undefined,
+						'DXP',
+						undefined
+					),
+				}),
+				{wrapper: actualCartContext.CartProvider}
+			);
+
+			act(() => {
+				result.current.cartContext.setCart({id: 5} as Cart);
+			});
+
+			let cartUpdate: Promise<unknown> = Promise.resolve();
+
+			act(() => {
+				result.current.cartContext.setCartItems([
+					{productId: 10, quantity: 1, skuId: 20} as CartItem,
+				]);
+
+				cartUpdate = result.current.productPurchaseCart.updateCart(5, {
+					billingAddressId: 60,
+				});
+			});
+
+			await act(async () => {
+				await Promise.resolve();
+			});
+
+			expect(cartAPI.updateCart).toHaveBeenCalledTimes(1);
+			expect(cartAPI.updateCart).toHaveBeenNthCalledWith(1, 5, {
+				cartItems: [{productId: 10, quantity: 1, skuId: 20}],
+			});
+
+			await act(async () => {
+				resolveCartItemsUpdate({id: 5});
+
 				await cartUpdate;
 			});
 
