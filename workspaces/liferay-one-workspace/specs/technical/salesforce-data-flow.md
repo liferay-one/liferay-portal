@@ -486,7 +486,7 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 
 1. When the metadata already holds `salesforceOpportunityId`, it sets the order ERC to that ID and stops (`:917`). When the metadata has no `salesforceProjectId`, it stops (`:923`).
 
-1. It sends the `POST` through `SalesforceService` with a Google identity token for `liferay.one.salesforce.gcf.audience` (`service/SalesforceService.java:51`, `:146`). An HTTP error returns null, and the caller throws (`service/CommerceOrderService.java:939`).
+1. It sends the `POST` through `SalesforceService` with a Google identity token for `liferay.one.salesforce.gcf.audience` (`service/SalesforceService.java:51`, `:146`). An HTTP error returns null, and the caller throws (`service/CommerceOrderService.java:939`). The order of a subscription upgrade goes through `postSalesforceOpportunityOrThrow`, which throws a `SalesforceOpportunityException` with the status (see "Order of an Upgrade" in `order-to-entitlement.md`).
 
 1. It sets the order ERC to `data.opportunityId` (`:950`), and each order item ERC to the `data.lineItems[].id` of the same SKU (`:1633`).
 
@@ -497,13 +497,13 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 | `accountId` | Account ERC (the Salesforce account ID) | `service/SalesforceService.java:140` |
 | `billingAddress` | Order billing address. Country and state as default locale names. Street is `street1 + " " + street2`. | `service/SalesforceService.java:161` |
 | `closeDate` | Order create date, `yyyy-MM-dd` UTC | `service/SalesforceService.java:360` |
-| `lineItems[]` | SKU ERC as `productId`, `quantity`, `unitPrice`, `orderType` `New`. Start and end dates except for `AI_HUB_TOKEN`. | `service/SalesforceService.java:89` |
+| `lineItems[]` | SKU ERC as `productId`, `quantity`, `unitPrice`, `orderType` `New`, or `Renewal Upgrade` for an AI Hub subscription upgrade. Start and end dates except for `AI_HUB_TOKEN`. A subscription upgrade gives the term that was priced. | `service/SalesforceService.java:89` |
 | `marketplaceDealId` | Order ID | `service/SalesforceService.java:364` |
 | `opportunityCurrency` | Order currency | `service/SalesforceService.java:366` |
-| `opportunityOwner`, `termType`, `typeOfBusiness` | `Marketplace Integration`, `Single Year`, `Existing Business` | `service/SalesforceService.java:368` |
-| `paymentMethodType` | `Offline` for `money-order`, else `Online` | `service/SalesforceService.java:223` |
+| `opportunityOwner`, `termType`, `typeOfBusiness` | `Marketplace Integration`, `Single Year` (`Prorated` for a subscription upgrade), `Existing Business` | `service/SalesforceService.java:368` |
+| `paymentMethodType` | `Offline` for `money-order` and for a subscription upgrade, else `Online` | `service/SalesforceService.java:223` |
 | `primaryContact` | Administrator or owner email of the metadata form, user names, role `Opportunity Owner` | `service/SalesforceService.java:254` |
-| `project` | `salesforceProjectId`, `salesforceContractId`, and the AI Hub or provisioning form | `service/SalesforceService.java:269` |
+| `project` | `salesforceProjectId`, `salesforceContractId`, and the AI Hub or provisioning form. A subscription upgrade gives no form. | `service/SalesforceService.java:269` |
 
 When Salesforce later publishes the new opportunity as closed won, the inbound path finds the order by the opportunity ID, and the items by the line item IDs, and updates them.
 
