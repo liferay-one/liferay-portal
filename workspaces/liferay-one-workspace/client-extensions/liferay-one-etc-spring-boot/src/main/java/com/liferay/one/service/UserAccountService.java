@@ -14,6 +14,7 @@ import com.liferay.headless.admin.user.client.problem.Problem;
 import com.liferay.headless.admin.user.client.resource.v1_0.UserAccountResource;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.util.UserAccountUtil;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -357,6 +358,9 @@ public class UserAccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization(jwt)
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(UserAccountResource.class)
 		).parameters(
 			parameters
 		).build();
@@ -370,6 +374,9 @@ public class UserAccountService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(UserAccountResource.class)
 		).parameters(
 			parameters
 		).build();

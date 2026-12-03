@@ -20,6 +20,7 @@ import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.ContractUtil;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -207,6 +208,9 @@ public class CommerceOrderItemService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(OrderItemResource.class)
 		).parameters(
 			"nestedFields", "customFields"
 		).build();
@@ -218,6 +222,9 @@ public class CommerceOrderItemService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(OrderResource.class)
 		).parameters(
 			"nestedFields", "orderItems,orderItems.customFields",
 			"orderItems.pageSize", "-1"

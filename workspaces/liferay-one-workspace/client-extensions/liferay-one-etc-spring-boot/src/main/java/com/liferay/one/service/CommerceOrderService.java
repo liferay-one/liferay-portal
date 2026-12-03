@@ -38,6 +38,7 @@ import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.CommerceProductUtil;
 import com.liferay.one.util.SupportLanguageUtil;
 import com.liferay.one.util.SupportRegionUtil;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -504,6 +505,9 @@ public class CommerceOrderService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(OrderResource.class)
 		).parameters(
 			"fields", _FIELDS_ORDER_DATES
 		).build();
@@ -546,6 +550,9 @@ public class CommerceOrderService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(OrderResource.class)
 		).parameters(
 			"fields", _FIELDS_ORDER_ITEMS, "nestedFields", "orderItems"
 		).build();
@@ -1135,6 +1142,9 @@ public class CommerceOrderService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(OrderResource.class)
 		).parameters(
 			"nestedFields",
 			"account,billingAddress,customFields,orderItems," +

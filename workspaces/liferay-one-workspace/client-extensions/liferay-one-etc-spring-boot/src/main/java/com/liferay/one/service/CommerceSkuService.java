@@ -13,6 +13,7 @@ import com.liferay.headless.commerce.admin.catalog.client.problem.Problem;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.SkuResource;
 import com.liferay.one.constants.SkuOptionConstants;
 import com.liferay.one.util.CommerceOrderUtil;
+import com.liferay.one.util.UserAgentUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -170,6 +171,9 @@ public class CommerceSkuService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(SkuResource.class)
 		).build();
 	}
 
