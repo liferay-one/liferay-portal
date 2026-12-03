@@ -27,6 +27,7 @@ import com.liferay.one.constants.CommerceCatalogConstants;
 import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.exception.NoSuchProductException;
 import com.liferay.one.util.CommerceProductUtil;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -285,6 +286,9 @@ public class CommerceProductService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(OptionResource.class)
 		).build();
 	}
 
@@ -294,6 +298,9 @@ public class CommerceProductService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(ProductOptionResource.class)
 		).build();
 	}
 
@@ -303,6 +310,9 @@ public class CommerceProductService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(ProductOptionValueResource.class)
 		).build();
 	}
 
@@ -312,6 +322,9 @@ public class CommerceProductService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(ProductResource.class)
 		).parameter(
 			"nestedFields", "catalog,productSpecifications"
 		).parameter(
@@ -325,6 +338,9 @@ public class CommerceProductService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(ProductResource.class)
 		).parameter(
 			"nestedFields", "catalog,productSpecifications,skus"
 		).parameter(

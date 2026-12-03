@@ -18,6 +18,7 @@ import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.ProjectMembership;
 import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.util.UserAccountUtil;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -398,6 +399,9 @@ public class UserGroupService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(UserAccountResource.class)
 		).parameters(
 			"fields", "alternateName,id"
 		).build();
@@ -409,6 +413,9 @@ public class UserGroupService extends OneBaseService {
 			getDXPEndpointAddress(), lxcDXPServerProtocol
 		).header(
 			HttpHeaders.AUTHORIZATION, getAuthorization()
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(UserGroupResource.class)
 		).build();
 	}
 

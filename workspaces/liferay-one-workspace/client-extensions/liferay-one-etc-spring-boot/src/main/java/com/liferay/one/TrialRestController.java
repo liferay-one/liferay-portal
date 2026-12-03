@@ -21,6 +21,7 @@ import com.liferay.one.service.NotificationQueueEntryService;
 import com.liferay.one.service.NotificationTemplateService;
 import com.liferay.one.service.UserAccountService;
 import com.liferay.one.util.LocaleUtil;
+import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -484,6 +485,9 @@ public class TrialRestController extends OneBaseRestController {
 			_liferayOAuth2AccessTokenManager.getAuthorization(
 				trialProvisioningContextJSONObject.getString(
 					"trialAuthorizationERC"))
+		).header(
+			HttpHeaders.USER_AGENT,
+			UserAgentUtil.getUserAgent(PortalInstanceResource.class)
 		).build();
 	}
 
