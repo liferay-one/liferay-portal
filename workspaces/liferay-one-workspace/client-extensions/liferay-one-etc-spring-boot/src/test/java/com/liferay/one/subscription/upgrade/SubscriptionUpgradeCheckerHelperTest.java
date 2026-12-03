@@ -6,11 +6,8 @@
 package com.liferay.one.subscription.upgrade;
 
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
-import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.model.Contract;
 import com.liferay.one.model.Entitlement;
-import com.liferay.one.service.CommerceOrderItemService;
-import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.ContractService;
 
 import java.time.Instant;
@@ -38,12 +35,6 @@ public class SubscriptionUpgradeCheckerHelperTest {
 
 	@BeforeEach
 	public void setUp() {
-		ReflectionTestUtils.setField(
-			_subscriptionUpgradeCheckerHelper, "_commerceOrderItemService",
-			_commerceOrderItemService);
-		ReflectionTestUtils.setField(
-			_subscriptionUpgradeCheckerHelper, "_commerceOrderService",
-			_commerceOrderService);
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeCheckerHelper, "_composablePricebookIds",
 			_PRICEBOOK_ID_COMPOSABLE);
@@ -138,29 +129,21 @@ public class SubscriptionUpgradeCheckerHelperTest {
 	}
 
 	@Test
-	public void testHasComposablePricebook() throws Exception {
-		_setUpOrder(_PRICEBOOK_ID_COMPOSABLE);
-
+	public void testHasComposablePricebook() {
 		Assertions.assertTrue(
 			_subscriptionUpgradeCheckerHelper.hasComposablePricebook(
-				_entitlement));
-
-		_setUpOrder("OTHER_PRICEBOOK_ID");
-
+				_entitlement, _createOrder(_PRICEBOOK_ID_COMPOSABLE)));
 		Assertions.assertFalse(
 			_subscriptionUpgradeCheckerHelper.hasComposablePricebook(
-				_entitlement));
-
-		_setUpOrder("");
-
+				_entitlement, _createOrder("OTHER_PRICEBOOK_ID")));
 		Assertions.assertFalse(
 			_subscriptionUpgradeCheckerHelper.hasComposablePricebook(
-				_entitlement));
+				_entitlement, _createOrder("")));
 	}
 
 	@Test
-	public void testHasComposablePricebookWithConfiguration() throws Exception {
-		_setUpOrder(_PRICEBOOK_ID_COMPOSABLE);
+	public void testHasComposablePricebookWithConfiguration() {
+		Order order = _createOrder(_PRICEBOOK_ID_COMPOSABLE);
 
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeCheckerHelper, "_composablePricebookIds",
@@ -168,7 +151,7 @@ public class SubscriptionUpgradeCheckerHelperTest {
 
 		Assertions.assertTrue(
 			_subscriptionUpgradeCheckerHelper.hasComposablePricebook(
-				_entitlement));
+				_entitlement, order));
 
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeCheckerHelper, "_composablePricebookIds",
@@ -176,49 +159,28 @@ public class SubscriptionUpgradeCheckerHelperTest {
 
 		Assertions.assertFalse(
 			_subscriptionUpgradeCheckerHelper.hasComposablePricebook(
-				_entitlement));
+				_entitlement, order));
 	}
 
 	@Test
-	public void testHasComposablePricebookWithoutOrderItem() throws Exception {
+	public void testHasComposablePricebookWithoutOrder() {
 		Assertions.assertFalse(
 			_subscriptionUpgradeCheckerHelper.hasComposablePricebook(
-				_entitlement));
+				_entitlement, null));
 	}
 
-	private void _setUpOrder(String salesforcePricebookId) throws Exception {
-		OrderItem orderItem = new OrderItem();
-
-		orderItem.setOrderId(_ORDER_ID);
-
-		Mockito.when(
-			_commerceOrderItemService.fetchCommerceOrderItem(
-				_entitlement.getCommerceOrderItemId())
-		).thenReturn(
-			orderItem
-		);
-
+	private Order _createOrder(String salesforcePricebookId) {
 		Order order = new Order();
 
 		order.setCustomFields(
 			Map.of("salesforcePricebookId", salesforcePricebookId));
 
-		Mockito.when(
-			_commerceOrderService.fetchCommerceOrder(_ORDER_ID)
-		).thenReturn(
-			order
-		);
+		return order;
 	}
-
-	private static final long _ORDER_ID = 200;
 
 	private static final String _PRICEBOOK_ID_COMPOSABLE =
 		"COMPOSABLE_PRICEBOOK_ID";
 
-	private final CommerceOrderItemService _commerceOrderItemService =
-		Mockito.mock(CommerceOrderItemService.class);
-	private final CommerceOrderService _commerceOrderService = Mockito.mock(
-		CommerceOrderService.class);
 	private final ContractService _contractService = Mockito.mock(
 		ContractService.class);
 	private final Entitlement _entitlement =

@@ -6,11 +6,17 @@
 package com.liferay.one.subscription.upgrade;
 
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Sku;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.SubscriptionUpgrade;
+import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.service.CommerceSkuService;
 
+import java.math.BigDecimal;
+
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 import java.util.List;
@@ -77,11 +83,28 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 		);
 
 		Mockito.doReturn(
+			_orderItem
+		).when(
+			_subscriptionUpgradeCheckerHelper
+		).fetchOrderItem(
+			ArgumentMatchers.any(Entitlement.class)
+		);
+
+		Mockito.doReturn(
+			_order
+		).when(
+			_subscriptionUpgradeCheckerHelper
+		).fetchOrder(
+			_orderItem
+		);
+
+		Mockito.doReturn(
 			true
 		).when(
 			_subscriptionUpgradeCheckerHelper
 		).hasComposablePricebook(
-			ArgumentMatchers.any(Entitlement.class)
+			ArgumentMatchers.any(Entitlement.class),
+			ArgumentMatchers.any(Order.class)
 		);
 
 		Mockito.doReturn(
@@ -105,6 +128,9 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 		Assertions.assertNotNull(subscriptionUpgrade);
 		Assertions.assertSame(
 			entitlement, subscriptionUpgrade.getBaseEntitlement());
+		Assertions.assertSame(_order, subscriptionUpgrade.getBaseOrder());
+		Assertions.assertSame(
+			_orderItem, subscriptionUpgrade.getBaseOrderItem());
 		Assertions.assertEquals(
 			_CONTRACT_END_DATE_INSTANT,
 			subscriptionUpgrade.getContractEndDateInstant());
@@ -174,7 +200,7 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 		).when(
 			_subscriptionUpgradeCheckerHelper
 		).hasComposablePricebook(
-			entitlement2
+			entitlement2, _order
 		);
 
 		Assertions.assertNotNull(
@@ -255,7 +281,8 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 		).when(
 			_subscriptionUpgradeCheckerHelper
 		).hasComposablePricebook(
-			ArgumentMatchers.any(Entitlement.class)
+			ArgumentMatchers.any(Entitlement.class),
+			ArgumentMatchers.any(Order.class)
 		);
 
 		Assertions.assertNull(
@@ -297,12 +324,58 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 						1, 1, _SKU_ACTIVATE))));
 	}
 
+	@Test
+	public void testGetSubscriptionUpgradePrice() {
+		_order.setCurrencyCode("EUR");
+		_orderItem.setUnitPrice(new BigDecimal("500"));
+
+		SubscriptionUpgradePrice subscriptionUpgradePrice =
+			_aiHubStudioSubscriptionUpgradeChecker.getSubscriptionUpgradePrice(
+				LocalDate.parse("2027-05-01"), _createSubscriptionUpgrade(),
+				new BigDecimal("1380"));
+
+		Assertions.assertEquals(
+			new BigDecimal("-3024.66"), subscriptionUpgradePrice.getCredit());
+		Assertions.assertEquals(
+			"EUR", subscriptionUpgradePrice.getCurrencyCode());
+		Assertions.assertEquals(
+			new BigDecimal("500.00"),
+			subscriptionUpgradePrice.getCurrentMonthlyPrice());
+		Assertions.assertEquals(
+			AIHubStudioSubscriptionUpgradeChecker.KEY,
+			subscriptionUpgradePrice.getKey());
+		Assertions.assertEquals(
+			new BigDecimal("8348.05"), subscriptionUpgradePrice.getTargetCost());
+		Assertions.assertEquals(
+			new BigDecimal("1380.00"),
+			subscriptionUpgradePrice.getTargetMonthlyPrice());
+		Assertions.assertEquals(
+			new BigDecimal("5323.39"), subscriptionUpgradePrice.getTotal());
+	}
+
+	@Test
+	public void testGetSubscriptionUpgradePriceWithoutUnitPrice() {
+		Assertions.assertNull(
+			_aiHubStudioSubscriptionUpgradeChecker.getSubscriptionUpgradePrice(
+				LocalDate.parse("2027-05-01"), _createSubscriptionUpgrade(),
+				new BigDecimal("1380")));
+	}
+
 	private Sku _createSku(String externalReferenceCode) {
 		Sku sku = new Sku();
 
 		sku.setExternalReferenceCode(externalReferenceCode);
 
 		return sku;
+	}
+
+	private SubscriptionUpgrade _createSubscriptionUpgrade() {
+		return new SubscriptionUpgrade(
+			SubscriptionUpgradeCheckerTestUtil.createEntitlement(
+				1, 1, _SKU_ACTIVATE),
+			_order, _orderItem, _CONTRACT_END_DATE_INSTANT, _SKU_ACTIVATE,
+			AIHubStudioSubscriptionUpgradeChecker.KEY, "AI Hub Studio",
+			_PRODUCT_ID, _SKU_STUDIO, "ai-hub");
 	}
 
 	private static final Instant _CONTRACT_END_DATE_INSTANT = Instant.parse(
@@ -319,6 +392,8 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 			new AIHubStudioSubscriptionUpgradeChecker();
 	private final CommerceSkuService _commerceSkuService = Mockito.mock(
 		CommerceSkuService.class);
+	private final Order _order = new Order();
+	private final OrderItem _orderItem = new OrderItem();
 	private final SubscriptionUpgradeCheckerHelper
 		_subscriptionUpgradeCheckerHelper = Mockito.spy(
 			new SubscriptionUpgradeCheckerHelper());

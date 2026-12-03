@@ -196,7 +196,7 @@ public class CommerceSkuServiceTest {
 
 		Mockito.doThrow(
 			WebClientResponseException.create(
-				403, "Forbidden", null, null, null)
+				404, "Not Found", null, null, null)
 		).when(
 			_commerceSkuService
 		).fetch(
@@ -205,6 +205,25 @@ public class CommerceSkuServiceTest {
 
 		Assertions.assertNull(
 			_commerceSkuService.fetchPrice(
+				200, "EUR", 300, _SKU_EXTERNAL_REFERENCE_CODE));
+	}
+
+	@Test
+	public void testFetchPriceWithForbiddenError() throws Exception {
+		_setUpChannel(_createChannel());
+
+		Mockito.doThrow(
+			WebClientResponseException.create(
+				403, "Forbidden", null, null, null)
+		).when(
+			_commerceSkuService
+		).fetch(
+			ArgumentMatchers.anyString(), ArgumentMatchers.any(URI.class)
+		);
+
+		Assertions.assertThrows(
+			WebClientResponseException.class,
+			() -> _commerceSkuService.fetchPrice(
 				200, "EUR", 300, _SKU_EXTERNAL_REFERENCE_CODE));
 	}
 
