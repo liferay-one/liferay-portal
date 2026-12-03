@@ -49,6 +49,48 @@ describe('[CLIENT-SPRING-BOOT-PROJECTS] Projects', () => {
 		);
 	});
 
+	it('gets the subscription upgrades of the project', async () => {
+		const subscriptionUpgrades = [
+			{
+				contractEndDate: '2027-10-31T00:00:00Z',
+				currentSkuExternalReferenceCode: 'SKU-DXP',
+				key: 'liferay-platform-cmp',
+				targetProduct: 'CMP',
+				targetSkuExternalReferenceCode: 'SKU-CMP',
+				type: 'cmp',
+			},
+		];
+
+		oAuth2Fetch.mockResolvedValue(
+			new Response(JSON.stringify(subscriptionUpgrades))
+		);
+
+		await expect(
+			Projects.getSubscriptionUpgrades('PRJCT-1')
+		).resolves.toEqual(subscriptionUpgrades);
+
+		expect(oAuth2Fetch.mock.calls[0][0]).toBe(
+			'/projects/PRJCT-1/subscription-upgrades'
+		);
+	});
+
+	it('gets the price of a subscription upgrade of a project', async () => {
+		oAuth2Fetch.mockResolvedValue(
+			new Response(JSON.stringify({total: 9150.68}))
+		);
+
+		await expect(
+			Projects.getSubscriptionUpgradePrice(
+				'PRJCT-1',
+				'liferay-platform-cmp'
+			)
+		).resolves.toEqual({total: 9150.68});
+
+		expect(oAuth2Fetch.mock.calls[0][0]).toBe(
+			'/projects/PRJCT-1/subscription-upgrades/liferay-platform-cmp/price'
+		);
+	});
+
 	it('patches the active flag of a DXP environment', async () => {
 		oAuth2Fetch.mockResolvedValue(new Response(null, {status: 204}));
 
