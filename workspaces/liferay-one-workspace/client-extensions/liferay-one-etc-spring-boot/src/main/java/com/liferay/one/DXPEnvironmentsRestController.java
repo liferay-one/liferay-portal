@@ -40,6 +40,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -64,6 +65,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -309,44 +311,23 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		_updateCheckIn(dxpVersion, environment);
 
-		if (_isDeactivated(environment)) {
-			if (_log.isInfoEnabled()) {
-				_log.info(
-					StringBundler.concat(
-						"Serving a terminated manifest to deactivated ",
-						"environment ",
-						environment.getExternalReferenceCode()));
-			}
-
-			JSONObject jsonObject = _getInactiveManifestJSONObject().put(
-				"dxpTerminationStatus",
-				EntitlementConstants.TERMINATION_STATUS_TERMINATED);
-
-			return ResponseEntity.ok(jsonObject.toString());
-		}
-
 		JSONObject manifestJSONObject = _getManifestJSONObject(
-			dxpVersion, environment);
+			dxpVersion, environment, installationId);
 
 		if (manifestJSONObject == null) {
 			if (_log.isInfoEnabled()) {
 				_log.info(
 					StringBundler.concat(
-						"Serving an inactive manifest to environment ",
+						"Serving an unlicensed manifest to environment ",
 						environment.getExternalReferenceCode(),
-						" without an active DXP entitlement"));
+						" without a DXP entitlement"));
 			}
 
 			return ResponseEntity.ok(
-				_getInactiveManifestJSONObject().toString());
-		}
-
-		if (_log.isInfoEnabled()) {
-			_log.info(
-				StringBundler.concat(
-					"Serving the manifest of DXP ", dxpVersion,
-					" to environment ",
-					environment.getExternalReferenceCode()));
+				new JSONObject(
+				).put(
+					"add-ons", new JSONArray()
+				).toString());
 		}
 
 		return ResponseEntity.ok(manifestJSONObject.toString());
@@ -600,7 +581,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		if (manifestJSONObject == null) {
 			return _toResponseEntity(
 				HttpStatus.FORBIDDEN,
-				"The project does not have an active DXP entitlement");
+				"The project does not have a DXP entitlement");
 		}
 
 		Path path = _createOfflineActivationBundle(manifestJSONObject);
@@ -832,33 +813,26 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	}
 
 	private String _generateAppLicenseXML(
-			String accountName, Date expirationDate, String productId,
-			String productName, Date startDate)
+			String accountName, Date expirationDate, String licenseStatus,
+			String productId, String productName, Date startDate)
 		throws Exception {
 
-		String description = productName + " DXP Installation";
-		String licenseEntryType = LicenseConstants.TYPE_ENTERPRISE;
-		int licenseVersion = LicenseVersion.getAppLicenseVersion();
+		Map<String, String> properties = _licenseKeyGenerator.getProperties(
+			StringPool.BLANK, StringPool.BLANK,
+			LicenseConstants.TYPE_ENTERPRISE,
+			LicenseVersion.getAppLicenseVersion(), productName, productId,
+			_APP_PRODUCT_VERSION, accountName, 0, 0, StringPool.BLANK,
+			productName + " DXP Installation", StringPool.BLANK, startDate,
+			expirationDate, licenseStatus);
 
-		String key = _licenseKeyGenerator.generateKey(
-			StringPool.BLANK, StringPool.BLANK, licenseEntryType,
-			licenseVersion, productName, productId, _APP_PRODUCT_VERSION,
-			accountName, 0, 0, 0, 0, 0, StringPool.BLANK, description,
-			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK,
-			StringPool.BLANK, StringPool.BLANK, startDate, expirationDate);
-
-		return _licenseKeyExporter.toXML(
-			key, StringPool.BLANK, StringPool.BLANK, licenseEntryType,
-			licenseVersion, productName, productId, _APP_PRODUCT_VERSION,
-			accountName, 0, 0, 0, 0, 0, StringPool.BLANK, description,
-			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK,
-			StringPool.BLANK, StringPool.BLANK, startDate, expirationDate);
+		return _licenseKeyExporter.toXMLVersion7(
+			_licenseKeyGenerator.encrypt(properties), properties);
 	}
 
 	private String _generateDXPLicenseXML(
 			String accountName, String environmentType, Date expirationDate,
-			String installationId, int maxClusterNodes, String owner,
-			String productVersion, String sizing, Date startDate)
+			String installationId, String licenseStatus, int maxClusterNodes,
+			String owner, String productVersion, String sizing, Date startDate)
 		throws Exception {
 
 		String productName = _productNames.get(environmentType);
@@ -868,9 +842,9 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			LicenseVersion.getInstallationLicenseVersion(), productName,
 			LicenseConstants.PRODUCT_ID_PORTAL, productVersion, owner,
 			maxClusterNodes, 0, sizing, "DXP Self-Hosted", installationId,
-			startDate, expirationDate);
+			startDate, expirationDate, licenseStatus);
 
-		return _licenseKeyExporter.toXML(
+		return _licenseKeyExporter.toXMLVersion7(
 			_licenseKeyGenerator.encrypt(properties), properties);
 	}
 
@@ -878,20 +852,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return StringBundler.concat(
 			EnvironmentConstants.OFFERING_DXP, StringPool.POUND,
 			activationCode);
-	}
-
-	private List<Entitlement> _getActiveEntitlements(Environment environment)
-		throws Exception {
-
-		String projectExternalReferenceCode =
-			environment.getProjectExternalReferenceCode();
-
-		if (Validator.isNull(projectExternalReferenceCode)) {
-			return Collections.emptyList();
-		}
-
-		return _entitlementService.getActiveEntitlements(
-			projectExternalReferenceCode);
 	}
 
 	private List<AddOn> _getAddOns(List<Entitlement> entitlements)
@@ -922,8 +882,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			AddOn addOn = addOns.get(product.getExternalReferenceCode());
 
 			if ((addOn != null) &&
-				(_getTerminationStatusRank(addOn._entitlement) <=
-					_getTerminationStatusRank(entitlement))) {
+				!_isPreferredEntitlement(entitlement, addOn._entitlement)) {
 
 				continue;
 			}
@@ -986,9 +945,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 					_commerceProductVirtualSettingsService.getSHA256Checksum(
 						productVirtualSettingsFileEntry.getSrc())
 				).put(
-					"terminationStatus",
-					addOn._entitlement.getTerminationStatus()
-				).put(
 					"version", productVirtualSettingsFileEntry.getVersion()
 				).put(
 					"virtualEntryId", productVirtualSettingsFileEntry.getId()
@@ -1007,7 +963,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			if (!EnvironmentQuotaService.isDXPEntitlementType(
 					entitlement, type) ||
 				((dxpEntitlement != null) &&
-				 !_endsAfter(entitlement, dxpEntitlement))) {
+				 !_isPreferredEntitlement(entitlement, dxpEntitlement))) {
 
 				continue;
 			}
@@ -1018,28 +974,69 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return dxpEntitlement;
 	}
 
-	private JSONObject _getInactiveManifestJSONObject() {
-		return new JSONObject(
-		).put(
-			"add-ons", new JSONArray()
-		).put(
-			"status", EnvironmentConstants.MANIFEST_STATUS_INACTIVE
-		);
-	}
-
-	private JSONObject _getManifestJSONObject(
-			String dxpVersion, Environment environment)
+	private List<Entitlement> _getEntitlements(Environment environment)
 		throws Exception {
 
-		return _getManifestJSONObject(
-			dxpVersion, environment, environment.getExternalEnvironmentId());
+		String projectExternalReferenceCode =
+			environment.getProjectExternalReferenceCode();
+
+		if (Validator.isNull(projectExternalReferenceCode)) {
+			return Collections.emptyList();
+		}
+
+		return _entitlementService.getProjectEntitlements(
+			projectExternalReferenceCode);
+	}
+
+	private int _getLicenseRank(Entitlement entitlement) {
+		if (!Objects.equals(
+				entitlement.getTerminationStatus(),
+				EntitlementConstants.TERMINATION_STATUS_ACTIVE)) {
+
+			return 2;
+		}
+
+		if (!entitlement.isInTerm()) {
+			return 1;
+		}
+
+		return 0;
+	}
+
+	private String _getLicenseStatus(
+		Entitlement entitlement, Environment environment) {
+
+		if (_isDeactivated(environment)) {
+			return EnvironmentConstants.LICENSE_STATUS_DEACTIVATED;
+		}
+
+		if (entitlement.isTerminated()) {
+			return EnvironmentConstants.LICENSE_STATUS_TERMINATED;
+		}
+
+		if (!Objects.equals(
+				entitlement.getTerminationStatus(),
+				EntitlementConstants.TERMINATION_STATUS_ACTIVE)) {
+
+			return EnvironmentConstants.LICENSE_STATUS_SUSPENDED;
+		}
+
+		if (entitlement.isExpired()) {
+			return EnvironmentConstants.LICENSE_STATUS_EXPIRED;
+		}
+
+		if (!entitlement.isInTerm()) {
+			return EnvironmentConstants.LICENSE_STATUS_UNACTIVATED;
+		}
+
+		return EnvironmentConstants.LICENSE_STATUS_ACTIVE;
 	}
 
 	private JSONObject _getManifestJSONObject(
 			String dxpVersion, Environment environment, String installationId)
 		throws Exception {
 
-		List<Entitlement> entitlements = _getActiveEntitlements(environment);
+		List<Entitlement> entitlements = _getEntitlements(environment);
 
 		Entitlement dxpEntitlement = _getDXPEntitlement(
 			entitlements, environment.getType());
@@ -1049,7 +1046,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				_log.warn(
 					StringBundler.concat(
 						"Environment ", environment.getExternalReferenceCode(),
-						" does not have an active ", environment.getType(),
+						" does not have a ", environment.getType(),
 						" DXP entitlement"));
 			}
 
@@ -1066,32 +1063,50 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		String projectName = _getProjectName(environment);
 
+		List<AddOn> addOns = _getAddOns(entitlements);
+
 		JSONArray addOnsJSONArray = _getAddOnsJSONArray(
-			_getAddOns(entitlements),
-			ProductVersion.extractQuarterlyPatchRelease(dxpVersion));
+			addOns, ProductVersion.extractQuarterlyPatchRelease(dxpVersion));
+
+		Map<String, Entitlement> addOnEntitlements = new HashMap<>();
+
+		for (AddOn addOn : addOns) {
+			addOnEntitlements.put(addOn._productId, addOn._entitlement);
+		}
 
 		List<String> licenseXMLs = new ArrayList<>();
 
 		for (int i = 0; i < addOnsJSONArray.length(); i++) {
 			JSONObject addOnJSONObject = addOnsJSONArray.getJSONObject(i);
 
+			String productId = addOnJSONObject.getString("productId");
+
 			licenseXMLs.add(
 				_generateAppLicenseXML(
 					projectName, expirationDate,
-					addOnJSONObject.getString("productId"),
-					addOnJSONObject.getString("productName"), startDate));
+					_getLicenseStatus(
+						addOnEntitlements.get(productId), environment),
+					productId, addOnJSONObject.getString("productName"),
+					startDate));
 		}
 
+		int licenseRank = _getLicenseRank(dxpEntitlement);
+
+		List<Entitlement> dxpLicenseEntitlements = ListUtil.filter(
+			entitlements,
+			entitlement -> _getLicenseRank(entitlement) == licenseRank);
+
 		int maxClusterNodes = ClusterNodesUtil.getMaxClusterNodes(
-			entitlements, environment.getType());
+			dxpLicenseEntitlements, environment.getType());
 
 		licenseXMLs.add(
 			_generateDXPLicenseXML(
 				projectName, environment.getType(), expirationDate,
-				installationId, maxClusterNodes,
-				environment.getExternalReferenceCode(),
+				installationId, _getLicenseStatus(dxpEntitlement, environment),
+				maxClusterNodes, environment.getExternalReferenceCode(),
 				ProductVersion.extractQuarterlyRelease(dxpVersion),
-				_getSizing(entitlements, environment.getType()), startDate));
+				_getSizing(dxpLicenseEntitlements, environment.getType()),
+				startDate));
 
 		String licenseXML = _licenseKeyExporter.aggregateXMLs(
 			licenseXMLs.toArray(new String[0]));
@@ -1102,14 +1117,10 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		).put(
 			"add-ons", addOnsJSONArray
 		).put(
-			"dxpTerminationStatus", dxpEntitlement.getTerminationStatus()
-		).put(
 			"licenseXML",
 			encoder.encodeToString(licenseXML.getBytes(StandardCharsets.UTF_8))
 		).put(
 			"maxClusterNodes", maxClusterNodes
-		).put(
-			"status", EnvironmentConstants.MANIFEST_STATUS_ACTIVE
 		);
 	}
 
@@ -1183,24 +1194,10 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return "Sizing " + instanceSize;
 	}
 
-	private int _getTerminationStatusRank(Entitlement entitlement) {
-		List<String> terminationStatuses =
-			EntitlementConstants.terminationStatuses;
-
-		int index = terminationStatuses.indexOf(
-			entitlement.getTerminationStatus());
-
-		if (index < 0) {
-			return terminationStatuses.size();
-		}
-
-		return index;
-	}
-
 	private boolean _hasAddOn(Environment environment, Product product)
 		throws Exception {
 
-		for (AddOn addOn : _getAddOns(_getActiveEntitlements(environment))) {
+		for (AddOn addOn : _getAddOns(_getEntitlements(environment))) {
 			Product addOnProduct = addOn._product;
 
 			if (Objects.equals(
@@ -1315,6 +1312,23 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			decoder.decode(JWTSignatureValidator.toBase64PublicKey(publicKey)));
 
 		return installationId.equalsIgnoreCase(uuid.toString());
+	}
+
+	private boolean _isPreferredEntitlement(
+		Entitlement entitlement1, Entitlement entitlement2) {
+
+		int licenseRank1 = _getLicenseRank(entitlement1);
+		int licenseRank2 = _getLicenseRank(entitlement2);
+
+		if (licenseRank1 != licenseRank2) {
+			if (licenseRank1 < licenseRank2) {
+				return true;
+			}
+
+			return false;
+		}
+
+		return _endsAfter(entitlement1, entitlement2);
 	}
 
 	private boolean _isSignedInstallationId(
