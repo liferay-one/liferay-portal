@@ -50,6 +50,7 @@ import com.liferay.portal.kernel.util.Validator;
 import java.math.BigDecimal;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -93,10 +94,26 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Component
 public class CommerceOrderService extends OneBaseService {
 
+	/**
+	 * Adds the tax to a cart. The purchase calls this at the payment step,
+	 * before checkout, so an order that is no longer Open is not changed. The
+	 * buyer can call this for any of their orders, and a placed order must
+	 * keep the total it was placed with, such as the order of a subscription
+	 * upgrade, whose total Salesforce receives without tax. The status is
+	 * checked and not the order metadata, because the customer writes the
+	 * order metadata.
+	 */
 	public void calculateTax(long commerceOrderId) throws Exception {
 		OrderResource orderResource = _buildOrderResource();
 
 		Order order = orderResource.getOrder(commerceOrderId);
+
+		if (!Objects.equals(
+				order.getOrderStatus(),
+				CommerceOrderConstants.ORDER_STATUS_OPEN)) {
+
+			return;
+		}
 
 		BillingAddress billingAddress = order.getBillingAddress();
 
@@ -384,6 +401,60 @@ public class CommerceOrderService extends OneBaseService {
 		}
 	}
 
+	/**
+	 * Sends the order of a subscription upgrade to Salesforce, with the term
+	 * that was priced, and saves the opportunity ID as the external reference
+	 * code of the order. An order that already has an opportunity is not sent
+	 * again. The opportunity ID is written to the order metadata before the
+	 * external reference codes, because the upgrade order service skips an
+	 * order by that key alone. Salesforce finds the order by its external
+	 * reference code when it closes the opportunity, and completes it through
+	 * Pending, so an order with the external reference code and no key in its
+	 * metadata would be sent again.
+	 */
+	public void createSubscriptionUpgradeOpportunity(
+			LocalDate endLocalDate, long orderId, LocalDate startLocalDate)
+		throws Exception {
+
+		Order order = fetchCommerceOrder(orderId);
+
+		if (order == null) {
+			throw new IllegalArgumentException(
+				"No order exists with ID " + orderId);
+		}
+
+		JSONObject orderMetadataJSONObject =
+			CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+		String salesforceOpportunityId = orderMetadataJSONObject.optString(
+			"salesforceOpportunityId");
+
+		if (Validator.isNotNull(salesforceOpportunityId)) {
+			_patchOrderExternalReferenceCode(order, salesforceOpportunityId);
+
+			return;
+		}
+
+		JSONObject salesforceOpportunityJSONObject = _postSalesforceOpportunity(
+			endLocalDate, "Subscription", order, startLocalDate, true);
+
+		JSONObject dataJSONObject =
+			salesforceOpportunityJSONObject.getJSONObject("data");
+
+		salesforceOpportunityId = dataJSONObject.getString("opportunityId");
+
+		orderMetadataJSONObject.put(
+			"salesforceOpportunityId", salesforceOpportunityId);
+
+		patchOrderCustomFields(
+			orderId,
+			Map.of("order-metadata", orderMetadataJSONObject.toString()));
+
+		_patchOrderExternalReferenceCode(order, salesforceOpportunityId);
+
+		_patchOrderItemExternalReferenceCodes(dataJSONObject, order);
+	}
+
 	public void dispatchOrderUpdate(long orderId) throws Exception {
 		Order order = fetchCommerceOrder(orderId);
 
@@ -392,6 +463,21 @@ public class CommerceOrderService extends OneBaseService {
 		}
 
 		_assignDefaultCurrency(order);
+
+		JSONObject orderMetadataJSONObject =
+			CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+		if (orderMetadataJSONObject.has("subscriptionUpgradeKey")) {
+			if (Objects.equals(
+					order.getOrderStatus(),
+					CommerceOrderConstants.ORDER_STATUS_PENDING)) {
+
+				_subscriptionUpgradeOrderService.
+					processSubscriptionUpgradeOrder(order);
+			}
+
+			return;
+		}
 
 		_sendInvoiceNotification(order);
 
@@ -710,6 +796,12 @@ public class CommerceOrderService extends OneBaseService {
 				"Unable to complete settled orders on application startup",
 				exception);
 		}
+	}
+
+	public void patchOrder(Order order, long orderId) throws Exception {
+		OrderResource orderResource = _buildOrderResource();
+
+		orderResource.patchOrder(orderId, order);
 	}
 
 	public void patchOrderCustomFields(
@@ -1354,7 +1446,7 @@ public class CommerceOrderService extends OneBaseService {
 		}
 
 		JSONObject salesforceOpportunityJSONObject = _postSalesforceOpportunity(
-			"Subscription", order);
+			null, "Subscription", order, null, false);
 
 		if (salesforceOpportunityJSONObject == null) {
 			throw new IllegalStateException(
@@ -2620,7 +2712,9 @@ public class CommerceOrderService extends OneBaseService {
 	}
 
 	private JSONObject _postSalesforceOpportunity(
-			String licenseType, Order order)
+			LocalDate endLocalDate, String licenseType, Order order,
+			LocalDate startLocalDate,
+			boolean throwSalesforceOpportunityException)
 		throws Exception {
 
 		BillingAddress billingAddress = order.getBillingAddress();
@@ -2635,11 +2729,20 @@ public class CommerceOrderService extends OneBaseService {
 					"country"));
 		}
 
-		return _salesforceService.postSalesforceOpportunity(
-			_countryService.getCountryByA2(billingAddress.getCountryISOCode()),
-			licenseType, order,
+		Country country = _countryService.getCountryByA2(
+			billingAddress.getCountryISOCode());
+		UserAccount userAccount =
 			_userAccountService.getUserAccountByEmailAddress(
-				order.getCreatorEmailAddress()));
+				order.getCreatorEmailAddress());
+
+		if (throwSalesforceOpportunityException) {
+			return _salesforceService.postSalesforceOpportunityOrThrow(
+				country, endLocalDate, licenseType, order, startLocalDate,
+				userAccount);
+		}
+
+		return _salesforceService.postSalesforceOpportunity(
+			country, licenseType, order, userAccount);
 	}
 
 	private void _provisionAiHub(Order order) throws Exception {
@@ -3056,6 +3159,10 @@ public class CommerceOrderService extends OneBaseService {
 
 	@Autowired
 	private SalesforceService _salesforceService;
+
+	@Autowired
+	@Lazy
+	private SubscriptionUpgradeOrderService _subscriptionUpgradeOrderService;
 
 	@Autowired
 	private UserAccountService _userAccountService;
