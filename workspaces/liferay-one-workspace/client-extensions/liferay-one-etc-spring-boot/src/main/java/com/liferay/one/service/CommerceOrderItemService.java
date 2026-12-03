@@ -6,7 +6,6 @@
 package com.liferay.one.service;
 
 import com.liferay.headless.commerce.admin.order.client.custom.field.CustomField;
-import com.liferay.headless.commerce.admin.order.client.custom.field.CustomValue;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.headless.commerce.admin.order.client.pagination.Page;
@@ -118,7 +117,8 @@ public class CommerceOrderItemService extends OneBaseService {
 				continue;
 			}
 
-			CustomField[] customFields = _toCustomFields(customFieldValues);
+			CustomField[] customFields = CommerceOrderItemUtil.toCustomFields(
+				customFieldValues);
 
 			orderItem.setCustomFields(() -> customFields);
 
@@ -167,8 +167,9 @@ public class CommerceOrderItemService extends OneBaseService {
 				!salesforceOpportunityLineItemIds.contains(
 					orderItem.getExternalReferenceCode())) {
 
-				CustomField[] customFields = _toCustomFields(
-					Map.of("contractId", orderContractId));
+				CustomField[] customFields =
+					CommerceOrderItemUtil.toCustomFields(
+						Map.of("contractId", orderContractId));
 
 				orderItem.setCustomFields(() -> customFields);
 			}
@@ -388,28 +389,6 @@ public class CommerceOrderItemService extends OneBaseService {
 		patchOrderItems(order, order.getOrderItems());
 	}
 
-	private CustomField[] _toCustomFields(Map<String, ?> customFieldValues) {
-		CustomField[] customFields = new CustomField[customFieldValues.size()];
-
-		int i = 0;
-
-		for (Map.Entry<String, ?> entry : customFieldValues.entrySet()) {
-			CustomField customField = new CustomField();
-
-			customField.setName(entry::getKey);
-
-			CustomValue customValue = new CustomValue();
-
-			customValue.setData(entry::getValue);
-
-			customField.setCustomValue(() -> customValue);
-
-			customFields[i++] = customField;
-		}
-
-		return customFields;
-	}
-
 	private OrderItem _toOrderItem(
 		List<Contract> contracts, Order order,
 		SalesforceOpportunityLineItem salesforceOpportunityLineItem,
@@ -472,7 +451,8 @@ public class CommerceOrderItemService extends OneBaseService {
 			}
 		}
 
-		CustomField[] customFields = _toCustomFields(customFieldValues);
+		CustomField[] customFields = CommerceOrderItemUtil.toCustomFields(
+			customFieldValues);
 
 		orderItem.setCustomFields(() -> customFields);
 
