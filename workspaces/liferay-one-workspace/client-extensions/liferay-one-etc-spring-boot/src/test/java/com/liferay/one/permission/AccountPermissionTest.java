@@ -44,6 +44,29 @@ public class AccountPermissionTest {
 	}
 
 	@Test
+	public void testCheckAccountRoleAllowsProvisioningContactWorker()
+		throws Exception {
+
+		UserAccount userAccount = _createUserAccount(null, null);
+
+		userAccount.setRoleBriefs(
+			new RoleBrief[] {
+				_createRoleBrief(RoleConstants.NAME_PROVISIONING_CONTACT_WORKER)
+			});
+
+		Mockito.when(
+			_userAccountService.getMyUserAccount(null)
+		).thenReturn(
+			userAccount
+		);
+
+		Assertions.assertDoesNotThrow(
+			() -> _accountPermission.checkAccountRole(
+				_EXTERNAL_REFERENCE_CODE, null,
+				RoleConstants.NAME_ACCOUNT_ADMINISTRATOR));
+	}
+
+	@Test
 	public void testCheckAccountRoleAllowsProvisioningWorker()
 		throws Exception {
 
@@ -166,6 +189,28 @@ public class AccountPermissionTest {
 		userAccount.setRoleBriefs(
 			new RoleBrief[] {
 				_createRoleBrief(RoleConstants.NAME_LIFERAY_STAFF)
+			});
+
+		Mockito.when(
+			_userAccountService.getMyUserAccount(null)
+		).thenReturn(
+			userAccount
+		);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> _accountPermission.checkSyncToJSM(null));
+	}
+
+	@Test
+	public void testCheckSyncToJSMRejectsProvisioningContactWorker()
+		throws Exception {
+
+		UserAccount userAccount = _createUserAccount(null, null);
+
+		userAccount.setRoleBriefs(
+			new RoleBrief[] {
+				_createRoleBrief(RoleConstants.NAME_PROVISIONING_CONTACT_WORKER)
 			});
 
 		Mockito.when(
@@ -347,6 +392,39 @@ public class AccountPermissionTest {
 	}
 
 	@Test
+	public void testContainsAllowsProvisioningContactWorkerToAssignMembers()
+		throws Exception {
+
+		UserAccount userAccount = _createUserAccount(null, null);
+
+		userAccount.setRoleBriefs(
+			new RoleBrief[] {
+				_createRoleBrief(RoleConstants.NAME_PROVISIONING_CONTACT_WORKER)
+			});
+
+		Assertions.assertTrue(
+			_accountPermission.contains(
+				_EXTERNAL_REFERENCE_CODE, ActionKeys.ASSIGN_MEMBERS, null,
+				userAccount));
+	}
+
+	@Test
+	public void testContainsAllowsProvisioningContactWorkerToView()
+		throws Exception {
+
+		UserAccount userAccount = _createUserAccount(null, null);
+
+		userAccount.setRoleBriefs(
+			new RoleBrief[] {
+				_createRoleBrief(RoleConstants.NAME_PROVISIONING_CONTACT_WORKER)
+			});
+
+		Assertions.assertTrue(
+			_accountPermission.contains(
+				_EXTERNAL_REFERENCE_CODE, ActionKeys.VIEW, null, userAccount));
+	}
+
+	@Test
 	public void testContainsAllowsProvisioningWorkerToAssignMembers()
 		throws Exception {
 
@@ -493,6 +571,25 @@ public class AccountPermissionTest {
 					userAccount),
 				roleName);
 		}
+	}
+
+	@Test
+	public void testContainsRejectsProvisioningContactWorkerToUpdate()
+		throws Exception {
+
+		UserAccount userAccount = _createUserAccount(null, null);
+
+		userAccount.setRoleBriefs(
+			new RoleBrief[] {
+				_createRoleBrief(RoleConstants.NAME_PROVISIONING_CONTACT_WORKER)
+			});
+
+		_mockAccount();
+
+		Assertions.assertFalse(
+			_accountPermission.contains(
+				_EXTERNAL_REFERENCE_CODE, ActionKeys.UPDATE, null,
+				userAccount));
 	}
 
 	@Test

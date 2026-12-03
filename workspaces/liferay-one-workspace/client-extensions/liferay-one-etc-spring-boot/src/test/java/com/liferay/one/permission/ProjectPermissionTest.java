@@ -208,6 +208,20 @@ public class ProjectPermissionTest {
 	}
 
 	@Test
+	public void testCheckUpdateRejectsProvisioningContactWorker()
+		throws Exception {
+
+		_mockRegularRole(RoleConstants.NAME_PROVISIONING_CONTACT_WORKER);
+
+		ProjectPermission projectPermission = _createPermission(List.of());
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> projectPermission.check(
+				ActionKeys.UPDATE, null, _PROJECT_EXTERNAL_REFERENCE_CODE));
+	}
+
+	@Test
 	public void testCheckUpdateRejectsProvisioningWorker() throws Exception {
 		_mockRegularRole(RoleConstants.NAME_PROVISIONING_WORKER);
 
