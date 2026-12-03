@@ -48,7 +48,6 @@ DXP_OAUTH_CLIENT_ID="${DXP_OAUTH_CLIENT_ID:-marketplace-client-id}"
 DXP_OAUTH_REDIRECT_URIS="${DXP_OAUTH_REDIRECT_URIS:-${LIFERAY_URL}/authorize http://${LIFERAY_ONE_VIRTUAL_HOST:-one.localhost}/authorize http://${LIFERAY_ONE_VIRTUAL_HOST:-one.localhost}:8080/authorize}"
 DXP_OAUTH_SCOPE_ALIASES="${DXP_OAUTH_SCOPE_ALIASES:-Liferay.Headless.Admin.User.everything.read Liferay.Headless.Commerce.Delivery.Catalog.everything.read Liferay.Headless.Commerce.Delivery.Order.everything.read}"
 
-LOGIN_PORTLET="com_liferay_login_web_portlet_LoginPortlet"
 OAUTH_PORTLET="com_liferay_oauth2_provider_web_internal_portlet_OAuth2AdminPortlet"
 
 # The application list is a search container paged at 20 rows, and 200 is the
@@ -56,13 +55,7 @@ OAUTH_PORTLET="com_liferay_oauth2_provider_web_internal_portlet_OAuth2AdminPortl
 OAUTH_LIST_URL="${LIFERAY_URL}/group/control_panel/manage?p_p_id=${OAUTH_PORTLET}&p_p_lifecycle=0&p_p_state=maximized&_${OAUTH_PORTLET}_delta=200"
 
 function main {
-	local cookie_jar
-
-	cookie_jar=$(mktemp)
-
-	trap "rm -f '${cookie_jar}'" EXIT
-
-	_log_in "${cookie_jar}"
+	_log_in || return 1
 
 	# The CSRF token for portlet action URLs is the page's global
 	# Liferay.authToken, bound to the authenticated session. It is harvested once
@@ -70,7 +63,7 @@ function main {
 
 	local p_auth
 
-	p_auth=$(_curl_session "${cookie_jar}" "${OAUTH_LIST_URL}" | _read_auth_token || true)
+	p_auth=$(_curl_session "${OAUTH_LIST_URL}" | _read_auth_token || true)
 
 	if [[ -z ${p_auth} ]]
 	then
@@ -81,11 +74,11 @@ function main {
 
 	local application_id
 
-	application_id=$(_curl_session "${cookie_jar}" "${OAUTH_LIST_URL}" | _read_application_id "${DXP_OAUTH_CLIENT_ID}" || true)
+	application_id=$(_curl_session "${OAUTH_LIST_URL}" | _read_application_id "${DXP_OAUTH_CLIENT_ID}" || true)
 
-	_save_application "${cookie_jar}" "${p_auth}" "${application_id:-0}"
+	_save_application "${p_auth}" "${application_id:-0}"
 
-	application_id=$(_curl_session "${cookie_jar}" "${OAUTH_LIST_URL}" | _read_application_id "${DXP_OAUTH_CLIENT_ID}" || true)
+	application_id=$(_curl_session "${OAUTH_LIST_URL}" | _read_application_id "${DXP_OAUTH_CLIENT_ID}" || true)
 
 	if [[ -z ${application_id} ]]
 	then
@@ -94,17 +87,16 @@ function main {
 		return 1
 	fi
 
-	_assign_scopes "${cookie_jar}" "${p_auth}" "${application_id}"
+	_assign_scopes "${p_auth}" "${application_id}"
 
-	_verify_authorize_endpoint "${cookie_jar}"
+	_verify_authorize_endpoint
 
 	echo "OAuth2 application ${DXP_OAUTH_APPLICATION_NAME} (client ID ${DXP_OAUTH_CLIENT_ID}, id ${application_id}) is ready for DXP connections."
 }
 
 function _assign_scopes {
-	local cookie_jar="${1}"
-	local p_auth="${2}"
-	local application_id="${3}"
+	local p_auth="${1}"
+	local application_id="${2}"
 
 	# The assign-scopes page renders every alias the portal knows as a checkbox
 	# value, so the requested aliases are checked against it before posting; an
@@ -122,7 +114,7 @@ function _assign_scopes {
 
 	while true
 	do
-		available_scope_aliases=$(_curl_session "${cookie_jar}" "${assign_page_url}" | _read_scope_aliases)
+		available_scope_aliases=$(_curl_session "${assign_page_url}" | _read_scope_aliases)
 
 		missing_scope_alias=""
 
@@ -162,7 +154,7 @@ function _assign_scopes {
 
 	local assign_action_url="${LIFERAY_URL}/group/control_panel/manage?p_p_id=${OAUTH_PORTLET}&p_p_lifecycle=1&_${OAUTH_PORTLET}_jakarta.portlet.action=%2Foauth2_provider%2Fassign_scopes&p_auth=${p_auth}"
 
-	_curl_session "${cookie_jar}" \
+	_curl_session \
 		--data-urlencode "_${OAUTH_PORTLET}_oAuth2ApplicationId=${application_id}" \
 		"${scope_arguments[@]}" \
 		--location \
@@ -171,43 +163,6 @@ function _assign_scopes {
 		"${assign_action_url}"
 
 	echo "Assigned scopes to OAuth2 application ${DXP_OAUTH_CLIENT_ID}: ${DXP_OAUTH_SCOPE_ALIASES}."
-}
-
-function _curl_session {
-	local cookie_jar="${1}"
-
-	shift
-
-	curl \
-		--cookie "${cookie_jar}" \
-		--cookie-jar "${cookie_jar}" \
-		--silent \
-		"${@}"
-}
-
-function _log_in {
-	local cookie_jar="${1}"
-
-	local login_url="${LIFERAY_URL}/web/guest/home?p_p_id=${LOGIN_PORTLET}&p_p_state=maximized"
-
-	local p_auth
-
-	p_auth=$(_curl_session "${cookie_jar}" "${login_url}" | _read_auth_token || true)
-
-	_curl_session "${cookie_jar}" \
-		--data-urlencode "_${LOGIN_PORTLET}_login=${LIFERAY_ADMIN_EMAIL}" \
-		--data-urlencode "_${LOGIN_PORTLET}_password=${LIFERAY_ADMIN_PASSWORD}" \
-		--location \
-		--output /dev/null \
-		--request POST \
-		"${login_url}&p_p_lifecycle=1&_${LOGIN_PORTLET}_jakarta.portlet.action=%2Flogin%2Flogin&p_auth=${p_auth}"
-
-	if ! grep --quiet $'\tID\t' "${cookie_jar}"
-	then
-		echo "Unable to log in to ${LIFERAY_URL} as ${LIFERAY_ADMIN_EMAIL}." >&2
-
-		return 1
-	fi
 }
 
 function _read_application_id {
@@ -239,14 +194,6 @@ sys.exit(1)
 " "${1}"
 }
 
-# The token is the Liferay.authToken JS variable, not a p_auth query parameter:
-# the control panel chrome renders per portlet p_p_auth render tokens on its nav
-# links, and one of those fails CSRF validation on an action POST.
-
-function _read_auth_token {
-	grep --extended-regexp --only-matching "authToken: '[A-Za-z0-9]+'" | head --lines 1 | cut --delimiter "'" --fields 2
-}
-
 function _read_scope_aliases {
 	python3 -c "
 import re
@@ -261,9 +208,8 @@ for match in re.finditer(r'name=\"[^\"]*_scopeAliases\"[^>]*value=\"([^\"]+)\"|v
 }
 
 function _save_application {
-	local cookie_jar="${1}"
-	local p_auth="${2}"
-	local application_id="${3}"
+	local p_auth="${1}"
+	local application_id="${2}"
 
 	# Client profile 5 is Other, the only profile that offers every grant type,
 	# and client authentication method none makes the client public: the DXP has
@@ -276,7 +222,7 @@ function _save_application {
 
 	local update_action_url="${LIFERAY_URL}/group/control_panel/manage?p_p_id=${OAUTH_PORTLET}&p_p_lifecycle=1&_${OAUTH_PORTLET}_jakarta.portlet.action=%2Foauth2_provider%2Fupdate_oauth2_application&p_auth=${p_auth}"
 
-	_curl_session "${cookie_jar}" \
+	_curl_session \
 		--data-urlencode "_${OAUTH_PORTLET}_clientAuthenticationMethod=none" \
 		--data-urlencode "_${OAUTH_PORTLET}_clientId=${DXP_OAUTH_CLIENT_ID}" \
 		--data-urlencode "_${OAUTH_PORTLET}_clientProfile=5" \
@@ -309,15 +255,13 @@ function _save_application {
 # Refresh Token grant is the one setting this probe cannot observe.
 
 function _verify_authorize_endpoint {
-	local cookie_jar="${1}"
-
 	local redirect_uri
 
 	for redirect_uri in ${DXP_OAUTH_REDIRECT_URIS}
 	do
 		local response
 
-		response=$(_curl_session "${cookie_jar}" \
+		response=$(_curl_session \
 			--data-urlencode "client_id=${DXP_OAUTH_CLIENT_ID}" \
 			--data-urlencode "code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM" \
 			--data-urlencode "code_challenge_method=S256" \

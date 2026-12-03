@@ -229,6 +229,25 @@ function _curl {
 		"${@}"
 }
 
+# The portal session helpers drive a portlet action URL as the admin user, for a
+# write that has no headless API. _log_in signs in and keeps the session cookies
+# in a temporary file, which the script deletes when it exits. _curl_session
+# sends a request with that session.
+
+_SESSION_COOKIE_JAR=""
+
+function _curl_session {
+	curl \
+		--cookie "${_SESSION_COOKIE_JAR}" \
+		--cookie-jar "${_SESSION_COOKIE_JAR}" \
+		--silent \
+		"${@}"
+}
+
+function _delete_session_cookie_jar {
+	rm -f "${_SESSION_COOKIE_JAR}"
+}
+
 function _json_field {
 	local field="${1}"
 
@@ -264,6 +283,42 @@ function _lock_batch_import {
 
 function _log {
 	echo "${@}"
+}
+
+function _log_in {
+	_SESSION_COOKIE_JAR=$(mktemp)
+
+	_add_exit_command _delete_session_cookie_jar
+
+	local login_portlet="com_liferay_login_web_portlet_LoginPortlet"
+
+	local login_url="${LIFERAY_URL}/web/guest/home?p_p_id=${login_portlet}&p_p_state=maximized"
+
+	local p_auth
+
+	p_auth=$(_curl_session "${login_url}" | _read_auth_token || true)
+
+	if [[ -z ${p_auth} ]]
+	then
+		echo "Unable to read the authentication token of the login page of ${LIFERAY_URL}." >&2
+
+		return 1
+	fi
+
+	_curl_session \
+		--data-urlencode "_${login_portlet}_login=${LIFERAY_ADMIN_EMAIL}" \
+		--data-urlencode "_${login_portlet}_password=${LIFERAY_ADMIN_PASSWORD}" \
+		--location \
+		--output /dev/null \
+		--request POST \
+		"${login_url}&p_p_lifecycle=1&_${login_portlet}_jakarta.portlet.action=%2Flogin%2Flogin&p_auth=${p_auth}"
+
+	if ! grep --quiet $'\tID\t' "${_SESSION_COOKIE_JAR}"
+	then
+		echo "Unable to log in to ${LIFERAY_URL} as ${LIFERAY_ADMIN_EMAIL}." >&2
+
+		return 1
+	fi
 }
 
 # Prints the space-separated scope list the seed and teardown need: the headless
@@ -316,6 +371,14 @@ for scope in sorted(scopes):
 ")
 
 	echo "${scopes[*]} ${object_scopes}" | tr '\n' ' '
+}
+
+# The token is the Liferay.authToken JS variable, not a p_auth query parameter:
+# the control panel chrome renders per portlet p_p_auth render tokens on its nav
+# links, and one of those fails CSRF validation on an action POST.
+
+function _read_auth_token {
+	grep --extended-regexp --only-matching "authToken: '[A-Za-z0-9]+'" | head --lines 1 | cut --delimiter "'" --fields 2
 }
 
 function _read_property {
