@@ -22,7 +22,7 @@ import {
 
 const HOME_PATH = sitePath('/home');
 
-const PRODUCT_PATH = sitePath('/p/content-marketing-platform');
+const PRODUCT_PATH = sitePath('/p/content-marketing-platform-1');
 
 function accountMenu(page: Page) {
 	return page.locator('#account-menu-id');

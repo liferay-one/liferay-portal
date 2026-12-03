@@ -19,6 +19,9 @@ const PUBLIC_ROUTE_PATHS = [
 	'/cloud/environments/{environmentId}/activation',
 	'/cloud/environments/{environmentId}/manifest',
 	'/cloud/products/{externalReferenceCode}/virtual-entry/{virtualEntryId}/download',
+	'/dxp/installations/{installationId}/activation',
+	'/dxp/installations/{installationId}/manifest',
+	'/dxp/products/{externalReferenceCode}/virtual-entry/{virtualEntryId}/download',
 	'/invitations/accept',
 	'/ready',
 ];
@@ -96,7 +99,7 @@ test.describe('[AUTH-UNAUTHENTICATED] Spring Boot unauthenticated access', () =>
 		expect(protectedRoutes.length).toBeGreaterThan(50);
 	});
 
-	test('[AUTH-UNAUTHENTICATED] the exclude list makes exactly the five public routes public', () => {
+	test('[AUTH-UNAUTHENTICATED] the exclude list makes exactly the eight public routes public', () => {
 		expect(publicRoutes.map((route) => route.path)).toEqual(
 			PUBLIC_ROUTE_PATHS
 		);

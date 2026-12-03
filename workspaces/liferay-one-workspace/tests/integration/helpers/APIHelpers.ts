@@ -10,7 +10,12 @@ export interface IAPIOptions {
 	basicAuth?: {password: string; user: string};
 	oAuth2?: {clientId: string; clientSecret: string};
 	springBootBaseURL?: string;
+	springBootOAuth2?: {clientId: string; clientSecret: string};
 }
+
+type OAuth2Credentials = {clientId: string; clientSecret: string};
+
+type OAuth2Token = {expiry: number; value: string};
 
 export type HeadlessPage<T> = {
 	items: T[];
@@ -25,8 +30,7 @@ export class APIHelpers {
 	readonly request: APIRequestContext;
 	readonly springBootBaseURL: string;
 
-	private token: string | undefined;
-	private tokenExpiry = 0;
+	private tokens = new Map<OAuth2Credentials, OAuth2Token>();
 
 	constructor(request: APIRequestContext, options: IAPIOptions = {}) {
 		this.baseURL =
@@ -45,7 +49,7 @@ export class APIHelpers {
 
 	async delete<T = unknown>(path: string): Promise<T | undefined> {
 		const response = await this.request.delete(this._url(path), {
-			headers: await this.headers(),
+			headers: await this.headers(path),
 		});
 
 		const text = await response.text();
@@ -61,7 +65,7 @@ export class APIHelpers {
 
 	async get<T = unknown>(path: string): Promise<T> {
 		const response = await this.request.get(this._url(path), {
-			headers: await this.headers(),
+			headers: await this.headers(path),
 		});
 
 		expect(response.ok(), await response.text()).toBeTruthy();
@@ -72,7 +76,7 @@ export class APIHelpers {
 	async post<T = unknown>(path: string, body: unknown): Promise<T> {
 		const response = await this.request.post(this._url(path), {
 			data: body,
-			headers: await this.headers(),
+			headers: await this.headers(path),
 		});
 
 		expect(response.ok(), await response.text()).toBeTruthy();
@@ -87,7 +91,7 @@ export class APIHelpers {
 	): Promise<APIResponse> {
 		return this.request[method](this._url(path), {
 			data: body,
-			headers: await this.headers(),
+			headers: await this.headers(path),
 		});
 	}
 
@@ -95,13 +99,23 @@ export class APIHelpers {
 		return /^https?:\/\//.test(path) ? path : `${this.baseURL}${path}`;
 	}
 
-	private async authHeader(): Promise<Record<string, string>> {
-		if (this.options.oAuth2) {
-			if (!this.token || Date.now() >= this.tokenExpiry) {
-				this.token = await this.fetchOAuthToken();
+	private async authHeader(path: string): Promise<Record<string, string>> {
+		const oAuth2 =
+			this.options.springBootOAuth2 &&
+			this._url(path).startsWith(this.springBootBaseURL)
+				? this.options.springBootOAuth2
+				: this.options.oAuth2;
+
+		if (oAuth2) {
+			let token = this.tokens.get(oAuth2);
+
+			if (!token || Date.now() >= token.expiry) {
+				token = await this.fetchOAuthToken(oAuth2);
+
+				this.tokens.set(oAuth2, token);
 			}
 
-			return {Authorization: `Bearer ${this.token}`};
+			return {Authorization: `Bearer ${token.value}`};
 		}
 
 		if (!this.options.basicAuth) {
@@ -116,9 +130,10 @@ export class APIHelpers {
 		return {Authorization: `Basic ${encoded}`};
 	}
 
-	private async fetchOAuthToken(): Promise<string> {
-		const {clientId, clientSecret} = this.options.oAuth2!;
-
+	private async fetchOAuthToken({
+		clientId,
+		clientSecret,
+	}: OAuth2Credentials): Promise<OAuth2Token> {
 		const response = await this.request.post(
 			`${this.baseURL}/o/oauth2/token`,
 			{
@@ -137,14 +152,15 @@ export class APIHelpers {
 			expires_in?: number;
 		};
 
-		this.tokenExpiry = Date.now() + ((body.expires_in ?? 3600) - 60) * 1000;
-
-		return body.access_token;
+		return {
+			expiry: Date.now() + ((body.expires_in ?? 3600) - 60) * 1000,
+			value: body.access_token,
+		};
 	}
 
-	private async headers(): Promise<Record<string, string>> {
+	private async headers(path: string): Promise<Record<string, string>> {
 		return {
-			...(await this.authHeader()),
+			...(await this.authHeader(path)),
 			'Content-Type': 'application/json',
 		};
 	}

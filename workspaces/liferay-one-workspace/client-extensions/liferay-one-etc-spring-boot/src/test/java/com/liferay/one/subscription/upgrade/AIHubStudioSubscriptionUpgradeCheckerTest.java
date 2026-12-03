@@ -29,7 +29,7 @@ import org.springframework.test.util.ReflectionTestUtils;
  * @author Felipe Veloso
  */
 @DisplayName(
-	"[SVC-AIHUBSTUDIOSUBSCRIPTIONUPGRADECHECKER] AIHubStudioSubscriptionUpgradeChecker"
+	"[CLS-AIHUBSTUDIOSUBSCRIPTIONUPGRADECHECKER] AIHubStudioSubscriptionUpgradeChecker"
 )
 public class AIHubStudioSubscriptionUpgradeCheckerTest {
 

@@ -33,7 +33,7 @@ import org.springframework.test.util.ReflectionTestUtils;
  * @author Felipe Veloso
  */
 @DisplayName(
-	"[SVC-CMPSUBSCRIPTIONUPGRADECHECKER] CMPSubscriptionUpgradeChecker"
+	"[CLS-CMPSUBSCRIPTIONUPGRADECHECKER] CMPSubscriptionUpgradeChecker"
 )
 public class CMPSubscriptionUpgradeCheckerTest {
 

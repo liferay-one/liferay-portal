@@ -180,7 +180,7 @@ test.describe('[FLOW-MY-ACCOUNT-OVERVIEW] orders', () => {
 		await expect(rows.first()).toBeVisible();
 
 		for (const row of await rows.all()) {
-			await expect(row.locator('td').nth(3)).toHaveText(projectName);
+			await expect(row.locator('td').nth(2)).toHaveText(projectName);
 		}
 
 		await openOrdersFilter(page, 'Project');
@@ -199,7 +199,7 @@ test.describe('[FLOW-MY-ACCOUNT-OVERVIEW] orders', () => {
 		).toBeVisible();
 
 		for (const row of await rows.all()) {
-			await expect(row.locator('td').nth(3)).not.toHaveText(projectName);
+			await expect(row.locator('td').nth(2)).not.toHaveText(projectName);
 		}
 	});
 
