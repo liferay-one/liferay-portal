@@ -49,7 +49,7 @@ export default function LicensingSettings() {
 		userAccountModel?.canManageAccountAdmin
 	);
 
-	const {data, error, isLoading, mutate} = useProjectLicensingSettings();
+	const {error, isLoading, mutate, projects} = useProjectLicensingSettings();
 
 	const [saving, setSaving] = useState(false);
 
@@ -102,8 +102,6 @@ export default function LicensingSettings() {
 			setSaving(false);
 		}
 	};
-
-	const projects = data?.items ?? [];
 
 	const renderContent = () => {
 		if (isLoading) {
