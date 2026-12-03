@@ -9,6 +9,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.constants.RoleConstants;
+import com.liferay.one.exception.SubscriptionUpgradeException;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.ProjectMembership;
@@ -19,6 +20,7 @@ import com.liferay.one.subscription.upgrade.AIHubStudioSubscriptionUpgradeChecke
 import com.liferay.one.subscription.upgrade.CMPSubscriptionUpgradeChecker;
 import com.liferay.one.subscription.upgrade.SubscriptionUpgradeChecker;
 import com.liferay.one.subscription.upgrade.SubscriptionUpgradeCheckerTestUtil;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 
 import java.math.BigDecimal;
 
@@ -75,16 +77,7 @@ public class SubscriptionUpgradeServiceTest {
 		Mockito.when(
 			_projectService.getProject(_PROJECT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
-			new Project(
-				new JSONObject(
-				).put(
-					"externalReferenceCode", _PROJECT_EXTERNAL_REFERENCE_CODE
-				).put(
-					"r_accountEntryToProject_accountEntryERC",
-					_ACCOUNT_EXTERNAL_REFERENCE_CODE
-				).put(
-					"r_accountEntryToProject_accountEntryId", _ACCOUNT_ID
-				))
+			_project
 		);
 
 		Mockito.when(
@@ -108,6 +101,16 @@ public class SubscriptionUpgradeServiceTest {
 	}
 
 	@Test
+	public void testGetSubscriptionUpgrade() throws Exception {
+		_setUpSubscriptionUpgradePrice();
+
+		Assertions.assertSame(
+			_subscriptionUpgrade2,
+			_subscriptionUpgradeService.getSubscriptionUpgrade(
+				_subscriptionUpgradeChecker2.getKey(), _project, _userAccount));
+	}
+
+	@Test
 	public void testGetSubscriptionUpgradePrice() throws Exception {
 		_setUpSubscriptionUpgradePrice();
 
@@ -121,6 +124,32 @@ public class SubscriptionUpgradeServiceTest {
 		).check(
 			_entitlements
 		);
+	}
+
+	@Test
+	public void testGetSubscriptionUpgradePriceOfACheckedUpgrade()
+		throws Exception {
+
+		_setUpSubscriptionUpgradePrice();
+
+		LocalDate localDate = LocalDate.of(2026, 12, 3);
+
+		Assertions.assertSame(
+			_subscriptionUpgradePrice,
+			_subscriptionUpgradeService.getSubscriptionUpgradePrice(
+				localDate, _project, _subscriptionUpgrade1));
+
+		Mockito.verify(
+			_subscriptionUpgradeChecker1
+		).getSubscriptionUpgradePrice(
+			ArgumentMatchers.eq(localDate),
+			ArgumentMatchers.same(_subscriptionUpgrade1),
+			ArgumentMatchers.eq(new BigDecimal("1380"))
+		);
+
+		Mockito.verifyNoInteractions(
+			_accountPermission, _entitlementService, _projectMembershipService,
+			_projectService);
 	}
 
 	@Test
@@ -206,6 +235,47 @@ public class SubscriptionUpgradeServiceTest {
 		);
 
 		_assertNotFound(AIHubStudioSubscriptionUpgradeChecker.KEY);
+	}
+
+	@Test
+	public void testGetSubscriptionUpgradeRefusesAUserWithoutRole()
+		throws Exception {
+
+		_setUpAccountRole(RoleConstants.NAME_ACCOUNT_MEMBER);
+
+		PrincipalException principalException = Assertions.assertThrows(
+			PrincipalException.class,
+			() -> _subscriptionUpgradeService.getSubscriptionUpgrade(
+				"liferay-platform-cmp", _project, _userAccount));
+
+		String message = principalException.getMessage();
+
+		Assertions.assertTrue(
+			message.contains(
+				"does not have a role to upgrade project " +
+					_PROJECT_EXTERNAL_REFERENCE_CODE));
+
+		Mockito.verifyNoInteractions(_entitlementService);
+	}
+
+	@Test
+	public void testGetSubscriptionUpgradeRefusesAnUpgradeThatTheProjectCannotBuy()
+		throws Exception {
+
+		_setUpSubscriptionUpgradePrice();
+
+		Mockito.when(
+			_subscriptionUpgradeChecker2.check(_entitlements)
+		).thenReturn(
+			null
+		);
+
+		String key = _subscriptionUpgradeChecker2.getKey();
+
+		Assertions.assertThrows(
+			SubscriptionUpgradeException.class,
+			() -> _subscriptionUpgradeService.getSubscriptionUpgrade(
+				key, _project, _userAccount));
 	}
 
 	@Test
@@ -362,6 +432,16 @@ public class SubscriptionUpgradeServiceTest {
 	private final List<Entitlement> _entitlements = List.of();
 	private final Order _order = new Order();
 	private final OrderItem _orderItem = new OrderItem();
+	private final Project _project = new Project(
+		new JSONObject(
+		).put(
+			"externalReferenceCode", _PROJECT_EXTERNAL_REFERENCE_CODE
+		).put(
+			"r_accountEntryToProject_accountEntryERC",
+			_ACCOUNT_EXTERNAL_REFERENCE_CODE
+		).put(
+			"r_accountEntryToProject_accountEntryId", _ACCOUNT_ID
+		));
 	private final ProjectMembershipService _projectMembershipService =
 		Mockito.mock(ProjectMembershipService.class);
 	private final ProjectService _projectService = Mockito.mock(
