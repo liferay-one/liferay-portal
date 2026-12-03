@@ -1951,6 +1951,7 @@ export default {
 	'the-entitlement-definition-was-not-found':
 		'The entitlement definition was not found.',
 	'the-environment-was-activated': 'The environment was activated.',
+	'the-environment-was-unlinked': 'The environment was unlinked.',
 	'the-file-has-already-been-uploaded': 'The file has already been uploaded.',
 	'the-file-is-downloading-automatically-if-you-encounter-any-issues-click-the-download-button-below-to-start-the-download-manually':
 		'The file is downloading automatically. If you encounter any issues, click the button below to start the download manually.',
@@ -2188,6 +2189,10 @@ export default {
 	'unit': 'Unit',
 	'unknown-member': 'Unknown member',
 	'unlimited': 'Unlimited',
+	'unlink': 'Unlink',
+	'unlink-cloud-native-environment': 'Unlink Cloud Native Environment',
+	'unlink-cloud-native-environment-confirmation':
+		'Are you sure you want to unlink this Cloud Native environment? The environment stops receiving its license, and you must generate a new activation code to activate an environment again.',
 	'unlock-exclusive-benefits-with-a-business-account':
 		'Unlock exclusive benefits with a Business Account!',
 	'unpaid': 'Unpaid',

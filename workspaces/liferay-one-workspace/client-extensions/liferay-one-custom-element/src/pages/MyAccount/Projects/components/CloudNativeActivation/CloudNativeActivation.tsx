@@ -24,6 +24,13 @@ import toErrorMessageKey from '~/pages/MyAccount/Projects/utils/toErrorMessageKe
 import {Liferay} from '~/services/liferay/liferay';
 import Cloud from '~/services/spring-boot/Cloud';
 
+import {
+	ACTIVATION_STATUS_ACTIVE,
+	ACTIVATION_STATUS_INACTIVE,
+	getCloudNativeEnvironmentId,
+} from '../../LicenseKeys/GenerateActivationKey/utils';
+import {useHasLicenseKeyPermission} from '../../hooks/useHasActivationPermission';
+import {useUnlinkCloudNativeEnvironment} from '../../hooks/useUnlinkCloudNativeEnvironment';
 import OfflineActivationBundleModal from '../OfflineActivationBundleModal/OfflineActivationBundleModal';
 import OfflineActivationModal from '../OfflineActivationModal/OfflineActivationModal';
 
@@ -31,11 +38,13 @@ import type {ProjectEnvironment} from '~/hooks/useProjectEnvironments';
 
 const ACTIVATION_MODE_OFFLINE = 'offline';
 
-const ACTIVATION_STATUS_ACTIVE = 'active';
+const ACTIVATION_MODE_ONLINE = 'online';
 
 export default function CloudNativeActivation() {
 	const {projectId} = useProject();
 	const {environments, loading, mutate} = useProjectEnvironments();
+	const {hasActivationPermission} = useHasLicenseKeyPermission(projectId);
+	const onUnlink = useUnlinkCloudNativeEnvironment(mutate, projectId);
 
 	const [activatingEnvironment, setActivatingEnvironment] =
 		useState<ProjectEnvironment | null>(null);
@@ -73,7 +82,9 @@ export default function CloudNativeActivation() {
 	);
 
 	const unactivatedEnvironments = cloudEnvironments.filter(
-		(environment) => environment.status !== ACTIVATION_STATUS_ACTIVE
+		(environment) =>
+			environment.status !== ACTIVATION_STATUS_ACTIVE &&
+			environment.status !== ACTIVATION_STATUS_INACTIVE
 	);
 
 	const onCopyActivationCode = (activationCode: string) => {
@@ -128,7 +139,7 @@ export default function CloudNativeActivation() {
 		try {
 			await Cloud.downloadOfflineActivationBundle(
 				dxpVersion,
-				downloadingEnvironment.externalReferenceCode
+				getCloudNativeEnvironmentId(downloadingEnvironment)
 			);
 
 			onBundleClose();
@@ -192,7 +203,9 @@ export default function CloudNativeActivation() {
 									</ClayTable.Cell>
 
 									<ClayTable.Cell>
-										{environment.externalReferenceCode}
+										{getCloudNativeEnvironmentId(
+											environment
+										)}
 									</ClayTable.Cell>
 
 									<ClayTable.Cell>
@@ -216,6 +229,23 @@ export default function CloudNativeActivation() {
 												)}
 											</Button>
 										)}
+
+										{hasActivationPermission &&
+											environment.activationMode ===
+												ACTIVATION_MODE_ONLINE && (
+												<Button
+													className="text-danger"
+													displayType="link"
+													onClick={() =>
+														onUnlink(
+															environment.externalReferenceCode
+														)
+													}
+													small
+												>
+													{translate('unlink')}
+												</Button>
+											)}
 									</ClayTable.Cell>
 								</ClayTable.Row>
 							))}

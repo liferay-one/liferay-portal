@@ -18,6 +18,7 @@ import java.time.Instant;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -101,6 +102,43 @@ public class EnvironmentService extends OneBaseService {
 				"(activationCode eq '", escapeODataString(activationCode),
 				"') and (offering eq '",
 				EnvironmentConstants.OFFERING_CLOUD_NATIVE, "')"));
+	}
+
+	public Environment fetchCloudNativeEnvironmentByEnvironmentId(
+			String environmentId)
+		throws Exception {
+
+		Environment environment = fetchEnvironment(
+			StringBundler.concat(
+				"(activationStatus eq '",
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+				"') and (externalEnvironmentId eq '",
+				escapeODataString(environmentId), "') and (offering eq '",
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE, "')"));
+
+		if (environment != null) {
+			return environment;
+		}
+
+		// An environment that was activated before LPD-118877 keeps the
+		// environment ID of its instance in the external reference code until
+		// a backfill copies it to the external environment ID
+
+		environment = fetchEnvironmentByExternalReferenceCode(environmentId);
+
+		if ((environment == null) ||
+			!Objects.equals(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+				environment.getActivationStatus()) ||
+			Validator.isNotNull(environment.getExternalEnvironmentId()) ||
+			!Objects.equals(
+				EnvironmentConstants.OFFERING_CLOUD_NATIVE,
+				environment.getOffering())) {
+
+			return null;
+		}
+
+		return environment;
 	}
 
 	public Environment fetchDXPEnvironmentByActivationCode(
@@ -270,7 +308,7 @@ public class EnvironmentService extends OneBaseService {
 	}
 
 	public void updateEnvironmentActivation(
-			String activationMode, String externalReferenceCode, long id,
+			String activationMode, String externalEnvironmentId, long id,
 			String name, String publicKey)
 		throws Exception {
 
@@ -283,7 +321,7 @@ public class EnvironmentService extends OneBaseService {
 				"activationStatus",
 				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE
 			).put(
-				"externalReferenceCode", externalReferenceCode
+				"externalEnvironmentId", externalEnvironmentId
 			).put(
 				"name", name
 			).put(

@@ -1593,6 +1593,7 @@ export default {
 	'the-dxp-app-is-module-based-and-is-compatible-with-7-4-builds-of-liferay-dxp-self-managed-liferay-cloud-formerly-dxp-cloud':
 		'DXPアプリはモジュールベースであり、Liferayセルフマネージドの7.4ビルドと互換性があります。',
 	'the-environment-was-activated': '環境がアクティベートされました。',
+	'the-environment-was-unlinked': '環境のリンクが解除されました。',
 	'the-file-has-already-been-uploaded':
 		'ファイルは既にアップロードされています。',
 	'the-file-is-downloading-automatically-if-you-encounter-any-issues-click-the-download-button-below-to-start-the-download-manually':
@@ -1774,6 +1775,10 @@ export default {
 	'uninstall': 'アンインストール',
 	'unknown-member': '不明なメンバー',
 	'unlimited': '無制限',
+	'unlink': 'リンク解除',
+	'unlink-cloud-native-environment': 'Cloud Native 環境のリンク解除',
+	'unlink-cloud-native-environment-confirmation':
+		'この Cloud Native 環境のリンクを解除してもよろしいですか？この環境はライセンスを受け取らなくなり、環境を再度アクティベートするには新しいアクティベーションコードを生成する必要があります。',
 	'unlock-exclusive-benefits-with-a-business-account':
 		'ビジネスアカウントで限定特典をご利用いただけます！',
 	'unpaid': '未払い',

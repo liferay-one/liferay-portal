@@ -1621,6 +1621,7 @@ export default {
 	'the-dxp-app-is-module-based-and-is-compatible-with-7-4-builds-of-liferay-dxp-self-managed-liferay-cloud-formerly-dxp-cloud':
 		'La aplicación DXP está basada en módulos y es compatible con las compilaciones 7.4 de Liferay autogestionado.',
 	'the-environment-was-activated': 'El entorno ha sido activado.',
+	'the-environment-was-unlinked': 'El entorno se ha desvinculado.',
 	'the-file-has-already-been-uploaded': 'El archivo ya ha sido subido.',
 	'the-file-is-downloading-automatically-if-you-encounter-any-issues-click-the-download-button-below-to-start-the-download-manually':
 		'El archivo se está descargando automáticamente. Si surge algún problema, haz clic en el botón de abajo para iniciar la descarga manualmente.',
@@ -1803,6 +1804,10 @@ export default {
 	'uninstall': 'Desinstalar',
 	'unknown-member': 'Miembro desconocido',
 	'unlimited': 'Ilimitado',
+	'unlink': 'Desvincular',
+	'unlink-cloud-native-environment': 'Desvincular entorno de Cloud Native',
+	'unlink-cloud-native-environment-confirmation':
+		'¿Seguro que quieres desvincular este entorno de Cloud Native? El entorno deja de recibir su licencia y debes generar un nuevo código de activación para volver a activar un entorno.',
 	'unlock-exclusive-benefits-with-a-business-account':
 		'¡Desbloquea ventajas exclusivas con una cuenta empresarial!',
 	'unpaid': 'No pagado',
