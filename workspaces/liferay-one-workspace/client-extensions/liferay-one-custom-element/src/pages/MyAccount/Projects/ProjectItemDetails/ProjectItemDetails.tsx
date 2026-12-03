@@ -206,6 +206,9 @@ export default function ProjectItemDetails({
 					)}
 					productName={product.name}
 					profile={detailsProfile}
+					skuExternalReferenceCodes={(product.skus ?? []).map(
+						(sku) => sku.externalReferenceCode
+					)}
 				/>
 			);
 		},
