@@ -12,6 +12,6 @@
 }
 
 .subscription-upgrade-card-icon {
-	color: #0b5fff;
+	color: var(--primary, #0b5fff);
 	font-size: 24px;
 }

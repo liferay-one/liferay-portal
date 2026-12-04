@@ -123,7 +123,7 @@ const SubscriptionUpgradeSummary = ({
 
 			<p className="mb-4 text-muted">
 				{i18n.translate(
-					'please-review-the-order-summary-below-to-complete-your-purchase'
+					'review-the-order-summary-below-to-complete-your-purchase'
 				)}
 			</p>
 
