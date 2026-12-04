@@ -676,11 +676,18 @@ public class CommerceOrderService extends OneBaseService {
 	public List<Order> getLatestOrders(String filterString, int maxCount)
 		throws Exception {
 
-		return _getOrders(filterString, maxCount, "createDate:desc");
+		return _getOrders(
+			filterString, maxCount, _NESTED_FIELDS_ORDER, "createDate:desc");
 	}
 
 	public List<Order> getOrders(String filterString) throws Exception {
-		return _getOrders(filterString, Integer.MAX_VALUE, null);
+		return getOrders(filterString, _NESTED_FIELDS_ORDER);
+	}
+
+	public List<Order> getOrders(String filterString, String nestedFields)
+		throws Exception {
+
+		return _getOrders(filterString, Integer.MAX_VALUE, nestedFields, null);
 	}
 
 	@Async
@@ -1860,12 +1867,13 @@ public class CommerceOrderService extends OneBaseService {
 	}
 
 	private List<Order> _getOrders(
-			String filterString, int maxCount, String sortString)
+			String filterString, int maxCount, String nestedFields,
+			String sortString)
 		throws Exception {
 
 		Map<Long, Order> orders = new LinkedHashMap<>();
 
-		OrderResource orderResource = _buildOrderResource();
+		OrderResource orderResource = _buildOrderResource(nestedFields);
 
 		int page = 1;
 		int pageSize = Math.min(maxCount, _PAGE_SIZE);
