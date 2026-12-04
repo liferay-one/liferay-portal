@@ -9,6 +9,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.Account;
 import com.liferay.one.constants.CloudNativeApplicationConstants;
 import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.jira.exception.AccountNotFoundException;
+import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
 import com.liferay.one.service.AccountService;
@@ -83,14 +84,16 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 		if (Validator.isNull(oktaGroupId)) {
 			_propertyService.addProperty(account.getId(), name, groupId);
 		}
-		else if (!Objects.equals(oktaGroupId, groupId) &&
-				 _log.isWarnEnabled()) {
+		else if (!Objects.equals(oktaGroupId, groupId)) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Deleting Okta group ", groupId, " for account ",
+						accountKey, " because the account already has group ",
+						oktaGroupId, " for ", applicationKey));
+			}
 
-			_log.warn(
-				StringBundler.concat(
-					"Ignoring Okta group ", groupId, " for account ",
-					accountKey, " because the account already has group ",
-					oktaGroupId, " for ", applicationKey));
+			_oktaService.deleteGroup(groupId);
 		}
 	}
 
@@ -114,6 +117,9 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 
 	@Autowired
 	private AccountService _accountService;
+
+	@Autowired
+	private OktaService _oktaService;
 
 	@Value("${liferay.one.okta.pubsub.project.id}")
 	private String _projectId;
