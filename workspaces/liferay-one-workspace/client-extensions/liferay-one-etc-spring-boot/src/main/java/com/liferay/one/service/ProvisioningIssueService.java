@@ -236,6 +236,39 @@ public class ProvisioningIssueService {
 		}
 	}
 
+	public void addSubscriptionUpgradeOpportunityErrorIssue(
+		Exception exception, long orderId,
+		String projectExternalReferenceCode) {
+
+		_addSubscriptionUpgradeErrorIssue(
+			exception,
+			StringBundler.concat(
+				"Unable to create the Salesforce opportunity of subscription ",
+				"upgrade order ", orderId, " for project ",
+				projectExternalReferenceCode,
+				". Nothing sends the order again, and an opportunity may ",
+				"already exist. Look in Salesforce for an opportunity with ",
+				"the marketplace deal ID ", orderId,
+				" before creating one by hand."),
+			orderId,
+			"Subscription Upgrade Opportunity Error for Order " + orderId);
+	}
+
+	public void addSubscriptionUpgradeOrderErrorIssue(
+		Exception exception, long orderId,
+		String projectExternalReferenceCode) {
+
+		_addSubscriptionUpgradeErrorIssue(
+			exception,
+			StringBundler.concat(
+				"Unable to process subscription upgrade order ", orderId,
+				" for project ", projectExternalReferenceCode,
+				". The order is still Pending and has no Salesforce ",
+				"opportunity. Nothing processes it again until the order is ",
+				"updated."),
+			orderId, "Subscription Upgrade Order Error for Order " + orderId);
+	}
+
 	private void _addErrorIssue(
 		Message message, String opportunityId, String payload,
 		Exception exception1) {
@@ -267,19 +300,6 @@ public class ProvisioningIssueService {
 					StackTraceUtil.getStackTrace(exception1))
 			);
 
-			Map<String, Object> customFields =
-				HashMapBuilder.<String, Object>put(
-					"labels",
-					new JSONArray(
-					).put(
-						"auto-generated"
-					).put(
-						"provisioning-error"
-					)
-				).build();
-
-			_putJiraOrganizationCustomFields(customFields);
-
 			String summary = "Auto-Provisioning Error";
 
 			if (Validator.isNotNull(opportunityId)) {
@@ -287,21 +307,64 @@ public class ProvisioningIssueService {
 					"Auto-Provisioning Error for opportunity " + opportunityId;
 			}
 
-			_jiraIssueService.addIssue(
-				customFields,
-				new JSONObject(
-				).put(
-					"content", contentJSONArray
-				).put(
-					"type", "doc"
-				).put(
-					"version", 1
-				),
-				_jiraIssueProvisioningId, _jiraProjectSupportHC, summary);
+			_addProvisioningErrorIssue(contentJSONArray, summary);
 		}
 		catch (Exception exception2) {
 			_log.error(
 				"Unable to add Jira issue for the provisioning error",
+				exception2);
+		}
+	}
+
+	private void _addProvisioningErrorIssue(
+			JSONArray contentJSONArray, String summary)
+		throws Exception {
+
+		Map<String, Object> customFields = HashMapBuilder.<String, Object>put(
+			"labels",
+			new JSONArray(
+			).put(
+				"auto-generated"
+			).put(
+				"provisioning-error"
+			)
+		).build();
+
+		_putJiraOrganizationCustomFields(customFields);
+
+		_jiraIssueService.addIssue(
+			customFields,
+			new JSONObject(
+			).put(
+				"content", contentJSONArray
+			).put(
+				"type", "doc"
+			).put(
+				"version", 1
+			),
+			_jiraIssueProvisioningId, _jiraProjectSupportHC, summary);
+	}
+
+	private void _addSubscriptionUpgradeErrorIssue(
+		Exception exception1, String message, long orderId, String summary) {
+
+		try {
+			_addProvisioningErrorIssue(
+				new JSONArray(
+				).put(
+					JiraDocumentUtil.createParagraph(message, true)
+				).put(
+					JiraDocumentUtil.createParagraph("Error(s):", false)
+				).put(
+					JiraDocumentUtil.createCodeBlock(
+						StackTraceUtil.getStackTrace(exception1))
+				),
+				summary);
+		}
+		catch (Exception exception2) {
+			_log.error(
+				"Unable to add the Jira issue for subscription upgrade order " +
+					orderId,
 				exception2);
 		}
 	}

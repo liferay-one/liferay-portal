@@ -19,6 +19,7 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Account;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.BillingAddress;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.exception.SalesforceOpportunityException;
 import com.liferay.one.salesforce.model.SalesforceQuery;
 import com.liferay.one.salesforce.util.SalesforceCSVUtil;
 import com.liferay.one.util.CommerceOrderUtil;
@@ -27,6 +28,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.net.URI;
 
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
@@ -43,6 +45,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -126,9 +129,38 @@ public class SalesforceService extends BaseService {
 			UserAccount userAccount)
 		throws Exception {
 
+		try {
+			return postSalesforceOpportunityOrThrow(
+				country, null, licenseType, order, null, userAccount);
+		}
+		catch (SalesforceOpportunityException salesforceOpportunityException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(salesforceOpportunityException);
+			}
+
+			return null;
+		}
+	}
+
+	/**
+	 * Sends the opportunity like {@link #postSalesforceOpportunity}, but tells
+	 * the caller the status of a failed request, so the caller can know
+	 * whether Salesforce refused it. A caller that knows the term of the
+	 * order gives its start and end dates, and each line carries them. The
+	 * order metadata is never read for the term, because the customer writes
+	 * it at checkout. That term is shorter than a year, so the opportunity has
+	 * a prorated term, and the line of an AI Hub order upgrades the tier of
+	 * the contract, so its order type is a renewal upgrade.
+	 */
+	public JSONObject postSalesforceOpportunityOrThrow(
+			Country country, LocalDate endLocalDate, String licenseType,
+			Order order, LocalDate startLocalDate, UserAccount userAccount)
+		throws Exception {
+
 		JSONObject salesforceOpportunityJSONObject =
 			_getSalesforceOpportunityJSONObject(
-				country, licenseType, order, userAccount);
+				country, endLocalDate, licenseType, order, startLocalDate,
+				userAccount);
 
 		try {
 			String response = post(
@@ -155,19 +187,46 @@ public class SalesforceService extends BaseService {
 					salesforceOpportunityJSONObject, ":\n",
 					webClientResponseException.getResponseBodyAsString()));
 
-			return null;
+			HttpStatusCode statusCode =
+				webClientResponseException.getStatusCode();
+
+			throw new SalesforceOpportunityException(
+				"Unable to create a Salesforce opportunity for order " +
+					order.getId(),
+				statusCode.value(), webClientResponseException);
 		}
 	}
 
-	protected JSONArray getLineItemsJSONArray(String licenseType, Order order) {
+	protected JSONArray getLineItemsJSONArray(
+		LocalDate endLocalDate, String licenseType, Order order,
+		LocalDate startLocalDate) {
+
 		JSONArray jsonArray = new JSONArray();
+
+		String orderType = "New";
+
+		if ((endLocalDate != null) && (startLocalDate != null) &&
+			Objects.equals(
+				order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
+
+			orderType = "Renewal Upgrade";
+		}
 
 		for (OrderItem orderItem : order.getOrderItems()) {
 			JSONObject jsonObject = new JSONObject();
 
-			if (!Objects.equals(
-					order.getOrderTypeExternalReferenceCode(),
-					"AI_HUB_TOKEN")) {
+			if ((endLocalDate != null) && (startLocalDate != null)) {
+				jsonObject.put(
+					"endDate",
+					endLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+				).put(
+					"startDate",
+					startLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+				);
+			}
+			else if (!Objects.equals(
+						order.getOrderTypeExternalReferenceCode(),
+						"AI_HUB_TOKEN")) {
 
 				jsonObject.put(
 					"endDate",
@@ -183,7 +242,7 @@ public class SalesforceService extends BaseService {
 
 			jsonArray.put(
 				jsonObject.put(
-					"orderType", "New"
+					"orderType", orderType
 				).put(
 					"productId", orderItem.getSkuExternalReferenceCode()
 				).put(
@@ -194,6 +253,105 @@ public class SalesforceService extends BaseService {
 		}
 
 		return jsonArray;
+	}
+
+	/**
+	 * Returns the project of the opportunity. The order of a subscription
+	 * upgrade is for a project that is already provisioned, so it has no
+	 * provisioning data, and none is sent for it. An AI Hub upgrade sends an
+	 * empty list of contacts, as the tokens of an AI Hub project do. Any other
+	 * <code>AI_HUB</code> order must have the AI Hub form, because the tenant
+	 * cannot be created without it.
+	 */
+	protected JSONObject getProjectJSONObject(
+		Order order, boolean subscriptionUpgrade, UserAccount userAccount) {
+
+		JSONObject orderMetadataJSONObject =
+			CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+		JSONObject projectJSONObject = new JSONObject(
+		).put(
+			"projectId",
+			orderMetadataJSONObject.getString("salesforceProjectId")
+		);
+
+		String salesforceContractId = orderMetadataJSONObject.optString(
+			"salesforceContractId");
+
+		if (Validator.isNotNull(salesforceContractId)) {
+			projectJSONObject.put("contractId", salesforceContractId);
+		}
+
+		if (subscriptionUpgrade) {
+			if (Objects.equals(
+					order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
+
+				projectJSONObject.put("projectContacts", new JSONArray());
+			}
+
+			return projectJSONObject;
+		}
+
+		if (Objects.equals(
+				order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
+
+			JSONObject aiHubFormJSONObject =
+				orderMetadataJSONObject.getJSONObject("aiHubForm");
+
+			return projectJSONObject.put(
+				"aiHubAccountName",
+				aiHubFormJSONObject.optString("aiHubAccountName")
+			).put(
+				"projectContacts",
+				new JSONArray(
+				).put(
+					_getPrimaryContactJSONObject(
+						order, userAccount
+					).put(
+						"role", "AI Hub Administrator"
+					)
+				)
+			);
+		}
+
+		if (Objects.equals(
+				order.getOrderTypeExternalReferenceCode(), "AI_HUB_TOKEN")) {
+
+			return projectJSONObject.put("projectContacts", new JSONArray());
+		}
+
+		JSONObject provisioningFormJSONObject =
+			orderMetadataJSONObject.optJSONObject("provisioningForm");
+
+		if (provisioningFormJSONObject == null) {
+			return projectJSONObject;
+		}
+
+		return projectJSONObject.put(
+			"allowedEmailDomains",
+			provisioningFormJSONObject.optString("allowedEmailDomains")
+		).put(
+			"dataCenterLocation",
+			provisioningFormJSONObject.optString("dataCenterLocation")
+		).put(
+			"friendlyWorkspaceURL",
+			provisioningFormJSONObject.optString("friendlyWorkspaceURL")
+		).put(
+			"projectContacts",
+			new JSONArray(
+			).put(
+				_getPrimaryContactJSONObject(
+					order, userAccount
+				).put(
+					"role", "LDP Administrator"
+				)
+			)
+		).put(
+			"securityContactEmailAddress", order.getCreatorEmailAddress()
+		).put(
+			"workspaceName",
+			provisioningFormJSONObject.optString("workspaceName")
+		);
 	}
 
 	private String _format(Date date) {
@@ -293,8 +451,17 @@ public class SalesforceService extends BaseService {
 		return (IdTokenProvider)_getGoogleCredentials();
 	}
 
-	private String _getPaymentMethodType(Order order) {
-		if (Objects.equals(order.getPaymentMethod(), "money-order")) {
+	/**
+	 * Returns how the opportunity is paid. A subscription upgrade has no
+	 * payment method on the order, because Salesforce bills it, so it is paid
+	 * offline.
+	 */
+	private String _getPaymentMethodType(
+		Order order, boolean subscriptionUpgrade) {
+
+		if (subscriptionUpgrade ||
+			Objects.equals(order.getPaymentMethod(), "money-order")) {
+
 			return "Offline";
 		}
 
@@ -339,90 +506,15 @@ public class SalesforceService extends BaseService {
 		);
 	}
 
-	private JSONObject _getProjectJSONObject(
-		Order order, UserAccount userAccount) {
-
-		JSONObject orderMetadataJSONObject =
-			CommerceOrderUtil.getOrderMetadataJSONObject(order);
-
-		JSONObject projectJSONObject = new JSONObject(
-		).put(
-			"projectId",
-			orderMetadataJSONObject.getString("salesforceProjectId")
-		);
-
-		String salesforceContractId = orderMetadataJSONObject.optString(
-			"salesforceContractId");
-
-		if (Validator.isNotNull(salesforceContractId)) {
-			projectJSONObject.put("contractId", salesforceContractId);
-		}
-
-		if (Objects.equals(
-				order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
-
-			JSONObject aiHubFormJSONObject =
-				orderMetadataJSONObject.getJSONObject("aiHubForm");
-
-			return projectJSONObject.put(
-				"aiHubAccountName",
-				aiHubFormJSONObject.optString("aiHubAccountName")
-			).put(
-				"projectContacts",
-				new JSONArray(
-				).put(
-					_getPrimaryContactJSONObject(
-						order, userAccount
-					).put(
-						"role", "AI Hub Administrator"
-					)
-				)
-			);
-		}
-
-		if (Objects.equals(
-				order.getOrderTypeExternalReferenceCode(), "AI_HUB_TOKEN")) {
-
-			return projectJSONObject.put("projectContacts", new JSONArray());
-		}
-
-		JSONObject provisioningFormJSONObject =
-			orderMetadataJSONObject.optJSONObject("provisioningForm");
-
-		if (provisioningFormJSONObject == null) {
-			return projectJSONObject;
-		}
-
-		return projectJSONObject.put(
-			"allowedEmailDomains",
-			provisioningFormJSONObject.optString("allowedEmailDomains")
-		).put(
-			"dataCenterLocation",
-			provisioningFormJSONObject.optString("dataCenterLocation")
-		).put(
-			"friendlyWorkspaceURL",
-			provisioningFormJSONObject.optString("friendlyWorkspaceURL")
-		).put(
-			"projectContacts",
-			new JSONArray(
-			).put(
-				_getPrimaryContactJSONObject(
-					order, userAccount
-				).put(
-					"role", "LDP Administrator"
-				)
-			)
-		).put(
-			"securityContactEmailAddress", order.getCreatorEmailAddress()
-		).put(
-			"workspaceName",
-			provisioningFormJSONObject.optString("workspaceName")
-		);
-	}
-
 	private JSONObject _getSalesforceOpportunityJSONObject(
-		Country country, String licenseType, Order order,
-		UserAccount userAccount) {
+		Country country, LocalDate endLocalDate, String licenseType,
+		Order order, LocalDate startLocalDate, UserAccount userAccount) {
+
+		boolean subscriptionUpgrade = false;
+
+		if ((endLocalDate != null) && (startLocalDate != null)) {
+			subscriptionUpgrade = true;
+		}
 
 		return new JSONObject(
 		).put(
@@ -432,7 +524,9 @@ public class SalesforceService extends BaseService {
 		).put(
 			"closeDate", _format(order.getCreateDate())
 		).put(
-			"lineItems", getLineItemsJSONArray(licenseType, order)
+			"lineItems",
+			getLineItemsJSONArray(
+				endLocalDate, licenseType, order, startLocalDate)
 		).put(
 			"marketplaceDealId", order.getId()
 		).put(
@@ -440,13 +534,15 @@ public class SalesforceService extends BaseService {
 		).put(
 			"opportunityOwner", "Marketplace Integration"
 		).put(
-			"paymentMethodType", _getPaymentMethodType(order)
+			"paymentMethodType",
+			_getPaymentMethodType(order, subscriptionUpgrade)
 		).put(
 			"primaryContact", _getPrimaryContactJSONObject(order, userAccount)
 		).put(
-			"project", _getProjectJSONObject(order, userAccount)
+			"project",
+			getProjectJSONObject(order, subscriptionUpgrade, userAccount)
 		).put(
-			"termType", "Single Year"
+			"termType", _getTermType(subscriptionUpgrade)
 		).put(
 			"typeOfBusiness", "Existing Business"
 		);
@@ -466,6 +562,14 @@ public class SalesforceService extends BaseService {
 		}
 
 		return null;
+	}
+
+	private String _getTermType(boolean subscriptionUpgrade) {
+		if (subscriptionUpgrade) {
+			return "Prorated";
+		}
+
+		return "Single Year";
 	}
 
 	private URI _getURI(String path) {
