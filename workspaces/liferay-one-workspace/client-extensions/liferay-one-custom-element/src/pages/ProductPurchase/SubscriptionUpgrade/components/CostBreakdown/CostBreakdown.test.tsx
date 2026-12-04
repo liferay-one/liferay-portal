@@ -51,6 +51,23 @@ describe('CostBreakdown', () => {
 		expect(within(row).getByText('€15,000.00')).toBeInTheDocument();
 	});
 
+	it('renders the annual total of a line item below its total', () => {
+		render(
+			<CostBreakdown
+				lineItems={[{...lineItems[0], annualTotal: 20000}]}
+				pricing={pricing}
+			/>
+		);
+
+		expect(screen.getByText('€20,000.00 / yr')).toBeInTheDocument();
+	});
+
+	it('renders no annual total for a line item without one', () => {
+		render(<CostBreakdown lineItems={lineItems} pricing={pricing} />);
+
+		expect(screen.queryByText(/\/ yr/)).not.toBeInTheDocument();
+	});
+
 	it('renders the total excluding taxes as sent by the backend', () => {
 		render(<CostBreakdown lineItems={lineItems} pricing={pricing} />);
 
