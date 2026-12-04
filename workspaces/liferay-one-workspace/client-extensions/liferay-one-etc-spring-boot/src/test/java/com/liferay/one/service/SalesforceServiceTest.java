@@ -134,6 +134,24 @@ public class SalesforceServiceTest {
 	}
 
 	@Test
+	public void testGetLineItemsJSONArraySendsAnAIHubUpgradeAsARenewalUpgrade() {
+		Order order = new Order();
+
+		order.setOrderItems(
+			() -> new OrderItem[] {_createOrderItem(1, "PROD-1")});
+		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB");
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			LocalDate.of(2027, 10, 31), "Subscription", order,
+			LocalDate.of(2026, 12, 3));
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assertions.assertEquals(
+			"Renewal Upgrade", jsonObject.getString("orderType"));
+	}
+
+	@Test
 	public void testGetLineItemsJSONArraySendsEachOrderItemSku() {
 		Order order = new Order();
 
@@ -177,6 +195,7 @@ public class SalesforceServiceTest {
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assertions.assertEquals("2027-10-31", jsonObject.getString("endDate"));
+		Assertions.assertEquals("New", jsonObject.getString("orderType"));
 		Assertions.assertEquals(
 			"2026-12-03", jsonObject.getString("startDate"));
 	}
@@ -378,6 +397,34 @@ public class SalesforceServiceTest {
 
 		Assertions.assertEquals(
 			"Online", jsonObject.getString("paymentMethodType"));
+	}
+
+	@Test
+	public void testPostSalesforceOpportunityOrThrowProratesASubscriptionUpgrade()
+		throws Exception {
+
+		SalesforceService salesforceService = _createSalesforceService(
+			Map.of());
+
+		salesforceService.postSalesforceOpportunityOrThrow(
+			_createCountry(), LocalDate.of(2027, 10, 31), "Subscription",
+			_createOpportunityOrder("CMP"), LocalDate.of(2026, 12, 3),
+			new UserAccount());
+
+		salesforceService.postSalesforceOpportunity(
+			_createCountry(), "Subscription",
+			_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount());
+
+		Assertions.assertEquals(2, _postBodies.size());
+
+		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
+
+		Assertions.assertEquals("Prorated", jsonObject.getString("termType"));
+
+		jsonObject = new JSONObject(_postBodies.get(1));
+
+		Assertions.assertEquals(
+			"Single Year", jsonObject.getString("termType"));
 	}
 
 	@Test
