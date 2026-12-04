@@ -105,6 +105,22 @@ public class OktaServiceTest {
 	}
 
 	@Test
+	public void testAddUserToGroupByIdPublishesAnAddMessage() throws Exception {
+		OktaService oktaService = _createOktaService(
+			_getContactBody("Jane", "Doe", "ACTIVE"), HttpStatus.OK);
+
+		oktaService.addUserToGroupById(_EMAIL_ADDRESS, _GROUP_ID);
+
+		JSONObject jsonObject = _getPublishedPayloadJSONObject(
+			"okta-user-group-update");
+
+		Assertions.assertEquals("ADD", jsonObject.getString("action"));
+		Assertions.assertEquals(_GROUP_ID, jsonObject.getString("groupId"));
+		Assertions.assertFalse(jsonObject.has("groupName"));
+		Assertions.assertEquals(_EMAIL_ADDRESS, jsonObject.getString("login"));
+	}
+
+	@Test
 	public void testAddUserToGroupPublishesAnAddMessage() throws Exception {
 		OktaService oktaService = _createOktaService(
 			_getContactBody("Jane", "Doe", "ACTIVE"), HttpStatus.OK);
@@ -303,6 +319,24 @@ public class OktaServiceTest {
 		Assertions.assertEquals(
 			List.of("00g-account-access-us", "00g-everyone"),
 			oktaService.getContactGroupIds(_EMAIL_ADDRESS));
+	}
+
+	@Test
+	public void testRemoveUserFromGroupByIdPublishesARemoveMessage()
+		throws Exception {
+
+		OktaService oktaService = _createOktaService(
+			_getContactBody("Jane", "Doe", "ACTIVE"), HttpStatus.OK);
+
+		oktaService.removeUserFromGroupById(_EMAIL_ADDRESS, _GROUP_ID);
+
+		JSONObject jsonObject = _getPublishedPayloadJSONObject(
+			"okta-user-group-update");
+
+		Assertions.assertEquals("REMOVE", jsonObject.getString("action"));
+		Assertions.assertEquals(_GROUP_ID, jsonObject.getString("groupId"));
+		Assertions.assertFalse(jsonObject.has("groupName"));
+		Assertions.assertEquals(_EMAIL_ADDRESS, jsonObject.getString("login"));
 	}
 
 	@Test
