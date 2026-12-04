@@ -5,8 +5,6 @@
 
 import {lazy} from 'react';
 import {useRoutes} from 'react-router';
-import EmptyState from '~/components/EmptyState/EmptyState';
-import i18n from '~/i18n';
 import {
 	toStepItems,
 	toStepRoutes,
@@ -14,6 +12,7 @@ import {
 import {toRouteObjects} from '~/utils/routeUtils';
 
 import SubscriptionUpgradeLayout from './components/SubscriptionUpgradeLayout/SubscriptionUpgradeLayout';
+import UpgradeUnavailable from './components/UpgradeUnavailable/UpgradeUnavailable';
 import {getSubscriptionUpgradeSteps} from './subscriptionUpgradeRoutes';
 
 import type {SubscriptionUpgradeType} from '~/types/SubscriptionUpgradeType';
@@ -52,15 +51,7 @@ const SubscriptionUpgradeRouter = ({
 	);
 
 	if (!steps.length) {
-		return (
-			<EmptyState
-				description={i18n.translate(
-					'this-upgrade-is-not-available-for-the-selected-project'
-				)}
-				title={i18n.translate('upgrade-unavailable')}
-				type="NOT_FOUND"
-			/>
-		);
+		return <UpgradeUnavailable />;
 	}
 
 	return routes;
