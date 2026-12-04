@@ -185,6 +185,8 @@ const SubscriptionUpgradeLayout = ({
 			subscriptionUpgrade.targetSkuExternalReferenceCode
 	);
 
+	const licenseTagText = getLicenseTagText(product);
+
 	const context: SubscriptionUpgradeLayoutContext = {
 		account,
 		actions: {
@@ -223,9 +225,11 @@ const SubscriptionUpgradeLayout = ({
 									{sku.price.priceFormatted}
 								</span>
 
-								<span className="badge badge-primary m-0">
-									{getLicenseTagText(product)}
-								</span>
+								{licenseTagText && (
+									<span className="badge badge-primary m-0">
+										{licenseTagText}
+									</span>
+								)}
 							</div>
 						</div>
 					)

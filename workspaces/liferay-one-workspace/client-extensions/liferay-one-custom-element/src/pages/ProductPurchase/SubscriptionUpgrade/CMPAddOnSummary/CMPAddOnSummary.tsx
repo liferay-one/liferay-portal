@@ -64,6 +64,7 @@ const CMPAddOnSummary = () => {
 				<CostBreakdown
 					lineItems={[
 						{
+							annualTotal: pricing.targetAnnualPrice,
 							name: product.name,
 							quantity: 1,
 							total: pricing.total,

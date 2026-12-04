@@ -9,6 +9,8 @@ import {Liferay} from '~/services/liferay/liferay';
 import {formatDate} from '~/utils/dateUtils';
 import {formatCurrency} from '~/utils/formatCurrency';
 
+import './CostBreakdown.css';
+
 import type {
 	SubscriptionUpgradeLineItem,
 	SubscriptionUpgradePricing,
@@ -63,14 +65,14 @@ const CostBreakdown = ({lineItems, pricing}: CostBreakdownProps) => {
 		<Section label={i18n.translate('cost-breakdown')}>
 			<table className="table table-autofit">
 				<thead>
-					<tr>
+					<tr className="small text-uppercase">
 						<th className="table-cell-expand">
 							{i18n.translate('item')}
 						</th>
 
-						<th className="text-right">{i18n.translate('qty')}</th>
+						<th className="text-center">{i18n.translate('qty')}</th>
 
-						<th className="text-right">
+						<th className="text-center">
 							{i18n.translate('unit-price')}
 						</th>
 
@@ -87,21 +89,32 @@ const CostBreakdown = ({lineItems, pricing}: CostBreakdownProps) => {
 								{lineItem.name}
 							</td>
 
-							<td className="text-right">{lineItem.quantity}</td>
+							<td className="text-center">{lineItem.quantity}</td>
 
-							<td className="text-right">
+							<td className="text-center">
 								{format(lineItem.unitPrice)}
 							</td>
 
-							<td className="font-weight-semi-bold text-right">
-								{format(lineItem.total)}
+							<td className="text-right">
+								<strong className="d-block text-nowrap">
+									{format(lineItem.total)}
+								</strong>
+
+								{lineItem.annualTotal !== undefined && (
+									<small className="text-muted text-nowrap">
+										{i18n.sub(
+											'x-yr',
+											format(lineItem.annualTotal)
+										)}
+									</small>
+								)}
 							</td>
 						</tr>
 					))}
 				</tbody>
 			</table>
 
-			<div className="align-items-center d-flex justify-content-between">
+			<div className="align-items-center cost-breakdown-total d-flex justify-content-between pt-3">
 				<strong>{i18n.translate('total-excl-taxes')}</strong>
 
 				<strong>{format(pricing.total)}</strong>

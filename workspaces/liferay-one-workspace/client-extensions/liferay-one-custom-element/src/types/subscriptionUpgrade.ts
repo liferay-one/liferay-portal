@@ -16,6 +16,7 @@ export type SubscriptionUpgrade = {
 };
 
 export type SubscriptionUpgradeLineItem = {
+	annualTotal?: number;
 	name: string;
 	quantity: number;
 	total: number;
