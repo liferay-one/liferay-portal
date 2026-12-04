@@ -109,38 +109,34 @@ public class AIHubService extends OneBaseService {
 	public JSONObject provision(String aiHubRegion, JSONObject jsonObject) {
 		String homePageURL = _getHomePageURL(aiHubRegion);
 
-		String aiHubRegionName = _getAIHubRegionName(aiHubRegion);
+		if (!jsonObject.has("identityProviderName")) {
+			jsonObject.put(
+				"identityProviderName",
+				_identityProviderNamePattern.matcher(
+					jsonObject.optString("accountEntryName")
+				).replaceAll(
+					""
+				));
+		}
 
-		if (aiHubRegionName.equals(EnvironmentConstants.AI_HUB_REGION_US)) {
-			if (!jsonObject.has("identityProviderName")) {
-				jsonObject.put(
-					"identityProviderName",
-					_identityProviderNamePattern.matcher(
-						jsonObject.optString("accountEntryName")
-					).replaceAll(
-						""
-					));
-			}
+		JSONArray userAccountsJSONArray = jsonObject.optJSONArray(
+			"userAccounts");
 
-			JSONArray userAccountsJSONArray = jsonObject.optJSONArray(
-				"userAccounts");
+		if (userAccountsJSONArray != null) {
+			for (int i = 0; i < userAccountsJSONArray.length(); i++) {
+				JSONObject userAccountJSONObject =
+					userAccountsJSONArray.optJSONObject(i);
 
-			if (userAccountsJSONArray != null) {
-				for (int i = 0; i < userAccountsJSONArray.length(); i++) {
-					JSONObject userAccountJSONObject =
-						userAccountsJSONArray.optJSONObject(i);
+				if ((userAccountJSONObject == null) ||
+					userAccountJSONObject.has("screenName")) {
 
-					if ((userAccountJSONObject == null) ||
-						userAccountJSONObject.has("screenName")) {
-
-						continue;
-					}
-
-					userAccountJSONObject.put(
-						"screenName",
-						_getScreenName(
-							userAccountJSONObject.optString("emailAddress")));
+					continue;
 				}
+
+				userAccountJSONObject.put(
+					"screenName",
+					_getScreenName(
+						userAccountJSONObject.optString("emailAddress")));
 			}
 		}
 
