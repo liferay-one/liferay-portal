@@ -148,7 +148,9 @@ public class SalesforceService extends BaseService {
 	 * whether Salesforce refused it. A caller that knows the term of the
 	 * order gives its start and end dates, and each line carries them. The
 	 * order metadata is never read for the term, because the customer writes
-	 * it at checkout.
+	 * it at checkout. That term is shorter than a year, so the opportunity has
+	 * a prorated term, and the line of an AI Hub order upgrades the tier of
+	 * the contract, so its order type is a renewal upgrade.
 	 */
 	public JSONObject postSalesforceOpportunityOrThrow(
 			Country country, LocalDate endLocalDate, String licenseType,
@@ -201,6 +203,15 @@ public class SalesforceService extends BaseService {
 
 		JSONArray jsonArray = new JSONArray();
 
+		String orderType = "New";
+
+		if ((endLocalDate != null) && (startLocalDate != null) &&
+			Objects.equals(
+				order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
+
+			orderType = "Renewal Upgrade";
+		}
+
 		for (OrderItem orderItem : order.getOrderItems()) {
 			JSONObject jsonObject = new JSONObject();
 
@@ -231,7 +242,7 @@ public class SalesforceService extends BaseService {
 
 			jsonArray.put(
 				jsonObject.put(
-					"orderType", "New"
+					"orderType", orderType
 				).put(
 					"productId", orderItem.getSkuExternalReferenceCode()
 				).put(
@@ -531,7 +542,7 @@ public class SalesforceService extends BaseService {
 			"project",
 			getProjectJSONObject(order, subscriptionUpgrade, userAccount)
 		).put(
-			"termType", "Single Year"
+			"termType", _getTermType(subscriptionUpgrade)
 		).put(
 			"typeOfBusiness", "Existing Business"
 		);
@@ -551,6 +562,14 @@ public class SalesforceService extends BaseService {
 		}
 
 		return null;
+	}
+
+	private String _getTermType(boolean subscriptionUpgrade) {
+		if (subscriptionUpgrade) {
+			return "Prorated";
+		}
+
+		return "Single Year";
 	}
 
 	private URI _getURI(String path) {
