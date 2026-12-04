@@ -39,15 +39,17 @@ const CMPAddOnSummary = () => {
 		<SubscriptionUpgradeSummary
 			disabled={!pricing}
 			onConfirm={async (billingAddress) => {
+				if (!pricing) {
+					throw new Error('The price of the upgrade is not loaded');
+				}
+
 				const cart = await new ProductPurchaseSubscriptionUpgrade(
 					account,
+					pricing.currencyCode,
 					product,
 					projectExternalReferenceCode,
 					subscriptionUpgrade
-				).createOrder({
-					billingAddressId: billingAddress.id,
-					currencyCode: pricing?.currencyCode,
-				} as Cart);
+				).createOrder({billingAddressId: billingAddress.id} as Cart);
 
 				return {orderId: cart.id};
 			}}

@@ -5,6 +5,7 @@
 
 import ClayButton from '@clayui/button';
 import ClayIcon from '@clayui/icon';
+import {useAccount} from '~/context/AccountContext';
 import {useProject} from '~/context/ProjectContext';
 import {useSubscriptionUpgrades} from '~/hooks/useSubscriptionUpgrades';
 import i18n, {Word} from '~/i18n';
@@ -16,6 +17,7 @@ import {getSiteURL} from '~/utils/siteUtils';
 import './SubscriptionUpgradeCards.css';
 
 type SubscriptionUpgradeCardsProps = {
+	productExternalReferenceCode: string;
 	skuExternalReferenceCodes: string[];
 };
 
@@ -30,8 +32,11 @@ const subscriptionUpgradeCards: Partial<
 };
 
 export default function SubscriptionUpgradeCards({
+	productExternalReferenceCode,
 	skuExternalReferenceCodes,
 }: SubscriptionUpgradeCardsProps) {
+	const {account} = useAccount();
+
 	const {projectId} = useProject();
 
 	const {data: subscriptionUpgrades = []} = useSubscriptionUpgrades(
@@ -77,11 +82,18 @@ export default function SubscriptionUpgradeCards({
 										Liferay.Util.navigate(
 											`${getSiteURL()}/product-purchase?${new URLSearchParams(
 												{
+													accountExternalReferenceCode:
+														account?.externalReferenceCode ??
+														'',
+													currentProductExternalReferenceCode:
+														productExternalReferenceCode,
 													productId: String(
 														subscriptionUpgrade.targetProductId
 													),
 													projectExternalReferenceCode:
 														projectId,
+													subscriptionUpgradeKey:
+														subscriptionUpgrade.key,
 													upgradeType:
 														subscriptionUpgrade.type,
 												}

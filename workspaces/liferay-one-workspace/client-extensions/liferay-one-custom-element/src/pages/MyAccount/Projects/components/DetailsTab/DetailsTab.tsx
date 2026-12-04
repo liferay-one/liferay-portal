@@ -29,6 +29,7 @@ type DetailsTabProps = {
 	itemType: ProjectItemType;
 	orderInfo: ProductOrderInfo;
 	orderItems: ProductOrderItem[];
+	productExternalReferenceCode: string;
 	productName: string;
 	profile: DetailsProfile;
 	skuExternalReferenceCodes: string[];
@@ -41,6 +42,7 @@ export default function DetailsTab({
 	itemType,
 	orderInfo,
 	orderItems,
+	productExternalReferenceCode,
 	productName,
 	profile,
 	skuExternalReferenceCodes,
@@ -82,6 +84,7 @@ export default function DetailsTab({
 			<SectionedDetailsCard sections={sections} />
 
 			<SubscriptionUpgradeCards
+				productExternalReferenceCode={productExternalReferenceCode}
 				skuExternalReferenceCodes={skuExternalReferenceCodes}
 			/>
 		</div>
