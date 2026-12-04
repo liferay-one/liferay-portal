@@ -18,6 +18,7 @@ import SubscriptionUpgradeLayout, {
 	useSubscriptionUpgradeLayoutContext,
 } from './SubscriptionUpgradeLayout';
 
+import type {ProductPurchaseStepItem} from '~/pages/ProductPurchase/productPurchaseRoutes';
 import type {DeliveryProduct} from '~/types/product';
 
 vi.mock('~/hooks/useSubscriptionUpgrades', () => ({
@@ -67,21 +68,26 @@ function mockSubscriptionUpgrades(data: unknown[]) {
 	} as unknown as ReturnType<typeof useSubscriptionUpgrades>);
 }
 
-function renderLayout() {
+function renderLayout(
+	steps: ProductPurchaseStepItem[] = [{key: '/', title: 'Summary'}],
+	initialEntry = '/'
+) {
 	return render(
 		<SWRConfig value={{dedupingInterval: 0, provider: () => new Map()}}>
-			<MemoryRouter>
+			<MemoryRouter initialEntries={[initialEntry]}>
 				<Routes>
 					<Route
 						element={
 							<SubscriptionUpgradeLayout
 								product={product}
-								steps={[{key: '/', title: 'Summary'}]}
+								steps={steps}
 								type={SubscriptionUpgradeType.CMP_ADD_ON}
 							/>
 						}
 					>
 						<Route element={<Step />} index />
+
+						<Route element={<Step />} path="summary" />
 					</Route>
 				</Routes>
 			</MemoryRouter>
@@ -336,5 +342,49 @@ describe('SubscriptionUpgradeLayout', () => {
 				/\/my-account\/#\/ACCNT-1\/project\/PRJCT-1\/products$/
 			)
 		);
+	});
+
+	it('scopes the layout with the class of the upgrade type', async () => {
+		const {container} = renderLayout();
+
+		await screen.findByText('cmp step');
+
+		expect(
+			container.querySelector('.subscription-upgrade-cmp')
+		).toBeInTheDocument();
+	});
+
+	it('renders a standalone step without the product header and the steps', async () => {
+		const {container} = renderLayout([
+			{key: '/', standalone: true, title: 'Plan'},
+			{key: '/summary', title: 'Summary'},
+		]);
+
+		expect(await screen.findByText('cmp step')).toBeInTheDocument();
+		expect(screen.getByText('Go Back')).toBeInTheDocument();
+		expect(
+			container.querySelector('.subscription-upgrade-standalone')
+		).toBeInTheDocument();
+		expect(
+			screen.queryByText('Content Marketing Platform')
+		).not.toBeInTheDocument();
+		expect(screen.queryByText('Summary')).not.toBeInTheDocument();
+	});
+
+	it('hides a standalone step from the steps of the other steps', async () => {
+		renderLayout(
+			[
+				{key: '/', standalone: true, title: 'Plan'},
+				{key: '/summary', title: 'Summary'},
+			],
+			'/summary'
+		);
+
+		expect(await screen.findByText('cmp step')).toBeInTheDocument();
+		expect(
+			screen.getByText('Content Marketing Platform')
+		).toBeInTheDocument();
+		expect(screen.getByText('Summary')).toBeInTheDocument();
+		expect(screen.queryByText('Plan')).not.toBeInTheDocument();
 	});
 });
