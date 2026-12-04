@@ -2718,6 +2718,28 @@ public class CommerceOrderService extends OneBaseService {
 				provisionJSONObject.put("tier", tier);
 			}
 
+			Environment environment =
+				_environmentService.fetchEnvironmentByExternalReferenceCode(
+					_getAIHubEnvironmentExternalReferenceCode(
+						order, salesforceProjectId));
+
+			if (environment != null) {
+				String environmentAIHubRegion = _getAIHubRegion(
+					environment.getRegion());
+
+				if (!environmentAIHubRegion.equals(aiHubRegion)) {
+					_log.error(
+						StringBundler.concat(
+							"Unable to provision AI Hub for order ",
+							order.getId(), " in region ", aiHubRegion,
+							" because AI Hub environment ",
+							environment.getExternalReferenceCode(),
+							" is in region ", environmentAIHubRegion));
+
+					return;
+				}
+			}
+
 			JSONObject aiHubJSONObject = _aiHubService.provision(
 				aiHubRegion, provisionJSONObject);
 
