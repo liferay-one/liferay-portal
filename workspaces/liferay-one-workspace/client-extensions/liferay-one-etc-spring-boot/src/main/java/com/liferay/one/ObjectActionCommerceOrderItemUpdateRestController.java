@@ -7,6 +7,7 @@ package com.liferay.one;
 
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.CloudNativeApplicationConstants;
 import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.okta.service.OktaService;
@@ -80,6 +81,24 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 
 			_propertyService.deleteAccountProperties(
 				order.getAccountId(), PropertyConstants.NAME_OKTA_APPLICATION);
+		}
+
+		for (String applicationKey : CloudNativeApplicationConstants.KEYS) {
+			String propertyName =
+				PropertyConstants.NAME_CLOUD_NATIVE_OKTA_GROUP_PREFIX +
+					applicationKey;
+
+			String oktaGroupId = _propertyService.getPropertyValue(
+				order.getAccountId(), propertyName);
+
+			if (Validator.isNull(oktaGroupId)) {
+				continue;
+			}
+
+			_oktaService.deleteGroup(oktaGroupId);
+
+			_propertyService.deleteAccountProperties(
+				order.getAccountId(), propertyName);
 		}
 	}
 
