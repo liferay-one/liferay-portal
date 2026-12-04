@@ -7,6 +7,7 @@ package com.liferay.one.okta.service;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.exception.OktaUnavailableException;
+import com.liferay.one.jira.synchronizer.UserAccountSynchronizer;
 import com.liferay.one.okta.model.OktaUser;
 import com.liferay.one.okta.pubsub.OktaPubsubPublisher;
 import com.liferay.one.pubsub.Message;
@@ -404,6 +405,54 @@ public class OktaService {
 		return null;
 	}
 
+	private void _updateExternalReferenceCode(
+		String externalReferenceCode, UserAccount userAccount) {
+
+		try {
+			UserAccount existingUserAccount =
+				_userAccountService.fetchUserAccountByExternalReferenceCode(
+					externalReferenceCode);
+
+			if (existingUserAccount != null) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						StringBundler.concat(
+							"Unable to update the external reference code of ",
+							"user ", userAccount.getId(), " to ",
+							externalReferenceCode, " because user ",
+							existingUserAccount.getId(), " already has it"));
+				}
+
+				return;
+			}
+
+			_userAccountService.updateExternalReferenceCode(
+				externalReferenceCode, userAccount.getId());
+		}
+		catch (Exception exception) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to update the external reference code of user ",
+					userAccount.getId(), " to ", externalReferenceCode),
+				exception);
+
+			return;
+		}
+
+		try {
+			_userAccountSynchronizer.deleteUserAccount(
+				userAccount.getExternalReferenceCode());
+		}
+		catch (Exception exception) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to delete the JSM contact ",
+					userAccount.getExternalReferenceCode(), " of user ",
+					userAccount.getId()),
+				exception);
+		}
+	}
+
 	private void _updateUserAccount(OktaUser oktaUser, UserAccount userAccount)
 		throws Exception {
 
@@ -423,6 +472,12 @@ public class OktaService {
 
 		if (Validator.isNotNull(oktaUser.getUuid())) {
 			uuid = oktaUser.getUuid();
+		}
+
+		if (Validator.isNotNull(uuid) &&
+			!Objects.equals(uuid, userAccount.getExternalReferenceCode())) {
+
+			_updateExternalReferenceCode(uuid, userAccount);
 		}
 
 		if (!Objects.equals(familyName, userAccount.getFamilyName()) ||
@@ -457,6 +512,9 @@ public class OktaService {
 
 	@Autowired
 	private UserAccountService _userAccountService;
+
+	@Autowired
+	private UserAccountSynchronizer _userAccountSynchronizer;
 
 	private WebClient _webClient;
 
