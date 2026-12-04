@@ -16,6 +16,8 @@ import java.net.URI;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+import java.util.List;
+
 import org.json.JSONObject;
 
 import org.springframework.stereotype.Component;
@@ -97,6 +99,28 @@ public class UsageReportService extends OneBaseService {
 		}
 
 		return new UsageReport(new JSONObject(response));
+	}
+
+	public List<UsageReport> getUsageReports(String filterString)
+		throws Exception {
+
+		return getAllItems(_BASE_PATH, filterString, UsageReport::new);
+	}
+
+	public void patchCommerceOrderId(long commerceOrderId, long usageReportId)
+		throws Exception {
+
+		patch(
+			getAuthorization(),
+			new JSONObject(
+			).put(
+				"commerceOrderId", commerceOrderId
+			).toString(),
+			UriComponentsBuilder.fromPath(
+				_BASE_PATH + "/{usageReportId}"
+			).buildAndExpand(
+				usageReportId
+			).toUri());
 	}
 
 	protected UsageReport addUsageReport(
