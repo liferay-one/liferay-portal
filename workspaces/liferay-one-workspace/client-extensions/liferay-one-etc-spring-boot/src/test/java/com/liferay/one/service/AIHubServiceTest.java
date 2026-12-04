@@ -185,14 +185,14 @@ public class AIHubServiceTest {
 	}
 
 	@Test
-	public void testProvisionOmitsIdentityProviderNameInEURegion() {
+	public void testProvisionPostsIdentityProviderNameInEURegion() {
 		_testAIHubService.response = "{\"status\": \"provisioned\"}";
 
 		_testAIHubService.provision(
 			"EU",
 			new JSONObject(
 			).put(
-				"accountEntryName", "acme"
+				"accountEntryName", "Acme EU"
 			).put(
 				"userAccounts",
 				new JSONArray(
@@ -206,15 +206,17 @@ public class AIHubServiceTest {
 
 		JSONObject jsonObject = new JSONObject(_testAIHubService.bodies.get(0));
 
-		Assertions.assertFalse(jsonObject.has("identityProviderName"));
+		Assertions.assertEquals(
+			"AcmeEU", jsonObject.getString("identityProviderName"));
 
 		JSONArray userAccountsJSONArray = jsonObject.getJSONArray(
 			"userAccounts");
 
-		Assertions.assertFalse(
+		Assertions.assertEquals(
+			"john.doe",
 			userAccountsJSONArray.getJSONObject(
 				0
-			).has(
+			).getString(
 				"screenName"
 			));
 	}
