@@ -7,6 +7,7 @@ package com.liferay.one.okta.pubsub;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.Account;
 import com.liferay.one.jira.exception.AccountNotFoundException;
+import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.service.AccountService;
 import com.liferay.one.service.PropertyService;
@@ -38,6 +39,7 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 		_subscriber = new OktaGroupCreatedPubsubSubscriber();
 
 		_accountService = Mockito.mock(AccountService.class);
+		_oktaService = Mockito.mock(OktaService.class);
 		_propertyService = Mockito.mock(PropertyService.class);
 
 		Account account = new Account();
@@ -52,6 +54,7 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 
 		ReflectionTestUtils.setField(
 			_subscriber, "_accountService", _accountService);
+		ReflectionTestUtils.setField(_subscriber, "_oktaService", _oktaService);
 		ReflectionTestUtils.setField(_subscriber, "_projectId", "test-project");
 		ReflectionTestUtils.setField(
 			_subscriber, "_propertyService", _propertyService);
@@ -72,7 +75,18 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 	}
 
 	@Test
-	public void testReceiveKeepsExistingOktaGroupProperty() throws Exception {
+	public void testReceiveAddsOktaGroupPropertyWithoutDeletingGroup()
+		throws Exception {
+
+		_receiveMessage(_ACCOUNT_KEY, "monitoring", _GROUP_ID);
+
+		Mockito.verifyNoInteractions(_oktaService);
+	}
+
+	@Test
+	public void testReceiveKeepsExistingOktaGroupPropertyAndDeletesGroup()
+		throws Exception {
+
 		Mockito.when(
 			_propertyService.getPropertyValue(
 				_ACCOUNT_ID, "cloud-native:okta-group:cd")
@@ -87,6 +101,14 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 		).addProperty(
 			Mockito.anyLong(), Mockito.any(), Mockito.any()
 		);
+
+		Mockito.verify(
+			_oktaService
+		).deleteGroup(
+			_GROUP_ID
+		);
+
+		Mockito.verifyNoMoreInteractions(_oktaService);
 	}
 
 	@Test
@@ -105,6 +127,12 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 		).addProperty(
 			Mockito.anyLong(), Mockito.any(), Mockito.any()
 		);
+
+		Mockito.verify(
+			_oktaService, Mockito.never()
+		).deleteGroup(
+			Mockito.any()
+		);
 	}
 
 	@Test
@@ -122,7 +150,8 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 			IllegalArgumentException.class,
 			() -> _receiveMessage(_ACCOUNT_KEY, "unknown", _GROUP_ID));
 
-		Mockito.verifyNoInteractions(_accountService, _propertyService);
+		Mockito.verifyNoInteractions(
+			_accountService, _oktaService, _propertyService);
 	}
 
 	@Test
@@ -190,6 +219,7 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 	private static final String _GROUP_ID = "00g-group-1234";
 
 	private AccountService _accountService;
+	private OktaService _oktaService;
 	private PropertyService _propertyService;
 	private OktaGroupCreatedPubsubSubscriber _subscriber;
 
