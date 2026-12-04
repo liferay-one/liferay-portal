@@ -59,20 +59,20 @@ describe('CostBreakdown', () => {
 			/>
 		);
 
-		expect(screen.getByText('€20,000.00 / yr')).toBeInTheDocument();
+		expect(screen.getByText('€20,000.00 / Year')).toBeInTheDocument();
 	});
 
 	it('renders no annual total for a line item without one', () => {
 		render(<CostBreakdown lineItems={lineItems} pricing={pricing} />);
 
-		expect(screen.queryByText(/\/ yr/)).not.toBeInTheDocument();
+		expect(screen.queryByText(/\/ Year/)).not.toBeInTheDocument();
 	});
 
 	it('renders the total excluding taxes as sent by the backend', () => {
 		render(<CostBreakdown lineItems={lineItems} pricing={pricing} />);
 
 		expect(
-			screen.getByText('Total (excl. taxes)').nextElementSibling
+			screen.getByText('Total Excluding Taxes').nextElementSibling
 		).toHaveTextContent('€20,625.00');
 
 		expect(screen.queryByText(/due today/i)).not.toBeInTheDocument();

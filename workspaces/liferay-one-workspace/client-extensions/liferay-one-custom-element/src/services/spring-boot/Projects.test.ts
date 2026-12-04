@@ -91,6 +91,18 @@ describe('[CLIENT-SPRING-BOOT-PROJECTS] Projects', () => {
 		);
 	});
 
+	it('encodes the project ERC and the upgrade key in the price path', async () => {
+		oAuth2Fetch.mockResolvedValue(
+			new Response(JSON.stringify({total: 9150.68}))
+		);
+
+		await Projects.getSubscriptionUpgradePrice('PRJCT/1', 'cmp?x#y');
+
+		expect(oAuth2Fetch.mock.calls[0][0]).toBe(
+			'/projects/PRJCT%2F1/subscription-upgrades/cmp%3Fx%23y/price'
+		);
+	});
+
 	it('patches the active flag of a DXP environment', async () => {
 		oAuth2Fetch.mockResolvedValue(new Response(null, {status: 204}));
 
