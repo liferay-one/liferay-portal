@@ -1263,7 +1263,8 @@ public class EntitlementService extends OneBaseService {
 						") and orderTypeExternalReferenceCode eq '",
 						escapeODataString(
 							order.getOrderTypeExternalReferenceCode()),
-						"'"))) {
+						"'"),
+					_NESTED_FIELDS_ORDER)) {
 
 			if ((accountOrder.getId() < order.getId()) &&
 				!Objects.equals(
