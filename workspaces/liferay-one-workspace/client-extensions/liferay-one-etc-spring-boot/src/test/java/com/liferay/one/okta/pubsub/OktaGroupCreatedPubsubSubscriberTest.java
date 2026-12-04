@@ -6,11 +6,13 @@
 package com.liferay.one.okta.pubsub;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.Account;
+import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.jira.exception.AccountNotFoundException;
 import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.service.AccountService;
 import com.liferay.one.service.PropertyService;
+import com.liferay.one.util.KeyedLock;
 
 import java.util.Collections;
 
@@ -52,8 +54,17 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 			account
 		);
 
+		Mockito.when(
+			_propertyService.getPropertyValue(
+				_ACCOUNT_ID, PropertyConstants.NAME_OKTA_APPLICATION)
+		).thenReturn(
+			_OKTA_APPLICATION_ID
+		);
+
 		ReflectionTestUtils.setField(
 			_subscriber, "_accountService", _accountService);
+		ReflectionTestUtils.setField(
+			_subscriber, "_keyedLock", new KeyedLock());
 		ReflectionTestUtils.setField(_subscriber, "_oktaService", _oktaService);
 		ReflectionTestUtils.setField(_subscriber, "_projectId", "test-project");
 		ReflectionTestUtils.setField(
@@ -72,15 +83,34 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 		).addProperty(
 			_ACCOUNT_ID, "cloud-native:okta-group:monitoring", _GROUP_ID
 		);
+
+		Mockito.verifyNoInteractions(_oktaService);
 	}
 
 	@Test
-	public void testReceiveAddsOktaGroupPropertyWithoutDeletingGroup()
+	public void testReceiveDeletesOktaGroupWhenAccountHasNoOktaApplication()
 		throws Exception {
 
-		_receiveMessage(_ACCOUNT_KEY, "monitoring", _GROUP_ID);
+		Mockito.when(
+			_propertyService.getPropertyValue(
+				_ACCOUNT_ID, PropertyConstants.NAME_OKTA_APPLICATION)
+		).thenReturn(
+			null
+		);
 
-		Mockito.verifyNoInteractions(_oktaService);
+		_receiveMessage(_ACCOUNT_KEY, "cd", _GROUP_ID);
+
+		Mockito.verify(
+			_oktaService
+		).deleteGroup(
+			_GROUP_ID
+		);
+
+		Mockito.verify(
+			_propertyService, Mockito.never()
+		).addProperty(
+			Mockito.anyLong(), Mockito.any(), Mockito.any()
+		);
 	}
 
 	@Test
@@ -217,6 +247,8 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 	private static final String _ACCOUNT_KEY = "ACCOUNT-1";
 
 	private static final String _GROUP_ID = "00g-group-1234";
+
+	private static final String _OKTA_APPLICATION_ID = "0oa-cloud-native";
 
 	private AccountService _accountService;
 	private OktaService _oktaService;
