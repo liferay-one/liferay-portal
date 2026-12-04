@@ -14,7 +14,9 @@ import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
 import com.liferay.one.service.AccountService;
 import com.liferay.one.service.PropertyService;
+import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Objects;
@@ -74,27 +76,16 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 				"No account exists for external reference code " + accountKey);
 		}
 
-		String name =
+		String propertyName =
 			PropertyConstants.NAME_CLOUD_NATIVE_OKTA_GROUP_PREFIX +
 				applicationKey;
 
-		String oktaGroupId = _propertyService.getPropertyValue(
-			account.getId(), name);
-
-		if (Validator.isNull(oktaGroupId)) {
-			_propertyService.addProperty(account.getId(), name, groupId);
-		}
-		else if (!Objects.equals(oktaGroupId, groupId)) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"Deleting Okta group ", groupId, " for account ",
-						accountKey, " because the account already has group ",
-						oktaGroupId, " for ", applicationKey));
-			}
-
-			_oktaService.deleteGroup(groupId);
-		}
+		_keyedLock.withLock(
+			StringBundler.concat(
+				propertyName, StringPool.POUND, account.getId()),
+			() -> _addOktaGroup(
+				account.getId(), accountKey, applicationKey, groupId,
+				propertyName));
 	}
 
 	@Override
@@ -112,11 +103,55 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 		return true;
 	}
 
+	private void _addOktaGroup(
+			long accountId, String accountKey, String applicationKey,
+			String groupId, String propertyName)
+		throws Exception {
+
+		String oktaApplicationId = _propertyService.getPropertyValue(
+			accountId, PropertyConstants.NAME_OKTA_APPLICATION);
+
+		if (Validator.isNull(oktaApplicationId)) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Deleting Okta group ", groupId, " for account ",
+						accountKey, " because the account has no Okta ",
+						"application"));
+			}
+
+			_oktaService.deleteGroup(groupId);
+
+			return;
+		}
+
+		String oktaGroupId = _propertyService.getPropertyValue(
+			accountId, propertyName);
+
+		if (Validator.isNull(oktaGroupId)) {
+			_propertyService.addProperty(accountId, propertyName, groupId);
+		}
+		else if (!Objects.equals(oktaGroupId, groupId)) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Deleting Okta group ", groupId, " for account ",
+						accountKey, " because the account already has group ",
+						oktaGroupId, " for ", applicationKey));
+			}
+
+			_oktaService.deleteGroup(groupId);
+		}
+	}
+
 	private static final Log _log = LogFactory.getLog(
 		OktaGroupCreatedPubsubSubscriber.class);
 
 	@Autowired
 	private AccountService _accountService;
+
+	@Autowired
+	private KeyedLock _keyedLock;
 
 	@Autowired
 	private OktaService _oktaService;
