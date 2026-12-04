@@ -4,6 +4,7 @@
  */
 
 import {render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {MemoryRouter} from 'react-router';
 import {SWRConfig} from 'swr';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -16,6 +17,10 @@ import type {DeliveryProduct} from '~/types/product';
 
 vi.mock('~/services/headless/HeadlessAdminUser', () => ({
 	default: {getAccount: vi.fn()},
+}));
+
+vi.mock('~/utils/siteUtils', () => ({
+	getSiteURL: () => '/web/one',
 }));
 
 const product = {
@@ -35,6 +40,8 @@ function renderOrderReceived(search: string) {
 describe('[ROUTE-SUBSCRIPTION-UPGRADE-ORDER-RECEIVED] OrderReceived', () => {
 	beforeEach(() => {
 		window.history.replaceState(null, '', '?productId=42');
+
+		Liferay.Util.navigate = vi.fn();
 
 		Liferay.CommerceContext.account = {
 			accountId: 7,
@@ -116,6 +123,18 @@ describe('[ROUTE-SUBSCRIPTION-UPGRADE-ORDER-RECEIVED] OrderReceived', () => {
 		expect(
 			screen.queryByText('Upgrade Unavailable')
 		).not.toBeInTheDocument();
+	});
+
+	it('opens the product catalog from the browse products button', async () => {
+		renderOrderReceived('?orderId=1458182');
+
+		await userEvent.click(
+			await screen.findByRole('button', {name: 'Browse Products'})
+		);
+
+		expect(Liferay.Util.navigate).toHaveBeenCalledWith(
+			'/web/one/marketplace/products'
+		);
 	});
 
 	it('renders no confirmation without an order ID', () => {
