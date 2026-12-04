@@ -7,7 +7,9 @@ import {SubscriptionUpgradeType} from '~/types/SubscriptionUpgradeType';
 import {OrderTypes} from '~/types/orders';
 import {OrderCustomFields} from '~/utils/orderUtils';
 
-import ProductPurchase from './ProductPurchase';
+import ProductPurchase, {
+	INVALID_BILLING_ADDRESS_ERROR_MESSAGE,
+} from './ProductPurchase';
 
 import type {Account} from '~/types/accounts';
 import type {Cart} from '~/types/orders';
@@ -20,8 +22,13 @@ const ORDER_TYPES: Record<SubscriptionUpgradeType, OrderTypes> = {
 };
 
 export class ProductPurchaseSubscriptionUpgrade extends ProductPurchase {
+	protected toleratedCheckoutErrorMessages = [
+		INVALID_BILLING_ADDRESS_ERROR_MESSAGE,
+	];
+
 	constructor(
 		account: Account,
+		private readonly currencyCode: string,
 		product: DeliveryProduct,
 		private readonly projectExternalReferenceCode: string,
 		private readonly subscriptionUpgrade: SubscriptionUpgrade
@@ -45,7 +52,8 @@ export class ProductPurchaseSubscriptionUpgrade extends ProductPurchase {
 
 		return {
 			...super.getCart(),
-			cartItems: super.getCartItems(sku.id),
+			cartItems: this.getCartItems(sku.id),
+			currencyCode: this.currencyCode,
 			customFields: {
 				[OrderCustomFields.ORDER_METADATA]: JSON.stringify({
 					salesforceProjectId: this.projectExternalReferenceCode,
@@ -53,5 +61,15 @@ export class ProductPurchaseSubscriptionUpgrade extends ProductPurchase {
 				}),
 			},
 		} as Cart;
+	}
+
+	protected getCartItems(skuId?: number) {
+		return super.getCartItems(skuId).map((cartItem) => ({
+			...cartItem,
+			price: {
+				...cartItem.price,
+				currency: this.currencyCode,
+			},
+		}));
 	}
 }
