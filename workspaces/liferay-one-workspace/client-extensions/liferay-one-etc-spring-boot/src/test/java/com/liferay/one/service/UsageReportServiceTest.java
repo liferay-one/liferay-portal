@@ -9,10 +9,17 @@ import com.liferay.one.model.OveragePricing;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.UsageDefinition;
 
+import java.net.URI;
+
 import java.time.Instant;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import org.json.JSONObject;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -94,6 +101,15 @@ public class UsageReportServiceTest {
 			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW, null,
 			_USAGE_DEFINITION_ID
 		);
+	}
+
+	@Test
+	public void testPatchCommerceOrderId() throws Exception {
+		_testUsageReportService.patchCommerceOrderId(55, 7);
+
+		Assertions.assertEquals(
+			Arrays.asList("PATCH /o/c/usagereports/7 {\"commerceOrderId\":55}"),
+			_testUsageReportService.requests);
 	}
 
 	@Test
@@ -203,6 +219,8 @@ public class UsageReportServiceTest {
 			"r_accountEntryToProject_accountEntryERC",
 			_ACCOUNT_EXTERNAL_REFERENCE_CODE
 		));
+	private final TestUsageReportService _testUsageReportService =
+		new TestUsageReportService();
 	private final UsageDefinition _usageDefinition = new UsageDefinition(
 		new JSONObject(
 		).put(
@@ -211,5 +229,23 @@ public class UsageReportServiceTest {
 			"overageBucketSize", _OVERAGE_BUCKET_SIZE
 		));
 	private UsageReportService _usageReportService;
+
+	private static class TestUsageReportService extends UsageReportService {
+
+		public final List<String> requests = new ArrayList<>();
+
+		@Override
+		protected String getAuthorization() {
+			return "Bearer test";
+		}
+
+		@Override
+		protected String patch(String authorization, String body, URI uri) {
+			requests.add("PATCH " + uri.getPath() + " " + body);
+
+			return "{}";
+		}
+
+	}
 
 }
