@@ -7,17 +7,23 @@ package com.liferay.one;
 
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.CloudNativeApplicationConstants;
 import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.constants.PropertyConstants;
+import com.liferay.one.model.Property;
 import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.service.CommerceOrderItemService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.PropertyService;
 import com.liferay.one.util.CommerceOrderItemUtil;
+import com.liferay.one.util.KeyedLock;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.time.Instant;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -80,6 +86,32 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 
 			_propertyService.deleteAccountProperties(
 				order.getAccountId(), PropertyConstants.NAME_OKTA_APPLICATION);
+		}
+
+		for (String applicationKey : CloudNativeApplicationConstants.KEYS) {
+			String propertyName =
+				PropertyConstants.NAME_CLOUD_NATIVE_OKTA_GROUP_PREFIX +
+					applicationKey;
+
+			_keyedLock.withLock(
+				StringBundler.concat(
+					propertyName, StringPool.POUND, order.getAccountId()),
+				() -> _deleteOktaGroups(order.getAccountId(), propertyName));
+		}
+	}
+
+	private void _deleteOktaGroups(long accountId, String propertyName)
+		throws Exception {
+
+		List<Property> properties = _propertyService.getAccountPropertiesByName(
+			accountId, propertyName);
+
+		for (Property property : properties) {
+			_propertyService.deleteProperty(property.getPropertyId());
+
+			if (Validator.isNotNull(property.getValue())) {
+				_oktaService.deleteGroup(property.getValue());
+			}
 		}
 	}
 
@@ -145,6 +177,9 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 
 	@Autowired
 	private CommerceOrderService _commerceOrderService;
+
+	@Autowired
+	private KeyedLock _keyedLock;
 
 	@Autowired
 	private OktaService _oktaService;

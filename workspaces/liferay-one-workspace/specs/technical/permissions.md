@@ -510,7 +510,7 @@ Liferay calls the 17 handlers under `/object/action/**` when an object action fi
 | `POST /object/action/account/update` | Syncs the account | `ObjectActionAccountUpdateRestController.java:32` |
 | `POST /object/action/commerce/order/item/entitlement/generation` | Generates entitlements for the order item | `ObjectActionCommerceOrderItemEntitlementGenerationRestController.java:28` |
 | `POST /object/action/commerce/order/item/entitlement/update` | Updates the order item's entitlements | `ObjectActionCommerceOrderItemEntitlementUpdateRestController.java:28` |
-| `POST /object/action/commerce/order/item/update` | Handles an order item update | `ObjectActionCommerceOrderItemUpdateRestController.java:40` |
+| `POST /object/action/commerce/order/item/update` | Handles an order item update | `ObjectActionCommerceOrderItemUpdateRestController.java:46` |
 | `POST /object/action/commerce/order/update` | Dispatches an order update | `ObjectActionCommerceOrderUpdateRestController.java:26` |
 | `POST /object/action/commerce/product/definition/update` | Handles a product update | `ObjectActionCommerceProductDefinitionUpdateRestController.java:30` |
 | `POST /object/action/organization/create` | Syncs the organization | `ObjectActionOrganizationCreateRestController.java:30` |

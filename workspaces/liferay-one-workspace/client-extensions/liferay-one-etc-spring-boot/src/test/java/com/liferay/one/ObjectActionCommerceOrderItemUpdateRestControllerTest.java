@@ -9,13 +9,16 @@ import com.liferay.headless.commerce.admin.order.client.custom.field.CustomField
 import com.liferay.headless.commerce.admin.order.client.custom.field.CustomValue;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.CloudNativeApplicationConstants;
 import com.liferay.one.constants.CommerceOrderItemConstants;
 import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.constants.PropertyConstants;
+import com.liferay.one.model.Property;
 import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.service.CommerceOrderItemService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.PropertyService;
+import com.liferay.one.util.KeyedLock;
 
 import java.util.List;
 import java.util.Map;
@@ -46,6 +49,9 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		ReflectionTestUtils.setField(
 			_objectActionCommerceOrderItemUpdateRestController,
 			"_commerceOrderService", _commerceOrderService);
+		ReflectionTestUtils.setField(
+			_objectActionCommerceOrderItemUpdateRestController, "_keyedLock",
+			new KeyedLock());
 		ReflectionTestUtils.setField(
 			_objectActionCommerceOrderItemUpdateRestController, "_oktaService",
 			_oktaService);
@@ -92,6 +98,98 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 			_propertyService
 		).deleteAccountProperties(
 			_ACCOUNT_ID, PropertyConstants.NAME_OKTA_APPLICATION
+		);
+	}
+
+	@Test
+	public void testPostDeletesEachOktaGroupPropertyBeforeItsGroup()
+		throws Exception {
+
+		_mockOrderItem(
+			_createOrderItem(
+				CommerceOrderItemConstants.STATUS_CANCELED, _ORDER_ITEM_ID));
+
+		_mockOktaGroupProperties(
+			CloudNativeApplicationConstants.KEY_CD,
+			_createProperty(_PROPERTY_ID_CD, _OKTA_GROUP_ID_CD));
+		_mockOktaGroupProperties(
+			CloudNativeApplicationConstants.KEY_TASKS,
+			_createProperty(_PROPERTY_ID_TASKS, _OKTA_GROUP_ID_TASKS));
+
+		_objectActionCommerceOrderItemUpdateRestController.post(_createJSON());
+
+		InOrder inOrder = Mockito.inOrder(_oktaService, _propertyService);
+
+		inOrder.verify(
+			_propertyService
+		).deleteProperty(
+			_PROPERTY_ID_CD
+		);
+
+		inOrder.verify(
+			_oktaService
+		).deleteGroup(
+			_OKTA_GROUP_ID_CD
+		);
+
+		inOrder.verify(
+			_propertyService
+		).deleteProperty(
+			_PROPERTY_ID_TASKS
+		);
+
+		inOrder.verify(
+			_oktaService
+		).deleteGroup(
+			_OKTA_GROUP_ID_TASKS
+		);
+
+		Mockito.verify(
+			_oktaService, Mockito.times(2)
+		).deleteGroup(
+			Mockito.any()
+		);
+		Mockito.verify(
+			_propertyService, Mockito.times(2)
+		).deleteProperty(
+			Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testPostDeletesTheOktaGroupOfEachPropertyWithTheSameName()
+		throws Exception {
+
+		_mockOrderItem(
+			_createOrderItem(
+				CommerceOrderItemConstants.STATUS_CANCELED, _ORDER_ITEM_ID));
+
+		_mockOktaGroupProperties(
+			CloudNativeApplicationConstants.KEY_CD,
+			_createProperty(_PROPERTY_ID_CD, _OKTA_GROUP_ID_CD),
+			_createProperty(_PROPERTY_ID_TASKS, _OKTA_GROUP_ID_TASKS));
+
+		_objectActionCommerceOrderItemUpdateRestController.post(_createJSON());
+
+		Mockito.verify(
+			_oktaService
+		).deleteGroup(
+			_OKTA_GROUP_ID_CD
+		);
+		Mockito.verify(
+			_oktaService
+		).deleteGroup(
+			_OKTA_GROUP_ID_TASKS
+		);
+		Mockito.verify(
+			_propertyService
+		).deleteProperty(
+			_PROPERTY_ID_CD
+		);
+		Mockito.verify(
+			_propertyService
+		).deleteProperty(
+			_PROPERTY_ID_TASKS
 		);
 	}
 
@@ -169,6 +267,30 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		return orderItem;
 	}
 
+	private Property _createProperty(long propertyId, String value) {
+		return new Property(
+			new JSONObject(
+			).put(
+				"id", propertyId
+			).put(
+				"value", value
+			));
+	}
+
+	private void _mockOktaGroupProperties(
+			String applicationKey, Property... properties)
+		throws Exception {
+
+		Mockito.when(
+			_propertyService.getAccountPropertiesByName(
+				_ACCOUNT_ID,
+				PropertyConstants.NAME_CLOUD_NATIVE_OKTA_GROUP_PREFIX +
+					applicationKey)
+		).thenReturn(
+			List.of(properties)
+		);
+	}
+
 	private void _mockOrderItem(OrderItem orderItem) throws Exception {
 		Mockito.when(
 			_commerceOrderItemService.fetchCommerceOrderItem(_ORDER_ITEM_ID)
@@ -181,11 +303,19 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 
 	private static final String _OKTA_APPLICATION_ID = "0oa-cloud-native";
 
+	private static final String _OKTA_GROUP_ID_CD = "00g-cd";
+
+	private static final String _OKTA_GROUP_ID_TASKS = "00g-tasks";
+
 	private static final long _ORDER_ID = 2000L;
 
 	private static final long _ORDER_ITEM_ID = 3000L;
 
 	private static final long _OTHER_ORDER_ITEM_ID = 3001L;
+
+	private static final long _PROPERTY_ID_CD = 4000L;
+
+	private static final long _PROPERTY_ID_TASKS = 4001L;
 
 	private final CommerceOrderItemService _commerceOrderItemService =
 		Mockito.mock(CommerceOrderItemService.class);
