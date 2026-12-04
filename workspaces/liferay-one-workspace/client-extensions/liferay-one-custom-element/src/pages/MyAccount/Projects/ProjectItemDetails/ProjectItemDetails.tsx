@@ -204,6 +204,7 @@ export default function ProjectItemDetails({
 						productOrders,
 						product.productId
 					)}
+					productExternalReferenceCode={product.externalReferenceCode}
 					productName={product.name}
 					profile={detailsProfile}
 					skuExternalReferenceCodes={(product.skus ?? []).map(

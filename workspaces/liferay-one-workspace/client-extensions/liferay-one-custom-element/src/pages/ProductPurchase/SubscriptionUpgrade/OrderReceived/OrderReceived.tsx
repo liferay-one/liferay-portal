@@ -26,6 +26,10 @@ const OrderReceived = ({product}: OrderReceivedProps) => {
 
 	const orderId = new URLSearchParams(search).get('orderId');
 
+	const accountExternalReferenceCode = new URLSearchParams(
+		window.location.search
+	).get('accountExternalReferenceCode');
+
 	const accountId = Liferay.CommerceContext.account?.accountId;
 
 	const {data: account, isLoading} = useSWR(
@@ -44,6 +48,21 @@ const OrderReceived = ({product}: OrderReceivedProps) => {
 
 	if (isLoading) {
 		return <Loading.Page />;
+	}
+
+	if (
+		accountExternalReferenceCode &&
+		account?.externalReferenceCode !== accountExternalReferenceCode
+	) {
+		return (
+			<EmptyState
+				description={i18n.translate(
+					'this-upgrade-is-not-available-for-the-selected-project'
+				)}
+				title={i18n.translate('upgrade-unavailable')}
+				type="NOT_FOUND"
+			/>
+		);
 	}
 
 	return (

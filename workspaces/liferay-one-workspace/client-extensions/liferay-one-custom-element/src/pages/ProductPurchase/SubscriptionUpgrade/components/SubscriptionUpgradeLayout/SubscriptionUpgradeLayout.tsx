@@ -10,7 +10,6 @@ import useSWR from 'swr';
 import AccountAvatar from '~/components/AccountAvatar/AccountAvatar';
 import EmptyState from '~/components/EmptyState/EmptyState';
 import Loading from '~/components/Loading/Loading';
-import {useProjectProducts} from '~/hooks/useProjectCommerce';
 import {useSubscriptionUpgrades} from '~/hooks/useSubscriptionUpgrades';
 import i18n from '~/i18n';
 import ProductPurchaseHeader from '~/pages/ProductPurchase/components/ProductPurchaseHeader/ProductPurchaseHeader';
@@ -54,10 +53,17 @@ const SubscriptionUpgradeLayout = ({
 }: SubscriptionUpgradeLayoutProps) => {
 	const accountId = Liferay.CommerceContext.account?.accountId;
 
+	const searchParams = new URLSearchParams(window.location.search);
+
+	const accountExternalReferenceCode = searchParams.get(
+		'accountExternalReferenceCode'
+	);
+	const currentProductExternalReferenceCode = searchParams.get(
+		'currentProductExternalReferenceCode'
+	);
 	const projectExternalReferenceCode =
-		new URLSearchParams(window.location.search).get(
-			'projectExternalReferenceCode'
-		) ?? '';
+		searchParams.get('projectExternalReferenceCode') ?? '';
+	const subscriptionUpgradeKey = searchParams.get('subscriptionUpgradeKey');
 
 	const {
 		data: account,
@@ -67,12 +73,18 @@ const SubscriptionUpgradeLayout = ({
 		HeadlessAdminUser.getAccount(accountId!)
 	);
 
+	const isRouteAccount = Boolean(
+		account &&
+			(!accountExternalReferenceCode ||
+				account.externalReferenceCode === accountExternalReferenceCode)
+	);
+
 	const {
 		data: project,
 		error: projectError,
 		isLoading: isProjectLoading,
 	} = useSWR(
-		accountId && projectExternalReferenceCode
+		isRouteAccount && projectExternalReferenceCode
 			? `/graphql/account-project/${accountId}/${projectExternalReferenceCode}`
 			: null,
 		() =>
@@ -97,9 +109,9 @@ const SubscriptionUpgradeLayout = ({
 		data: subscriptionUpgrades,
 		error: subscriptionUpgradesError,
 		isLoading: isSubscriptionUpgradesLoading,
-	} = useSubscriptionUpgrades(projectExternalReferenceCode);
-
-	const {data: projectProducts} = useProjectProducts();
+	} = useSubscriptionUpgrades(
+		isRouteAccount ? projectExternalReferenceCode : ''
+	);
 
 	const {pathname} = useLocation();
 
@@ -122,12 +134,23 @@ const SubscriptionUpgradeLayout = ({
 	}
 
 	const subscriptionUpgrade = subscriptionUpgrades?.find(
-		(subscriptionUpgrade) => subscriptionUpgrade.type === type
+		(subscriptionUpgrade) =>
+			subscriptionUpgrade.type === type &&
+			(!subscriptionUpgradeKey ||
+				subscriptionUpgrade.key === subscriptionUpgradeKey)
+	);
+
+	const sku = product.skus?.find(
+		(sku) =>
+			sku?.externalReferenceCode ===
+			subscriptionUpgrade?.targetSkuExternalReferenceCode
 	);
 
 	if (
 		!account ||
+		!isRouteAccount ||
 		!project ||
+		!sku ||
 		!subscriptionUpgrade ||
 		(product.productId ?? product.id) !==
 			subscriptionUpgrade.targetProductId
@@ -144,16 +167,8 @@ const SubscriptionUpgradeLayout = ({
 	}
 
 	const exit = () => {
-		const currentProduct = projectProducts?.items.find((projectProduct) =>
-			projectProduct.skus?.some(
-				(sku) =>
-					sku.externalReferenceCode ===
-					subscriptionUpgrade.currentSkuExternalReferenceCode
-			)
-		);
-
 		Liferay.Util.navigate(
-			`${getSiteURL()}/my-account/#/${encodeURIComponent(account.externalReferenceCode ?? '')}/project/${encodeURIComponent(projectExternalReferenceCode)}/products${currentProduct ? `/${encodeURIComponent(currentProduct.externalReferenceCode)}` : ''}`
+			`${getSiteURL()}/my-account/#/${encodeURIComponent(account.externalReferenceCode ?? '')}/project/${encodeURIComponent(projectExternalReferenceCode)}/products${currentProductExternalReferenceCode ? `/${encodeURIComponent(currentProductExternalReferenceCode)}` : ''}`
 		);
 	};
 
@@ -178,12 +193,6 @@ const SubscriptionUpgradeLayout = ({
 			exit();
 		}
 	};
-
-	const sku = product.skus?.find(
-		(sku) =>
-			sku?.externalReferenceCode ===
-			subscriptionUpgrade.targetSkuExternalReferenceCode
-	);
 
 	const licenseTagText = getLicenseTagText(product);
 
@@ -214,7 +223,7 @@ const SubscriptionUpgradeLayout = ({
 			<ProductPurchaseHeader
 				product={product}
 				rightNode={
-					sku?.price?.priceFormatted && (
+					sku.price?.priceFormatted && (
 						<div className="text-right">
 							<small className="d-block text-muted text-nowrap">
 								{i18n.translate('price')}
