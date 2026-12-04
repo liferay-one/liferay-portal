@@ -12,10 +12,10 @@ import EmptyState from '~/components/EmptyState/EmptyState';
 import Loading from '~/components/Loading/Loading';
 import {useSubscriptionUpgrades} from '~/hooks/useSubscriptionUpgrades';
 import i18n from '~/i18n';
+import UpgradeUnavailable from '~/pages/ProductPurchase/SubscriptionUpgrade/components/UpgradeUnavailable/UpgradeUnavailable';
+import useAccountProject from '~/pages/ProductPurchase/SubscriptionUpgrade/hooks/useAccountProject';
 import ProductPurchaseHeader from '~/pages/ProductPurchase/components/ProductPurchaseHeader/ProductPurchaseHeader';
 import ProductPurchaseSteps from '~/pages/ProductPurchase/components/ProductPurchaseSteps/ProductPurchaseSteps';
-import SearchBuilder from '~/services/fetcher/SearchBuilder';
-import {queryGraphQL, toGraphQLString} from '~/services/graphql/GraphQL';
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
 import {Liferay} from '~/services/liferay/liferay';
 import {getLicenseTagText} from '~/utils/productUtils';
@@ -24,7 +24,6 @@ import {getSiteURL} from '~/utils/siteUtils';
 import type {ProductPurchaseStepItem} from '~/pages/ProductPurchase/productPurchaseRoutes';
 import type {SubscriptionUpgradeType} from '~/types/SubscriptionUpgradeType';
 import type {Account} from '~/types/accounts';
-import type {APIResponse} from '~/types/api';
 import type {DeliveryProduct} from '~/types/product';
 import type {SubscriptionUpgrade} from '~/types/subscriptionUpgrade';
 
@@ -83,26 +82,9 @@ const SubscriptionUpgradeLayout = ({
 		data: project,
 		error: projectError,
 		isLoading: isProjectLoading,
-	} = useSWR(
-		isRouteAccount && projectExternalReferenceCode
-			? `/graphql/account-project/${accountId}/${projectExternalReferenceCode}`
-			: null,
-		() =>
-			queryGraphQL<{projects: APIResponse<{name: string}>}>(
-				`c { projects(filter: ${toGraphQLString(
-					new SearchBuilder()
-						.eq(
-							'externalReferenceCode',
-							projectExternalReferenceCode
-						)
-						.and()
-						.eq(
-							'r_accountEntryToProject_accountEntryId',
-							String(accountId)
-						)
-						.build()
-				)}, pageSize: 1) { items { name } } }`
-			).then((data) => data.projects.items[0] ?? null)
+	} = useAccountProject(
+		isRouteAccount ? account?.id : undefined,
+		projectExternalReferenceCode
 	);
 
 	const {
@@ -155,15 +137,7 @@ const SubscriptionUpgradeLayout = ({
 		(product.productId ?? product.id) !==
 			subscriptionUpgrade.targetProductId
 	) {
-		return (
-			<EmptyState
-				description={i18n.translate(
-					'this-upgrade-is-not-available-for-the-selected-project'
-				)}
-				title={i18n.translate('upgrade-unavailable')}
-				type="NOT_FOUND"
-			/>
-		);
+		return <UpgradeUnavailable />;
 	}
 
 	const exit = () => {

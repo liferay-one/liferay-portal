@@ -1445,8 +1445,6 @@ export default {
 		'Please review before submitting. Once sent, you will not be able to edit any information until this submission is fully reviewed by Liferay.',
 	'please-review-the-order-summary-below-and-flag-the-checkbox-to-complete-your-purchase':
 		'Please review the order summary below and flag the checkbox to complete your purchase',
-	'please-review-the-order-summary-below-to-complete-your-purchase':
-		'Please review the order summary below to complete your purchase.',
 	'please-select-an-actual-event-date-that-has-already-occurred-or-is-today':
 		'Please select an actual event date that has already occurred or is today.',
 	'please-select-the-account-you-wish-to-link-to-your-liferay-dxp-below':
@@ -1675,6 +1673,8 @@ export default {
 		'Review the information published for this app.',
 	'review-the-new-publisher-info-and-the-liferay-marketplace-terms-before-proceeding':
 		'Review the new publisher info and the Liferay Marketplace terms before proceeding.',
+	'review-the-order-summary-below-to-complete-your-purchase':
+		'Review the order summary below to complete your purchase.',
 	'revoke-invitation': 'Revoke Invitation',
 	'role': 'Role',
 	'roles': 'Roles',
@@ -2168,7 +2168,7 @@ export default {
 	'topic': 'Topic',
 	'topics': 'Topics',
 	'total': 'Total',
-	'total-excl-taxes': 'Total (excl. taxes)',
+	'total-excluding-taxes': 'Total Excluding Taxes',
 	'total-ram': 'Total RAM',
 	'total-storage': 'Total Storage',
 	'total-vcpu': 'Total vCPU',
@@ -2395,6 +2395,7 @@ export default {
 	'x-of-x': '{0} of {1}',
 	'x-of-x-available': '{0} of {1} available',
 	'x-of-x-invitations-were-sent': '{0} of {1} invitations were sent.',
+	'x-per-year': '{0} / Year',
 	'x-previously-selected-subscriptions-are-no-longer-entitled-and-were-removed':
 		'{0} previously selected subscriptions are no longer entitled and were removed.',
 	'x-records-were-synced-from-salesforce':
@@ -2414,7 +2415,6 @@ export default {
 	'x-was-uploaded-successfully': '{0} was uploaded successfully.',
 	'x-will-be-deleted-and-this-action-cant-be-undone-are-you-sure-you-want-to-delete-it':
 		'{0} will be deleted and this action can’t be undone. Are you sure you want to delete it?',
-	'x-yr': '{0} / yr',
 	'yes': 'Yes',
 	'you': 'you',
 	'you-are-about-to-remove-this-user-from-ssa-they-will-lose-access-to-their-account-and-all-associated-features-but-dont-worry-you-can-invite-them-again-later-if-needed':

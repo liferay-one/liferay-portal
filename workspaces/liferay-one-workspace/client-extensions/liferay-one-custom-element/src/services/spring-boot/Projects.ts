@@ -140,13 +140,13 @@ class ProjectsOAuth2 extends OneSpringBootOAuth2 {
 		key: string
 	) {
 		return this.get<SubscriptionUpgradePricing>(
-			`/${projectExternalReferenceCode}/subscription-upgrades/${key}/price`
+			`/${encodeURIComponent(projectExternalReferenceCode)}/subscription-upgrades/${encodeURIComponent(key)}/price`
 		);
 	}
 
 	async getSubscriptionUpgrades(projectExternalReferenceCode: string) {
 		return this.get<SubscriptionUpgrade[]>(
-			`/${projectExternalReferenceCode}/subscription-upgrades`
+			`/${encodeURIComponent(projectExternalReferenceCode)}/subscription-upgrades`
 		);
 	}
 

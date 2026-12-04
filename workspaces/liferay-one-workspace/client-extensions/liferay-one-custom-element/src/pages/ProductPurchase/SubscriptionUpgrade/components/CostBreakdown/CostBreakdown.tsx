@@ -103,7 +103,7 @@ const CostBreakdown = ({lineItems, pricing}: CostBreakdownProps) => {
 								{lineItem.annualTotal !== undefined && (
 									<small className="text-muted text-nowrap">
 										{i18n.sub(
-											'x-yr',
+											'x-per-year',
 											format(lineItem.annualTotal)
 										)}
 									</small>
@@ -115,7 +115,7 @@ const CostBreakdown = ({lineItems, pricing}: CostBreakdownProps) => {
 			</table>
 
 			<div className="align-items-center cost-breakdown-total d-flex justify-content-between pt-3">
-				<strong>{i18n.translate('total-excl-taxes')}</strong>
+				<strong>{i18n.translate('total-excluding-taxes')}</strong>
 
 				<strong>{format(pricing.total)}</strong>
 			</div>

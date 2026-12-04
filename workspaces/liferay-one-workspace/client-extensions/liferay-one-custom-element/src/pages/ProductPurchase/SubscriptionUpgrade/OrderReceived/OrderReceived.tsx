@@ -10,6 +10,7 @@ import documentCircleIconUrl from '~/assets/icons/document_circle_icon.svg';
 import EmptyState from '~/components/EmptyState/EmptyState';
 import Loading from '~/components/Loading/Loading';
 import i18n from '~/i18n';
+import UpgradeUnavailable from '~/pages/ProductPurchase/SubscriptionUpgrade/components/UpgradeUnavailable/UpgradeUnavailable';
 import ProductPurchaseHeaderCards from '~/pages/ProductPurchase/components/ProductPurchaseHeaderCards/ProductPurchaseHeaderCards';
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
 import {Liferay} from '~/services/liferay/liferay';
@@ -52,17 +53,10 @@ const OrderReceived = ({product}: OrderReceivedProps) => {
 
 	if (
 		accountExternalReferenceCode &&
-		account?.externalReferenceCode !== accountExternalReferenceCode
+		account &&
+		account.externalReferenceCode !== accountExternalReferenceCode
 	) {
-		return (
-			<EmptyState
-				description={i18n.translate(
-					'this-upgrade-is-not-available-for-the-selected-project'
-				)}
-				title={i18n.translate('upgrade-unavailable')}
-				type="NOT_FOUND"
-			/>
-		);
+		return <UpgradeUnavailable />;
 	}
 
 	return (
