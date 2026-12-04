@@ -8,7 +8,6 @@ import userEvent from '@testing-library/user-event';
 import {MemoryRouter, Route, Routes} from 'react-router';
 import {SWRConfig} from 'swr';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {useProjectProducts} from '~/hooks/useProjectCommerce';
 import {useSubscriptionUpgrades} from '~/hooks/useSubscriptionUpgrades';
 import {queryGraphQL} from '~/services/graphql/GraphQL';
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
@@ -20,10 +19,6 @@ import SubscriptionUpgradeLayout, {
 } from './SubscriptionUpgradeLayout';
 
 import type {DeliveryProduct} from '~/types/product';
-
-vi.mock('~/hooks/useProjectCommerce', () => ({
-	useProjectProducts: vi.fn(),
-}));
 
 vi.mock('~/hooks/useSubscriptionUpgrades', () => ({
 	useSubscriptionUpgrades: vi.fn(),
@@ -61,10 +56,8 @@ const Step = () => {
 	);
 };
 
-function mockProjectProducts(items: unknown[]) {
-	vi.mocked(useProjectProducts).mockReturnValue({
-		data: {items},
-	} as unknown as ReturnType<typeof useProjectProducts>);
+function mockSearch(search: string) {
+	window.history.replaceState(null, '', search);
 }
 
 function mockSubscriptionUpgrades(data: unknown[]) {
@@ -98,10 +91,8 @@ function renderLayout() {
 
 describe('SubscriptionUpgradeLayout', () => {
 	beforeEach(() => {
-		window.history.replaceState(
-			null,
-			'',
-			'?productId=42&projectExternalReferenceCode=PRJCT-1&upgradeType=cmp'
+		mockSearch(
+			'?accountExternalReferenceCode=ACCNT-1&currentProductExternalReferenceCode=PRDCT-DXP&productId=42&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=liferay-platform-cmp&upgradeType=cmp'
 		);
 
 		Liferay.CommerceContext.account = {
@@ -120,17 +111,6 @@ describe('SubscriptionUpgradeLayout', () => {
 		vi.mocked(queryGraphQL).mockResolvedValue({
 			projects: {items: [{name: 'North America Enterprise'}]},
 		});
-
-		mockProjectProducts([
-			{
-				externalReferenceCode: 'PRDCT-AI-HUB',
-				skus: [{externalReferenceCode: 'SKU-AI-HUB'}],
-			},
-			{
-				externalReferenceCode: 'PRDCT-DXP',
-				skus: [{externalReferenceCode: 'SKU-DXP'}],
-			},
-		]);
 
 		mockSubscriptionUpgrades([
 			{
@@ -252,7 +232,85 @@ describe('SubscriptionUpgradeLayout', () => {
 		expect(screen.queryByText('cmp step')).not.toBeInTheDocument();
 	});
 
-	it('returns to the product that owns the current SKU when going back from the first step', async () => {
+	it('renders no step and reads no project when the account in the URL is not the selected account', async () => {
+		mockSearch(
+			'?accountExternalReferenceCode=ACCNT-2&productId=42&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=liferay-platform-cmp&upgradeType=cmp'
+		);
+
+		renderLayout();
+
+		expect(
+			await screen.findByText('Upgrade Unavailable')
+		).toBeInTheDocument();
+		expect(queryGraphQL).not.toHaveBeenCalled();
+		expect(useSubscriptionUpgrades).not.toHaveBeenCalledWith('PRJCT-1');
+	});
+
+	it('renders no step when the product does not have the target SKU of the upgrade', async () => {
+		mockSubscriptionUpgrades([
+			{
+				currentSkuExternalReferenceCode: 'SKU-DXP',
+				key: 'liferay-platform-cmp',
+				targetProductId: 42,
+				targetSkuExternalReferenceCode: 'SKU-MISSING',
+				type: SubscriptionUpgradeType.CMP_ADD_ON,
+			},
+		]);
+
+		renderLayout();
+
+		expect(
+			await screen.findByText('Upgrade Unavailable')
+		).toBeInTheDocument();
+		expect(screen.queryByText('cmp step')).not.toBeInTheDocument();
+	});
+
+	it('selects the upgrade by the key in the URL', async () => {
+		mockSubscriptionUpgrades([
+			{
+				key: 'liferay-platform-cmp-other',
+				targetProductId: 42,
+				targetSkuExternalReferenceCode: 'SKU-OTHER',
+				type: SubscriptionUpgradeType.CMP_ADD_ON,
+			},
+			{
+				key: 'liferay-platform-cmp',
+				targetProductId: 42,
+				targetSkuExternalReferenceCode: 'SKU-CMP',
+				type: SubscriptionUpgradeType.CMP_ADD_ON,
+			},
+		]);
+
+		renderLayout();
+
+		expect(await screen.findByText('cmp step')).toBeInTheDocument();
+		expect(screen.getByText('$10,000.00')).toBeInTheDocument();
+		expect(screen.queryByText('$1.00')).not.toBeInTheDocument();
+	});
+
+	it('renders no step when no upgrade has the key in the URL', async () => {
+		mockSearch(
+			'?accountExternalReferenceCode=ACCNT-1&productId=42&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=unknown&upgradeType=cmp'
+		);
+
+		renderLayout();
+
+		expect(
+			await screen.findByText('Upgrade Unavailable')
+		).toBeInTheDocument();
+	});
+
+	it('selects the upgrade by type when the URL has no key', async () => {
+		mockSearch(
+			'?productId=42&projectExternalReferenceCode=PRJCT-1&upgradeType=cmp'
+		);
+
+		renderLayout();
+
+		expect(await screen.findByText('cmp step')).toBeInTheDocument();
+	});
+
+	it('returns to the product in the URL when going back from the first step', async () => {
 		renderLayout();
 
 		await userEvent.click(await screen.findByText('cmp step'));
@@ -264,8 +322,10 @@ describe('SubscriptionUpgradeLayout', () => {
 		);
 	});
 
-	it('returns to the project products when the current product is unknown', async () => {
-		mockProjectProducts([]);
+	it('returns to the project products when the URL has no current product', async () => {
+		mockSearch(
+			'?accountExternalReferenceCode=ACCNT-1&productId=42&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=liferay-platform-cmp&upgradeType=cmp'
+		);
 
 		renderLayout();
 

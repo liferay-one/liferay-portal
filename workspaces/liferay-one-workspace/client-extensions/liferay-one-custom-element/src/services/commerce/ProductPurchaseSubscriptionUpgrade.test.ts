@@ -8,6 +8,7 @@ import HeadlessCommerceDeliveryCart from '~/services/headless/HeadlessCommerceDe
 import {Liferay} from '~/services/liferay/liferay';
 import {SubscriptionUpgradeType} from '~/types/SubscriptionUpgradeType';
 
+import {INVALID_BILLING_ADDRESS_ERROR_MESSAGE} from './ProductPurchase';
 import {ProductPurchaseSubscriptionUpgrade} from './ProductPurchaseSubscriptionUpgrade';
 
 import type {Account} from '~/types/accounts';
@@ -79,10 +80,11 @@ describe('[CLIENT-COMMERCE-PRODUCTPURCHASESUBSCRIPTIONUPGRADE] ProductPurchaseSu
 	it('checks out one unit of the upgrade SKU with the project and the upgrade key in the order metadata', async () => {
 		const cart = await new ProductPurchaseSubscriptionUpgrade(
 			account,
+			'EUR',
 			product,
 			'PRJCT-1',
 			subscriptionUpgrade
-		).createOrder({billingAddressId: 3, currencyCode: 'EUR'} as Cart);
+		).createOrder({billingAddressId: 3} as Cart);
 
 		expect(cart.id).toBe(5);
 
@@ -93,6 +95,7 @@ describe('[CLIENT-COMMERCE-PRODUCTPURCHASESUBSCRIPTIONUPGRADE] ProductPurchaseSu
 		expect(createdCart.billingAddressId).toBe(3);
 		expect(createdCart.cartItems).toHaveLength(1);
 		expect(createdCart.cartItems[0]).toMatchObject({
+			price: {currency: 'EUR'},
 			quantity: 1,
 			skuId: 31,
 		});
@@ -110,9 +113,44 @@ describe('[CLIENT-COMMERCE-PRODUCTPURCHASESUBSCRIPTIONUPGRADE] ProductPurchaseSu
 		);
 	});
 
+	it('checks out when the billing address fails the checkout validation', async () => {
+		vi.mocked(HeadlessCommerceDeliveryCart.checkoutCart).mockResolvedValue({
+			errorMessages: [INVALID_BILLING_ADDRESS_ERROR_MESSAGE],
+			valid: true,
+		} as Cart);
+
+		const cart = await new ProductPurchaseSubscriptionUpgrade(
+			account,
+			'EUR',
+			product,
+			'PRJCT-1',
+			subscriptionUpgrade
+		).createOrder({billingAddressId: 3} as Cart);
+
+		expect(cart.id).toBe(5);
+	});
+
+	it('does not check out when the checkout reports another error', async () => {
+		vi.mocked(HeadlessCommerceDeliveryCart.checkoutCart).mockResolvedValue({
+			errorMessages: ['Invalid shipping address'],
+			valid: true,
+		} as Cart);
+
+		await expect(
+			new ProductPurchaseSubscriptionUpgrade(
+				account,
+				'EUR',
+				product,
+				'PRJCT-1',
+				subscriptionUpgrade
+			).createOrder({billingAddressId: 3} as Cart)
+		).rejects.toThrow('Invalid shipping address');
+	});
+
 	it('uses the AI Hub order type for the AI Hub tier upgrade', async () => {
 		await new ProductPurchaseSubscriptionUpgrade(
 			account,
+			'EUR',
 			product,
 			'PRJCT-1',
 			{
@@ -132,6 +170,7 @@ describe('[CLIENT-COMMERCE-PRODUCTPURCHASESUBSCRIPTIONUPGRADE] ProductPurchaseSu
 		await expect(
 			new ProductPurchaseSubscriptionUpgrade(
 				account,
+				'EUR',
 				product,
 				'PRJCT-1',
 				{
