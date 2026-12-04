@@ -34,12 +34,15 @@ function renderOrderReceived(search: string) {
 
 describe('[ROUTE-SUBSCRIPTION-UPGRADE-ORDER-RECEIVED] OrderReceived', () => {
 	beforeEach(() => {
+		window.history.replaceState(null, '', '?productId=42');
+
 		Liferay.CommerceContext.account = {
 			accountId: 7,
 			accountName: 'El Torero Spa',
 		};
 
 		vi.mocked(HeadlessAdminUser.getAccount).mockResolvedValue({
+			externalReferenceCode: 'ACCNT-1',
 			id: 7,
 			name: 'El Torero Spa',
 		} as Awaited<ReturnType<typeof HeadlessAdminUser.getAccount>>);
@@ -62,6 +65,37 @@ describe('[ROUTE-SUBSCRIPTION-UPGRADE-ORDER-RECEIVED] OrderReceived', () => {
 			)
 		).toBeInTheDocument();
 		expect(screen.getByText('El Torero Spa')).toBeInTheDocument();
+	});
+
+	it('renders the confirmation when the account in the URL is the selected account', async () => {
+		window.history.replaceState(
+			null,
+			'',
+			'?accountExternalReferenceCode=ACCNT-1&productId=42'
+		);
+
+		renderOrderReceived('?orderId=1458182');
+
+		expect(
+			await screen.findByText('Order Received: Awaiting Signature')
+		).toBeInTheDocument();
+	});
+
+	it('renders no confirmation when the account in the URL is not the selected account', async () => {
+		window.history.replaceState(
+			null,
+			'',
+			'?accountExternalReferenceCode=ACCNT-2&productId=42'
+		);
+
+		renderOrderReceived('?orderId=1458182');
+
+		expect(
+			await screen.findByText('Upgrade Unavailable')
+		).toBeInTheDocument();
+		expect(
+			screen.queryByText('Order Received: Awaiting Signature')
+		).not.toBeInTheDocument();
 	});
 
 	it('renders no confirmation without an order ID', () => {
