@@ -189,6 +189,16 @@ public class UsageReportGenerator {
 					"Generated ", generatedCount, " of ", projectCount,
 					" usage reports for ", yearMonth));
 		}
+
+		try {
+			_overageOrderGenerator.generateOverageOrders(
+				endInstant, startInstant, yearMonth);
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to generate overage orders for " + yearMonth,
+				exception);
+		}
 	}
 
 	@Scheduled(cron = "${liferay.one.usage.report.cron}", zone = "UTC")
@@ -734,6 +744,9 @@ public class UsageReportGenerator {
 
 	@Autowired
 	private EntitlementService _entitlementService;
+
+	@Autowired
+	private OverageOrderGenerator _overageOrderGenerator;
 
 	@Autowired
 	private ProjectService _projectService;

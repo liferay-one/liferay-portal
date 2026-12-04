@@ -706,6 +706,19 @@
 		}
 	},
 	{
+		"dataType": 5,
+		"modelResource": "com.liferay.commerce.model.CommerceOrderItem",
+		"name": "aggregateQuantity",
+		"properties": {
+			"hidden": false,
+			"indexType": 0,
+			"localizeField": false,
+			"localizeFieldName": true,
+			"secret": false,
+			"visibleWithUpdatePermission": false
+		}
+	},
+	{
 		"dataType": 15,
 		"modelResource": "com.liferay.commerce.model.CommerceOrderItem",
 		"name": "cloudRegion",
@@ -771,6 +784,19 @@
 		}
 	},
 	{
+		"dataType": 5,
+		"modelResource": "com.liferay.commerce.model.CommerceOrderItem",
+		"name": "entitledQuantity",
+		"properties": {
+			"hidden": false,
+			"indexType": 0,
+			"localizeField": false,
+			"localizeFieldName": true,
+			"secret": false,
+			"visibleWithUpdatePermission": false
+		}
+	},
+	{
 		"dataType": 15,
 		"modelResource": "com.liferay.commerce.model.CommerceOrderItem",
 		"name": "machineType",
@@ -803,6 +829,19 @@
 		"properties": {
 			"hidden": false,
 			"indexType": 2,
+			"localizeField": false,
+			"localizeFieldName": true,
+			"secret": false,
+			"visibleWithUpdatePermission": false
+		}
+	},
+	{
+		"dataType": 5,
+		"modelResource": "com.liferay.commerce.model.CommerceOrderItem",
+		"name": "overageQuantity",
+		"properties": {
+			"hidden": false,
+			"indexType": 0,
 			"localizeField": false,
 			"localizeFieldName": true,
 			"secret": false,

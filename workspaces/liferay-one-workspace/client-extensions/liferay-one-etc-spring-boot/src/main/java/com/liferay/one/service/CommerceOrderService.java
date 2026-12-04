@@ -30,10 +30,12 @@ import com.liferay.one.model.Contract;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.model.Environment;
 import com.liferay.one.model.Project;
+import com.liferay.one.model.UsageReport;
 import com.liferay.one.salesforce.model.SalesforceOpportunity;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.salesforce.model.SalesforceProject;
 import com.liferay.one.salesforce.model.SalesforceProjectContactRole;
+import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.CommerceProductUtil;
 import com.liferay.one.util.SupportLanguageUtil;
@@ -93,6 +95,74 @@ import org.springframework.web.util.UriComponentsBuilder;
  */
 @Component
 public class CommerceOrderService extends OneBaseService {
+
+	public Order addOverageOrder(
+			com.liferay.headless.admin.user.client.dto.v1_0.Account account,
+			Contract contract, String externalReferenceCode, Project project,
+			List<UsageReport> usageReports)
+		throws Exception {
+
+		Order existingOrder = fetchOrderByExternalReferenceCode(
+			externalReferenceCode);
+
+		if (existingOrder != null) {
+			return existingOrder;
+		}
+
+		Order order = new Order();
+
+		order.setAccountExternalReferenceCode(
+			account::getExternalReferenceCode);
+		order.setAccountId(account::getId);
+
+		if (account.getDefaultBillingAddressId() != null) {
+			order.setBillingAddressId(account::getDefaultBillingAddressId);
+		}
+
+		Channel channel = _commerceChannelService.fetchChannel(
+			_commerceChannelExternalReferenceCode);
+
+		order.setChannelId(channel::getId);
+
+		long currencyId = _commerceAccountCurrencyService.getAccountCurrencyId(
+			account.getExternalReferenceCode());
+
+		if (currencyId > 0) {
+			order.setCurrencyId(() -> currencyId);
+		}
+		else {
+			order.setCurrencyCode(() -> _CURRENCY_CODE_DEFAULT);
+		}
+
+		order.setCustomFields(
+			() -> _getOverageOrderCustomFields(contract, project));
+
+		order.setExternalReferenceCode(() -> externalReferenceCode);
+
+		OrderItem[] orderItems = new OrderItem[usageReports.size()];
+
+		for (int i = 0; i < usageReports.size(); i++) {
+			orderItems[i] = _toOverageOrderItem(contract, usageReports.get(i));
+		}
+
+		order.setOrderItems(() -> orderItems);
+
+		order.setOrderStatus(() -> CommerceOrderConstants.ORDER_STATUS_PENDING);
+		order.setOrderTypeExternalReferenceCode(
+			() ->
+				CommerceOrderConstants.
+					ORDER_TYPE_EXTERNAL_REFERENCE_CODE_SALESFORCE);
+
+		if (account.getDefaultShippingAddressId() != null) {
+			order.setShippingAddressId(account::getDefaultShippingAddressId);
+		}
+
+		order.setTotal(() -> BigDecimal.ZERO);
+
+		OrderResource orderResource = _buildOrderResource();
+
+		return orderResource.postOrder(order);
+	}
 
 	/**
 	 * Adds the tax to a cart. The purchase calls this at the payment step,
@@ -2163,6 +2233,36 @@ public class CommerceOrderService extends OneBaseService {
 		return ordersList;
 	}
 
+	private Map<String, Object> _getOverageOrderCustomFields(
+		Contract contract, Project project) {
+
+		Map<String, Object> customFields = new HashMap<>();
+
+		JSONObject orderMetadataJSONObject = new JSONObject(
+		).put(
+			"salesforceProjectId", project.getExternalReferenceCode()
+		);
+
+		if (contract != null) {
+			customFields.put("contractId", contract.getId());
+
+			orderMetadataJSONObject.put(
+				"salesforceContractId", contract.getExternalReferenceCode());
+		}
+
+		customFields.put("marketplaceOrderType", "overage");
+		customFields.put("order-metadata", orderMetadataJSONObject.toString());
+
+		if (Validator.isNotNull(project.getName())) {
+			customFields.put("projectName", project.getName());
+		}
+
+		customFields.put(
+			"salesforceProjectId", project.getExternalReferenceCode());
+
+		return customFields;
+	}
+
 	private String _getProductName(OrderItem orderItem, Product product) {
 		if (product != null) {
 			String productName = CommerceProductUtil.getName(product);
@@ -3036,6 +3136,47 @@ public class CommerceOrderService extends OneBaseService {
 		}
 	}
 
+	private OrderItem _toOverageOrderItem(
+		Contract contract, UsageReport usageReport) {
+
+		OrderItem orderItem = new OrderItem();
+
+		Map<String, Object> customFieldValues = new HashMap<>();
+
+		customFieldValues.put(
+			"aggregateQuantity", usageReport.getAggregateQuantity());
+
+		if (contract != null) {
+			customFieldValues.put("contractId", contract.getId());
+		}
+
+		customFieldValues.put(
+			"endDate", String.valueOf(usageReport.getDateToInstant()));
+
+		customFieldValues.put(
+			"entitledQuantity", usageReport.getEntitledQuantity());
+		customFieldValues.put(
+			"overageQuantity", usageReport.getOverageQuantity());
+
+		customFieldValues.put(
+			"startDate", String.valueOf(usageReport.getDateFromInstant()));
+
+		orderItem.setCustomFields(
+			() -> CommerceOrderItemUtil.toCustomFields(customFieldValues));
+
+		orderItem.setExternalReferenceCode(
+			usageReport::getExternalReferenceCode);
+
+		orderItem.setQuantity(
+			() -> BigDecimal.valueOf(usageReport.getOverageSkuQuantity()));
+
+		orderItem.setSkuExternalReferenceCode(
+			usageReport::getSkuExternalReferenceCode);
+		orderItem.setUnitPrice(() -> BigDecimal.ZERO);
+
+		return orderItem;
+	}
+
 	private Order _upsertOrder(String externalReferenceCode, Order order)
 		throws Exception {
 
@@ -3058,6 +3199,8 @@ public class CommerceOrderService extends OneBaseService {
 	private static final String[] _AI_HUB_ORDER_METADATA_KEYS = {
 		"aiHubAccountEntryId", "aiHubRegion", "aiHubURL"
 	};
+
+	private static final String _CURRENCY_CODE_DEFAULT = "USD";
 
 	private static final String _FIELDS_ORDER_DATES = "id,orderDate";
 

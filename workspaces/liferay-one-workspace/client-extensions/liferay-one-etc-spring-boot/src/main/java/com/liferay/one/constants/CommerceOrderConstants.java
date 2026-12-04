@@ -46,6 +46,9 @@ public class CommerceOrderConstants {
 
 	public static final String ORDER_TYPE_EXTERNAL_REFERENCE_CODE_LDP = "LDP";
 
+	public static final String ORDER_TYPE_EXTERNAL_REFERENCE_CODE_SALESFORCE =
+		"SALESFORCE";
+
 	public static final List<String>
 		cloudInstallableOrderTypeExternalReferenceCodes =
 			Collections.unmodifiableList(
