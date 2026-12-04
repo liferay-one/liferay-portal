@@ -23,6 +23,7 @@ import type {SubscriptionUpgradeOrder} from '~/types/subscriptionUpgrade';
 
 type SubscriptionUpgradeSummaryProps = {
 	children: ReactNode;
+	confirmPurchaseModalClassName?: string;
 	disabled?: boolean;
 	onConfirm: (
 		billingAddress: BillingAddress
@@ -31,6 +32,7 @@ type SubscriptionUpgradeSummaryProps = {
 
 const SubscriptionUpgradeSummary = ({
 	children,
+	confirmPurchaseModalClassName,
 	disabled,
 	onConfirm,
 }: SubscriptionUpgradeSummaryProps) => {
@@ -121,15 +123,18 @@ const SubscriptionUpgradeSummary = ({
 				</Loading.FullScreen>
 			)}
 
-			<p className="mb-4 text-muted">
+			<p className="mb-4 subscription-upgrade-summary-description text-muted">
 				{i18n.translate(
 					'review-the-order-summary-below-to-complete-your-purchase'
 				)}
 			</p>
 
-			<Section label={i18n.translate('billing-address')}>
+			<Section
+				className="subscription-upgrade-summary-item"
+				label={i18n.translate('billing-address')}
+			>
 				{billingAddress ? (
-					<div className="align-items-center border d-flex p-3 rounded">
+					<div className="align-items-center border d-flex p-3 rounded subscription-upgrade-summary-billing-address">
 						<ClayIcon
 							className="flex-shrink-0 mr-3 text-primary"
 							symbol="geolocation"
@@ -167,8 +172,14 @@ const SubscriptionUpgradeSummary = ({
 				)}
 			</Section>
 
-			<Section label={i18n.translate('payment-agreement')}>
-				<ClayAlert className="mb-0" displayType="info">
+			<Section
+				className="subscription-upgrade-summary-item"
+				label={i18n.translate('payment-agreement')}
+			>
+				<ClayAlert
+					className="mb-0 subscription-upgrade-summary-payment-agreement"
+					displayType="info"
+				>
 					{i18n.translate(
 						'this-transaction-will-be-processed-according-to-your-active-billing-and-payment-agreement'
 					)}
@@ -178,6 +189,7 @@ const SubscriptionUpgradeSummary = ({
 			{children}
 
 			<ConfirmPurchaseModal
+				className={confirmPurchaseModalClassName}
 				observer={observer}
 				onCancel={() => onOpenChange(false)}
 				onConfirm={handleConfirm}

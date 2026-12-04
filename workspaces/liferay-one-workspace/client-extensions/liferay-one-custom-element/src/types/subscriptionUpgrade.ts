@@ -41,3 +41,14 @@ export type SubscriptionUpgradePricing = {
 	targetMonthlyPrice?: number;
 	total: number;
 };
+
+export type AIHubSubscriptionUpgradePricing = SubscriptionUpgradePricing &
+	Required<
+		Pick<
+			SubscriptionUpgradePricing,
+			| 'credit'
+			| 'currentMonthlyPrice'
+			| 'targetCost'
+			| 'targetMonthlyPrice'
+		>
+	>;
