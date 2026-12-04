@@ -4,6 +4,7 @@
  */
 
 import ClayAlert from '@clayui/alert';
+import ClayIcon from '@clayui/icon';
 import {useModal} from '@clayui/modal';
 import {ReactNode, useRef, useState} from 'react';
 import {useNavigate} from 'react-router';
@@ -128,21 +129,28 @@ const SubscriptionUpgradeSummary = ({
 
 			<Section label={i18n.translate('billing-address')}>
 				{billingAddress ? (
-					<div className="border p-3 rounded">
-						<strong className="d-block">
-							{billingAddress.name}
-						</strong>
+					<div className="align-items-center border d-flex p-3 rounded">
+						<ClayIcon
+							className="flex-shrink-0 mr-3 text-primary"
+							symbol="geolocation"
+						/>
 
-						<small className="text-muted">
-							{[
-								billingAddress.street1,
-								billingAddress.city,
-								billingAddress.regionISOCode,
-								billingAddress.countryISOCode,
-							]
-								.filter(Boolean)
-								.join(', ')}
-						</small>
+						<div>
+							<strong className="d-block">
+								{billingAddress.name}
+							</strong>
+
+							<small className="text-muted">
+								{[
+									billingAddress.street1,
+									billingAddress.city,
+									billingAddress.regionISOCode,
+									billingAddress.countryISOCode,
+								]
+									.filter(Boolean)
+									.join(', ')}
+							</small>
+						</div>
 					</div>
 				) : addressError ? (
 					<ClayAlert className="mb-0" displayType="danger">
