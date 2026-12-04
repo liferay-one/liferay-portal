@@ -100,6 +100,23 @@ public class OktaService {
 				"okta-user-group-update"));
 	}
 
+	public void addUserToGroupById(String emailAddress, String groupId)
+		throws Exception {
+
+		_oktaPubsubPublisher.publish(
+			new Message(
+				null,
+				new JSONObject(
+				).put(
+					"action", "ADD"
+				).put(
+					"groupId", groupId
+				).put(
+					"login", emailAddress
+				).toString(),
+				"okta-user-group-update"));
+	}
+
 	public void assignGroupToApplication(String appId, String groupId)
 		throws Exception {
 
@@ -384,6 +401,23 @@ public class OktaService {
 					"action", "REMOVE"
 				).put(
 					"groupName", groupName
+				).put(
+					"login", emailAddress
+				).toString(),
+				"okta-user-group-update"));
+	}
+
+	public void removeUserFromGroupById(String emailAddress, String groupId)
+		throws Exception {
+
+		_oktaPubsubPublisher.publish(
+			new Message(
+				null,
+				new JSONObject(
+				).put(
+					"action", "REMOVE"
+				).put(
+					"groupId", groupId
 				).put(
 					"login", emailAddress
 				).toString(),
