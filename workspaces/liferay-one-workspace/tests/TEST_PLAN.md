@@ -15,7 +15,7 @@ In liferay-one-etc-spring-boot:
 
 - 129 REST endpoints
 - 14 crons
-- 5 subscribers
+- 7 subscribers
 - 6 startup listeners
 - 69 services
 - 15 converters
@@ -122,6 +122,7 @@ Test crons and the Pub/Sub subscribers at the handler level as **Unit (Spring Bo
 | `SalesforceObjectPubsubSubscriber` (E11) | Unit | **P0** | Valid event → upserts products/SKUs/price entries **idempotently**; duplicate → dropped; parse error → no partial write. |
 | `SalesforceOpportunityPubsubSubscriber` (E11) | Unit | **P0** | Opportunity event → upserts order/contract **idempotently**; replay deduped; parse error → no partial write. |
 | `OktaUsersPubsubSubscriber` / `OktaAppCreatedPubsubSubscriber` (E15) | Unit | P1 | Upserts Liferay users + org role associations idempotently; duplicate deduped; parse error → no partial write. |
+| `OktaGroupCreatedPubsubSubscriber` | Unit | P1 | Stores one Okta group ID per account and Cloud Native application; deletes a group that the account does not keep; redelivery changes nothing. |
 
 > The Salesforce subscribers are P0: they are the inbound revenue data path. Verify the idempotency and dedupe branches first.
 
