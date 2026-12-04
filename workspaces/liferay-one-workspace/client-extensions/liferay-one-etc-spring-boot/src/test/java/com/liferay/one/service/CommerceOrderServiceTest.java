@@ -2653,6 +2653,37 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testGetOrdersRequestsOnlyGivenNestedFields() throws Exception {
+		OrderResource orderResource = Mockito.mock(OrderResource.class);
+
+		Mockito.when(
+			orderResource.getOrdersPage(
+				ArgumentMatchers.isNull(), ArgumentMatchers.eq("status eq 0"),
+				ArgumentMatchers.any(Pagination.class),
+				ArgumentMatchers.isNull())
+		).thenReturn(
+			_createOrdersPage(1, 1L)
+		);
+
+		_mockOrderResource(
+			() -> {
+				Mockito.when(
+					_orderResourceBuilder.build()
+				).thenReturn(
+					orderResource
+				);
+
+				_commerceOrderService.getOrders("status eq 0", "customFields");
+			});
+
+		Mockito.verify(
+			_orderResourceBuilder
+		).parameters(
+			"nestedFields", "customFields", "orderItems.pageSize", "-1"
+		);
+	}
+
+	@Test
 	public void testGetProductPlaceholdersUsesAbsoluteThumbnailURL()
 		throws Exception {
 

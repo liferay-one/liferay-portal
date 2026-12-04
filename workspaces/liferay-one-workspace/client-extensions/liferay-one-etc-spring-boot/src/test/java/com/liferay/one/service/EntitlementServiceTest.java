@@ -208,7 +208,8 @@ public class EntitlementServiceTest {
 		order.setOrderTypeExternalReferenceCode("CMP_TRIAL");
 
 		Mockito.when(
-			_commerceOrderService.getOrders(Mockito.anyString())
+			_commerceOrderService.getOrders(
+				Mockito.anyString(), Mockito.eq("customFields"))
 		).thenReturn(
 			List.of(order)
 		);
@@ -859,7 +860,8 @@ public class EntitlementServiceTest {
 			_commerceOrderService
 		).getOrders(
 			"accountId/any(x:x eq " + _ACCOUNT_ID +
-				") and orderTypeExternalReferenceCode eq 'DSR_TRIAL'"
+				") and orderTypeExternalReferenceCode eq 'DSR_TRIAL'",
+			"customFields"
 		);
 	}
 
@@ -2177,7 +2179,8 @@ public class EntitlementServiceTest {
 
 		Mockito.when(
 			_commerceOrderService.getOrders(
-				Mockito.contains("'" + orderTypeExternalReferenceCode + "'"))
+				Mockito.contains("'" + orderTypeExternalReferenceCode + "'"),
+				Mockito.eq("customFields"))
 		).thenReturn(
 			List.of(order)
 		);
