@@ -1,0 +1,264 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.one.usage;
+
+import com.liferay.headless.admin.user.client.dto.v1_0.Account;
+import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
+import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
+import com.liferay.one.model.Contract;
+import com.liferay.one.model.Project;
+import com.liferay.one.model.UsageReport;
+import com.liferay.one.service.AccountService;
+import com.liferay.one.service.CommerceOrderService;
+import com.liferay.one.service.CommerceProductService;
+import com.liferay.one.service.ContractService;
+import com.liferay.one.service.ProjectService;
+import com.liferay.one.service.UsageReportService;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.util.Validator;
+
+import java.time.Instant;
+import java.time.YearMonth;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+/**
+ * @author Drew Brokke
+ */
+@Component
+public class OverageOrderGenerator {
+
+	public void generateOverageOrders(
+			Instant endInstant, Instant startInstant, YearMonth yearMonth)
+		throws Exception {
+
+		List<UsageReport> usageReports = _usageReportService.getUsageReports(
+			StringBundler.concat(
+				"reviewStatus eq '",
+				UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
+				"' and dateFrom ge ", startInstant, " and dateFrom lt ",
+				endInstant));
+
+		Map<String, List<UsageReport>> usageReportsMap = new LinkedHashMap<>();
+
+		for (UsageReport usageReport : usageReports) {
+			if (!_isOrderable(usageReport)) {
+				continue;
+			}
+
+			String key = StringBundler.concat(
+				usageReport.getProjectId(), "_",
+				usageReport.getProductExternalReferenceCode());
+
+			List<UsageReport> groupUsageReports =
+				usageReportsMap.computeIfAbsent(
+					key, curKey -> new ArrayList<>());
+
+			groupUsageReports.add(usageReport);
+		}
+
+		int generatedCount = 0;
+
+		for (List<UsageReport> groupUsageReports : usageReportsMap.values()) {
+			try {
+				if (_generateOverageOrder(groupUsageReports, yearMonth)) {
+					generatedCount++;
+				}
+			}
+			catch (Exception exception) {
+				UsageReport usageReport = groupUsageReports.get(0);
+
+				_log.error(
+					StringBundler.concat(
+						"Unable to generate the overage order for project ",
+						usageReport.getProjectExternalReferenceCode(),
+						" and product ",
+						usageReport.getProductExternalReferenceCode(), " for ",
+						yearMonth),
+					exception);
+			}
+		}
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				StringBundler.concat(
+					"Generated ", generatedCount, " of ",
+					usageReportsMap.size(), " overage orders for ", yearMonth));
+		}
+	}
+
+	private boolean _generateOverageOrder(
+			List<UsageReport> usageReports, YearMonth yearMonth)
+		throws Exception {
+
+		UsageReport usageReport = usageReports.get(0);
+
+		Set<String> repeatedSkuExternalReferenceCodes =
+			_getRepeatedSkuExternalReferenceCodes(usageReports);
+
+		if (!repeatedSkuExternalReferenceCodes.isEmpty()) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to generate the overage order for project ",
+					usageReport.getProjectExternalReferenceCode(),
+					" and product ",
+					usageReport.getProductExternalReferenceCode(), " for ",
+					yearMonth, " because more than one usage report has SKUs ",
+					repeatedSkuExternalReferenceCodes));
+
+			return false;
+		}
+
+		Project project = _projectService.fetchProject(
+			usageReport.getProjectExternalReferenceCode());
+
+		if (project == null) {
+			_log.error(
+				"Unable to find project " +
+					usageReport.getProjectExternalReferenceCode());
+
+			return false;
+		}
+
+		Account account = _accountService.fetchAccountByExternalReferenceCode(
+			usageReport.getAccountExternalReferenceCode());
+
+		if (account == null) {
+			_log.error(
+				"Unable to find account " +
+					usageReport.getAccountExternalReferenceCode());
+
+			return false;
+		}
+
+		Product product = _commerceProductService.fetchProduct(
+			usageReport.getProductExternalReferenceCode());
+
+		if (product == null) {
+			_log.error(
+				"Unable to find product " +
+					usageReport.getProductExternalReferenceCode());
+
+			return false;
+		}
+
+		Contract contract = null;
+
+		if (Validator.isNotNull(
+				usageReport.getContractExternalReferenceCode())) {
+
+			contract = _contractService.fetchContractByExternalReferenceCode(
+				usageReport.getContractExternalReferenceCode());
+		}
+
+		Order order = _commerceOrderService.addOverageOrder(
+			account, contract,
+			UsageReportGenerator.getExternalReferenceCode(
+				String.valueOf(product.getProductId()),
+				_EXTERNAL_REFERENCE_CODE_PREFIX,
+				project.getExternalReferenceCode(), yearMonth),
+			project, usageReports);
+
+		for (UsageReport curUsageReport : usageReports) {
+			_usageReportService.patchCommerceOrderId(
+				order.getId(), curUsageReport.getUsageReportId());
+		}
+
+		return true;
+	}
+
+	private Set<String> _getRepeatedSkuExternalReferenceCodes(
+		List<UsageReport> usageReports) {
+
+		Set<String> repeatedSkuExternalReferenceCodes = new TreeSet<>();
+
+		Set<String> skuExternalReferenceCodes = new HashSet<>();
+
+		for (UsageReport usageReport : usageReports) {
+			String skuExternalReferenceCode =
+				usageReport.getSkuExternalReferenceCode();
+
+			if (skuExternalReferenceCodes.add(skuExternalReferenceCode)) {
+				continue;
+			}
+
+			repeatedSkuExternalReferenceCodes.add(skuExternalReferenceCode);
+		}
+
+		return repeatedSkuExternalReferenceCodes;
+	}
+
+	private boolean _isOrderable(UsageReport usageReport) {
+		if (usageReport.getCommerceOrderId() != 0) {
+			return false;
+		}
+
+		Double overageQuantity = usageReport.getOverageQuantity();
+
+		if ((overageQuantity == null) || (overageQuantity <= 0)) {
+			return false;
+		}
+
+		if (Validator.isNull(usageReport.getSkuExternalReferenceCode())) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to create an overage order item for usage report ",
+					usageReport.getExternalReferenceCode(),
+					" because it has no overage SKU"));
+
+			return false;
+		}
+
+		if (usageReport.getOverageSkuQuantity() == null) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to create an overage order item for usage report ",
+					usageReport.getExternalReferenceCode(),
+					" because it has no overage SKU quantity"));
+
+			return false;
+		}
+
+		return true;
+	}
+
+	private static final String _EXTERNAL_REFERENCE_CODE_PREFIX =
+		"C_OVERAGE_ORDER_";
+
+	private static final Log _log = LogFactory.getLog(
+		OverageOrderGenerator.class);
+
+	@Autowired
+	private AccountService _accountService;
+
+	@Autowired
+	private CommerceOrderService _commerceOrderService;
+
+	@Autowired
+	private CommerceProductService _commerceProductService;
+
+	@Autowired
+	private ContractService _contractService;
+
+	@Autowired
+	private ProjectService _projectService;
+
+	@Autowired
+	private UsageReportService _usageReportService;
+
+}

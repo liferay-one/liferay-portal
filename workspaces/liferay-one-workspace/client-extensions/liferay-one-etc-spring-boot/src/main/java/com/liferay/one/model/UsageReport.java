@@ -40,6 +40,8 @@ public final class UsageReport {
 		_productExternalReferenceCode = jsonObject.optString(
 			"productExternalReferenceCode");
 		_productName = jsonObject.optString("productName");
+		_projectExternalReferenceCode = jsonObject.optString(
+			"r_projectToUsageReport_c_projectERC");
 		_projectId = jsonObject.optLong("r_projectToUsageReport_c_projectId");
 		_reviewStatus = _parseReviewStatus(jsonObject);
 		_skuExternalReferenceCode = jsonObject.optString(
@@ -116,6 +118,10 @@ public final class UsageReport {
 		return _productName;
 	}
 
+	public String getProjectExternalReferenceCode() {
+		return _projectExternalReferenceCode;
+	}
+
 	public long getProjectId() {
 		return _projectId;
 	}
@@ -183,6 +189,7 @@ public final class UsageReport {
 	private final Double _overageSkuQuantity;
 	private final String _productExternalReferenceCode;
 	private final String _productName;
+	private final String _projectExternalReferenceCode;
 	private final long _projectId;
 	private final String _reviewStatus;
 	private final String _skuExternalReferenceCode;

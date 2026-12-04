@@ -125,6 +125,20 @@ public class CommerceAccountCurrencyService extends OneBaseService {
 			account.getExternalReferenceCode(), currencyIsoCode);
 	}
 
+	public long getAccountCurrencyId(String accountExternalReferenceCode)
+		throws Exception {
+
+		JSONObject accountChannelCurrencyJSONObject =
+			_fetchAccountChannelCurrencyJSONObject(
+				accountExternalReferenceCode);
+
+		if (accountChannelCurrencyJSONObject == null) {
+			return 0;
+		}
+
+		return accountChannelCurrencyJSONObject.getLong("classPK");
+	}
+
 	public String getCurrencyForCountry(String countryName) {
 		if (Validator.isNull(countryName)) {
 			return null;
