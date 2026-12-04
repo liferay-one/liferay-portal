@@ -70,6 +70,9 @@ public class UsageReportGeneratorTest {
 		ReflectionTestUtils.setField(
 			_usageReportGenerator, "_entitlementService", _entitlementService);
 		ReflectionTestUtils.setField(
+			_usageReportGenerator, "_overageOrderGenerator",
+			_overageOrderGenerator);
+		ReflectionTestUtils.setField(
 			_usageReportGenerator, "_projectService", _projectService);
 		ReflectionTestUtils.setField(
 			_usageReportGenerator, "_usageDefinitionService",
@@ -180,6 +183,40 @@ public class UsageReportGeneratorTest {
 			Mockito.any(), Mockito.anyDouble(),
 			Mockito.eq(_USAGE_REPORT_EXTERNAL_REFERENCE_CODE), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
+	public void testContinuesAfterOverageOrdersFail() throws Exception {
+		_setUpEntitlements(
+			_createAllotment(
+				_PROJECT_EXTERNAL_REFERENCE_CODE, 1000000D, _OVERAGE_RATE));
+
+		Mockito.doThrow(
+			new RuntimeException("problem with overage orders")
+		).when(
+			_overageOrderGenerator
+		).generateOverageOrders(
+			Mockito.any(), Mockito.any(), Mockito.eq(_YEAR_MONTH)
+		);
+
+		_setUpUsage(1400000D);
+
+		_usageReportGenerator.generateUsageReports(_YEAR_MONTH);
+
+		Mockito.verify(
+			_usageReportService
+		).addUsageReport(
+			Mockito.anyDouble(), Mockito.anyString(), Mockito.any(),
+			Mockito.any(), Mockito.anyDouble(),
+			Mockito.eq(_USAGE_REPORT_EXTERNAL_REFERENCE_CODE), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+		);
+
+		Mockito.verify(
+			_overageOrderGenerator
+		).generateOverageOrders(
+			Mockito.any(), Mockito.any(), Mockito.eq(_YEAR_MONTH)
 		);
 	}
 
@@ -824,6 +861,8 @@ public class UsageReportGeneratorTest {
 		ContractService.class);
 	private final EntitlementService _entitlementService = Mockito.mock(
 		EntitlementService.class);
+	private final OverageOrderGenerator _overageOrderGenerator = Mockito.mock(
+		OverageOrderGenerator.class);
 	private final ProjectService _projectService = Mockito.mock(
 		ProjectService.class);
 	private final UsageDefinitionService _usageDefinitionService = Mockito.mock(

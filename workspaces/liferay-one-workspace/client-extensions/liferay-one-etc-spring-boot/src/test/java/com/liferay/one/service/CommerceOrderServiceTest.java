@@ -13,6 +13,8 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Currency;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductSpecification;
 import com.liferay.headless.commerce.admin.channel.client.dto.v1_0.Channel;
+import com.liferay.headless.commerce.admin.order.client.custom.field.CustomField;
+import com.liferay.headless.commerce.admin.order.client.custom.field.CustomValue;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.BillingAddress;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
@@ -26,6 +28,7 @@ import com.liferay.one.model.Contract;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.model.Environment;
 import com.liferay.one.model.Project;
+import com.liferay.one.model.UsageReport;
 import com.liferay.one.salesforce.model.SalesforceOpportunity;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.salesforce.model.SalesforceProjectContactRole;
@@ -39,6 +42,7 @@ import java.time.LocalDate;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -221,6 +225,184 @@ public class CommerceOrderServiceTest {
 			ArgumentMatchers.any(), ArgumentMatchers.anyLong(),
 			ArgumentMatchers.anyInt()
 		);
+	}
+
+	@Test
+	public void testAddOverageOrder() throws Exception {
+		_setUpCommerceChannelService();
+
+		Account account = new Account();
+
+		account.setExternalReferenceCode(_ACCOUNT_EXTERNAL_REFERENCE_CODE);
+		account.setId(_ACCOUNT_ID);
+
+		Mockito.doReturn(
+			null
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> _commerceOrderService.addOverageOrder(
+				account,
+				new Contract(
+					new JSONObject(
+					).put(
+						"externalReferenceCode", "C_CONTRACT_001"
+					).put(
+						"id", 11
+					)),
+				_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+				new Project(
+					new JSONObject(
+					).put(
+						"externalReferenceCode", "PRJCT-001"
+					).put(
+						"name", "Test Project"
+					)),
+				List.of(
+					new UsageReport(
+						new JSONObject(
+						).put(
+							"aggregateQuantity", 1400000
+						).put(
+							"dateFrom", "2026-08-01T00:00:00Z"
+						).put(
+							"dateTo", "2026-08-31T23:59:59.999Z"
+						).put(
+							"entitledQuantity", 1000000
+						).put(
+							"externalReferenceCode",
+							"C_USAGE_REPORT_PRJCT_001_EVENTS_MONTHLY_2026_08"
+						).put(
+							"id", 7
+						).put(
+							"overageQuantity", 400000
+						).put(
+							"overageSkuQuantity", 2
+						).put(
+							"skuExternalReferenceCode",
+							"PRDCT-DATA-PLATFORM-EVENTS-OVERAGE-BUCKET"
+						)))));
+
+		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
+			Order.class);
+
+		Mockito.verify(
+			orderResource
+		).postOrder(
+			orderArgumentCaptor.capture()
+		);
+
+		Mockito.verify(
+			orderResource, Mockito.never()
+		).patchOrder(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+
+		Mockito.verifyNoInteractions(_commerceOrderItemService);
+
+		Order order = orderArgumentCaptor.getValue();
+
+		Assertions.assertEquals(
+			_ACCOUNT_EXTERNAL_REFERENCE_CODE,
+			order.getAccountExternalReferenceCode());
+		Assertions.assertEquals("USD", order.getCurrencyCode());
+		Assertions.assertEquals(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+			order.getExternalReferenceCode());
+		Assertions.assertEquals(
+			CommerceOrderConstants.ORDER_STATUS_PENDING,
+			order.getOrderStatus());
+		Assertions.assertEquals(
+			"SALESFORCE", order.getOrderTypeExternalReferenceCode());
+		Assertions.assertEquals(BigDecimal.ZERO, order.getTotal());
+
+		Map<String, Object> customFields =
+			(Map<String, Object>)order.getCustomFields();
+
+		Assertions.assertEquals(11L, customFields.get("contractId"));
+		Assertions.assertEquals(
+			"overage", customFields.get("marketplaceOrderType"));
+		Assertions.assertEquals(
+			"Test Project", customFields.get("projectName"));
+		Assertions.assertEquals(
+			"PRJCT-001", customFields.get("salesforceProjectId"));
+
+		JSONObject orderMetadataJSONObject = new JSONObject(
+			(String)customFields.get("order-metadata"));
+
+		Assertions.assertEquals(
+			"C_CONTRACT_001",
+			orderMetadataJSONObject.getString("salesforceContractId"));
+		Assertions.assertEquals(
+			"PRJCT-001",
+			orderMetadataJSONObject.getString("salesforceProjectId"));
+
+		OrderItem[] orderItems = order.getOrderItems();
+
+		Assertions.assertEquals(1, orderItems.length);
+
+		OrderItem orderItem = orderItems[0];
+
+		Assertions.assertEquals(
+			"C_USAGE_REPORT_PRJCT_001_EVENTS_MONTHLY_2026_08",
+			orderItem.getExternalReferenceCode());
+		Assertions.assertEquals(
+			BigDecimal.valueOf(2.0), orderItem.getQuantity());
+		Assertions.assertEquals(
+			"PRDCT-DATA-PLATFORM-EVENTS-OVERAGE-BUCKET",
+			orderItem.getSkuExternalReferenceCode());
+		Assertions.assertEquals(BigDecimal.ZERO, orderItem.getUnitPrice());
+
+		Map<String, Object> orderItemCustomFields = new HashMap<>();
+
+		for (CustomField customField : orderItem.getCustomFields()) {
+			CustomValue customValue = customField.getCustomValue();
+
+			orderItemCustomFields.put(
+				customField.getName(), customValue.getData());
+		}
+
+		Assertions.assertEquals(
+			HashMapBuilder.<String, Object>put(
+				"aggregateQuantity", 1400000.0
+			).put(
+				"contractId", 11L
+			).put(
+				"endDate", "2026-08-31T23:59:59.999Z"
+			).put(
+				"entitledQuantity", 1000000.0
+			).put(
+				"overageQuantity", 400000.0
+			).put(
+				"startDate", "2026-08-01T00:00:00Z"
+			).build(),
+			orderItemCustomFields);
+	}
+
+	@Test
+	public void testAddOverageOrderReturnsExistingOrder() throws Exception {
+		Order existingOrder = new Order();
+
+		Mockito.doReturn(
+			existingOrder
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> Assertions.assertSame(
+				existingOrder,
+				_commerceOrderService.addOverageOrder(
+					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+					new Project(new JSONObject()), List.of())));
+
+		Mockito.verifyNoInteractions(orderResource);
 	}
 
 	@Test
@@ -4085,22 +4267,7 @@ public class CommerceOrderServiceTest {
 
 	@Test
 	public void testUpsertOrderSetsTheSalesforceOpportunity() throws Exception {
-		Channel channel = new Channel();
-
-		channel.setId(1L);
-
-		CommerceChannelService commerceChannelService = Mockito.mock(
-			CommerceChannelService.class);
-
-		Mockito.when(
-			commerceChannelService.fetchChannel(ArgumentMatchers.any())
-		).thenReturn(
-			channel
-		);
-
-		ReflectionTestUtils.setField(
-			_commerceOrderService, "_commerceChannelService",
-			commerceChannelService);
+		_setUpCommerceChannelService();
 
 		Account account = new Account();
 
@@ -4677,6 +4844,25 @@ public class CommerceOrderServiceTest {
 		);
 	}
 
+	private void _setUpCommerceChannelService() throws Exception {
+		Channel channel = new Channel();
+
+		channel.setId(1L);
+
+		CommerceChannelService commerceChannelService = Mockito.mock(
+			CommerceChannelService.class);
+
+		Mockito.when(
+			commerceChannelService.fetchChannel(ArgumentMatchers.any())
+		).thenReturn(
+			channel
+		);
+
+		ReflectionTestUtils.setField(
+			_commerceOrderService, "_commerceChannelService",
+			commerceChannelService);
+	}
+
 	private void _setUpUpdateAIHubOrderMetadata(String orderMetadata)
 		throws Exception {
 
@@ -5145,6 +5331,8 @@ public class CommerceOrderServiceTest {
 		);
 	}
 
+	private static final String _ACCOUNT_EXTERNAL_REFERENCE_CODE = "ACCNT-001";
+
 	private static final long _ACCOUNT_ID = 123;
 
 	private static final String _AI_HUB_EU_URL = "https://eu.aihub.example.com";
@@ -5152,6 +5340,9 @@ public class CommerceOrderServiceTest {
 	private static final String _AI_HUB_URL = "https://aihub.example.com";
 
 	private static final long _ORDER_ID = 1000L;
+
+	private static final String _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE =
+		"C_OVERAGE_ORDER_PRJCT_001_44_2026_08";
 
 	private static final int _PAYMENT_STATUS_PENDING = 1;
 
