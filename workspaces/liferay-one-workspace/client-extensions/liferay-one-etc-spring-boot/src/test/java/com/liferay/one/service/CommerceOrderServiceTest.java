@@ -2965,6 +2965,25 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testProvisionAIHubInRegionOfAIHubEnvironment()
+		throws Exception {
+
+		Order order = _createProvisionableAIHubOrder("EU");
+
+		_whenFetchAIHubEnvironmentOfRegion("EU");
+		_whenFetchProject(_ACCOUNT_ID);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub", order);
+
+		Mockito.verify(
+			_aiHubService
+		).provision(
+			ArgumentMatchers.eq("EU"), ArgumentMatchers.any()
+		);
+	}
+
+	@Test
 	public void testProvisionAIHubInRegionOfAIHubForm() throws Exception {
 		Order order = _createProvisionableAIHubOrder("EU");
 
@@ -3351,6 +3370,38 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertEquals("Jane", jsonObject.getString("adminFirstName"));
 		Assertions.assertEquals("Doe", jsonObject.getString("adminLastName"));
+	}
+
+	@Test
+	public void testProvisionAIHubSkipsAIHubEnvironmentInAnotherRegion()
+		throws Exception {
+
+		Order order = _createProvisionableAIHubOrder("EU");
+
+		_whenFetchAIHubEnvironmentOfRegion(null);
+		_whenFetchProject(_ACCOUNT_ID);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub", order);
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).provision(
+			ArgumentMatchers.any(), ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).putAIHubEnvironment(
+			ArgumentMatchers.any(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).patchOrderCustomFields(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
 	}
 
 	@Test
@@ -4617,6 +4668,30 @@ public class CommerceOrderServiceTest {
 		Mockito.doReturn(
 			_createAIHubEnvironment(
 				_ACCOUNT_ID, externalEnvironmentId, "AI-HUB-a1tTEST")
+		).when(
+			_environmentService
+		).fetchEnvironmentByExternalReferenceCode(
+			"AI-HUB-a1tTEST"
+		);
+	}
+
+	private void _whenFetchAIHubEnvironmentOfRegion(String region)
+		throws Exception {
+
+		Mockito.doReturn(
+			new Environment(
+				new JSONObject(
+				).put(
+					"externalEnvironmentId", "4321"
+				).put(
+					"externalReferenceCode", "AI-HUB-a1tTEST"
+				).put(
+					"id", 1L
+				).put(
+					"r_accountEntryToEnvironment_accountEntryId", _ACCOUNT_ID
+				).putOpt(
+					"region", region
+				))
 		).when(
 			_environmentService
 		).fetchEnvironmentByExternalReferenceCode(
