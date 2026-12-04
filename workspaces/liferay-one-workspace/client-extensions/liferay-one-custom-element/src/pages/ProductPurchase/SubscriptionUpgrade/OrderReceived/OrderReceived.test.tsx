@@ -98,6 +98,26 @@ describe('[ROUTE-SUBSCRIPTION-UPGRADE-ORDER-RECEIVED] OrderReceived', () => {
 		).not.toBeInTheDocument();
 	});
 
+	it('renders the confirmation when the account cannot be loaded', async () => {
+		window.history.replaceState(
+			null,
+			'',
+			'?accountExternalReferenceCode=ACCNT-1&productId=42'
+		);
+
+		vi.mocked(HeadlessAdminUser.getAccount).mockRejectedValue(new Error());
+
+		renderOrderReceived('?orderId=1458182');
+
+		expect(
+			await screen.findByText('Order Received: Awaiting Signature')
+		).toBeInTheDocument();
+		expect(screen.getByText('1458182')).toBeInTheDocument();
+		expect(
+			screen.queryByText('Upgrade Unavailable')
+		).not.toBeInTheDocument();
+	});
+
 	it('renders no confirmation without an order ID', () => {
 		renderOrderReceived('');
 
