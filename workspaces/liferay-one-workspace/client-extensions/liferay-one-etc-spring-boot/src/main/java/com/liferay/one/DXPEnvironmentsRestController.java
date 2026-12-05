@@ -867,10 +867,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			accountName, productName, LicenseConstants.TYPE_PRODUCTION,
 			LicenseVersion.getInstallationLicenseVersion(), productName,
 			LicenseConstants.PRODUCT_ID_PORTAL, productVersion, owner,
-			maxClusterNodes, 0, 0, 0, 0, sizing, "DXP Self-Hosted",
-			StringPool.BLANK, StringPool.BLANK, installationId,
-			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK, startDate,
-			expirationDate);
+			maxClusterNodes, 0, sizing, "DXP Self-Hosted", installationId,
+			startDate, expirationDate);
 
 		return _licenseKeyExporter.toXML(
 			_licenseKeyGenerator.encrypt(properties), properties);

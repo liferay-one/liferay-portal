@@ -202,9 +202,8 @@ public class LicenseKeyExporterTest {
 					"Acme Corp", "DXP Production",
 					LicenseConstants.TYPE_PRODUCTION, 7, "DXP Production",
 					LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", "Acme Corp",
-					3, 0, 0, 0L, 0L, "Sizing 4", "", "", "", "INSTALLATION-ID",
-					"", "", "", new Date(1000000000000L),
-					new Date(2000000000000L))));
+					3, 0, "Sizing 4", "", "INSTALLATION-ID",
+					new Date(1000000000000L), new Date(2000000000000L))));
 
 		JSONObject licenseJSONObject = jsonObject.getJSONObject("license");
 

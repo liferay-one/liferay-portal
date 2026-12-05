@@ -1443,13 +1443,12 @@ public class DXPEnvironmentsRestControllerTest {
 
 		return KeyGenerator.encrypt(
 			KeyGenerator.getProperties(
-				_PROJECT_NAME, "DXP Self-Hosted", new String[0],
-				_getLicenseDate(licenseXML, "expiration-date"), new String[0],
-				installationId, "Sizing 3", new String[0], "DXP Production",
-				LicenseConstants.TYPE_PRODUCTION, "7", new String[0], 1, 0, 0,
-				0, 0, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE, "DXP Production",
-				LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", new String[0],
-				_getLicenseDate(licenseXML, "start-date")));
+				_PROJECT_NAME, "DXP Self-Hosted",
+				_getLicenseDate(licenseXML, "expiration-date"), installationId,
+				"Sizing 3", "DXP Production", LicenseConstants.TYPE_PRODUCTION,
+				"7", 1, 0, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				"DXP Production", LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1",
+				_getLicenseDate(licenseXML, "start-date"), null));
 	}
 
 	private KeyPair _generateKeyPair() throws Exception {
