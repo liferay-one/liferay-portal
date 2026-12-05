@@ -177,4 +177,48 @@ test.describe('[FLOW-BATCH-PRODUCTS] Product batch import', () => {
 
 		expect(missing).toEqual([]);
 	});
+
+	test('[FLOW-BATCH-PRODUCTS] places every SKU under the product that lists it', async ({
+		api,
+	}) => {
+		const mismatches: string[] = [];
+		const skuERCs = new Set<string>();
+
+		for (const product of readBatchItems(
+			'05-commerce-product.batch-engine-data.json'
+		)) {
+			const batchSKUs = (product.skus ?? []) as ObjectEntry[];
+
+			if (!batchSKUs.length) {
+				continue;
+			}
+
+			const productSKUERCs = new Set(
+				(
+					await getAllItems<ObjectEntry>(
+						api,
+						`/o/headless-commerce-admin-catalog/v1.0/products/by-externalReferenceCode/${product.externalReferenceCode}/skus`
+					)
+				).map((sku) => sku.externalReferenceCode)
+			);
+
+			for (const sku of batchSKUs) {
+				if (skuERCs.has(sku.externalReferenceCode)) {
+					mismatches.push(
+						`${sku.externalReferenceCode} is listed under two products`
+					);
+				}
+
+				skuERCs.add(sku.externalReferenceCode);
+
+				if (!productSKUERCs.has(sku.externalReferenceCode)) {
+					mismatches.push(
+						`${sku.externalReferenceCode} is not under ${product.externalReferenceCode}`
+					);
+				}
+			}
+		}
+
+		expect(mismatches).toEqual([]);
+	});
 });
