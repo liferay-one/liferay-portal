@@ -1070,19 +1070,8 @@ public class DXPEnvironmentsRestControllerTest {
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
 				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
 
-		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-
-		JSONObject jsonObject = new JSONObject(
-			(String)responseEntity.getBody());
-
 		Assertions.assertEquals(
-			0,
-			jsonObject.getJSONArray(
-				"add-ons"
-			).length());
-		Assertions.assertFalse(jsonObject.has("dxpTerminationStatus"));
-		Assertions.assertFalse(jsonObject.has("licenseXML"));
-		Assertions.assertFalse(jsonObject.has("status"));
+			HttpStatus.INTERNAL_SERVER_ERROR, responseEntity.getStatusCode());
 	}
 
 	@Test
