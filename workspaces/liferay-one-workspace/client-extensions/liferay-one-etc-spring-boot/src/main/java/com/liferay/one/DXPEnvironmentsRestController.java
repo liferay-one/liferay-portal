@@ -315,19 +315,9 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			dxpVersion, environment, installationId);
 
 		if (manifestJSONObject == null) {
-			if (_log.isInfoEnabled()) {
-				_log.info(
-					StringBundler.concat(
-						"Serving an unlicensed manifest to environment ",
-						environment.getExternalReferenceCode(),
-						" without a DXP entitlement"));
-			}
-
-			return ResponseEntity.ok(
-				new JSONObject(
-				).put(
-					"add-ons", new JSONArray()
-				).toString());
+			return _toResponseEntity(
+				HttpStatus.INTERNAL_SERVER_ERROR,
+				"The project does not have a DXP entitlement");
 		}
 
 		return ResponseEntity.ok(manifestJSONObject.toString());
