@@ -25,10 +25,8 @@ import java.security.PublicKey;
 import java.time.Duration;
 import java.time.Instant;
 
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
-import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -72,21 +70,22 @@ public class JWTSignatureValidatorTest {
 	}
 
 	@Test
-	public void testGetSigningPublicKey() throws Exception {
-		String otherPublicKey = _toPEM(_otherKeyPair.getPublic());
-		String publicKey = _toPEM(_keyPair.getPublic());
+	public void testIsSignedBy() throws Exception {
+		SignedJWT signedJWT = _createSignedJWT(_getFutureDate());
 
-		Assertions.assertSame(
-			publicKey,
-			_jwtSignatureValidator.getSigningPublicKey(
-				Arrays.asList(null, otherPublicKey, publicKey),
-				_createSignedJWT(_getFutureDate())));
+		Assertions.assertTrue(
+			_jwtSignatureValidator.isSignedBy(
+				_toPEM(_keyPair.getPublic()), signedJWT));
+
+		Assertions.assertFalse(
+			_jwtSignatureValidator.isSignedBy(
+				_toPEM(_otherKeyPair.getPublic()), signedJWT));
+		Assertions.assertFalse(
+			_jwtSignatureValidator.isSignedBy(null, signedJWT));
 	}
 
 	@Test
-	public void testGetSigningPublicKeyRejectsPastExpiration()
-		throws Exception {
-
+	public void testIsSignedByRejectsPastExpiration() throws Exception {
 		SignedJWT signedJWT = _createSignedJWT(
 			Date.from(
 				Instant.now(
@@ -96,31 +95,8 @@ public class JWTSignatureValidatorTest {
 
 		Assertions.assertThrows(
 			ExpiredActivationTokenException.class,
-			() -> _jwtSignatureValidator.getSigningPublicKey(
-				List.of(_toPEM(_keyPair.getPublic())), signedJWT));
-	}
-
-	@Test
-	public void testGetSigningPublicKeyRejectsUnknownPublicKeys()
-		throws Exception {
-
-		SignedJWT signedJWT = _createSignedJWT(_getFutureDate());
-
-		for (List<String> publicKeys :
-				List.of(
-					List.<String>of(),
-					List.of(_toPEM(_otherKeyPair.getPublic())))) {
-
-			InvalidSignatureException invalidSignatureException =
-				Assertions.assertThrows(
-					InvalidSignatureException.class,
-					() -> _jwtSignatureValidator.getSigningPublicKey(
-						publicKeys, signedJWT));
-
-			Assertions.assertEquals(
-				"The signature does not match the installation",
-				invalidSignatureException.getMessage());
-		}
+			() -> _jwtSignatureValidator.isSignedBy(
+				_toPEM(_keyPair.getPublic()), signedJWT));
 	}
 
 	@Test
