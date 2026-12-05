@@ -518,7 +518,7 @@ public class DXPEnvironmentsRestControllerTest {
 				_INSTALLATION_ID, _createActivationBody(_keyPair, _keyPair));
 
 		Assertions.assertEquals(
-			HttpStatus.CONFLICT, responseEntity.getStatusCode());
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
 
 		_verifyNotActivated();
 	}
@@ -1293,6 +1293,25 @@ public class DXPEnvironmentsRestControllerTest {
 			InvalidSignatureException.class,
 			() -> _postProjectsDXPOfflineActivationBundle(
 				_createActivationToken(_keyPair, _generateKeyPair())));
+
+		_verifyNotActivated();
+	}
+
+	@Test
+	public void testPostProjectsDXPOfflineActivationBundleWithDeactivatedActivationCode()
+		throws Exception {
+
+		_mockEnvironmentByActivationCode(
+			_createDeactivatedEnvironment(
+				EnvironmentConstants.ACTIVATION_MODE_OFFLINE,
+				_getPublicKey(_keyPair)));
+
+		ResponseEntity<?> responseEntity =
+			_postProjectsDXPOfflineActivationBundle(
+				_createActivationToken(_keyPair, _keyPair));
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
 
 		_verifyNotActivated();
 	}
