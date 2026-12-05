@@ -23,7 +23,6 @@ import java.text.ParseException;
 
 import java.util.Base64;
 import java.util.Date;
-import java.util.List;
 import java.util.Objects;
 
 import org.apache.commons.logging.Log;
@@ -56,20 +55,16 @@ public class JWTSignatureValidator {
 		return publicKey.replaceAll("\\s", "");
 	}
 
-	public String getSigningPublicKey(
-			List<String> publicKeys, SignedJWT signedJWT)
+	public boolean isSignedBy(String publicKey, SignedJWT signedJWT)
 		throws ParseException, PrincipalException {
 
-		for (String publicKey : publicKeys) {
-			if (_hasValidSignature(publicKey, signedJWT)) {
-				_validateExpirationTime(signedJWT);
-
-				return publicKey;
-			}
+		if (!_hasValidSignature(publicKey, signedJWT)) {
+			return false;
 		}
 
-		throw new InvalidSignatureException(
-			"The signature does not match the installation");
+		_validateExpirationTime(signedJWT);
+
+		return true;
 	}
 
 	public void validateOfflineSignature(SignedJWT signedJWT)

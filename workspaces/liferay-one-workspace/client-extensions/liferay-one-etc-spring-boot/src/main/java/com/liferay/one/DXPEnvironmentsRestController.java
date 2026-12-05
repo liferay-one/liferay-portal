@@ -12,6 +12,7 @@ import com.liferay.one.constants.EnvironmentConstants;
 import com.liferay.one.constants.LicenseVersion;
 import com.liferay.one.constants.ProductVersion;
 import com.liferay.one.exception.ExpiredActivationTokenException;
+import com.liferay.one.exception.InvalidDXPRequestException;
 import com.liferay.one.exception.InvalidSignatureException;
 import com.liferay.one.license.LicenseKeyExporter;
 import com.liferay.one.license.LicenseKeyGenerator;
@@ -34,13 +35,14 @@ import com.liferay.one.util.ClusterNodesUtil;
 import com.liferay.one.util.CommerceProductUtil;
 import com.liferay.one.util.JWTSignatureValidator;
 import com.liferay.one.util.KeyedLock;
-import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -185,6 +187,15 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
 	}
 
+	@ExceptionHandler(InvalidDXPRequestException.class)
+	public ResponseEntity<?> handleException(
+		InvalidDXPRequestException invalidDXPRequestException) {
+
+		return _toResponseEntity(
+			HttpStatus.BAD_REQUEST, invalidDXPRequestException.getMessage(),
+			invalidDXPRequestException);
+	}
+
 	@ExceptionHandler(ParseException.class)
 	public ResponseEntity<?> handleException(ParseException parseException) {
 		if (_log.isWarnEnabled()) {
@@ -252,25 +263,22 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		SignedJWT signedJWT = SignedJWT.parse(body);
 
-		_jwtSignatureValidator.validateSignature(signedJWT);
-
 		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
 
-		if (!_isSignedInstallationId(installationId, jwtClaimsSet)) {
-			return _toResponseEntity(
-				HttpStatus.BAD_REQUEST,
-				"The installation ID does not match the signed installation " +
-					"ID");
-		}
-
 		String activationCode = jwtClaimsSet.getStringClaim("activationCode");
+		String publicKey = jwtClaimsSet.getStringClaim("publicKey");
 
-		if (Validator.isNull(activationCode)) {
-			return _toResponseEntity(
-				HttpStatus.BAD_REQUEST, "The activation code is required");
+		if (Validator.isNull(activationCode) ||
+			Validator.isNull(installationId) || Validator.isNull(publicKey)) {
+
+			throw new InvalidDXPRequestException(
+				"The request is missing a required value");
 		}
 
-		String publicKey = jwtClaimsSet.getStringClaim("publicKey");
+		_jwtSignatureValidator.validateSignature(signedJWT);
+
+		_validateInstallationId(installationId, jwtClaimsSet);
+		_validateInstallationPublicKey(installationId, publicKey);
 
 		return _keyedLock.withLock(
 			_getActivationCodeLockKey(activationCode),
@@ -286,27 +294,23 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
 
-		if (!_isSignedInstallationId(installationId, jwtClaimsSet)) {
-			return _toResponseEntity(
-				HttpStatus.BAD_REQUEST,
-				"The installation ID does not match the signed installation " +
-					"ID");
-		}
-
 		String dxpVersion = jwtClaimsSet.getStringClaim("dxpVersion");
 
-		if (!_isEntitlementVersion(dxpVersion)) {
-			return _toResponseEntity(
-				HttpStatus.BAD_REQUEST,
-				"DXP version " + dxpVersion + " is not supported");
+		if (Validator.isNull(dxpVersion) || Validator.isNull(installationId)) {
+			throw new InvalidDXPRequestException(
+				"The request is missing a required value");
 		}
+
+		_validateInstallationId(installationId, jwtClaimsSet);
+
+		_validateDXPVersion(dxpVersion);
 
 		Environment environment = _getSigningEnvironment(
 			installationId, signedJWT);
 
 		if (environment == null) {
 			return _toResponseEntity(
-				HttpStatus.NOT_FOUND, "The installation is not activated");
+				HttpStatus.NOT_FOUND, "The installation is not registered");
 		}
 
 		_updateCheckIn(dxpVersion, environment);
@@ -335,12 +339,19 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
 
+		String installationId = jwtClaimsSet.getStringClaim("installationId");
+
+		if (Validator.isNull(installationId)) {
+			throw new InvalidDXPRequestException(
+				"The request is missing a required value");
+		}
+
 		Environment environment = _getSigningEnvironment(
-			jwtClaimsSet.getStringClaim("installationId"), signedJWT);
+			installationId, signedJWT);
 
 		if (environment == null) {
 			return _toResponseEntity(
-				HttpStatus.NOT_FOUND, "The installation is not activated");
+				HttpStatus.NOT_FOUND, "The installation is not registered");
 		}
 
 		Product product = _commerceProductService.fetchProduct(
@@ -466,30 +477,22 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		JSONObject jsonObject = new JSONObject(json);
 
-		String activationCode = jsonObject.optString(
-			"activationCode"
-		).trim();
-		String activationToken = jsonObject.optString(
-			"activationToken"
-		).replaceAll(
-			"\\s", ""
-		);
-
-		if (Validator.isNull(activationCode) ||
-			Validator.isNull(activationToken)) {
-
-			return _toResponseEntity(
-				HttpStatus.BAD_REQUEST,
-				"The activation code and the activation token are required");
-		}
+		String activationCode = StringUtil.trim(
+			jsonObject.optString("activationCode"));
+		String activationToken = StringUtil.removeChars(
+			jsonObject.optString("activationToken"), CharPool.NEW_LINE,
+			CharPool.RETURN, CharPool.SPACE, CharPool.TAB);
 
 		String dxpVersion = jsonObject.optString("dxpVersion");
 
-		if (!_isEntitlementVersion(dxpVersion)) {
-			return _toResponseEntity(
-				HttpStatus.BAD_REQUEST,
-				"DXP version " + dxpVersion + " is not supported");
+		if (Validator.isNull(activationCode) ||
+			Validator.isNull(activationToken) || Validator.isNull(dxpVersion)) {
+
+			throw new InvalidDXPRequestException(
+				"The request is missing a required value");
 		}
+
+		_validateDXPVersion(dxpVersion);
 
 		SignedJWT signedJWT = null;
 
@@ -505,17 +508,19 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				"The activation token is not valid");
 		}
 
-		_jwtSignatureValidator.validateOfflineSignature(signedJWT);
-
 		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
 
 		String installationId = jwtClaimsSet.getStringClaim("installationId");
 		String publicKey = jwtClaimsSet.getStringClaim("publicKey");
 
-		if (!_isInstallationPublicKey(installationId, publicKey)) {
-			throw new InvalidSignatureException(
-				"The installation ID does not match the public key");
+		if (Validator.isNull(installationId) || Validator.isNull(publicKey)) {
+			throw new InvalidDXPRequestException(
+				"The request is missing a required value");
 		}
+
+		_jwtSignatureValidator.validateOfflineSignature(signedJWT);
+
+		_validateInstallationPublicKey(installationId, publicKey);
 
 		return _keyedLock.withLock(
 			_getActivationCodeLockKey(activationCode),
@@ -626,14 +631,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				activationCode);
 
 		if (environment == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"No DXP environment exists for activation code ",
-						activationCode, " requested by installation ",
-						installationId));
-			}
-
 			return _toResponseEntity(
 				HttpStatus.NOT_FOUND, "The activation code was not found");
 		}
@@ -648,8 +645,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				EnvironmentConstants.ACTIVATION_STATUS_PENDING)) {
 
 			if (_isActivatedOnline(environment, installationId, publicKey)) {
-				if (_log.isInfoEnabled()) {
-					_log.info(
+				if (_log.isDebugEnabled()) {
+					_log.debug(
 						StringBundler.concat(
 							"DXP environment ",
 							environment.getExternalReferenceCode(),
@@ -684,8 +681,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			EnvironmentConstants.ACTIVATION_MODE_ONLINE, environment.getId(),
 			installationId, publicKey);
 
-		if (_log.isInfoEnabled()) {
-			_log.info(
+		if (_log.isDebugEnabled()) {
+			_log.debug(
 				StringBundler.concat(
 					"Activated online DXP environment ",
 					environment.getExternalReferenceCode(),
@@ -1136,32 +1133,39 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			String installationId, SignedJWT signedJWT)
 		throws Exception {
 
-		if (Validator.isNull(installationId)) {
-			return null;
-		}
-
-		List<Environment> environments = new ArrayList<>(
+		List<Environment> activeEnvironments =
 			_environmentService.getDXPEnvironmentsByInstallationId(
 				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
-				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, installationId));
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, installationId);
 
-		environments.addAll(
+		for (Environment environment : activeEnvironments) {
+			if (_jwtSignatureValidator.isSignedBy(
+					environment.getPublicKey(), signedJWT)) {
+
+				return environment;
+			}
+		}
+
+		List<Environment> inactiveEnvironments =
 			_environmentService.getDXPEnvironmentsByInstallationId(
 				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
 				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
-				installationId));
+				installationId);
 
-		if (environments.isEmpty()) {
+		for (Environment environment : inactiveEnvironments) {
+			if (_jwtSignatureValidator.isSignedBy(
+					environment.getPublicKey(), signedJWT)) {
+
+				return environment;
+			}
+		}
+
+		if (activeEnvironments.isEmpty() && inactiveEnvironments.isEmpty()) {
 			return null;
 		}
 
-		List<String> publicKeys = TransformUtil.transform(
-			environments, Environment::getPublicKey);
-
-		return environments.get(
-			publicKeys.indexOf(
-				_jwtSignatureValidator.getSigningPublicKey(
-					publicKeys, signedJWT)));
+		throw new InvalidSignatureException(
+			"The signature does not match the installation");
 	}
 
 	private String _getSizing(
@@ -1269,41 +1273,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			EnvironmentConstants.ACTIVATION_STATUS_INACTIVE);
 	}
 
-	private boolean _isEntitlementVersion(String dxpVersion) {
-		String quarterlyPatchRelease =
-			ProductVersion.extractQuarterlyPatchRelease(dxpVersion);
-
-		if (Validator.isNull(quarterlyPatchRelease)) {
-			return false;
-		}
-
-		Matcher matcher = ProductVersion.getQuarterlyReleaseMatcher(
-			quarterlyPatchRelease);
-
-		if (!matcher.find() ||
-			(GetterUtil.getInteger(matcher.group(1)) < _ENTITLEMENT_YEAR)) {
-
-			return false;
-		}
-
-		return true;
-	}
-
-	private boolean _isInstallationPublicKey(
-		String installationId, String publicKey) {
-
-		if (Validator.isNull(installationId) || Validator.isNull(publicKey)) {
-			return false;
-		}
-
-		Base64.Decoder decoder = Base64.getDecoder();
-
-		UUID uuid = UUID.nameUUIDFromBytes(
-			decoder.decode(JWTSignatureValidator.toBase64PublicKey(publicKey)));
-
-		return installationId.equalsIgnoreCase(uuid.toString());
-	}
-
 	private boolean _isPreferredEntitlement(
 		Entitlement entitlement1, Entitlement entitlement2) {
 
@@ -1319,21 +1288,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 
 		return _endsAfter(entitlement1, entitlement2);
-	}
-
-	private boolean _isSignedInstallationId(
-			String installationId, JWTClaimsSet jwtClaimsSet)
-		throws Exception {
-
-		if (Validator.isNotNull(installationId) &&
-			Objects.equals(
-				installationId,
-				jwtClaimsSet.getStringClaim("installationId"))) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private JSONObject _toActivationCodeJSONObject(Environment environment) {
@@ -1388,6 +1342,55 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 						environment.getExternalReferenceCode(),
 					exception);
 			}
+		}
+	}
+
+	private void _validateDXPVersion(String dxpVersion) throws Exception {
+		String quarterlyPatchRelease =
+			ProductVersion.extractQuarterlyPatchRelease(dxpVersion);
+
+		if (Validator.isNull(quarterlyPatchRelease)) {
+			throw new InvalidDXPRequestException(
+				"DXP version " + dxpVersion + " is not supported");
+		}
+
+		Matcher matcher = ProductVersion.getQuarterlyReleaseMatcher(
+			quarterlyPatchRelease);
+
+		if (!matcher.find() ||
+			(GetterUtil.getInteger(matcher.group(1)) < _ENTITLEMENT_YEAR)) {
+
+			throw new InvalidDXPRequestException(
+				"DXP version " + dxpVersion + " is not supported");
+		}
+	}
+
+	private void _validateInstallationId(
+			String installationId, JWTClaimsSet jwtClaimsSet)
+		throws Exception {
+
+		if (!Objects.equals(
+				installationId,
+				jwtClaimsSet.getStringClaim("installationId"))) {
+
+			throw new InvalidDXPRequestException(
+				"The installation ID does not match the signed installation " +
+					"ID");
+		}
+	}
+
+	private void _validateInstallationPublicKey(
+			String installationId, String publicKey)
+		throws Exception {
+
+		Base64.Decoder decoder = Base64.getDecoder();
+
+		UUID uuid = UUID.nameUUIDFromBytes(
+			decoder.decode(JWTSignatureValidator.toBase64PublicKey(publicKey)));
+
+		if (!installationId.equalsIgnoreCase(uuid.toString())) {
+			throw new InvalidSignatureException(
+				"The installation ID does not match the public key");
 		}
 	}
 
