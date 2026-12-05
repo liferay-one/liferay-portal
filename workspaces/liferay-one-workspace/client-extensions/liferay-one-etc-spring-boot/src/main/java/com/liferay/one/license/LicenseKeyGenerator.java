@@ -114,20 +114,14 @@ public class LicenseKeyGenerator {
 		String accountName, String licenseEntryName, String licenseType,
 		int licenseVersion, String productName, String productId,
 		String productVersion, String owner, int maxClusterNodes,
-		int maxServers, int maxHttpSessions, long maxConcurrentUsers,
-		long maxUsers, String sizing, String description, String domains,
-		String hostNames, String installationId, String ipAddresses,
-		String macAddresses, String serverIds, Date startDate,
-		Date expirationDate) {
+		int maxHttpSessions, String sizing, String description,
+		String installationId, Date startDate, Date expirationDate) {
 
 		return KeyGenerator.getProperties(
-			accountName, description, StringUtil.split(domains), expirationDate,
-			StringUtil.split(hostNames), installationId, sizing,
-			StringUtil.split(ipAddresses), licenseEntryName, licenseType,
-			String.valueOf(licenseVersion), StringUtil.split(macAddresses),
-			maxClusterNodes, maxConcurrentUsers, maxHttpSessions, maxServers,
-			maxUsers, owner, productName, productId, productVersion,
-			new String[] {serverIds}, startDate);
+			accountName, description, expirationDate, installationId, sizing,
+			licenseEntryName, licenseType, String.valueOf(licenseVersion),
+			maxClusterNodes, maxHttpSessions, owner, productName, productId,
+			productVersion, startDate, null);
 	}
 
 }
