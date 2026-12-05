@@ -96,6 +96,416 @@
 		{
 			"active": true,
 			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-1-disaster-recovery-pod",
+			"name": {
+				"en_US": "1 Disaster Recovery Pod"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "1-disaster-recovery-pod",
+					"name": {
+						"en_US": "1 Disaster Recovery Pod"
+					},
+					"optionExternalReferenceCode": "salesforce-product-1-disaster-recovery-pod-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000tfe4tyat",
+							"name": {
+								"en_US": "1 Disaster Recovery Pod"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000TFe4TYAT",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000TFe4TYAT",
+					"skuOptions": [
+						{
+							"key": "1-disaster-recovery-pod",
+							"value": "01tvo00000tfe4tyat"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-1-production-pod",
+			"name": {
+				"en_US": "1 Production Pod"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "1-production-pod",
+					"name": {
+						"en_US": "1 Production Pod"
+					},
+					"optionExternalReferenceCode": "salesforce-product-1-production-pod-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrlcyat",
+							"name": {
+								"en_US": "1 Production Pod"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrlCYAT",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrlCYAT",
+					"skuOptions": [
+						{
+							"key": "1-production-pod",
+							"value": "01tvo00000qyrlcyat"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-aws-ready",
+			"name": {
+				"en_US": "AWS Ready"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "aws-ready",
+					"name": {
+						"en_US": "AWS Ready"
+					},
+					"optionExternalReferenceCode": "salesforce-product-aws-ready-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrktyad",
+							"name": {
+								"en_US": "AWS Ready"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "liferay-product-categories",
+					"value": {
+						"en_US": "Platform"
+					}
+				},
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "primary"
+					}
+				},
+				{
+					"specificationKey": "project-activation-profile",
+					"value": {
+						"en_US": "cloud-native"
+					}
+				},
+				{
+					"specificationKey": "project-details-profile",
+					"value": {
+						"en_US": "dates-status"
+					}
+				},
+				{
+					"specificationKey": "project-environment-profile",
+					"value": {
+						"en_US": "cloud-native"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				},
+				{
+					"specificationKey": "type",
+					"value": {
+						"en_US": "cloud"
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrktYAD",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrktYAD",
+					"skuOptions": [
+						{
+							"key": "aws-ready",
+							"value": "01tvo00000qyrktyad"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-azure-ready",
+			"name": {
+				"en_US": "Azure Ready"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "azure-ready",
+					"name": {
+						"en_US": "Azure Ready"
+					},
+					"optionExternalReferenceCode": "salesforce-product-azure-ready-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrkyyat",
+							"name": {
+								"en_US": "Azure Ready"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "liferay-product-categories",
+					"value": {
+						"en_US": "Platform"
+					}
+				},
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "primary"
+					}
+				},
+				{
+					"specificationKey": "project-activation-profile",
+					"value": {
+						"en_US": "cloud-native"
+					}
+				},
+				{
+					"specificationKey": "project-details-profile",
+					"value": {
+						"en_US": "dates-status"
+					}
+				},
+				{
+					"specificationKey": "project-environment-profile",
+					"value": {
+						"en_US": "cloud-native"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				},
+				{
+					"specificationKey": "type",
+					"value": {
+						"en_US": "cloud"
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrkYYAT",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrkYYAT",
+					"skuOptions": [
+						{
+							"key": "azure-ready",
+							"value": "01tvo00000qyrkyyat"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
 			"description": {
 				"en_US": "Custom annual CDN agreement for high-volume customers above 2B delivered requests a year. Services, capacity and overage terms set per contract."
 			},
@@ -2963,6 +3373,110 @@
 		{
 			"active": true,
 			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-google-ready",
+			"name": {
+				"en_US": "Google Ready"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "google-ready",
+					"name": {
+						"en_US": "Google Ready"
+					},
+					"optionExternalReferenceCode": "salesforce-product-google-ready-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrkuyad",
+							"name": {
+								"en_US": "Google Ready"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "liferay-product-categories",
+					"value": {
+						"en_US": "Platform"
+					}
+				},
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "primary"
+					}
+				},
+				{
+					"specificationKey": "project-activation-profile",
+					"value": {
+						"en_US": "cloud-native"
+					}
+				},
+				{
+					"specificationKey": "project-details-profile",
+					"value": {
+						"en_US": "dates-status"
+					}
+				},
+				{
+					"specificationKey": "project-environment-profile",
+					"value": {
+						"en_US": "cloud-native"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				},
+				{
+					"specificationKey": "type",
+					"value": {
+						"en_US": "cloud"
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrkuYAD",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrkuYAD",
+					"skuOptions": [
+						{
+							"key": "google-ready",
+							"value": "01tvo00000qyrkuyad"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
 			"description": {
 				"en_US": "Additional Annual Indemnification Coverage - 5 Million"
 			},
@@ -3161,6 +3675,110 @@
 						{
 							"key": "indemnification",
 							"value": "01t70000005tgxkaas"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-kubernetes-ready",
+			"name": {
+				"en_US": "Kubernetes Ready"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "kubernetes-ready",
+					"name": {
+						"en_US": "Kubernetes Ready"
+					},
+					"optionExternalReferenceCode": "salesforce-product-kubernetes-ready-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000s4funyaf",
+							"name": {
+								"en_US": "Kubernetes Ready"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "liferay-product-categories",
+					"value": {
+						"en_US": "Platform"
+					}
+				},
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "primary"
+					}
+				},
+				{
+					"specificationKey": "project-activation-profile",
+					"value": {
+						"en_US": "cloud-native"
+					}
+				},
+				{
+					"specificationKey": "project-details-profile",
+					"value": {
+						"en_US": "dates-status"
+					}
+				},
+				{
+					"specificationKey": "project-environment-profile",
+					"value": {
+						"en_US": "cloud-native"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				},
+				{
+					"specificationKey": "type",
+					"value": {
+						"en_US": "cloud"
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000S4FunYAF",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000S4FunYAF",
+					"skuOptions": [
+						{
+							"key": "kubernetes-ready",
+							"value": "01tvo00000s4funyaf"
 						}
 					]
 				}
@@ -3699,27 +4317,6 @@
 					"optionExternalReferenceCode": "salesforce-product-liferay-cloud-native-option",
 					"productOptionValues": [
 						{
-							"key": "01tvo00000qyrktyad",
-							"name": {
-								"en_US": "AWS Ready"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000qyrkuyad",
-							"name": {
-								"en_US": "Google Ready"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000qyrkyyat",
-							"name": {
-								"en_US": "Azure Ready"
-							},
-							"priority": 0
-						},
-						{
 							"key": "01tvo00000qyrl0yad",
 							"name": {
 								"en_US": "Liferay Cloud Native - Digital Accelerator Bundle"
@@ -3744,13 +4341,6 @@
 							"key": "01tvo00000qyrl3yad",
 							"name": {
 								"en_US": "Liferay Cloud Native - Maximum Resilience Bundle"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000s4funyaf",
-							"name": {
-								"en_US": "Kubernetes Ready"
 							},
 							"priority": 0
 						}
@@ -3819,48 +4409,6 @@
 			"productType": "virtual",
 			"skus": [
 				{
-					"externalReferenceCode": "01tVO00000QYrkYYAT",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrkYYAT",
-					"skuOptions": [
-						{
-							"key": "liferay-cloud-native",
-							"value": "01tvo00000qyrkyyat"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000QYrktYAD",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrktYAD",
-					"skuOptions": [
-						{
-							"key": "liferay-cloud-native",
-							"value": "01tvo00000qyrktyad"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000QYrkuYAD",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrkuYAD",
-					"skuOptions": [
-						{
-							"key": "liferay-cloud-native",
-							"value": "01tvo00000qyrkuyad"
-						}
-					]
-				},
-				{
 					"externalReferenceCode": "01tVO00000QYrl0YAD",
 					"neverExpire": true,
 					"price": 0,
@@ -3913,20 +4461,6 @@
 						{
 							"key": "liferay-cloud-native",
 							"value": "01tvo00000qyrl3yad"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000S4FunYAF",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000S4FunYAF",
-					"skuOptions": [
-						{
-							"key": "liferay-cloud-native",
-							"value": "01tvo00000s4funyaf"
 						}
 					]
 				}
@@ -17232,90 +17766,6 @@
 								"en_US": "Non Production Environment"
 							},
 							"priority": 0
-						},
-						{
-							"key": "01tvo00000qyrkvyad",
-							"name": {
-								"en_US": "Up to 3 Production Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000qyrkwyad",
-							"name": {
-								"en_US": "Up to 5 Production Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000qyrkxyad",
-							"name": {
-								"en_US": "Up to 7 Production Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000qyrkyyad",
-							"name": {
-								"en_US": "Up to 9 Production Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000qyrkzyad",
-							"name": {
-								"en_US": "Up to Custom Production Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000qyrlcyat",
-							"name": {
-								"en_US": "1 Production Pod"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000tfe4tyat",
-							"name": {
-								"en_US": "1 Disaster Recovery Pod"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000tfe4uyat",
-							"name": {
-								"en_US": "Up to 3 Disaster Recovery Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000tfe4vyat",
-							"name": {
-								"en_US": "Up to 5 Disaster Recovery Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000tfe4wyat",
-							"name": {
-								"en_US": "Up to 7 Disaster Recovery Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000tfe4xyat",
-							"name": {
-								"en_US": "Up to 9 Disaster Recovery Pods"
-							},
-							"priority": 0
-						},
-						{
-							"key": "01tvo00000ul6fryat",
-							"name": {
-								"en_US": "Up to Custom Disaster Recovery Pods"
-							},
-							"priority": 0
 						}
 					],
 					"required": false,
@@ -17496,174 +17946,6 @@
 						{
 							"key": "paas-saas-experience-infrastructure-sizing",
 							"value": "01tvo00000qyrksyad"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000QYrkvYAD",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrkvYAD",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000qyrkvyad"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000QYrkwYAD",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrkwYAD",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000qyrkwyad"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000QYrkxYAD",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrkxYAD",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000qyrkxyad"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000QYrkyYAD",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrkyYAD",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000qyrkyyad"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000QYrkzYAD",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrkzYAD",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000qyrkzyad"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000QYrlCYAT",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000QYrlCYAT",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000qyrlcyat"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000TFe4TYAT",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000TFe4TYAT",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000tfe4tyat"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000TFe4UYAT",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000TFe4UYAT",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000tfe4uyat"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000TFe4VYAT",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000TFe4VYAT",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000tfe4vyat"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000TFe4WYAT",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000TFe4WYAT",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000tfe4wyat"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000TFe4XYAT",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000TFe4XYAT",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000tfe4xyat"
-						}
-					]
-				},
-				{
-					"externalReferenceCode": "01tVO00000UL6fRYAT",
-					"neverExpire": true,
-					"price": 0,
-					"published": false,
-					"purchasable": false,
-					"sku": "01tVO00000UL6fRYAT",
-					"skuOptions": [
-						{
-							"key": "paas-saas-experience-infrastructure-sizing",
-							"value": "01tvo00000ul6fryat"
 						}
 					]
 				}
@@ -20394,6 +20676,1016 @@
 						{
 							"key": "technical-account-management",
 							"value": "01tvo00000qo8wjyar"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-3-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to 3 Disaster Recovery Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-3-disaster-recovery-pods",
+					"name": {
+						"en_US": "Up to 3 Disaster Recovery Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-3-disaster-recovery-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000tfe4uyat",
+							"name": {
+								"en_US": "Up to 3 Disaster Recovery Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000TFe4UYAT",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000TFe4UYAT",
+					"skuOptions": [
+						{
+							"key": "up-to-3-disaster-recovery-pods",
+							"value": "01tvo00000tfe4uyat"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-3-production-pods",
+			"name": {
+				"en_US": "Up to 3 Production Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-3-production-pods",
+					"name": {
+						"en_US": "Up to 3 Production Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-3-production-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrkvyad",
+							"name": {
+								"en_US": "Up to 3 Production Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrkvYAD",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrkvYAD",
+					"skuOptions": [
+						{
+							"key": "up-to-3-production-pods",
+							"value": "01tvo00000qyrkvyad"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-5-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to 5 Disaster Recovery Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-5-disaster-recovery-pods",
+					"name": {
+						"en_US": "Up to 5 Disaster Recovery Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-5-disaster-recovery-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000tfe4vyat",
+							"name": {
+								"en_US": "Up to 5 Disaster Recovery Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000TFe4VYAT",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000TFe4VYAT",
+					"skuOptions": [
+						{
+							"key": "up-to-5-disaster-recovery-pods",
+							"value": "01tvo00000tfe4vyat"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-5-production-pods",
+			"name": {
+				"en_US": "Up to 5 Production Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-5-production-pods",
+					"name": {
+						"en_US": "Up to 5 Production Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-5-production-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrkwyad",
+							"name": {
+								"en_US": "Up to 5 Production Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrkwYAD",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrkwYAD",
+					"skuOptions": [
+						{
+							"key": "up-to-5-production-pods",
+							"value": "01tvo00000qyrkwyad"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-7-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to 7 Disaster Recovery Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-7-disaster-recovery-pods",
+					"name": {
+						"en_US": "Up to 7 Disaster Recovery Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-7-disaster-recovery-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000tfe4wyat",
+							"name": {
+								"en_US": "Up to 7 Disaster Recovery Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000TFe4WYAT",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000TFe4WYAT",
+					"skuOptions": [
+						{
+							"key": "up-to-7-disaster-recovery-pods",
+							"value": "01tvo00000tfe4wyat"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-7-production-pods",
+			"name": {
+				"en_US": "Up to 7 Production Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-7-production-pods",
+					"name": {
+						"en_US": "Up to 7 Production Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-7-production-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrkxyad",
+							"name": {
+								"en_US": "Up to 7 Production Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrkxYAD",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrkxYAD",
+					"skuOptions": [
+						{
+							"key": "up-to-7-production-pods",
+							"value": "01tvo00000qyrkxyad"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-9-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to 9 Disaster Recovery Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-9-disaster-recovery-pods",
+					"name": {
+						"en_US": "Up to 9 Disaster Recovery Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-9-disaster-recovery-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000tfe4xyat",
+							"name": {
+								"en_US": "Up to 9 Disaster Recovery Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000TFe4XYAT",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000TFe4XYAT",
+					"skuOptions": [
+						{
+							"key": "up-to-9-disaster-recovery-pods",
+							"value": "01tvo00000tfe4xyat"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-9-production-pods",
+			"name": {
+				"en_US": "Up to 9 Production Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-9-production-pods",
+					"name": {
+						"en_US": "Up to 9 Production Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-9-production-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrkyyad",
+							"name": {
+								"en_US": "Up to 9 Production Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrkyYAD",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrkyYAD",
+					"skuOptions": [
+						{
+							"key": "up-to-9-production-pods",
+							"value": "01tvo00000qyrkyyad"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-custom-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to Custom Disaster Recovery Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-custom-disaster-recovery-pods",
+					"name": {
+						"en_US": "Up to Custom Disaster Recovery Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-custom-disaster-recovery-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000ul6fryat",
+							"name": {
+								"en_US": "Up to Custom Disaster Recovery Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000UL6fRYAT",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000UL6fRYAT",
+					"skuOptions": [
+						{
+							"key": "up-to-custom-disaster-recovery-pods",
+							"value": "01tvo00000ul6fryat"
+						}
+					]
+				}
+			]
+		},
+		{
+			"active": true,
+			"catalogExternalReferenceCode": "LIFERAY_INC_CATALOG",
+			"externalReferenceCode": "salesforce-product-up-to-custom-production-pods",
+			"name": {
+				"en_US": "Up to Custom Production Pods"
+			},
+			"productOptions": [
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "up-to-custom-production-pods",
+					"name": {
+						"en_US": "Up to Custom Production Pods"
+					},
+					"optionExternalReferenceCode": "salesforce-product-up-to-custom-production-pods-option",
+					"productOptionValues": [
+						{
+							"key": "01tvo00000qyrkzyad",
+							"name": {
+								"en_US": "Up to Custom Production Pods"
+							},
+							"priority": 0
+						}
+					],
+					"required": false,
+					"skuContributor": true
+				},
+				{
+					"facetable": false,
+					"fieldType": "select",
+					"key": "machinetype",
+					"name": {
+						"en_US": "Machine Type"
+					},
+					"optionExternalReferenceCode": "MACHINE_TYPE",
+					"productOptionValues": [
+						{
+							"key": "high",
+							"name": {
+								"en_US": "High"
+							},
+							"priority": 1
+						},
+						{
+							"key": "standard",
+							"name": {
+								"en_US": "Standard"
+							},
+							"priority": 2
+						}
+					],
+					"required": false,
+					"skuContributor": false
+				}
+			],
+			"productSpecifications": [
+				{
+					"specificationKey": "price-model",
+					"value": {
+						"en_US": "Paid"
+					}
+				},
+				{
+					"specificationKey": "product-type",
+					"value": {
+						"en_US": "regular"
+					}
+				},
+				{
+					"specificationKey": "project-item-type",
+					"value": {
+						"en_US": "product"
+					}
+				},
+				{
+					"specificationKey": "publisher-name",
+					"value": {
+						"en_US": "Liferay, Inc."
+					}
+				}
+			],
+			"productStatus": 2,
+			"productType": "virtual",
+			"skus": [
+				{
+					"externalReferenceCode": "01tVO00000QYrkzYAD",
+					"neverExpire": true,
+					"price": 0,
+					"published": false,
+					"purchasable": false,
+					"sku": "01tVO00000QYrkzYAD",
+					"skuOptions": [
+						{
+							"key": "up-to-custom-production-pods",
+							"value": "01tvo00000qyrkzyad"
 						}
 					]
 				}
