@@ -40,6 +40,58 @@
 			"skuContributor": false
 		},
 		{
+			"externalReferenceCode": "salesforce-product-1-disaster-recovery-pod-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "1-disaster-recovery-pod",
+			"name": {
+				"en_US": "1 Disaster Recovery Pod"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-1-production-pod-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "1-production-pod",
+			"name": {
+				"en_US": "1 Production Pod"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-aws-ready-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "aws-ready",
+			"name": {
+				"en_US": "AWS Ready"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-azure-ready-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "azure-ready",
+			"name": {
+				"en_US": "Azure Ready"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
 			"externalReferenceCode": "salesforce-product-cdn-option",
 			"facetable": false,
 			"fieldType": "select",
@@ -170,12 +222,38 @@
 			"skuContributor": true
 		},
 		{
+			"externalReferenceCode": "salesforce-product-google-ready-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "google-ready",
+			"name": {
+				"en_US": "Google Ready"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
 			"externalReferenceCode": "salesforce-product-indemnification-option",
 			"facetable": false,
 			"fieldType": "select",
 			"key": "indemnification",
 			"name": {
 				"en_US": "Indemnification"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-kubernetes-ready-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "kubernetes-ready",
+			"name": {
+				"en_US": "Kubernetes Ready"
 			},
 			"optionValues": [
 			],
@@ -644,6 +722,136 @@
 			"key": "technical-account-management",
 			"name": {
 				"en_US": "Technical Account Management"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-3-disaster-recovery-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-3-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to 3 Disaster Recovery Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-3-production-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-3-production-pods",
+			"name": {
+				"en_US": "Up to 3 Production Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-5-disaster-recovery-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-5-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to 5 Disaster Recovery Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-5-production-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-5-production-pods",
+			"name": {
+				"en_US": "Up to 5 Production Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-7-disaster-recovery-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-7-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to 7 Disaster Recovery Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-7-production-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-7-production-pods",
+			"name": {
+				"en_US": "Up to 7 Production Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-9-disaster-recovery-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-9-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to 9 Disaster Recovery Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-9-production-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-9-production-pods",
+			"name": {
+				"en_US": "Up to 9 Production Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-custom-disaster-recovery-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-custom-disaster-recovery-pods",
+			"name": {
+				"en_US": "Up to Custom Disaster Recovery Pods"
+			},
+			"optionValues": [
+			],
+			"required": false,
+			"skuContributor": true
+		},
+		{
+			"externalReferenceCode": "salesforce-product-up-to-custom-production-pods-option",
+			"facetable": false,
+			"fieldType": "select",
+			"key": "up-to-custom-production-pods",
+			"name": {
+				"en_US": "Up to Custom Production Pods"
 			},
 			"optionValues": [
 			],
