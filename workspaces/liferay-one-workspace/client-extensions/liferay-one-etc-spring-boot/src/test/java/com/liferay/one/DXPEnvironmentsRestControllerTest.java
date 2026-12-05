@@ -13,6 +13,7 @@ import com.liferay.one.constants.EnvironmentConstants;
 import com.liferay.one.constants.LicenseKeyGenerationConstants;
 import com.liferay.one.constants.ProductSpecificationConstants;
 import com.liferay.one.exception.ExpiredActivationTokenException;
+import com.liferay.one.exception.InvalidDXPRequestException;
 import com.liferay.one.exception.InvalidSignatureException;
 import com.liferay.one.license.LicenseKeyExporter;
 import com.liferay.one.license.LicenseKeyGenerator;
@@ -202,6 +203,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 		_keyPair = _generateKeyPair();
 
+		_installationId = _getInstallationId(_keyPair);
+
 		RequestContextHolder.setRequestAttributes(
 			new ServletRequestAttributes(new MockHttpServletRequest()));
 	}
@@ -379,7 +382,28 @@ public class DXPEnvironmentsRestControllerTest {
 				principalException.getMessage(), problemDetail.getDetail());
 		}
 
+		InvalidDXPRequestException invalidDXPRequestException =
+			new InvalidDXPRequestException("Invalid DXP request");
+
 		Method method = exceptionHandlerMethodResolver.resolveMethodByThrowable(
+			invalidDXPRequestException);
+
+		Assertions.assertEquals(
+			DXPEnvironmentsRestController.class, method.getDeclaringClass());
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.handleException(
+				invalidDXPRequestException);
+
+		Assertions.assertEquals(
+			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+
+		ProblemDetail problemDetail = (ProblemDetail)responseEntity.getBody();
+
+		Assertions.assertEquals(
+			invalidDXPRequestException.getMessage(), problemDetail.getDetail());
+
+		method = exceptionHandlerMethodResolver.resolveMethodByThrowable(
 			new PrincipalException());
 
 		Assertions.assertEquals(
@@ -460,7 +484,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_INSTALLATION_ID, _createActivationBody(_keyPair, _keyPair));
+				_installationId, _createActivationBody(_keyPair, _keyPair));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -468,7 +492,7 @@ public class DXPEnvironmentsRestControllerTest {
 			_environmentService
 		).updateDXPEnvironmentActivation(
 			EnvironmentConstants.ACTIVATION_MODE_ONLINE, _ENVIRONMENT_ID,
-			_INSTALLATION_ID, _getPublicKey(_keyPair)
+			_installationId, _getPublicKey(_keyPair)
 		);
 	}
 
@@ -478,13 +502,11 @@ public class DXPEnvironmentsRestControllerTest {
 
 		_mockEnvironmentByActivationCode(_createPendingEnvironment());
 
-		ResponseEntity<?> responseEntity =
-			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
+		Assertions.assertThrows(
+			InvalidDXPRequestException.class,
+			() -> _dxpEnvironmentsRestController.postDXPInstallationsActivation(
 				"ANOTHER-INSTALLATION",
-				_createActivationBody(_keyPair, _keyPair));
-
-		Assertions.assertEquals(
-			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+				_createActivationBody(_keyPair, _keyPair)));
 
 		_verifyNotActivated();
 	}
@@ -498,7 +520,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertThrows(
 			InvalidSignatureException.class,
 			() -> _dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_INSTALLATION_ID,
+				_installationId,
 				_createActivationBody(_keyPair, _generateKeyPair())));
 
 		_verifyNotActivated();
@@ -515,7 +537,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_INSTALLATION_ID, _createActivationBody(_keyPair, _keyPair));
+				_installationId, _createActivationBody(_keyPair, _keyPair));
 
 		Assertions.assertEquals(
 			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
@@ -535,7 +557,7 @@ public class DXPEnvironmentsRestControllerTest {
 			).claim(
 				"activationCode", _ACTIVATION_CODE
 			).claim(
-				"installationId", _INSTALLATION_ID
+				"installationId", _installationId
 			).claim(
 				"publicKey", _getPublicKey(_keyPair)
 			).expirationTime(
@@ -545,7 +567,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertThrows(
 			ExpiredActivationTokenException.class,
 			() -> _dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_INSTALLATION_ID, body));
+				_installationId, body));
 
 		_verifyNotActivated();
 	}
@@ -559,7 +581,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Mockito.when(
 			_environmentService.getDXPEnvironmentsByInstallationId(
 				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
-				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _INSTALLATION_ID)
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _installationId)
 		).thenReturn(
 			List.of(
 				_createActiveEnvironment(
@@ -569,10 +591,45 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_INSTALLATION_ID, _createActivationBody(_keyPair, _keyPair));
+				_installationId, _createActivationBody(_keyPair, _keyPair));
 
 		Assertions.assertEquals(
 			HttpStatus.CONFLICT, responseEntity.getStatusCode());
+
+		_verifyNotActivated();
+	}
+
+	@Test
+	public void testPostDXPInstallationsActivationWithInstallationIdNotFromPublicKey()
+		throws Exception {
+
+		_mockEnvironmentByActivationCode(_createPendingEnvironment());
+
+		String installationId = _getInstallationId(_generateKeyPair());
+
+		InvalidSignatureException invalidSignatureException =
+			Assertions.assertThrows(
+				InvalidSignatureException.class,
+				() ->
+					_dxpEnvironmentsRestController.
+						postDXPInstallationsActivation(
+							installationId,
+							_createSignedJWT(
+								_keyPair,
+								new JWTClaimsSet.Builder(
+								).claim(
+									"activationCode", _ACTIVATION_CODE
+								).claim(
+									"installationId", installationId
+								).claim(
+									"publicKey", _getPublicKey(_keyPair)
+								).expirationTime(
+									_getExpirationDate()
+								).build())));
+
+		Assertions.assertEquals(
+			"The installation ID does not match the public key",
+			invalidSignatureException.getMessage());
 
 		_verifyNotActivated();
 	}
@@ -583,7 +640,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_INSTALLATION_ID, _createActivationBody(_keyPair, _keyPair));
+				_installationId, _createActivationBody(_keyPair, _keyPair));
 
 		Assertions.assertEquals(
 			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
@@ -600,7 +657,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_INSTALLATION_ID, _createActivationBody(_keyPair, _keyPair));
+				_installationId, _createActivationBody(_keyPair, _keyPair));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -608,10 +665,40 @@ public class DXPEnvironmentsRestControllerTest {
 
 		responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_INSTALLATION_ID, _createActivationBody(keyPair, keyPair));
+				_getInstallationId(keyPair),
+				_createActivationBody(keyPair, keyPair));
 
 		Assertions.assertEquals(
 			HttpStatus.CONFLICT, responseEntity.getStatusCode());
+
+		_verifyNotActivated();
+	}
+
+	@Test
+	public void testPostDXPInstallationsActivationWithoutActivationCode()
+		throws Exception {
+
+		InvalidDXPRequestException invalidDXPRequestException =
+			Assertions.assertThrows(
+				InvalidDXPRequestException.class,
+				() ->
+					_dxpEnvironmentsRestController.
+						postDXPInstallationsActivation(
+							_installationId,
+							_createSignedJWT(
+								_keyPair,
+								new JWTClaimsSet.Builder(
+								).claim(
+									"installationId", _installationId
+								).claim(
+									"publicKey", _getPublicKey(_keyPair)
+								).expirationTime(
+									_getExpirationDate()
+								).build())));
+
+		Assertions.assertEquals(
+			"The request is missing a required value",
+			invalidDXPRequestException.getMessage());
 
 		_verifyNotActivated();
 	}
@@ -623,7 +710,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -660,7 +747,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertTrue(
 			licenseXML.contains(
-				"<installation-id>" + _INSTALLATION_ID + "</installation-id>"));
+				"<installation-id>" + _installationId + "</installation-id>"));
 		Assertions.assertTrue(
 			licenseXML.contains("<license-version>7</license-version>"));
 		Assertions.assertTrue(
@@ -689,7 +776,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(
 			_encryptPortalLicenseKey(
-				licenseXML, _INSTALLATION_ID,
+				licenseXML, _installationId,
 				EnvironmentConstants.LICENSE_STATUS_ACTIVE),
 			key);
 		Assertions.assertNotEquals(
@@ -699,7 +786,7 @@ public class DXPEnvironmentsRestControllerTest {
 			key);
 		Assertions.assertNotEquals(
 			_encryptPortalLicenseKey(
-				licenseXML, _INSTALLATION_ID,
+				licenseXML, _installationId,
 				EnvironmentConstants.LICENSE_STATUS_DEACTIVATED),
 			key);
 
@@ -729,13 +816,11 @@ public class DXPEnvironmentsRestControllerTest {
 					_getPublicKey(_keyPair)))
 		);
 
-		ResponseEntity<?> responseEntity =
-			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+		Assertions.assertThrows(
+			InvalidDXPRequestException.class,
+			() -> _dxpEnvironmentsRestController.postDXPInstallationsManifest(
 				"ANOTHER-INSTALLATION",
-				_createSignedBody(_keyPair, "2027.q1.0"));
-
-		Assertions.assertEquals(
-			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+				_createSignedBody(_keyPair, "2027.q1.0")));
 	}
 
 	@Test
@@ -747,7 +832,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertThrows(
 			InvalidSignatureException.class,
 			() -> _dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID,
+				_installationId,
 				_createSignedBody(_generateKeyPair(), "2027.q1.0")));
 	}
 
@@ -758,7 +843,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Mockito.when(
 			_environmentService.getDXPEnvironmentsByInstallationId(
 				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
-				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _INSTALLATION_ID)
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _installationId)
 		).thenReturn(
 			List.of(
 				new Environment(
@@ -770,7 +855,7 @@ public class DXPEnvironmentsRestControllerTest {
 						"activationStatus",
 						EnvironmentConstants.ACTIVATION_STATUS_ACTIVE
 					).put(
-						"externalEnvironmentId", _INSTALLATION_ID
+						"externalEnvironmentId", _installationId
 					).put(
 						"publicKey", _getPublicKey(_keyPair)
 					).put(
@@ -782,7 +867,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -820,7 +905,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -840,7 +925,7 @@ public class DXPEnvironmentsRestControllerTest {
 			_environmentService.getDXPEnvironmentsByInstallationId(
 				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
 				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
-				_INSTALLATION_ID)
+				_installationId)
 		).thenReturn(
 			List.of(
 				_createDeactivatedEnvironment(
@@ -850,7 +935,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -875,7 +960,7 @@ public class DXPEnvironmentsRestControllerTest {
 			));
 		Assertions.assertEquals(
 			_encryptPortalLicenseKey(
-				licenseXML, _INSTALLATION_ID,
+				licenseXML, _installationId,
 				EnvironmentConstants.LICENSE_STATUS_DEACTIVATED),
 			_getPortalLicenseKey(licenseXML));
 
@@ -968,7 +1053,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Mockito.when(
 			_environmentService.getDXPEnvironmentsByInstallationId(
 				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
-				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _INSTALLATION_ID)
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _installationId)
 		).thenReturn(
 			List.of(
 				new Environment(
@@ -980,7 +1065,7 @@ public class DXPEnvironmentsRestControllerTest {
 						"activationStatus",
 						EnvironmentConstants.ACTIVATION_STATUS_ACTIVE
 					).put(
-						"externalEnvironmentId", _INSTALLATION_ID
+						"externalEnvironmentId", _installationId
 					).put(
 						"externalReferenceCode", "OTHER"
 					).put(
@@ -999,7 +1084,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -1039,7 +1124,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -1068,7 +1153,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
 
 		Assertions.assertEquals(
 			HttpStatus.INTERNAL_SERVER_ERROR, responseEntity.getStatusCode());
@@ -1113,16 +1198,41 @@ public class DXPEnvironmentsRestControllerTest {
 
 		_mockActivatedInstallation(_keyPair);
 
-		for (String dxpVersion :
-				new String[] {"2026.q4.1", "7.4.13", StringPool.BLANK}) {
-
-			ResponseEntity<?> responseEntity =
-				_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-					_INSTALLATION_ID, _createSignedBody(_keyPair, dxpVersion));
+		for (String dxpVersion : new String[] {"2026.q4.1", "7.4.13"}) {
+			InvalidDXPRequestException invalidDXPRequestException =
+				Assertions.assertThrows(
+					InvalidDXPRequestException.class,
+					() ->
+						_dxpEnvironmentsRestController.
+							postDXPInstallationsManifest(
+								_installationId,
+								_createSignedBody(_keyPair, dxpVersion)));
 
 			Assertions.assertEquals(
-				HttpStatus.BAD_REQUEST, responseEntity.getStatusCode(),
-				dxpVersion);
+				"DXP version " + dxpVersion + " is not supported",
+				invalidDXPRequestException.getMessage());
+		}
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithoutDXPVersion()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+
+		for (String dxpVersion : new String[] {null, StringPool.BLANK}) {
+			InvalidDXPRequestException invalidDXPRequestException =
+				Assertions.assertThrows(
+					InvalidDXPRequestException.class,
+					() ->
+						_dxpEnvironmentsRestController.
+							postDXPInstallationsManifest(
+								_installationId,
+								_createSignedBody(_keyPair, dxpVersion)));
+
+			Assertions.assertEquals(
+				"The request is missing a required value",
+				invalidDXPRequestException.getMessage());
 		}
 	}
 
@@ -1275,7 +1385,7 @@ public class DXPEnvironmentsRestControllerTest {
 					_keyPair,
 					new JWTClaimsSet.Builder(
 					).claim(
-						"installationId", _INSTALLATION_ID
+						"installationId", _getInstallationId(_generateKeyPair())
 					).claim(
 						"publicKey", _getPublicKey(_keyPair)
 					).build())));
@@ -1353,11 +1463,15 @@ public class DXPEnvironmentsRestControllerTest {
 			InvalidSignatureException.class,
 			() -> _postProjectsDXPOfflineActivationBundle("not.a.token"));
 
-		ResponseEntity<?> responseEntity =
-			_postProjectsDXPOfflineActivationBundle(StringPool.BLANK);
+		InvalidDXPRequestException invalidDXPRequestException =
+			Assertions.assertThrows(
+				InvalidDXPRequestException.class,
+				() -> _postProjectsDXPOfflineActivationBundle(
+					StringPool.BLANK));
 
 		Assertions.assertEquals(
-			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+			"The request is missing a required value",
+			invalidDXPRequestException.getMessage());
 
 		_verifyNotActivated();
 	}
@@ -1402,7 +1516,7 @@ public class DXPEnvironmentsRestControllerTest {
 			).claim(
 				"activationCode", _ACTIVATION_CODE
 			).claim(
-				"installationId", _INSTALLATION_ID
+				"installationId", _getInstallationId(publicKeyPair)
 			).claim(
 				"publicKey", _getPublicKey(publicKeyPair)
 			).expirationTime(
@@ -1452,7 +1566,7 @@ public class DXPEnvironmentsRestControllerTest {
 				"activationStatus",
 				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE
 			).put(
-				"externalEnvironmentId", _INSTALLATION_ID
+				"externalEnvironmentId", _installationId
 			).put(
 				"publicKey", publicKey
 			));
@@ -1521,7 +1635,7 @@ public class DXPEnvironmentsRestControllerTest {
 				"activationStatus",
 				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE
 			).put(
-				"externalEnvironmentId", _INSTALLATION_ID
+				"externalEnvironmentId", _installationId
 			).put(
 				"publicKey", publicKey
 			));
@@ -1563,7 +1677,7 @@ public class DXPEnvironmentsRestControllerTest {
 			).claim(
 				"dxpVersion", dxpVersion
 			).claim(
-				"installationId", _INSTALLATION_ID
+				"installationId", _installationId
 			).expirationTime(
 				_getExpirationDate()
 			).build());
@@ -1649,7 +1763,7 @@ public class DXPEnvironmentsRestControllerTest {
 	private String _getManifestLicenseXML() throws Exception {
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_INSTALLATION_ID, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -1711,7 +1825,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Mockito.when(
 			_environmentService.getDXPEnvironmentsByInstallationId(
 				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
-				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _INSTALLATION_ID)
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _installationId)
 		).thenReturn(
 			List.of(
 				_createActiveEnvironment(
@@ -1935,9 +2049,6 @@ public class DXPEnvironmentsRestControllerTest {
 
 	private static final long _ENVIRONMENT_ID = 2000L;
 
-	private static final String _INSTALLATION_ID =
-		"C4CA4238-A0B9-3382-8DCC-509A6F75849B";
-
 	private static final String _PRODUCT_EXTERNAL_REFERENCE_CODE =
 		"PRDCT-ADDON";
 
@@ -1966,6 +2077,7 @@ public class DXPEnvironmentsRestControllerTest {
 	private EntitlementService _entitlementService;
 	private EnvironmentActivationPermission _environmentActivationPermission;
 	private EnvironmentService _environmentService;
+	private String _installationId;
 	private KeyPair _keyPair;
 	private LicenseKeyExporter _licenseKeyExporter;
 	private LicenseKeyGenerator _licenseKeyGenerator;
