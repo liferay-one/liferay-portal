@@ -58,6 +58,25 @@ public class UsageReportServiceTest {
 	}
 
 	@Test
+	public void testGetCommerceOrderUsageReports() throws Exception {
+		Mockito.doReturn(
+			List.of()
+		).when(
+			_usageReportService
+		).getUsageReports(
+			Mockito.anyString()
+		);
+
+		_usageReportService.getCommerceOrderUsageReports(55);
+
+		Mockito.verify(
+			_usageReportService
+		).getUsageReports(
+			"commerceOrderId eq 55"
+		);
+	}
+
+	@Test
 	public void testLeavesAmountEmptyWithoutOverageRate() throws Exception {
 		_usageReportService.addUsageReport(
 			1400000, _CONTRACT_EXTERNAL_REFERENCE_CODE, _DATE_FROM_INSTANT,
@@ -109,6 +128,17 @@ public class UsageReportServiceTest {
 
 		Assertions.assertEquals(
 			Arrays.asList("PATCH /o/c/usagereports/7 {\"commerceOrderId\":55}"),
+			_testUsageReportService.requests);
+	}
+
+	@Test
+	public void testPatchReviewStatus() throws Exception {
+		_testUsageReportService.patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 7);
+
+		Assertions.assertEquals(
+			Arrays.asList(
+				"PATCH /o/c/usagereports/7 {\"reviewStatus\":\"approved\"}"),
 			_testUsageReportService.requests);
 	}
 
