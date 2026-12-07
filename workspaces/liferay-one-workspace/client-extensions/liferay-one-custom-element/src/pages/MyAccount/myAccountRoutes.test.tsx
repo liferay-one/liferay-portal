@@ -6,7 +6,7 @@
 import {render, screen} from '@testing-library/react';
 import {Suspense} from 'react';
 import {MemoryRouter, useRoutes} from 'react-router';
-import {describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 import i18n from '~/i18n';
 import {buildNavItems, toRouteObjects} from '~/utils/routeUtils';
 
@@ -14,6 +14,13 @@ import {accountRoutes, projectDetailRoutes} from './myAccountRoutes';
 
 import type {AppRoute} from '~/utils/routeUtils';
 
+const {mockOrdersEnabled} = vi.hoisted(() => ({
+	mockOrdersEnabled: vi.fn(() => true),
+}));
+
+vi.mock('~/hooks/useOrdersEnabled', () => ({
+	useOrdersEnabled: mockOrdersEnabled,
+}));
 vi.mock('./AccountAdmin/AccountAdmin', () => ({
 	default: () => 'AccountAdmin page',
 }));
@@ -338,6 +345,29 @@ describe('myAccountRoutes', () => {
 
 	describe('accountRoutes', () => {
 		describe('[ROUTE-MY-ACCOUNT-ORDERS] orders', () => {
+			beforeEach(() => {
+				mockOrdersEnabled.mockReturnValue(true);
+			});
+
+			it.each(['/orders', '/orders/history', '/orders/42'])(
+				'redirects %s to the project when orders are disabled',
+				async (pathname) => {
+					mockOrdersEnabled.mockReturnValue(false);
+
+					renderAt(pathname, [
+						...accountRoutes,
+						{element: 'Project page', path: 'project'},
+					]);
+
+					expect(
+						await screen.findByText('Project page')
+					).toBeInTheDocument();
+					expect(
+						screen.queryByText(/^Order/)
+					).not.toBeInTheDocument();
+				}
+			);
+
 			it('nests the list index, history, and the :orderId detail', () => {
 				expect(childPaths(findRoute(accountRoutes, 'orders'))).toEqual([
 					'index',

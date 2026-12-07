@@ -18,6 +18,7 @@ import {
 import getPersona from '../utils/getPersona';
 import {liferayLogin} from '../utils/loginUtils';
 import {
+	ORDERS_HIDDEN,
 	TemporaryMember,
 	clickDropdownItemBesideCheckbox,
 	createTemporaryAdministrator,
@@ -74,6 +75,8 @@ async function openOrdersFilter(page: Page, category: 'Project' | 'Status') {
 }
 
 test.describe('[FLOW-MY-ACCOUNT-OVERVIEW] orders', () => {
+	test.skip(true, ORDERS_HIDDEN);
+
 	test.beforeEach(async ({page, signIn}) => {
 		await signIn('ACCOUNT_ADMIN');
 
@@ -249,6 +252,8 @@ test.describe('[FLOW-MY-ACCOUNT-OVERVIEW] account access', () => {
 		page,
 		signIn,
 	}) => {
+		test.skip(true, ORDERS_HIDDEN);
+
 		await signIn('NULL_ROLE');
 
 		await gotoMyAccount(page, `${ACCOUNT_ERC}/orders`);
@@ -310,7 +315,7 @@ test.describe('[FLOW-MY-ACCOUNT-OVERVIEW] account access', () => {
 		}
 	});
 
-	test('[FLOW-MY-ACCOUNT-OVERVIEW] [ROUTE-MY-ACCOUNT-ACCOUNT-DETAILS] [ROUTE-MY-ACCOUNT-ORDERS] resolves legacy links against the current account', async ({
+	test('[FLOW-MY-ACCOUNT-OVERVIEW] [ROUTE-MY-ACCOUNT-ACCOUNT-DETAILS] [ROUTE-MY-ACCOUNT-ORDERS] resolves legacy links against the current account, and sends the orders link to the project', async ({
 		page,
 		signIn,
 	}) => {
@@ -320,11 +325,11 @@ test.describe('[FLOW-MY-ACCOUNT-OVERVIEW] account access', () => {
 
 		await gotoMyAccount(page, 'orders');
 
-		await expect(page).toHaveURL(new RegExp(`#/${ACCOUNT_ERC}/orders$`));
+		await expect(page).toHaveURL(new RegExp(`#/${ACCOUNT_ERC}/project/`));
 
-		await expect(
-			page.getByText('Orders List', {exact: true})
-		).toBeVisible();
+		await expect(page.getByText('Orders List', {exact: true})).toHaveCount(
+			0
+		);
 
 		await gotoMyAccount(page, 'account-details');
 

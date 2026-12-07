@@ -11,6 +11,10 @@ import {sitePath} from './environmentUtils';
 
 const ACCOUNTS_PATH = '/o/headless-admin-user/v1.0/accounts';
 
+export const ORDERS_HIDDEN =
+	'LPD-119669 hides the orders until prices have view permissions. ' +
+	'Add featureFlags=LPD-119669 to the My Account and Next Steps widgets to show them.';
+
 const RENDER_TIMEOUT = 30000;
 
 const SETTLE_TIMEOUT = 60000;

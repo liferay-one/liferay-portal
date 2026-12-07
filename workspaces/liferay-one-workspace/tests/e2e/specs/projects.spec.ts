@@ -247,11 +247,12 @@ test.describe('[FLOW-PROJECT-LIFECYCLE] products', () => {
 			'Details',
 			'Environment',
 			'Download',
-			'Orders',
 			'Help & Support',
 		]) {
 			await expect(page.getByRole('tab', {name: tab})).toBeVisible();
 		}
+
+		await expect(page.getByRole('tab', {name: 'Orders'})).toHaveCount(0);
 
 		await page.getByRole('tab', {name: 'Download'}).click();
 
@@ -269,14 +270,6 @@ test.describe('[FLOW-PROJECT-LIFECYCLE] products', () => {
 		);
 
 		await expect(page.getByText('Bundle List')).toBeVisible();
-
-		await page.getByRole('tab', {name: 'Orders'}).click();
-
-		await expect(page.getByText('Orders List')).toBeVisible();
-
-		await page.getByRole('link', {name: 'View All Account Orders'}).click();
-
-		await expect(page).toHaveURL(new RegExp(`#/${ACCOUNT_ERC}/orders$`));
 	});
 
 	test('[FLOW-PROJECT-LIFECYCLE] [ROUTE-MY-ACCOUNT-PRODUCTERC] returns from a product to the project', async ({
