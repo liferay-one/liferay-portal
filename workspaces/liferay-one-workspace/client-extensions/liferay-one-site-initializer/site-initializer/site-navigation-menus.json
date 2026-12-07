@@ -20,18 +20,6 @@
 						"useCustomName": true
 					},
 					{
-						"externalReferenceCode": "LO_NAV_FOOTER_MY_ACCOUNT_ORDERS",
-						"name_i18n": {
-							"en_US": "Orders",
-							"es_ES": "Pedidos",
-							"ja_JP": "注文",
-							"pt_BR": "Pedidos"
-						},
-						"type": "url",
-						"url": "/my-account/#/orders",
-						"useNewTab": false
-					},
-					{
 						"externalReferenceCode": "LO_NAV_FOOTER_MY_ACCOUNT_ACCOUNT_DETAILS",
 						"name_i18n": {
 							"en_US": "Account Details",
@@ -292,27 +280,15 @@
 								"privateLayout": false,
 								"type": "layout",
 								"useCustomName": true
-							},
-							{
-								"externalReferenceCode": "LO_NAV_MY_ACCOUNT_ORDERS",
-								"name_i18n": {
-									"en_US": "Orders",
-									"es_ES": "Pedidos",
-									"ja_JP": "注文",
-									"pt_BR": "Pedidos"
-								},
-								"type": "url",
-								"url": "/my-account/#/orders",
-								"useNewTab": false
 							}
 						],
 						"name_i18n": {
-							"en_US": "Project and Orders",
-							"es_ES": "Proyectos y Pedidos",
-							"ja_JP": "プロジェクトと注文",
-							"pt_BR": "Projetos e Pedidos"
+							"en_US": "Projects",
+							"es_ES": "Proyectos",
+							"ja_JP": "プロジェクト",
+							"pt_BR": "Projetos"
 						},
-						"title": "Project and Orders",
+						"title": "Projects",
 						"type": "node"
 					},
 					{

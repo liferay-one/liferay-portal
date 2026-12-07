@@ -18,6 +18,7 @@ import Loading from '~/components/Loading/Loading';
 import {PageRenderer} from '~/components/Page/Page';
 import {LearnLinks} from '~/enums/Learn';
 import useGetProductByOrderId from '~/hooks/useGetProductByOrderId';
+import {useOrdersEnabled} from '~/hooks/useOrdersEnabled';
 import i18n from '~/i18n';
 import {ONE_TIME_PURCHASES} from '~/pages/MyAccount/Projects/projects';
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
@@ -102,6 +103,8 @@ export function NextStepsBody(props: NextStepsBodyProps) {
 	const isCloudApp =
 		placedOrder?.orderTypeExternalReferenceCode === OrderTypes.CLOUD_APP;
 
+	const ordersEnabled = useOrdersEnabled();
+
 	useEffect(() => {
 		if (!orderId || paymentStatus !== PaymentStatus.PAID) {
 			return;
@@ -178,14 +181,20 @@ export function NextStepsBody(props: NextStepsBodyProps) {
 
 						<p className="align-items-end d-flex justify-content-center mb-0">
 							{i18n.translate('your-order-id-is')} &nbsp;
-							<a
-								className="next-step-page-text-bold"
-								href={`${getSiteURL()}/my-account/#/orders`}
-							>
+							{ordersEnabled ? (
+								<a
+									className="next-step-page-text-bold"
+									href={`${getSiteURL()}/my-account/#/orders`}
+								>
+									<span className="mb-0 next-step-page-order next-step-page-text-bold span">
+										{orderId}
+									</span>
+								</a>
+							) : (
 								<span className="mb-0 next-step-page-order next-step-page-text-bold span">
 									{orderId}
 								</span>
-							</a>
+							)}
 						</p>
 					</span>
 				}
@@ -284,7 +293,7 @@ export function NextStepsBody(props: NextStepsBodyProps) {
 					onClick={() => {
 						const url =
 							paymentStatus === PaymentStatus.PAID
-								? isCloudApp
+								? isCloudApp || !ordersEnabled
 									? `${getSiteURL()}/my-account/#/project/${ONE_TIME_PURCHASES}/applications`
 									: `${getSiteURL()}/my-account/#/orders`
 								: `${getSiteURL()}/marketplace/applications`;

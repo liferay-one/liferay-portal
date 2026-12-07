@@ -13,6 +13,7 @@ import Products from './Projects/Products/Products';
 import ContractRedirect from './Projects/components/ContractRedirect/ContractRedirect';
 import ProjectSectionRedirect from './Projects/components/ProjectSectionRedirect/ProjectSectionRedirect';
 import AccountTabsLayout from './components/AccountTabsLayout/AccountTabsLayout';
+import OrdersGuard from './components/OrdersGuard/OrdersGuard';
 
 const AccountAdmin = lazy(() => import('./AccountAdmin/AccountAdmin'));
 const AccountDetails = lazy(() => import('./AccountDetails/AccountDetails'));
@@ -101,7 +102,7 @@ const orderRoutes: AppRoute[] = [
 ];
 
 export const accountRoutes: AppRoute[] = [
-	{children: orderRoutes, path: 'orders'},
+	{children: orderRoutes, element: <OrdersGuard />, path: 'orders'},
 	{
 		children: [
 			{
