@@ -9,14 +9,15 @@ import {useId} from 'react';
 import aiHubIconUrl from '~/assets/icons/ai_hub_icon.svg';
 import backgroundImageUrl from '~/assets/images/subscription_upgrade_banner_background.png';
 import {useOneContext} from '~/context/OneContextProvider';
+import {useDataQuery} from '~/hooks/useDataQuery';
 import useStorage from '~/hooks/useStorage';
 import i18n from '~/i18n';
+import {PROJECT_ADMIN_ERC} from '~/pages/MyAccount/ProjectMembers/projectRoles';
 import {useUserProjects} from '~/pages/MyAccount/Projects/hooks/useUserProjects';
-import {
-	CONSENT_TYPE,
-	STORAGE_KEYS,
-} from '~/services/liferay/MarketplaceStorage';
+import SearchBuilder from '~/services/fetcher/SearchBuilder';
+import {STORAGE_KEYS} from '~/services/liferay/MarketplaceStorage';
 import {Liferay} from '~/services/liferay/liferay';
+import ProjectMemberships from '~/services/objects/ProjectMemberships';
 import {
 	ACCOUNT_ADMINISTRATOR,
 	ACCOUNT_BUYER,
@@ -27,38 +28,55 @@ import {useAIHubStudioUpgrade} from './hooks/useAIHubStudioUpgrade';
 
 import './SubscriptionUpgradeBanner.css';
 
-type AIHubStudioUpgradeBannerProps = {
-	onDismiss: () => void;
+import type {APIResponse, DataQuery} from '~/types/api';
+
+type ProjectMembershipAPIItem = {
+	r_projectToProjectMembership_c_projectERC: string;
 };
 
-function AIHubStudioUpgradeBanner({onDismiss}: AIHubStudioUpgradeBannerProps) {
+function projectAdminMembershipsQuery(
+	accountId: number | string,
+	userId: number | string
+): DataQuery<APIResponse<ProjectMembershipAPIItem>> {
+	const params = new URLSearchParams({
+		fields: 'r_projectToProjectMembership_c_projectERC',
+		filter: new SearchBuilder()
+			.eq('r_accountEntryToProjectMembership_accountEntryId', accountId)
+			.and()
+			.eq('r_userToProjectMembership_userId', userId)
+			.and()
+			.eq('roleExternalReferenceCode', PROJECT_ADMIN_ERC)
+			.build(),
+		pageSize: '200',
+	});
+
+	return {
+		fetcher: () =>
+			ProjectMemberships.getProjectMemberships<ProjectMembershipAPIItem>(
+				params
+			),
+		key: `/o/c/projectmemberships?${params}`,
+	};
+}
+
+type AIHubStudioUpgradeBannerProps = {
+	accountExternalReferenceCode: string;
+	onDismiss: () => void;
+	projectExternalReferenceCodes: string[];
+};
+
+function AIHubStudioUpgradeBanner({
+	accountExternalReferenceCode,
+	onDismiss,
+	projectExternalReferenceCodes,
+}: AIHubStudioUpgradeBannerProps) {
 	const titleId = useId();
 
-	const {userAccountModel} = useOneContext();
-
-	const {loading, projects} = useUserProjects();
-
-	const accountBrief = userAccountModel.accountBriefs.find(
-		(accountBrief) =>
-			accountBrief.id ===
-			Number(Liferay.CommerceContext.account?.accountId)
-	);
-
-	const canUpgrade = Boolean(
-		accountBrief?.roleBriefs.some(
-			(roleBrief) =>
-				roleBrief.name === ACCOUNT_ADMINISTRATOR ||
-				roleBrief.name === ACCOUNT_BUYER
-		)
-	);
-
 	const {data: projectAIHubStudioUpgrade} = useAIHubStudioUpgrade(
-		canUpgrade && !loading
-			? projects.map((project) => project.externalReferenceCode)
-			: []
+		projectExternalReferenceCodes
 	);
 
-	if (!accountBrief || !canUpgrade || !projectAIHubStudioUpgrade) {
+	if (!projectAIHubStudioUpgrade) {
 		return null;
 	}
 
@@ -66,8 +84,9 @@ function AIHubStudioUpgradeBanner({onDismiss}: AIHubStudioUpgradeBannerProps) {
 		projectAIHubStudioUpgrade;
 
 	const upgradeURL = getSubscriptionUpgradeURL({
-		accountExternalReferenceCode: accountBrief.externalReferenceCode,
+		accountExternalReferenceCode,
 		projectExternalReferenceCode,
+		returnTo: 'home',
 		subscriptionUpgrade,
 	});
 
@@ -135,34 +154,99 @@ function AIHubStudioUpgradeBanner({onDismiss}: AIHubStudioUpgradeBannerProps) {
 	);
 }
 
-type DismissibleBannerProps = {
+type ProjectsBannerProps = Omit<
+	AIHubStudioUpgradeBannerProps,
+	'projectExternalReferenceCodes'
+>;
+
+function AccountProjectsBanner(props: ProjectsBannerProps) {
+	const {loading, projects} = useUserProjects();
+
+	return (
+		<AIHubStudioUpgradeBanner
+			{...props}
+			projectExternalReferenceCodes={
+				loading
+					? []
+					: projects.map((project) => project.externalReferenceCode)
+			}
+		/>
+	);
+}
+
+type ProjectAdminProjectsBannerProps = ProjectsBannerProps & {
 	accountId: number | string;
+	userId: number | string;
 };
 
-function DismissibleBanner({accountId}: DismissibleBannerProps) {
-	const [dismissed, setDismissed] = useStorage<boolean>(
-		(STORAGE_KEYS.SUBSCRIPTION_UPGRADE_BANNER_DISMISSED +
-			accountId) as STORAGE_KEYS,
-		{
-			consentType: CONSENT_TYPE.FUNCTIONAL,
-			initialValue: false,
-			storageType: 'persisted',
-		}
+function ProjectAdminProjectsBanner({
+	accountId,
+	userId,
+	...props
+}: ProjectAdminProjectsBannerProps) {
+	const {data} = useDataQuery(
+		projectAdminMembershipsQuery(accountId, userId)
 	);
 
-	if (dismissed) {
+	return (
+		<AIHubStudioUpgradeBanner
+			{...props}
+			projectExternalReferenceCodes={(data?.items ?? []).map(
+				(item) => item.r_projectToProjectMembership_c_projectERC
+			)}
+		/>
+	);
+}
+
+type DismissibleBannerProps = {
+	accountId: number | string;
+	userId: number | string;
+};
+
+function DismissibleBanner({accountId, userId}: DismissibleBannerProps) {
+	const {userAccountModel} = useOneContext();
+
+	const [dismissed, setDismissed] = useStorage<boolean>(
+		`${STORAGE_KEYS.SUBSCRIPTION_UPGRADE_BANNER_DISMISSED}${accountId}-${userId}` as STORAGE_KEYS,
+		{initialValue: false, storageType: 'persisted'}
+	);
+
+	const accountBrief = userAccountModel.accountBriefs.find(
+		(accountBrief) => accountBrief.id === Number(accountId)
+	);
+
+	if (dismissed || !accountBrief) {
 		return null;
 	}
 
-	return <AIHubStudioUpgradeBanner onDismiss={() => setDismissed(true)} />;
+	const props = {
+		accountExternalReferenceCode: accountBrief.externalReferenceCode,
+		onDismiss: () => setDismissed(true),
+	};
+
+	if (
+		userAccountModel.hasAccountRoleName(ACCOUNT_ADMINISTRATOR) ||
+		userAccountModel.hasAccountRoleName(ACCOUNT_BUYER)
+	) {
+		return <AccountProjectsBanner {...props} />;
+	}
+
+	return (
+		<ProjectAdminProjectsBanner
+			{...props}
+			accountId={accountId}
+			userId={userId}
+		/>
+	);
 }
 
 export default function SubscriptionUpgradeBanner() {
 	const accountId = Liferay.CommerceContext?.account?.accountId;
+	const userId = Liferay.ThemeDisplay.getUserId();
 
-	if (!Liferay.ThemeDisplay.isSignedIn() || !accountId) {
+	if (!Liferay.ThemeDisplay.isSignedIn() || !accountId || !userId) {
 		return null;
 	}
 
-	return <DismissibleBanner accountId={accountId} />;
+	return <DismissibleBanner accountId={accountId} userId={userId} />;
 }

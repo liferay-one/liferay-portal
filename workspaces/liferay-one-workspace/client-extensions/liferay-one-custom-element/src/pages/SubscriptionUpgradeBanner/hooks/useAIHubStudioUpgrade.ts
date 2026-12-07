@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import useSWR from 'swr';
+import useSWR, {ScopedMutator, useSWRConfig} from 'swr';
 import Projects from '~/services/spring-boot/Projects';
 import isAIHubStudioUpgrade from '~/utils/isAIHubStudioUpgrade';
 
 import type {SubscriptionUpgrade} from '~/types/subscriptionUpgrade';
+
+const BATCH_SIZE = 5;
 
 type ProjectAIHubStudioUpgrade = {
 	projectExternalReferenceCode: string;
@@ -15,28 +17,48 @@ type ProjectAIHubStudioUpgrade = {
 };
 
 async function getFirstProjectAIHubStudioUpgrade(
+	mutate: ScopedMutator,
 	projectExternalReferenceCodes: string[]
 ): Promise<ProjectAIHubStudioUpgrade | null> {
-	const results = await Promise.allSettled(
-		projectExternalReferenceCodes.map(
-			async (projectExternalReferenceCode) => ({
-				projectExternalReferenceCode,
-				subscriptionUpgrade: (
-					await Projects.getSubscriptionUpgrades(
-						projectExternalReferenceCode
-					)
-				).find(isAIHubStudioUpgrade),
-			})
-		)
-	);
+	for (
+		let index = 0;
+		index < projectExternalReferenceCodes.length;
+		index += BATCH_SIZE
+	) {
+		const results = await Promise.allSettled(
+			projectExternalReferenceCodes
+				.slice(index, index + BATCH_SIZE)
+				.map(async (projectExternalReferenceCode) => {
+					const subscriptionUpgrades =
+						await Projects.getSubscriptionUpgrades(
+							projectExternalReferenceCode
+						);
 
-	for (const result of results) {
-		if (result.status === 'fulfilled' && result.value.subscriptionUpgrade) {
-			return {
-				projectExternalReferenceCode:
-					result.value.projectExternalReferenceCode,
-				subscriptionUpgrade: result.value.subscriptionUpgrade,
-			};
+					mutate(
+						`/projects/${projectExternalReferenceCode}/subscription-upgrades`,
+						subscriptionUpgrades,
+						{revalidate: false}
+					);
+
+					return {
+						projectExternalReferenceCode,
+						subscriptionUpgrade:
+							subscriptionUpgrades.find(isAIHubStudioUpgrade),
+					};
+				})
+		);
+
+		for (const result of results) {
+			if (
+				result.status === 'fulfilled' &&
+				result.value.subscriptionUpgrade
+			) {
+				return {
+					projectExternalReferenceCode:
+						result.value.projectExternalReferenceCode,
+					subscriptionUpgrade: result.value.subscriptionUpgrade,
+				};
+			}
 		}
 	}
 
@@ -44,6 +66,8 @@ async function getFirstProjectAIHubStudioUpgrade(
 }
 
 export function useAIHubStudioUpgrade(projectExternalReferenceCodes: string[]) {
+	const {mutate} = useSWRConfig();
+
 	return useSWR(
 		projectExternalReferenceCodes.length
 			? [
@@ -51,7 +75,12 @@ export function useAIHubStudioUpgrade(projectExternalReferenceCodes: string[]) {
 					...projectExternalReferenceCodes,
 				]
 			: null,
-		() => getFirstProjectAIHubStudioUpgrade(projectExternalReferenceCodes)
+		() =>
+			getFirstProjectAIHubStudioUpgrade(
+				mutate,
+				projectExternalReferenceCodes
+			),
+		{shouldRetryOnError: false}
 	);
 }
 

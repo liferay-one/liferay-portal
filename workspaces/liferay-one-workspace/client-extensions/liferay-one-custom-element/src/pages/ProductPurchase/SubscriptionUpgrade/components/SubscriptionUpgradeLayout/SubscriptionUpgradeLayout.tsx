@@ -62,6 +62,7 @@ const SubscriptionUpgradeLayout = ({
 	);
 	const projectExternalReferenceCode =
 		searchParams.get('projectExternalReferenceCode') ?? '';
+	const returnTo = searchParams.get('returnTo');
 	const subscriptionUpgradeKey = searchParams.get('subscriptionUpgradeKey');
 
 	const {
@@ -141,6 +142,12 @@ const SubscriptionUpgradeLayout = ({
 	}
 
 	const exit = () => {
+		if (returnTo === 'home') {
+			Liferay.Util.navigate(`${getSiteURL()}/`);
+
+			return;
+		}
+
 		Liferay.Util.navigate(
 			`${getSiteURL()}/my-account/#/${encodeURIComponent(account.externalReferenceCode ?? '')}/project/${encodeURIComponent(projectExternalReferenceCode)}/products${currentProductExternalReferenceCode ? `/${encodeURIComponent(currentProductExternalReferenceCode)}` : ''}`
 		);
