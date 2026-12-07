@@ -11,6 +11,7 @@ type SubscriptionUpgradeURLParameters = {
 	accountExternalReferenceCode?: string;
 	currentProductExternalReferenceCode?: string;
 	projectExternalReferenceCode: string;
+	returnTo?: 'home';
 	subscriptionUpgrade: SubscriptionUpgrade;
 };
 
@@ -18,6 +19,7 @@ export function getSubscriptionUpgradeURL({
 	accountExternalReferenceCode,
 	currentProductExternalReferenceCode,
 	projectExternalReferenceCode,
+	returnTo,
 	subscriptionUpgrade,
 }: SubscriptionUpgradeURLParameters) {
 	const searchParams = new URLSearchParams({
@@ -29,6 +31,10 @@ export function getSubscriptionUpgradeURL({
 		subscriptionUpgradeKey: subscriptionUpgrade.key,
 		upgradeType: subscriptionUpgrade.type,
 	});
+
+	if (returnTo) {
+		searchParams.set('returnTo', returnTo);
+	}
 
 	return `${getSiteURL()}/product-purchase?${searchParams}#/`;
 }
