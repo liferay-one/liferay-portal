@@ -85,6 +85,21 @@
 		file_server
 	}
 
+	@opportunities {
+		method POST
+		path /marketplace-api/v1/opportunities
+	}
+
+	handle @opportunities {
+		header Content-Type application/json
+		method GET
+		rewrite * /opportunity.json
+		templates {
+			mime application/json
+		}
+		file_server
+	}
+
 	handle {
 		respond "gcf-mock" 200
 	}
