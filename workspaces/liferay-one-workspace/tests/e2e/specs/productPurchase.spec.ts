@@ -392,7 +392,7 @@ test.describe('[FLOW-CHECKOUT-FREE] free app checkout', () => {
 		buyer = undefined;
 	});
 
-	test('[FLOW-CHECKOUT-FREE] [ROUTE-PRODUCT-PURCHASE-SUMMARY] [ROUTE-PRODUCT-PURCHASE-PURCHASE-COMPLETED] places a $0 order that appears in My Account', async ({
+	test('[FLOW-CHECKOUT-FREE] [ROUTE-PRODUCT-PURCHASE-SUMMARY] [ROUTE-PRODUCT-PURCHASE-PURCHASE-COMPLETED] places a $0 order', async ({
 		adminAPI,
 		page,
 	}) => {
@@ -435,20 +435,6 @@ test.describe('[FLOW-CHECKOUT-FREE] free app checkout', () => {
 		const orderId = await expectPurchaseCompleted(page);
 
 		await expectOrderPlaced(adminAPI, buyer, orderId);
-
-		await page.goto(
-			sitePath(
-				`/my-account#/${buyer.account.externalReferenceCode}/orders`
-			)
-		);
-
-		await expect(page.getByText('Orders List')).toBeVisible({
-			timeout: CHECKOUT_TIMEOUT,
-		});
-
-		await expect(
-			page.getByRole('table').getByText(String(orderId))
-		).toBeVisible({timeout: PORTAL_TIMEOUT});
 	});
 
 	test('[FLOW-CHECKOUT-FREE] an account without a billing address is told the checkout failed rather than shown Purchase Completed', async ({

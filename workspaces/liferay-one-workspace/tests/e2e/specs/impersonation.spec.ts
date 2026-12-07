@@ -15,7 +15,12 @@ import {
 } from '../utils/environmentUtils';
 import getPersona from '../utils/getPersona';
 import {gotoMyAccountAs, impersonate} from '../utils/impersonationUtils';
-import {expectToast, gotoMyAccount, tableRow} from '../utils/myAccountUtils';
+import {
+	ORDERS_HIDDEN,
+	expectToast,
+	gotoMyAccount,
+	tableRow,
+} from '../utils/myAccountUtils';
 
 async function deleteInvitations(adminAPI: HeadlessAPI, emailAddress: string) {
 	const {items} = await adminAPI.get<HeadlessPage<{id: number}>>(
@@ -61,6 +66,8 @@ test.describe('[FLOW-IMPERSONATION] impersonation', () => {
 		adminAPI,
 		page,
 	}) => {
+		test.skip(true, ORDERS_HIDDEN);
+
 		await gotoMyAccount(page, `${ACCOUNT_ERC}/orders`);
 
 		await expect(ordersTableRows(page).first()).toBeVisible();
