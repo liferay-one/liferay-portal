@@ -68,6 +68,23 @@ CUSTOMER_USAGE_MONTHLY_ACTIVE_LOGGED_IN_USERS_COUNT="850"
 CUSTOMER_USAGE_SITES_COUNT="4"
 CUSTOMER_USAGE_STORAGE_CAPACITY_DOCUMENT_LIBRARY="60"
 
+#
+# The SKUs of the line items in the opportunity that a POST to the marketplace
+# API returns. An order's item ERCs change to the line item IDs only when its
+# SKUs are exactly these, so they are the six Experience overage SKUs of the
+# overage order that the 2026-09 composable usage makes for PRJCT-004. Each
+# response gets new IDs, so more than one order can be pushed.
+#
+
+OPPORTUNITY_PRODUCT_IDS=(
+	"01tVO00000QiCPzYAN"
+	"01tVO00000QiCQ0YAN"
+	"01tVO00000QiCQ1YAN"
+	"01tVO00000QiCQ2YAN"
+	"01tVO00000QiCQ3YAN"
+	"01tVO00000QiCQ4YAN"
+)
+
 ACTIVE_BATCH_SEGMENTS_COUNT="12"
 ACTIVE_REAL_TIME_SEGMENTS_COUNT="3"
 API_REQUESTS_COUNT="45000"
@@ -118,7 +135,9 @@ function main {
 
 	_write_customer_usage "${target_dir}"
 
-	echo "Generated ${#MONTHS[@]} event-summary files, ${#COMPOSABLE_MONTHS[@]} composable-usage files, customer-usage.json, event-history.json and usage.json"
+	_write_opportunity "${target_dir}"
+
+	echo "Generated ${#MONTHS[@]} event-summary files, ${#COMPOSABLE_MONTHS[@]} composable-usage files, customer-usage.json, event-history.json, opportunity.json and usage.json"
 }
 
 function _envelope {
@@ -260,6 +279,41 @@ function _write_event_summary_empty {
 
 		printf '\n}\n'
 	} > "${target_dir}/event-summary-empty.json"
+}
+
+function _write_opportunity {
+	local target_dir="${1}"
+
+	local id='{{placeholder "http.request.uuid"}}'
+
+	{
+		printf '{\n'
+		printf '\t"data": {\n'
+		printf '\t\t"lineItems": [\n'
+
+		local index=0
+
+		local product_id
+
+		for product_id in "${OPPORTUNITY_PRODUCT_IDS[@]}"
+		do
+			index=$((index + 1))
+
+			printf '\t\t\t{"id": "00kMOCK-%s-%s", "productId": "%s"}' "${id}" "${index}" "${product_id}"
+
+			if [ "${index}" -lt "${#OPPORTUNITY_PRODUCT_IDS[@]}" ]
+			then
+				printf ',\n'
+			else
+				printf '\n'
+			fi
+		done
+
+		printf '\t\t],\n'
+		printf '\t\t"opportunityId": "006MOCK-%s"\n' "${id}"
+		printf '\t}\n'
+		printf '}\n'
+	} > "${target_dir}/opportunity.json"
 }
 
 function _write_usage {
