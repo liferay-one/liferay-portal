@@ -1323,16 +1323,21 @@ public class CommerceOrderService extends OneBaseService {
 
 		order.setCustomFields(() -> customFields);
 
-		String orderTypeExternalReferenceCode =
-			_getOrderTypeExternalReferenceCode(
-				externalReferenceCode, salesforceOpportunityLineItems);
+		Order existingOrder = fetchOrderByExternalReferenceCode(
+			externalReferenceCode);
 
-		if (orderTypeExternalReferenceCode != null) {
-			order.setOrderTypeExternalReferenceCode(
-				() -> orderTypeExternalReferenceCode);
+		if (!OverageOrderUtil.isOverageOrder(existingOrder)) {
+			String orderTypeExternalReferenceCode =
+				_getOrderTypeExternalReferenceCode(
+					externalReferenceCode, salesforceOpportunityLineItems);
+
+			if (orderTypeExternalReferenceCode != null) {
+				order.setOrderTypeExternalReferenceCode(
+					() -> orderTypeExternalReferenceCode);
+			}
 		}
 
-		return _upsertOrder(externalReferenceCode, order);
+		return _upsertOrder(existingOrder, order);
 	}
 
 	public Order upsertProjectEntitlementOrder(
@@ -1384,7 +1389,8 @@ public class CommerceOrderService extends OneBaseService {
 
 		order.setCustomFields(() -> customFields);
 
-		return _upsertOrder(externalReferenceCode, order);
+		return _upsertOrder(
+			fetchOrderByExternalReferenceCode(externalReferenceCode), order);
 	}
 
 	private void _addAIHubRegionWarning(
@@ -3272,11 +3278,8 @@ public class CommerceOrderService extends OneBaseService {
 		}
 	}
 
-	private Order _upsertOrder(String externalReferenceCode, Order order)
+	private Order _upsertOrder(Order existingOrder, Order order)
 		throws Exception {
-
-		Order existingOrder = fetchOrderByExternalReferenceCode(
-			externalReferenceCode);
 
 		OrderResource orderResource = _buildOrderResource();
 
