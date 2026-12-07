@@ -404,6 +404,39 @@ public class OktaService {
 		return null;
 	}
 
+	private void _updateExternalReferenceCode(
+		String externalReferenceCode, UserAccount userAccount) {
+
+		try {
+			UserAccount existingUserAccount =
+				_userAccountService.fetchUserAccountByExternalReferenceCode(
+					externalReferenceCode);
+
+			if (existingUserAccount != null) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						StringBundler.concat(
+							"Unable to update the external reference code of ",
+							"user ", userAccount.getId(), " to ",
+							externalReferenceCode, " because user ",
+							existingUserAccount.getId(), " already has it"));
+				}
+
+				return;
+			}
+
+			_userAccountService.updateExternalReferenceCode(
+				externalReferenceCode, userAccount.getId());
+		}
+		catch (Exception exception) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to update the external reference code of user ",
+					userAccount.getId(), " to ", externalReferenceCode),
+				exception);
+		}
+	}
+
 	private void _updateUserAccount(OktaUser oktaUser, UserAccount userAccount)
 		throws Exception {
 
@@ -423,6 +456,12 @@ public class OktaService {
 
 		if (Validator.isNotNull(oktaUser.getUuid())) {
 			uuid = oktaUser.getUuid();
+		}
+
+		if (Validator.isNotNull(uuid) &&
+			!Objects.equals(uuid, userAccount.getExternalReferenceCode())) {
+
+			_updateExternalReferenceCode(uuid, userAccount);
 		}
 
 		if (!Objects.equals(familyName, userAccount.getFamilyName()) ||
