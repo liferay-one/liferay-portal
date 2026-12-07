@@ -337,8 +337,8 @@ public class LicenseKeyService extends OneBaseService {
 		List<LicenseKey> unlinkedLicenseKeys = new ArrayList<>();
 
 		Map<Long, Integer> counts = _getActiveLicenseKeyCounts(
-			excludedActivationKeyIds,
-			_getProjectFilterString(projectExternalReferenceCode), false,
+			entitlements, excludedActivationKeyIds,
+			_getProjectFilterString(projectExternalReferenceCode),
 			unlinkedLicenseKeys);
 
 		for (LicenseKey licenseKey : unlinkedLicenseKeys) {
@@ -353,8 +353,8 @@ public class LicenseKeyService extends OneBaseService {
 		throws Exception {
 
 		return _getActiveLicenseKeyCounts(
-			Collections.emptyList(),
-			_getProjectFilterString(projectExternalReferenceCode), false, null);
+			null, Collections.emptyList(),
+			_getProjectFilterString(projectExternalReferenceCode), null);
 	}
 
 	public Map<Long, Integer> getActiveUnassignedLicenseKeyCounts(
@@ -362,12 +362,12 @@ public class LicenseKeyService extends OneBaseService {
 		throws Exception {
 
 		return _getActiveLicenseKeyCounts(
-			excludedActivationKeyIds,
+			null, excludedActivationKeyIds,
 			StringBundler.concat(
 				"(r_accountEntryToLicenseKey_accountEntryId eq '",
 				accountEntryId,
 				"') and (r_projectToLicenseKey_c_projectId eq '0')"),
-			true, null);
+			null);
 	}
 
 	public List<LicenseKey> getAssetReceiptLicenseLicenseKeys(
@@ -654,6 +654,35 @@ public class LicenseKeyService extends OneBaseService {
 		return new LicenseKey(new JSONObject(response));
 	}
 
+	private void _addRenewedEntitlementCounts(
+		int activationCount, Map<Long, Integer> counts,
+		List<Entitlement> entitlements, LicenseKey licenseKey) {
+
+		Instant startDateInstant = licenseKey.getStartDateInstant();
+
+		if (startDateInstant == null) {
+			return;
+		}
+
+		for (Entitlement entitlement : entitlements) {
+			Instant entitlementStartDateInstant =
+				entitlement.getStartDateInstant();
+
+			if ((entitlement.getEntitlementDefinitionId() !=
+					licenseKey.getEntitlementDefinitionId()) ||
+				(entitlement.getEntitlementId() ==
+					licenseKey.getEntitlementId()) ||
+				(entitlementStartDateInstant == null) ||
+				!entitlementStartDateInstant.isAfter(startDateInstant)) {
+
+				continue;
+			}
+
+			counts.merge(
+				entitlement.getEntitlementId(), activationCount, Integer::sum);
+		}
+	}
+
 	private void _addUnlinkedLicenseKeyCount(
 		Map<Long, Integer> counts, List<Entitlement> entitlements,
 		LicenseKey licenseKey) {
@@ -811,8 +840,9 @@ public class LicenseKeyService extends OneBaseService {
 	}
 
 	private Map<Long, Integer> _getActiveLicenseKeyCounts(
+			List<Entitlement> entitlements,
 			Collection<Long> excludedActivationKeyIds, String filterString,
-			boolean includePermanent, List<LicenseKey> unlinkedLicenseKeys)
+			List<LicenseKey> unlinkedLicenseKeys)
 		throws Exception {
 
 		Map<Long, Integer> counts = new HashMap<>();
@@ -831,11 +861,7 @@ public class LicenseKeyService extends OneBaseService {
 		// entitlement is returned to the caller, which counts it against an
 		// entitlement of its definition whose dates overlap the dates of the
 		// key. That covers a migrated key that no entitlement granted. Such a
-		// key counts only until it expires. A permanent key of a project
-		// counts against nothing, because a perpetual license does not use
-		// an activation of the subscription. A Marketplace app key of an
-		// account still counts, because the purchase of a perpetual app
-		// limits the number of its keys.
+		// key counts only until it expires.
 
 		Instant nowInstant = Instant.now();
 
@@ -846,7 +872,6 @@ public class LicenseKeyService extends OneBaseService {
 					LicenseKey::new)) {
 
 			if (!licenseKey.isActive() || licenseKey.isComplimentary() ||
-				(!includePermanent && licenseKey.isPermanent()) ||
 				excludedActivationKeyIds.contains(
 					licenseKey.getActivationKeyId())) {
 
@@ -876,12 +901,19 @@ public class LicenseKeyService extends OneBaseService {
 				continue;
 			}
 
-			counts.merge(
-				entitlementId,
+			int activationCount =
 				LicenseKeyGenerationConstants.getActivationCount(
 					licenseKey.getLicenseType(),
-					licenseKey.getMaxClusterNodes()),
-				Integer::sum);
+					licenseKey.getMaxClusterNodes());
+
+			counts.merge(entitlementId, activationCount, Integer::sum);
+
+			if ((entitlements == null) || !licenseKey.isPermanent()) {
+				continue;
+			}
+
+			_addRenewedEntitlementCounts(
+				activationCount, counts, entitlements, licenseKey);
 		}
 
 		return counts;
