@@ -17,6 +17,10 @@ import java.util.Objects;
 public class OverageOrderUtil {
 
 	public static boolean isOverageOrder(Order order) {
+		if (order == null) {
+			return false;
+		}
+
 		Map<String, Object> customFields =
 			(Map<String, Object>)order.getCustomFields();
 
