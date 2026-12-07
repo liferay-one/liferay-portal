@@ -7,6 +7,7 @@ import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {SWRConfig} from 'swr';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {useOneContext} from '~/context/OneContextProvider';
 import {useUserProjects} from '~/pages/MyAccount/Projects/hooks/useUserProjects';
 import {Liferay} from '~/services/liferay/liferay';
 import Projects from '~/services/spring-boot/Projects';
@@ -28,6 +29,10 @@ vi.hoisted(() => {
 			localStorage.setItem(key, value),
 	};
 });
+
+vi.mock('~/context/OneContextProvider', () => ({
+	useOneContext: vi.fn(),
+}));
 
 vi.mock('~/pages/MyAccount/Projects/hooks/useUserProjects', () => ({
 	useUserProjects: vi.fn(),
@@ -75,11 +80,36 @@ function mockSignedIn(signedIn: boolean) {
 	});
 }
 
+function mockAccountRoles(...roleNames: string[]) {
+	vi.mocked(useOneContext).mockReturnValue({
+		userAccountModel: {
+			accountBriefs: [
+				{
+					externalReferenceCode: 'ACCNT-1',
+					id: ACCOUNT_ID,
+					name: 'Acme',
+					roleBriefs: roleNames.map((name, index) => ({
+						id: index + 1,
+						name,
+					})),
+				},
+			],
+		},
+	} as unknown as ReturnType<typeof useOneContext>);
+}
+
 function mockProjects(...projectExternalReferenceCodes: string[]) {
+	mockProjectsLoading(false, ...projectExternalReferenceCodes);
+}
+
+function mockProjectsLoading(
+	loading: boolean,
+	...projectExternalReferenceCodes: string[]
+) {
 	vi.mocked(useUserProjects).mockReturnValue({
 		accountProjects: [],
 		hasAccountProjects: !!projectExternalReferenceCodes.length,
-		loading: false,
+		loading,
 		projects: projectExternalReferenceCodes.map(
 			(externalReferenceCode, index) => ({
 				externalReferenceCode,
@@ -116,7 +146,7 @@ function renderBanner() {
 	);
 }
 
-describe('SubscriptionUpgradeBanner', () => {
+describe('[HOOK-SUBSCRIPTIONUPGRADEBANNER-USEAIHUBSTUDIOUPGRADE] SubscriptionUpgradeBanner', () => {
 	beforeEach(() => {
 		localStorage.clear();
 
@@ -124,6 +154,7 @@ describe('SubscriptionUpgradeBanner', () => {
 			...commerceContext,
 			account: {accountId: ACCOUNT_ID, accountName: 'Acme'},
 		};
+		mockAccountRoles('Account Administrator');
 		mockSignedIn(true);
 
 		Liferay.Util.navigate = vi.fn();
@@ -170,8 +201,43 @@ describe('SubscriptionUpgradeBanner', () => {
 		);
 
 		expect(Liferay.Util.navigate).toHaveBeenCalledWith(
-			'/web/one/product-purchase?productId=4321&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=ai-hub-studio&upgradeType=ai-hub#/'
+			'/web/one/product-purchase?accountExternalReferenceCode=ACCNT-1&currentProductExternalReferenceCode=&productId=4321&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=ai-hub-studio&upgradeType=ai-hub#/'
 		);
+	});
+
+	it('shows the banner to an Account Buyer', async () => {
+		mockAccountRoles('Account Buyer');
+		mockProjects('PRJCT-1');
+		mockSubscriptionUpgrades({'PRJCT-1': [aiHubStudioUpgrade]});
+
+		renderBanner();
+
+		expect(await screen.findByText('AI Hub Studio')).toBeInTheDocument();
+	});
+
+	it('asks for no upgrades when the user is neither an Account Administrator nor an Account Buyer', async () => {
+		mockAccountRoles('Account Member');
+		mockProjects('PRJCT-1');
+		mockSubscriptionUpgrades({'PRJCT-1': [aiHubStudioUpgrade]});
+
+		const {container} = renderBanner();
+
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		expect(container).toBeEmptyDOMElement();
+		expect(Projects.getSubscriptionUpgrades).not.toHaveBeenCalled();
+	});
+
+	it('asks for no upgrades while the projects load', async () => {
+		mockProjectsLoading(true, 'PRJCT-1');
+		mockSubscriptionUpgrades({'PRJCT-1': [aiHubStudioUpgrade]});
+
+		const {container} = renderBanner();
+
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		expect(container).toBeEmptyDOMElement();
+		expect(Projects.getSubscriptionUpgrades).not.toHaveBeenCalled();
 	});
 
 	it('stays hidden after the user closes it', async () => {
