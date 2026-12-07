@@ -9,6 +9,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.Account;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.AppLicenseConstants;
 import com.liferay.one.constants.CommerceOrderConstants;
 import com.liferay.one.constants.LicenseKeyGenerationConstants;
 import com.liferay.one.constants.ProductSpecificationConstants;
@@ -213,8 +214,9 @@ public class AppLicenseKeyGenerationService {
 					ServerInfoUtil.toCommaSeparated(server.getMacAddresses()),
 					0, 0, 0, 0, 0, name, null, owner,
 					appEntitlement._getProductExternalId(),
-					appEntitlement._getProductName(), _PRODUCT_VERSION, null,
-					StringPool.BLANK, StringPool.BLANK, startDate);
+					appEntitlement._getProductName(),
+					AppLicenseConstants.PRODUCT_VERSION, null, StringPool.BLANK,
+					StringPool.BLANK, startDate);
 			}
 		}
 		catch (Exception exception) {
@@ -493,7 +495,7 @@ public class AppLicenseKeyGenerationService {
 			"versions",
 			new JSONArray(
 			).put(
-				_PRODUCT_VERSION
+				AppLicenseConstants.PRODUCT_VERSION
 			)
 		);
 	}
@@ -531,8 +533,6 @@ public class AppLicenseKeyGenerationService {
 	private static final String _LOCK_KEY_PREFIX = "account-";
 
 	private static final int _PERPETUAL_YEARS = 100;
-
-	private static final String _PRODUCT_VERSION = "1";
 
 	private static final Log _log = LogFactory.getLog(
 		AppLicenseKeyGenerationService.class);
@@ -581,14 +581,7 @@ public class AppLicenseKeyGenerationService {
 		}
 
 		private String _getProductExternalId() {
-			String appEntryUuid = CommerceProductUtil.getSpecificationValue(
-				_product, ProductSpecificationConstants.KEY_APP_ENTRY_UUID);
-
-			if (Validator.isNotNull(appEntryUuid)) {
-				return appEntryUuid;
-			}
-
-			return _getExternalReferenceCode();
+			return CommerceProductUtil.getLicenseProductId(_product);
 		}
 
 		private String _getProductName() {

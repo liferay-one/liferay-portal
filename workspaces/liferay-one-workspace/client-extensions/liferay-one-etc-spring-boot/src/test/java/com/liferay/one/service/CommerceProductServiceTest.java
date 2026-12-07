@@ -6,6 +6,7 @@
 package com.liferay.one.service;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Attachment;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Catalog;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Option;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
@@ -15,6 +16,8 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductSpecif
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Sku;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.SkuOption;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
+import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
+import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.AttachmentResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.OptionResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductOptionResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductOptionValueResource;
@@ -66,6 +69,12 @@ public class CommerceProductServiceTest {
 		ReflectionTestUtils.setField(
 			_commerceProductService, "_userAccountService",
 			_userAccountService);
+
+		Mockito.doReturn(
+			_attachmentResource
+		).when(
+			_commerceProductService
+		).buildAttachmentResource();
 
 		Mockito.doReturn(
 			_optionResource
@@ -148,6 +157,39 @@ public class CommerceProductServiceTest {
 		Assertions.assertFalse(_capturePatchedSku().getPublished());
 
 		Mockito.verifyNoInteractions(_productResource);
+	}
+
+	@Test
+	public void testGetIconURLIsAbsoluteForTheGuestAccount() throws Exception {
+		Assertions.assertEquals(
+			"https://one.liferay.com/o/commerce-media/accounts/-1/images/1" +
+				"?download=false",
+			_getIconURL(_createAttachment(1, 0)));
+	}
+
+	@Test
+	public void testGetIconURLIsNullWithoutImages() throws Exception {
+		Assertions.assertNull(_getIconURL());
+	}
+
+	@Test
+	public void testGetIconURLUsesTheAppIconImage() throws Exception {
+		Assertions.assertEquals(
+			"https://one.liferay.com/o/commerce-media/accounts/-1/images/2" +
+				"?download=false",
+			_getIconURL(
+				_createAttachment(1, 0),
+				_createAttachment(2, 1, "screenshot", "app-icon")));
+	}
+
+	@Test
+	public void testGetIconURLUsesTheFirstImageWithoutAppIcon()
+		throws Exception {
+
+		Assertions.assertEquals(
+			"https://one.liferay.com/o/commerce-media/accounts/-1/images/2" +
+				"?download=false",
+			_getIconURL(_createAttachment(1, 2), _createAttachment(2, 1)));
 	}
 
 	@Test
@@ -1102,6 +1144,18 @@ public class CommerceProductServiceTest {
 		return skuArgumentCaptor.getValue();
 	}
 
+	private Attachment _createAttachment(
+		long id, double priority, String... tags) {
+
+		Attachment attachment = new Attachment();
+
+		attachment.setId(id);
+		attachment.setPriority(priority);
+		attachment.setTags(tags);
+
+		return attachment;
+	}
+
 	private Product _createPendingProduct(Date modifiedDate) {
 		Product product = new Product();
 
@@ -1139,6 +1193,26 @@ public class CommerceProductServiceTest {
 		sku.setPublished(published);
 
 		return sku;
+	}
+
+	private String _getIconURL(Attachment... attachments) throws Exception {
+		Mockito.when(
+			_attachmentResource.getProductIdImagesPage(
+				Mockito.eq(_PRODUCT_ID), Mockito.any(Pagination.class))
+		).thenReturn(
+			_toPage(attachments)
+		);
+
+		ReflectionTestUtils.setField(
+			_commerceProductService, "lxcDXPMainDomain", "one.liferay.com");
+		ReflectionTestUtils.setField(
+			_commerceProductService, "lxcDXPServerProtocol", "https");
+
+		Product product = new Product();
+
+		product.setProductId(_PRODUCT_ID);
+
+		return _commerceProductService.getIconURL(product);
 	}
 
 	private void _setUpCatalog() throws Exception {
@@ -1269,6 +1343,8 @@ public class CommerceProductServiceTest {
 
 	private static final String _SKU_OPTION_VALUE_KEY = "prod-1";
 
+	private final AttachmentResource _attachmentResource = Mockito.mock(
+		AttachmentResource.class);
 	private final CommerceCatalogService _commerceCatalogService = Mockito.mock(
 		CommerceCatalogService.class);
 	private CommerceProductService _commerceProductService;

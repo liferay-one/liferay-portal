@@ -7,13 +7,17 @@ package com.liferay.one.service;
 
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductVirtualSettings;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductVirtualSettingsFileEntry;
+import com.liferay.headless.commerce.admin.catalog.client.http.HttpInvoker;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
+import com.liferay.headless.commerce.admin.catalog.client.problem.Problem;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsFileEntryResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsResource;
+import com.liferay.headless.commerce.admin.catalog.client.serdes.v1_0.ProductVirtualSettingsSerDes;
 
 import com.sun.net.httpserver.HttpServer;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 
@@ -27,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -34,6 +39,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -133,6 +139,48 @@ public class CommerceProductVirtualSettingsServiceTest {
 	}
 
 	@Test
+	public void testAddProductVirtualSettingsFileEntryPostsTheFile()
+		throws Exception {
+
+		File file = new File("PRODUCT_ERC.lpkg");
+
+		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
+			_createProductVirtualSettingsFileEntry(5L, "2025Q1-2025Q4");
+
+		Mockito.when(
+			_productVirtualSettingsFileEntryResource.
+				postProductVirtualSettingIdProductVirtualSettingsFileEntry(
+					ArgumentMatchers.eq(20L),
+					ArgumentMatchers.any(ProductVirtualSettingsFileEntry.class),
+					ArgumentMatchers.eq(Map.of("file", file)))
+		).thenReturn(
+			productVirtualSettingsFileEntry
+		);
+
+		Assertions.assertSame(
+			productVirtualSettingsFileEntry,
+			_commerceProductVirtualSettingsService.
+				addProductVirtualSettingsFileEntry(file, 20L, "2025Q1-2025Q4"));
+
+		ArgumentCaptor<ProductVirtualSettingsFileEntry> argumentCaptor =
+			ArgumentCaptor.forClass(ProductVirtualSettingsFileEntry.class);
+
+		Mockito.verify(
+			_productVirtualSettingsFileEntryResource
+		).postProductVirtualSettingIdProductVirtualSettingsFileEntry(
+			ArgumentMatchers.eq(20L), argumentCaptor.capture(),
+			ArgumentMatchers.anyMap()
+		);
+
+		ProductVirtualSettingsFileEntry postedProductVirtualSettingsFileEntry =
+			argumentCaptor.getValue();
+
+		Assertions.assertEquals(
+			"2025Q1-2025Q4",
+			postedProductVirtualSettingsFileEntry.getVersion());
+	}
+
+	@Test
 	public void testFetchByIdReturnsMatchingEntry() throws Exception {
 		_whenFileEntries(
 			_createProductVirtualSettingsFileEntry(1L, "7.3"),
@@ -173,6 +221,129 @@ public class CommerceProductVirtualSettingsServiceTest {
 	}
 
 	@Test
+	public void testFetchByVersionFallsBackToTheNewestVersionListOfAnyFamily()
+		throws Exception {
+
+		_whenFileEntries(
+			_createProductVirtualSettingsFileEntry(1L, "2025Q1-2026Q2"));
+
+		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "7.4.13-u100");
+
+		Assertions.assertEquals(1L, productVirtualSettingsFileEntry.getId());
+
+		productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "8.0");
+
+		Assertions.assertEquals(1L, productVirtualSettingsFileEntry.getId());
+	}
+
+	@Test
+	public void testFetchByVersionFallsBackToTheNewestVersionListOfItsFamily()
+		throws Exception {
+
+		_whenFileEntries(
+			_createProductVirtualSettingsFileEntry(1L, "73-74"),
+			_createProductVirtualSettingsFileEntry(2L, "2025Q1-2026Q3"),
+			_createProductVirtualSettingsFileEntry(3L, "2023Q3-2024Q4"),
+			_createProductVirtualSettingsFileEntry(4L, "7.4"));
+
+		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "2026.Q4.1");
+
+		Assertions.assertEquals(2L, productVirtualSettingsFileEntry.getId());
+
+		productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "7.4.13-u102");
+
+		Assertions.assertEquals(1L, productVirtualSettingsFileEntry.getId());
+
+		productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, (String)null);
+
+		Assertions.assertEquals(2L, productVirtualSettingsFileEntry.getId());
+
+		productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "8.0");
+
+		Assertions.assertEquals(4L, productVirtualSettingsFileEntry.getId());
+	}
+
+	@Test
+	public void testFetchByVersionFallsBackToTheOldEntriesForAnOlderVersion()
+		throws Exception {
+
+		_whenFileEntries(
+			_createProductVirtualSettingsFileEntry(1L, "2025Q1-2026Q3"),
+			_createProductVirtualSettingsFileEntry(2L, "2024.Q1.0"));
+
+		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "2024.Q1.3");
+
+		Assertions.assertEquals(2L, productVirtualSettingsFileEntry.getId());
+
+		_whenFileEntries(
+			_createProductVirtualSettingsFileEntry(1L, "2025Q1-2026Q3"));
+
+		productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "2024.Q1.3");
+
+		Assertions.assertEquals(1L, productVirtualSettingsFileEntry.getId());
+	}
+
+	@Test
+	public void testFetchByVersionMatchesTheNewestVersionList()
+		throws Exception {
+
+		_whenFileEntries(
+			_createProductVirtualSettingsFileEntry(1L, "7.4"),
+			_createProductVirtualSettingsFileEntry(2L, "2024Q1-2024Q4"),
+			_createProductVirtualSettingsFileEntry(4L, "2025Q2"),
+			_createProductVirtualSettingsFileEntry(3L, "2023Q3,2025Q1-2025Q4"));
+
+		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "2025.Q2.3");
+
+		Assertions.assertEquals(4L, productVirtualSettingsFileEntry.getId());
+
+		productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "2025.Q4.1");
+
+		Assertions.assertEquals(3L, productVirtualSettingsFileEntry.getId());
+
+		productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "2024.Q2.8");
+
+		Assertions.assertEquals(2L, productVirtualSettingsFileEntry.getId());
+	}
+
+	@Test
+	public void testFetchByVersionPrefersTheExactVersionMatch()
+		throws Exception {
+
+		_whenFileEntries(
+			_createProductVirtualSettingsFileEntry(1L, "2025Q1-2025Q4"),
+			_createProductVirtualSettingsFileEntry(2L, "2025.Q2.3"));
+
+		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, "2025.Q2.3");
+
+		Assertions.assertEquals(2L, productVirtualSettingsFileEntry.getId());
+	}
+
+	@Test
 	public void testFetchByVersionReturnsExactVersionMatch() throws Exception {
 		_whenFileEntries(
 			_createProductVirtualSettingsFileEntry(1L, "7.3"),
@@ -195,6 +366,31 @@ public class CommerceProductVirtualSettingsServiceTest {
 	}
 
 	@Test
+	public void testFetchProductVirtualSettingsThrowsOnErrorStatus()
+		throws Exception {
+
+		_whenProductVirtualSettings(
+			500, "{\"status\": \"INTERNAL_SERVER_ERROR\"}");
+
+		Assertions.assertThrows(
+			Problem.ProblemException.class,
+			() ->
+				_commerceProductVirtualSettingsService.
+					fetchProductVirtualSettings(10L));
+	}
+
+	@Test
+	public void testFetchProductVirtualSettingsWithoutContentReturnsNull()
+		throws Exception {
+
+		_whenProductVirtualSettings(204, "");
+
+		Assertions.assertNull(
+			_commerceProductVirtualSettingsService.fetchProductVirtualSettings(
+				10L));
+	}
+
+	@Test
 	public void testGetAssetHttpResponseThrowsOnErrorStatus() {
 		_assetStatusCode = 404;
 
@@ -212,12 +408,7 @@ public class CommerceProductVirtualSettingsServiceTest {
 	public void testGetEntriesWithoutVirtualSettingsReturnsEmptyList()
 		throws Exception {
 
-		Mockito.when(
-			_productVirtualSettingsResource.getProductIdProductVirtualSettings(
-				10L)
-		).thenReturn(
-			null
-		);
+		_whenProductVirtualSettings(204, "");
 
 		Assertions.assertTrue(
 			_commerceProductVirtualSettingsService.
@@ -268,12 +459,8 @@ public class CommerceProductVirtualSettingsServiceTest {
 
 		productVirtualSettings.setId(20L);
 
-		Mockito.when(
-			_productVirtualSettingsResource.getProductIdProductVirtualSettings(
-				10L)
-		).thenReturn(
-			productVirtualSettings
-		);
+		_whenProductVirtualSettings(
+			200, ProductVirtualSettingsSerDes.toJSON(productVirtualSettings));
 
 		Page<ProductVirtualSettingsFileEntry> page = Mockito.mock(Page.class);
 
@@ -290,6 +477,32 @@ public class CommerceProductVirtualSettingsServiceTest {
 					ArgumentMatchers.any(Pagination.class))
 		).thenReturn(
 			page
+		);
+	}
+
+	private void _whenProductVirtualSettings(int statusCode, String content)
+		throws Exception {
+
+		HttpInvoker.HttpResponse httpResponse = Mockito.mock(
+			HttpInvoker.HttpResponse.class);
+
+		Mockito.when(
+			httpResponse.getContent()
+		).thenReturn(
+			content
+		);
+
+		Mockito.when(
+			httpResponse.getStatusCode()
+		).thenReturn(
+			statusCode
+		);
+
+		Mockito.when(
+			_productVirtualSettingsResource.
+				getProductIdProductVirtualSettingsHttpResponse(10L)
+		).thenReturn(
+			httpResponse
 		);
 	}
 

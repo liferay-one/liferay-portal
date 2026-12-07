@@ -7,14 +7,21 @@ package com.liferay.one.service;
 
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductVirtualSettings;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductVirtualSettingsFileEntry;
+import com.liferay.headless.commerce.admin.catalog.client.http.HttpInvoker;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
+import com.liferay.headless.commerce.admin.catalog.client.problem.Problem;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsFileEntryResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsResource;
+import com.liferay.headless.commerce.admin.catalog.client.serdes.v1_0.ProductVirtualSettingsSerDes;
 import com.liferay.one.util.HTTPTimeoutUtil;
+import com.liferay.one.util.LiferayVersionUtil;
 import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -41,6 +48,69 @@ import org.springframework.stereotype.Component;
 @Component
 public class CommerceProductVirtualSettingsService extends OneBaseService {
 
+	public ProductVirtualSettingsFileEntry addProductVirtualSettingsFileEntry(
+			File file, long productVirtualSettingsId, String version)
+		throws Exception {
+
+		ProductVirtualSettingsFileEntryResource
+			productVirtualSettingsFileEntryResource =
+				ProductVirtualSettingsFileEntryResource.builder(
+				).endpoint(
+					getDXPEndpointAddress(), lxcDXPServerProtocol
+				).header(
+					HttpHeaders.AUTHORIZATION, getAuthorization()
+				).header(
+					HttpHeaders.USER_AGENT,
+					UserAgentUtil.getUserAgent(
+						ProductVirtualSettingsFileEntryResource.class)
+				).build();
+
+		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
+			new ProductVirtualSettingsFileEntry();
+
+		productVirtualSettingsFileEntry.setVersion(() -> version);
+
+		return productVirtualSettingsFileEntryResource.
+			postProductVirtualSettingIdProductVirtualSettingsFileEntry(
+				productVirtualSettingsId, productVirtualSettingsFileEntry,
+				HashMapBuilder.<String, File>put(
+					"file", file
+				).build());
+	}
+
+	public ProductVirtualSettings fetchProductVirtualSettings(long productId)
+		throws Exception {
+
+		ProductVirtualSettingsResource productVirtualSettingsResource =
+			ProductVirtualSettingsResource.builder(
+			).endpoint(
+				getDXPEndpointAddress(), lxcDXPServerProtocol
+			).header(
+				HttpHeaders.AUTHORIZATION, getAuthorization()
+			).header(
+				HttpHeaders.USER_AGENT,
+				UserAgentUtil.getUserAgent(ProductVirtualSettingsResource.class)
+			).build();
+
+		HttpInvoker.HttpResponse httpResponse =
+			productVirtualSettingsResource.
+				getProductIdProductVirtualSettingsHttpResponse(productId);
+
+		String content = httpResponse.getContent();
+
+		if ((httpResponse.getStatusCode() < 200) ||
+			(httpResponse.getStatusCode() > 299)) {
+
+			throw new Problem.ProblemException(Problem.toDTO(content));
+		}
+
+		if (Validator.isNull(content)) {
+			return null;
+		}
+
+		return ProductVirtualSettingsSerDes.toDTO(content);
+	}
+
 	public ProductVirtualSettingsFileEntry fetchProductVirtualSettingsFileEntry(
 			long productId, long productVirtualSettingsFileEntryId)
 		throws Exception {
@@ -65,6 +135,16 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 
 		ProductVirtualSettingsFileEntry latestProductVirtualSettingsFileEntry =
 			null;
+		ProductVirtualSettingsFileEntry
+			latestVersionListProductVirtualSettingsFileEntry = null;
+		long latestVersionListOrdinal = -1;
+		ProductVirtualSettingsFileEntry
+			newestVersionListProductVirtualSettingsFileEntry = null;
+		long newestVersionListOrdinal = -1;
+		ProductVirtualSettingsFileEntry
+			versionListProductVirtualSettingsFileEntry = null;
+
+		String versionKey = LiferayVersionUtil.toVersionKey(version);
 
 		for (ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry :
 				getProductVirtualSettingsFileEntries(productId)) {
@@ -75,6 +155,54 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 				Objects.equals(curVersion, version)) {
 
 				return productVirtualSettingsFileEntry;
+			}
+
+			if (LiferayVersionUtil.isVersionList(curVersion)) {
+				if (LiferayVersionUtil.contains(curVersion, versionKey) &&
+					((versionListProductVirtualSettingsFileEntry == null) ||
+					 (productVirtualSettingsFileEntry.getId() >
+						 versionListProductVirtualSettingsFileEntry.getId()))) {
+
+					versionListProductVirtualSettingsFileEntry =
+						productVirtualSettingsFileEntry;
+				}
+
+				long newestOrdinal = LiferayVersionUtil.getLatestOrdinal(
+					curVersion, StringPool.BLANK);
+
+				if ((newestOrdinal > newestVersionListOrdinal) ||
+					((newestOrdinal >= 0) &&
+					 (newestOrdinal == newestVersionListOrdinal) &&
+					 (productVirtualSettingsFileEntry.getId() >
+						 newestVersionListProductVirtualSettingsFileEntry.
+							 getId()))) {
+
+					newestVersionListOrdinal = newestOrdinal;
+					newestVersionListProductVirtualSettingsFileEntry =
+						productVirtualSettingsFileEntry;
+				}
+
+				if (Validator.isNotNull(version) &&
+					Validator.isNull(versionKey)) {
+
+					continue;
+				}
+
+				long ordinal = LiferayVersionUtil.getLatestOrdinal(
+					curVersion, versionKey);
+
+				if ((ordinal > latestVersionListOrdinal) ||
+					((ordinal >= 0) && (ordinal == latestVersionListOrdinal) &&
+					 (productVirtualSettingsFileEntry.getId() >
+						 latestVersionListProductVirtualSettingsFileEntry.
+							 getId()))) {
+
+					latestVersionListOrdinal = ordinal;
+					latestVersionListProductVirtualSettingsFileEntry =
+						productVirtualSettingsFileEntry;
+				}
+
+				continue;
 			}
 
 			if (latestProductVirtualSettingsFileEntry == null) {
@@ -99,7 +227,27 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 				productVirtualSettingsFileEntry;
 		}
 
-		return latestProductVirtualSettingsFileEntry;
+		if (versionListProductVirtualSettingsFileEntry != null) {
+			return versionListProductVirtualSettingsFileEntry;
+		}
+
+		if ((latestVersionListProductVirtualSettingsFileEntry != null) &&
+			(Validator.isNull(version) ||
+			 (LiferayVersionUtil.getOrdinal(versionKey) >
+				 latestVersionListOrdinal))) {
+
+			return latestVersionListProductVirtualSettingsFileEntry;
+		}
+
+		if (latestProductVirtualSettingsFileEntry != null) {
+			return latestProductVirtualSettingsFileEntry;
+		}
+
+		if (latestVersionListProductVirtualSettingsFileEntry != null) {
+			return latestVersionListProductVirtualSettingsFileEntry;
+		}
+
+		return newestVersionListProductVirtualSettingsFileEntry;
 	}
 
 	public HttpResponse<InputStream> getAssetHttpResponse(String assetURL)
@@ -136,20 +284,8 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 			getProductVirtualSettingsFileEntries(long productId)
 		throws Exception {
 
-		ProductVirtualSettingsResource productVirtualSettingsResource =
-			ProductVirtualSettingsResource.builder(
-			).endpoint(
-				getDXPEndpointAddress(), lxcDXPServerProtocol
-			).header(
-				HttpHeaders.AUTHORIZATION, getAuthorization()
-			).header(
-				HttpHeaders.USER_AGENT,
-				UserAgentUtil.getUserAgent(ProductVirtualSettingsResource.class)
-			).build();
-
 		ProductVirtualSettings productVirtualSettings =
-			productVirtualSettingsResource.getProductIdProductVirtualSettings(
-				productId);
+			fetchProductVirtualSettings(productId);
 
 		if (productVirtualSettings == null) {
 			return Collections.emptyList();

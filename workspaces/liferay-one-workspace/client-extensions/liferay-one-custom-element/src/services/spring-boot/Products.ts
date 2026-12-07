@@ -5,7 +5,15 @@
 
 import {OneSpringBootOAuth2} from './OAuth2Client';
 
+type ProductLPKG = {
+	count: number;
+};
+
 class ProductsOAuth2 extends OneSpringBootOAuth2 {
+	postLPKG(productId: number) {
+		return this.post<ProductLPKG>(`/${productId}/lpkg`);
+	}
+
 	async postSubmit(productId: number, solution: boolean) {
 		return this.post(`/${productId}/submit?solution=${solution}`);
 	}

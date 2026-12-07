@@ -19,6 +19,21 @@ describe('[CLIENT-SPRING-BOOT-PRODUCTS] Products', () => {
 		oAuth2Fetch.mockReset();
 	});
 
+	it('posts the product ID to the LPKG path and returns the count', async () => {
+		oAuth2Fetch.mockResolvedValue(
+			new Response(JSON.stringify({count: 2}), {status: 200})
+		);
+
+		await expect(Products.postLPKG(11)).resolves.toEqual({count: 2});
+
+		expect(
+			oAuth2Fetch.mock.calls.map(([resource, options]) => [
+				resource,
+				options?.method,
+			])
+		).toEqual([['/products/11/lpkg', 'POST']]);
+	});
+
 	it('posts the submit of a product', async () => {
 		oAuth2Fetch.mockResolvedValue(new Response(null, {status: 204}));
 
