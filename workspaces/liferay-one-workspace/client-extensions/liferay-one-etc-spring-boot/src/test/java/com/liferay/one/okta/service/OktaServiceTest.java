@@ -373,6 +373,49 @@ public class OktaServiceTest {
 	}
 
 	@Test
+	public void testSyncContactSkipsExternalReferenceCodeUpdateWhenAnotherUserHasIt()
+		throws Exception {
+
+		OktaService oktaService = _createOktaService(
+			_getContactBody("Jane", "Doe", "ACTIVE"), HttpStatus.OK);
+
+		Mockito.when(
+			_userAccountService.fetchUserAccountByExternalReferenceCode(
+				_KORONEIKI_UUID)
+		).thenReturn(
+			new UserAccount()
+		);
+
+		oktaService.syncContact(_createUserAccount());
+
+		Mockito.verify(
+			_userAccountService, Mockito.never()
+		).updateExternalReferenceCode(
+			Mockito.any(), Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testSyncContactSkipsExternalReferenceCodeUpdateWhenItMatchesUuid()
+		throws Exception {
+
+		OktaService oktaService = _createOktaService(
+			_getContactBody("Jane", "Doe", "ACTIVE"), HttpStatus.OK);
+
+		UserAccount userAccount = _createUserAccount();
+
+		userAccount.setExternalReferenceCode(_KORONEIKI_UUID);
+
+		oktaService.syncContact(userAccount);
+
+		Mockito.verify(
+			_userAccountService, Mockito.never()
+		).updateExternalReferenceCode(
+			Mockito.any(), Mockito.anyLong()
+		);
+	}
+
+	@Test
 	public void testSyncContactSkipsUpdateWhenUnchanged() throws Exception {
 		OktaService oktaService = _createOktaService(
 			_getContactBody("Jane", "Doe", "ACTIVE"), HttpStatus.OK);
@@ -399,6 +442,47 @@ public class OktaServiceTest {
 			_userAccountService, Mockito.never()
 		).setVerified(
 			Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testSyncContactUpdatesExternalReferenceCodeBeforeNameAndUuid()
+		throws Exception {
+
+		OktaService oktaService = _createOktaService(
+			_getContactBody("Janet", "Smith", "ACTIVE", "okta-uuid-5678"),
+			HttpStatus.OK);
+
+		oktaService.syncContact(_createUserAccount());
+
+		InOrder inOrder = Mockito.inOrder(_userAccountService);
+
+		inOrder.verify(
+			_userAccountService
+		).updateExternalReferenceCode(
+			"okta-uuid-5678", _USER_ID
+		);
+
+		inOrder.verify(
+			_userAccountService
+		).updateUser(
+			"Smith", "Janet", _USER_ID, "okta-uuid-5678"
+		);
+	}
+
+	@Test
+	public void testSyncContactUpdatesExternalReferenceCodeToUuid()
+		throws Exception {
+
+		OktaService oktaService = _createOktaService(
+			_getContactBody("Jane", "Doe", "ACTIVE"), HttpStatus.OK);
+
+		oktaService.syncContact(_createUserAccount());
+
+		Mockito.verify(
+			_userAccountService
+		).updateExternalReferenceCode(
+			_KORONEIKI_UUID, _USER_ID
 		);
 	}
 
