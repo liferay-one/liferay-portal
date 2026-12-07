@@ -7,8 +7,13 @@ import {SubscriptionUpgradeType} from '~/types/SubscriptionUpgradeType';
 
 import type {SubscriptionUpgrade} from '~/types/subscriptionUpgrade';
 
+const AI_HUB_STUDIO_KEY = 'ai-hub-studio';
+
 export function isAIHubStudioUpgrade(subscriptionUpgrade: SubscriptionUpgrade) {
-	return subscriptionUpgrade.type === SubscriptionUpgradeType.AI_HUB_TIER;
+	return (
+		subscriptionUpgrade.key === AI_HUB_STUDIO_KEY &&
+		subscriptionUpgrade.type === SubscriptionUpgradeType.AI_HUB_TIER
+	);
 }
 
 export default isAIHubStudioUpgrade;

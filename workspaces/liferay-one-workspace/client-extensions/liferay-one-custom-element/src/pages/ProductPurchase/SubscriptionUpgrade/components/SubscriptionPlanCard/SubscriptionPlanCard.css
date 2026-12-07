@@ -1,6 +1,7 @@
 .subscription-plan-card {
 	background:
-		linear-gradient(#fff, #fff) padding-box,
+		linear-gradient(var(--color-neutral-0), var(--color-neutral-0))
+			padding-box,
 		linear-gradient(90deg, #e9ecff, #f4e8ff) border-box;
 	border: 2px solid transparent;
 	border-radius: 32px;

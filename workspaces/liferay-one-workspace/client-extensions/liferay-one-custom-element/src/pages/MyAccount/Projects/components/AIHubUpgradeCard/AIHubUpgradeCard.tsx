@@ -11,23 +11,23 @@ import {useAccount} from '~/context/AccountContext';
 import {useSubscriptionUpgrades} from '~/hooks/useSubscriptionUpgrades';
 import i18n from '~/i18n';
 import {Liferay} from '~/services/liferay/liferay';
+import getSubscriptionUpgradeURL from '~/utils/getSubscriptionUpgradeURL';
 import isAIHubStudioUpgrade from '~/utils/isAIHubStudioUpgrade';
-import {getSiteURL} from '~/utils/siteUtils';
 
 import './AIHubUpgradeCard.css';
 
 type AIHubUpgradeCardProps = {
 	children: ReactNode;
 	productExternalReferenceCode: string;
-	productId: number;
 	projectExternalReferenceCode: string;
+	skuExternalReferenceCodes: string[];
 };
 
 export default function AIHubUpgradeCard({
 	children,
 	productExternalReferenceCode,
-	productId,
 	projectExternalReferenceCode,
+	skuExternalReferenceCodes,
 }: AIHubUpgradeCardProps) {
 	const {account} = useAccount();
 
@@ -37,22 +37,21 @@ export default function AIHubUpgradeCard({
 
 	const subscriptionUpgrade = subscriptionUpgrades?.find(
 		(subscriptionUpgrade) =>
-			subscriptionUpgrade.targetProductId === productId &&
-			isAIHubStudioUpgrade(subscriptionUpgrade)
+			skuExternalReferenceCodes.includes(
+				subscriptionUpgrade.currentSkuExternalReferenceCode
+			) && isAIHubStudioUpgrade(subscriptionUpgrade)
 	);
 
 	if (!subscriptionUpgrade) {
 		return <>{children}</>;
 	}
 
-	const upgradeURL = `${getSiteURL()}/product-purchase?${new URLSearchParams({
-		accountExternalReferenceCode: account?.externalReferenceCode ?? '',
+	const upgradeURL = getSubscriptionUpgradeURL({
+		accountExternalReferenceCode: account?.externalReferenceCode,
 		currentProductExternalReferenceCode: productExternalReferenceCode,
-		productId: String(subscriptionUpgrade.targetProductId),
 		projectExternalReferenceCode,
-		subscriptionUpgradeKey: subscriptionUpgrade.key,
-		upgradeType: subscriptionUpgrade.type,
-	})}#/`;
+		subscriptionUpgrade,
+	});
 
 	return (
 		<div className="no-gutters row">
