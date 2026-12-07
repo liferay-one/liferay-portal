@@ -124,6 +124,12 @@ Terms used in this file:
 | --- | --- | --- | --- | --- |
 | REQ-SUPPORT-100 | The Support page has no content of its own, so a guest who opens /support goes to one of its child pages. The sitemap of the One site does not list /support, and it lists the child pages. | P2 | LPD-115574 | `FLOW-SUPPORT-PAGE` |
 
+## Announcements
+
+| ID | Requirement | Priority | Tickets | Verified By |
+| --- | --- | --- | --- | --- |
+| REQ-SUPPORT-110 | The Announcements page lists the announcements by publish date, newest first, and oldest first when the visitor sorts by oldest. Each card on that page and on the home page, and the announcement page itself, shows the full publish date, for example "March 4, 2002". Each card on the Announcements page shows the categories of its announcement to a guest. | P2 | LPD-114834 | `FLOW-ANNOUNCEMENTS` |
+
 ## Not Yet Built
 
 | ID | Requirement | Priority | Tickets | Verified By |
