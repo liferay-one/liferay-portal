@@ -9,6 +9,7 @@ import {useParams} from 'react-router';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {useAccount} from '~/context/AccountContext';
 import {useProject} from '~/context/ProjectContext';
+import {useOrdersEnabled} from '~/hooks/useOrdersEnabled';
 import {
 	useActiveSkuExternalReferenceCodes,
 	useHasActiveExperienceOffering,
@@ -71,6 +72,8 @@ vi.mock(
 vi.mock('~/pages/MyAccount/Projects/utils/resolveProductTabConfig', () => ({
 	resolveProductTabConfig: vi.fn(),
 }));
+
+vi.mock('~/hooks/useOrdersEnabled', () => ({useOrdersEnabled: vi.fn()}));
 
 const PRODUCT_DESCRIPTION = 'A description that no longer makes sense.';
 
@@ -145,7 +148,22 @@ describe('[FLOW-PROJECT-ITEM-HEADER] ProjectItemDetails header', () => {
 		vi.mocked(resolveProductTabConfig).mockReturnValue({
 			tabKeys: [],
 		} as unknown as ReturnType<typeof resolveProductTabConfig>);
+
+		vi.mocked(useOrdersEnabled).mockReturnValue(true);
 	});
+
+	it.each([true, false])(
+		'passes the orders switch %s to the tab configuration',
+		(ordersEnabled) => {
+			vi.mocked(useOrdersEnabled).mockReturnValue(ordersEnabled);
+
+			render(<ProjectItemDetails itemType="product" />);
+
+			expect(resolveProductTabConfig).toHaveBeenLastCalledWith(
+				expect.objectContaining({ordersEnabled})
+			);
+		}
+	);
 
 	it('reads the environments of the account of the route', () => {
 		render(<ProjectItemDetails itemType="product" />);

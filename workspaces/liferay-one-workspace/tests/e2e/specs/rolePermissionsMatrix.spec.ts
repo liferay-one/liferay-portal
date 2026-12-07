@@ -17,6 +17,7 @@ import {
 	sitePath,
 } from '../utils/environmentUtils';
 import getPersona, {PersonaKey} from '../utils/getPersona';
+import {ORDERS_HIDDEN} from '../utils/myAccountUtils';
 import {FakeJira} from '../utils/supportFakesUtils';
 
 type Access = 'full' | 'none' | 'view';
@@ -241,6 +242,8 @@ test.describe('[FLOW-ROLE-ACCOUNT-PERMISSIONS] account-level pages permission ma
 					page,
 					signIn,
 				}) => {
+					test.skip(feature === ACCOUNT_ORDERS, ORDERS_HIDDEN);
+
 					await signInOnAccount(page, signIn, personaKey);
 
 					markKnownDefect(cell);
