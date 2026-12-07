@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {render, screen} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {MemoryRouter, Route, Routes} from 'react-router';
 import {SWRConfig} from 'swr';
@@ -340,6 +340,44 @@ describe('SubscriptionUpgradeLayout', () => {
 		expect(Liferay.Util.navigate).toHaveBeenCalledWith(
 			expect.stringMatching(
 				/\/my-account\/#\/ACCNT-1\/project\/PRJCT-1\/products$/
+			)
+		);
+	});
+
+	it('returns to the plan step when going back from the summary step', async () => {
+		const {container} = renderLayout(
+			[
+				{key: '/', standalone: true, title: 'Plan'},
+				{key: '/summary', title: 'Summary'},
+			],
+			'/summary'
+		);
+
+		await screen.findByText('cmp step');
+
+		await userEvent.click(screen.getByText('Go Back'));
+
+		await waitFor(() =>
+			expect(
+				container.querySelector('.subscription-upgrade-standalone')
+			).toBeInTheDocument()
+		);
+		expect(Liferay.Util.navigate).not.toHaveBeenCalled();
+	});
+
+	it('returns to the product when going back from the first step', async () => {
+		renderLayout([
+			{key: '/', standalone: true, title: 'Plan'},
+			{key: '/summary', title: 'Summary'},
+		]);
+
+		await screen.findByText('cmp step');
+
+		await userEvent.click(screen.getByText('Go Back'));
+
+		expect(Liferay.Util.navigate).toHaveBeenCalledWith(
+			expect.stringContaining(
+				'/my-account/#/ACCNT-1/project/PRJCT-1/products/PRDCT-DXP'
 			)
 		);
 	});
