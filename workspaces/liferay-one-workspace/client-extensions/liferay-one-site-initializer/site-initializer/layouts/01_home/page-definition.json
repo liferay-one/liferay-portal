@@ -1320,6 +1320,17 @@
 					},
 					{
 						"definition": {
+							"widgetInstance": {
+								"widgetConfig": {
+									"properties": "route=subscription-upgrade-banner"
+								},
+								"widgetName": "[$CLIENT_EXTENSION_ENTRY_ERC:LXC:liferay-one-custom-element$]"
+							}
+						},
+						"type": "Widget"
+					},
+					{
+						"definition": {
 							"indexed": true,
 							"layout": {
 								"paddingBottom": 4,

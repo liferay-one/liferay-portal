@@ -1,0 +1,44 @@
+.subscription-upgrade-banner {
+	background-color: var(--color-brand-primary-lighten-6);
+	border-radius: 10px;
+	overflow: hidden;
+	position: relative;
+
+	.subscription-upgrade-banner-background {
+		height: 100%;
+		left: 0;
+		object-fit: cover;
+		opacity: 0.2;
+		pointer-events: none;
+		position: absolute;
+		top: 0;
+		width: 100%;
+	}
+
+	.subscription-upgrade-banner-button {
+		border-radius: 6px;
+	}
+
+	.subscription-upgrade-banner-close {
+		position: absolute;
+		right: 0.5rem;
+		top: 0.5rem;
+	}
+
+	.subscription-upgrade-banner-description {
+		color: var(--color-neutral-8);
+		font-size: 1rem;
+		line-height: 1.5rem;
+	}
+
+	.subscription-upgrade-banner-title {
+		color: var(--color-neutral-10);
+		font-size: 1.5rem;
+		font-weight: 700;
+		line-height: 1.75rem;
+	}
+
+	> * {
+		position: relative;
+	}
+}
