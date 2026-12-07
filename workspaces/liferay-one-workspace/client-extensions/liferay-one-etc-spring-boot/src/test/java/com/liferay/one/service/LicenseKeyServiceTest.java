@@ -347,6 +347,46 @@ public class LicenseKeyServiceTest {
 	}
 
 	@Test
+	public void testGetActiveLicenseKeyCountsCountsPermanentKeyAgainstEveryLaterTermOfItsDefinition()
+		throws Exception {
+
+		_whenGetAllProjectedItems(
+			_createPermanentLicenseKey(1L, true, 5L, 10L, 1L));
+
+		Map<Long, Integer> counts =
+			_licenseKeyService.getActiveLicenseKeyCounts(
+				Arrays.asList(
+					_createEntitlement(5L, "2026-12-31", 10L, 1D, "2020-01-01"),
+					_createEntitlement(5L, "2027-12-31", 20L, 1D, "2027-01-01"),
+					_createEntitlement(5L, "2027-12-31", 30L, 1D, "2020-01-01"),
+					_createEntitlement(
+						6L, "2027-12-31", 40L, 1D, "2027-01-01")),
+				Collections.emptyList(), "PRJCT-1");
+
+		Assertions.assertEquals(1, counts.get(10L));
+		Assertions.assertEquals(1, counts.get(20L));
+		Assertions.assertNull(counts.get(30L));
+		Assertions.assertNull(counts.get(40L));
+	}
+
+	@Test
+	public void testGetActiveLicenseKeyCountsCountsPermanentKeys()
+		throws Exception {
+
+		_whenGetAllProjectedItems(
+			_createLicenseKey(1L, true, false, 10L, 1L),
+			_createPermanentLicenseKey(2L, true, 5L, 10L, 2L),
+			_createPermanentLicenseKey(3L, true, 5L, 0L, 3L));
+
+		Map<Long, Integer> counts =
+			_licenseKeyService.getActiveLicenseKeyCounts(
+				Arrays.asList(_createEntitlement(5L, "2027-12-31", 10L, 3D)),
+				Collections.emptyList(), "PRJCT-1");
+
+		Assertions.assertEquals(3, counts.get(10L));
+	}
+
+	@Test
 	public void testGetActiveLicenseKeyCountsCountsTermKeyAgainstTheEntitlementThatCoversItsStartDate()
 		throws Exception {
 
@@ -436,6 +476,45 @@ public class LicenseKeyServiceTest {
 
 		Assertions.assertEquals(1, counts.get(10L));
 		Assertions.assertEquals(2, counts.get(20L));
+	}
+
+	@Test
+	public void testGetActiveLicenseKeyCountsCountsTheNodesOfAPermanentVirtualClusterKeyAgainstEveryLaterTerm()
+		throws Exception {
+
+		_whenGetAllProjectedItems(
+			new LicenseKey(
+				new JSONObject(
+				).put(
+					"active", true
+				).put(
+					"customExpirationDate", "2120-01-01T00:00:00Z"
+				).put(
+					"entitlementDefinitionId", 5L
+				).put(
+					"entitlementId", 10L
+				).put(
+					"id", 1L
+				).put(
+					"licenseType", "virtual-cluster"
+				).put(
+					"maxClusterNodes", 3
+				).put(
+					"r_activationKeyToLicenseKey_c_activationKeyId", 1L
+				).put(
+					"startDate", "2020-01-01T00:00:00Z"
+				)));
+
+		Map<Long, Integer> counts =
+			_licenseKeyService.getActiveLicenseKeyCounts(
+				Arrays.asList(
+					_createEntitlement(5L, "2026-12-31", 10L, 3D, "2020-01-01"),
+					_createEntitlement(
+						5L, "2027-12-31", 20L, 3D, "2027-01-01")),
+				Collections.emptyList(), "PRJCT-1");
+
+		Assertions.assertEquals(3, counts.get(10L));
+		Assertions.assertEquals(3, counts.get(20L));
 	}
 
 	@Test
@@ -585,23 +664,6 @@ public class LicenseKeyServiceTest {
 	}
 
 	@Test
-	public void testGetActiveLicenseKeyCountsSkipsPermanentKeys()
-		throws Exception {
-
-		_whenGetAllProjectedItems(
-			_createLicenseKey(1L, true, false, 10L, 1L),
-			_createPermanentLicenseKey(2L, true, 5L, 10L, 2L),
-			_createPermanentLicenseKey(3L, true, 5L, 0L, 3L));
-
-		Map<Long, Integer> counts =
-			_licenseKeyService.getActiveLicenseKeyCounts(
-				Arrays.asList(_createEntitlement(5L, "2027-12-31", 10L, 3D)),
-				Collections.emptyList(), "PRJCT-1");
-
-		Assertions.assertEquals(1, counts.get(10L));
-	}
-
-	@Test
 	public void testGetActiveLicenseKeyCountsSkipsTermKeysOfADefinitionWithoutAnEntitlement()
 		throws Exception {
 
@@ -638,16 +700,16 @@ public class LicenseKeyServiceTest {
 	}
 
 	@Test
-	public void testGetActiveLicenseKeyCountsWithoutEntitlementsSkipsPermanentKeys()
+	public void testGetActiveLicenseKeyCountsWithoutEntitlementsCountsPermanentKeyOnlyAgainstItsEntitlement()
 		throws Exception {
 
 		_whenGetAllProjectedItems(
-			_createPermanentLicenseKey(1L, true, 5L, 0L, 1L));
+			_createPermanentLicenseKey(1L, true, 5L, 10L, 1L),
+			_createPermanentLicenseKey(2L, true, 5L, 0L, 2L));
 
-		Assertions.assertTrue(
-			_licenseKeyService.getActiveLicenseKeyCounts(
-				"PRJCT-1"
-			).isEmpty());
+		Assertions.assertEquals(
+			Collections.singletonMap(10L, 1),
+			_licenseKeyService.getActiveLicenseKeyCounts("PRJCT-1"));
 	}
 
 	@Test

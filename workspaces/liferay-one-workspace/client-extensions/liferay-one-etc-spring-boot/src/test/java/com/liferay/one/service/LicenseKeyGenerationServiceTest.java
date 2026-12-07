@@ -2911,6 +2911,36 @@ public class LicenseKeyGenerationServiceTest {
 	}
 
 	@Test
+	public void testGenerateActivationKeyWithMoreActiveKeysThanActivations()
+		throws Exception {
+
+		_stubEntitlements(_toEntitlement(1L, 1.0));
+
+		Map<Long, Integer> licenseKeyCounts = HashMapBuilder.put(
+			1L, 3
+		).build();
+
+		Mockito.when(
+			_licenseKeyService.getActiveLicenseKeyCounts(
+				Mockito.anyList(), Mockito.anyCollection(), Mockito.anyString())
+		).thenReturn(
+			licenseKeyCounts
+		);
+
+		LicenseKeyEntitlementException licenseKeyEntitlementException =
+			Assertions.assertThrows(
+				LicenseKeyEntitlementException.class,
+				() -> _licenseKeyGenerationService.generateActivationKey(
+					_toGenerateRequest(Collections.singletonList(1L), 1L)));
+
+		Assertions.assertTrue(
+			licenseKeyEntitlementException.getMessage(
+			).contains(
+				"has 0 activations left, but 1 were requested"
+			));
+	}
+
+	@Test
 	public void testGenerateActivationKeyWithUnentitledBundleProduct()
 		throws Exception {
 
