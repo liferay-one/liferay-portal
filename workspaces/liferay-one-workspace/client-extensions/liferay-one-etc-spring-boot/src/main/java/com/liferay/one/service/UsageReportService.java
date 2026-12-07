@@ -101,6 +101,12 @@ public class UsageReportService extends OneBaseService {
 		return new UsageReport(new JSONObject(response));
 	}
 
+	public List<UsageReport> getCommerceOrderUsageReports(long commerceOrderId)
+		throws Exception {
+
+		return getUsageReports("commerceOrderId eq " + commerceOrderId);
+	}
+
 	public List<UsageReport> getUsageReports(String filterString)
 		throws Exception {
 
@@ -115,6 +121,22 @@ public class UsageReportService extends OneBaseService {
 			new JSONObject(
 			).put(
 				"commerceOrderId", commerceOrderId
+			).toString(),
+			UriComponentsBuilder.fromPath(
+				_BASE_PATH + "/{usageReportId}"
+			).buildAndExpand(
+				usageReportId
+			).toUri());
+	}
+
+	public void patchReviewStatus(String reviewStatus, long usageReportId)
+		throws Exception {
+
+		patch(
+			getAuthorization(),
+			new JSONObject(
+			).put(
+				"reviewStatus", reviewStatus
 			).toString(),
 			UriComponentsBuilder.fromPath(
 				_BASE_PATH + "/{usageReportId}"
