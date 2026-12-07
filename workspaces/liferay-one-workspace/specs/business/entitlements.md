@@ -91,4 +91,4 @@ Terms used in this file:
 | ID | Requirement | Priority | Tickets | Verified By |
 | --- | --- | --- | --- | --- |
 | REQ-ENTITLEMENTS-060 | A project member opens a product or an application of the project at its own address. When the project does not hold that item, the page shows that it found no results. | P1 | — | `ROUTE-MY-ACCOUNT-PRODUCTERC`, `ROUTE-MY-ACCOUNT-APPLICATIONERC` |
-| REQ-ENTITLEMENTS-061 | The detail page shows the details and orders tabs for every item. It shows the activation, download, environment, and utilization tabs only when the profile of the product allows them. | P1 | — | `MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG` |
+| REQ-ENTITLEMENTS-061 | The detail page shows the details tab for every item, and the orders tab for every item when the My Account widget has the LPD-119669 feature flag. It shows the activation, download, environment, and utilization tabs only when the profile of the product allows them. | P1 | — | `MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG` |
