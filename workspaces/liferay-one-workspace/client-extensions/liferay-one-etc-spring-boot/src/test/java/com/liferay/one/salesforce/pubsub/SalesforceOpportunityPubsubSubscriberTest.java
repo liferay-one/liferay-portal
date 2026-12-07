@@ -633,6 +633,82 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 	}
 
 	@Test
+	public void testReceiveCompletesOrderWhenOrderMetadataIsInvalid()
+		throws Exception {
+
+		_setUpAIHubOrder();
+		_stubExistingAIHubOrder(
+			"{", CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		_receiveOpportunityMessage(
+			_createAIHubRecordJSONObject(
+				new JSONArray(
+				).put(
+					SalesforceModelTestUtil.createProjectContactRoleJSONObject(
+						"AI Hub Administrator", "admin@example.com", "Jane",
+						"Doe", _PROJECT_ID)
+				)));
+
+		Mockito.verify(
+			_commerceOrderService
+		).completeOrder(
+			_NEW_ORDER_ID,
+			CommerceOrderConstants.ORDER_PAYMENT_STATUS_NOT_REQUIRED
+		);
+	}
+
+	@Test
+	public void testReceiveCompletesSubscriptionUpgradeOrderWithoutAIHubForm()
+		throws Exception {
+
+		_setUpAIHubOrder();
+		_stubExistingAIHubOrder(
+			"{\"subscriptionUpgradeKey\": \"ai-hub-studio\"}",
+			CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+		_stubTrimRemovedOrderItemsWarning("Trim warning");
+
+		_receiveOpportunityMessage(
+			_createAIHubRecordJSONObject(
+				new JSONArray(
+				).put(
+					SalesforceModelTestUtil.createProjectContactRoleJSONObject(
+						"AI Hub Administrator", "admin@example.com", "Jane",
+						"Doe", _PROJECT_ID)
+				)));
+
+		Mockito.verify(
+			_commerceOrderService
+		).updateAIHubOrderMetadata(
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID),
+			Mockito.any(), Mockito.anyList(), Mockito.isNull(),
+			Mockito.anyList()
+		);
+
+		Mockito.verify(
+			_commerceOrderService
+		).completeOrder(
+			_NEW_ORDER_ID,
+			CommerceOrderConstants.ORDER_PAYMENT_STATUS_NOT_REQUIRED
+		);
+
+		ArgumentCaptor<List<String>> warningMessagesArgumentCaptor =
+			ArgumentCaptor.forClass(List.class);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addOpportunityInvoicedIssue(
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			warningMessagesArgumentCaptor.capture()
+		);
+
+		List<String> warningMessages = warningMessagesArgumentCaptor.getValue();
+
+		Assertions.assertTrue(warningMessages.contains("Trim warning"));
+		Assertions.assertFalse(
+			_containsSubstring("Unable to provision AI Hub", warningMessages));
+	}
+
+	@Test
 	public void testReceiveDefaultsToUsdWhenLineCurrenciesAreBlank()
 		throws Exception {
 
@@ -767,6 +843,49 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		);
 
 		_verifyContractIds(888L);
+	}
+
+	@Test
+	public void testReceiveDoesNotCompleteSubscriptionUpgradeOrderAgain()
+		throws Exception {
+
+		_setUpAIHubOrder();
+		_stubExistingAIHubOrder(
+			"{\"subscriptionUpgradeKey\": \"ai-hub-studio\"}",
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		_receiveOpportunityMessage(
+			_createAIHubRecordJSONObject(
+				new JSONArray(
+				).put(
+					SalesforceModelTestUtil.createProjectContactRoleJSONObject(
+						"AI Hub Administrator", "admin@example.com", "Jane",
+						"Doe", _PROJECT_ID)
+				)));
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).completeOrder(
+			Mockito.anyLong(), Mockito.anyInt()
+		);
+
+		Mockito.verify(
+			_commerceOrderService
+		).updateAIHubOrderMetadata(
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID),
+			Mockito.any(), Mockito.anyList(), Mockito.isNull(),
+			Mockito.anyList()
+		);
+
+		Mockito.verify(
+			_contractService
+		).updateEntitlementContracts(
+			Mockito.any(Order.class),
+			Mockito.argThat(
+				salesforceOpportunityLineItems -> _hasLineItemIds(
+					salesforceOpportunityLineItems, "LINE-1")),
+			Mockito.anyBoolean()
+		);
 	}
 
 	@Test
@@ -4243,6 +4362,29 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		return commerceOrderService;
 	}
 
+	private void _stubExistingAIHubOrder(String orderMetadata, int orderStatus)
+		throws Exception {
+
+		Order order = new Order();
+
+		order.setCustomFields(() -> Map.of("order-metadata", orderMetadata));
+		order.setExternalReferenceCode(_OPPORTUNITY_ID);
+		order.setOrderItems(
+			new OrderItem[] {
+				SalesforceModelTestUtil.createOrderItem(
+					null, null, null, "LINE-1", _EXISTING_ORDER_ITEM_ID,
+					"01tVO00000TVrljYAD", null)
+			});
+		order.setOrderStatus(orderStatus);
+
+		Mockito.when(
+			_commerceOrderService.fetchOrderByExternalReferenceCode(
+				_OPPORTUNITY_ID)
+		).thenReturn(
+			order
+		);
+	}
+
 	private void _stubExistingOrder() throws Exception {
 		Mockito.when(
 			_commerceOrderService.fetchOrderByExternalReferenceCode(
@@ -4311,7 +4453,7 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 					SalesforceModelTestUtil.createProjectContactRoleJSONObject(
 						"AI Hub Administrator", "admin@example.com", "Jane",
 						"Doe", _PROJECT_ID))),
-			warningMessages);
+			false, warningMessages);
 
 		return warningMessages;
 	}
