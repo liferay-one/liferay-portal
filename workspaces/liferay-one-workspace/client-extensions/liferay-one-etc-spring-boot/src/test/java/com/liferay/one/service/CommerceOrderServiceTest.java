@@ -4502,6 +4502,29 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderKeepsTheOrderTypeOfAnOverageOrder()
+		throws Exception {
+
+		Order order = _upsertOrder(
+			_createOverageOrder(
+				"{}", CommerceOrderConstants.ORDER_STATUS_PROCESSING));
+
+		Assertions.assertNull(order.getOrderTypeExternalReferenceCode());
+	}
+
+	@Test
+	public void testUpsertOrderSetsTheOrderTypeOfAnExistingOrder()
+		throws Exception {
+
+		Order order = _upsertOrder(
+			_createOrder(
+				CommerceOrderConstants.ORDER_STATUS_PROCESSING, "SALESFORCE",
+				_PAYMENT_STATUS_PENDING));
+
+		Assertions.assertEquals("LDP", order.getOrderTypeExternalReferenceCode());
+	}
+
+	@Test
 	public void testUpsertOrderSetsTheSalesforceOpportunity() throws Exception {
 		_setUpCommerceChannelService();
 
@@ -5154,6 +5177,59 @@ public class CommerceOrderServiceTest {
 		);
 
 		_setUpAIHubSku("01tVO00000TVrljYAD", "activate");
+	}
+
+	private Order _upsertOrder(Order existingOrder) throws Exception {
+		_setUpCommerceChannelService();
+
+		Mockito.when(
+			_commerceSkuService.fetchProductId("PRDCT-LDP")
+		).thenReturn(
+			5L
+		);
+
+		Mockito.when(
+			_commerceProductService.fetchProduct(5L)
+		).thenReturn(
+			_createProduct("liferay-data-platform")
+		);
+
+		Account account = new Account();
+
+		account.setExternalReferenceCode("SF-ACCOUNT-1");
+		account.setId(_ACCOUNT_ID);
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> {
+				Mockito.doReturn(
+					existingOrder
+				).when(
+					_commerceOrderService
+				).fetchOrderByExternalReferenceCode(
+					"a0P-1"
+				);
+
+				_commerceOrderService.upsertOrder(
+					account, "USD", "a0P-1", "a1tTEST",
+					new SalesforceOpportunity(
+						new JSONObject(
+						).put(
+							"Id", "006-OVERAGE"
+						)),
+					List.of(_createSalesforceOpportunityLineItem("PRDCT-LDP")),
+					null);
+			});
+
+		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
+			Order.class);
+
+		Mockito.verify(
+			orderResource
+		).patchOrder(
+			ArgumentMatchers.eq(_ORDER_ID), orderArgumentCaptor.capture()
+		);
+
+		return orderArgumentCaptor.getValue();
 	}
 
 	private OrderResource _upsertProjectEntitlementOrder(Order sourceOrder)
