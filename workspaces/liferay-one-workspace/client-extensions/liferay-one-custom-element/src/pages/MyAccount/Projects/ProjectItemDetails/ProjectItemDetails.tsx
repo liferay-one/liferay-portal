@@ -152,6 +152,10 @@ export default function ProjectItemDetails({
 
 	const productOrder = getProductOrder(productOrders, product.productId);
 
+	const skuExternalReferenceCodes = (product.skus ?? []).map(
+		(sku) => sku.externalReferenceCode
+	);
+
 	const orderInfo = getProductOrderInfo(
 		itemType,
 		productOrders,
@@ -210,9 +214,7 @@ export default function ProjectItemDetails({
 					productExternalReferenceCode={product.externalReferenceCode}
 					productName={product.name}
 					profile={detailsProfile}
-					skuExternalReferenceCodes={(product.skus ?? []).map(
-						(sku) => sku.externalReferenceCode
-					)}
+					skuExternalReferenceCodes={skuExternalReferenceCodes}
 				/>
 			);
 
@@ -223,8 +225,8 @@ export default function ProjectItemDetails({
 			return (
 				<AIHubUpgradeCard
 					productExternalReferenceCode={product.externalReferenceCode}
-					productId={product.productId}
 					projectExternalReferenceCode={projectId}
+					skuExternalReferenceCodes={skuExternalReferenceCodes}
 				>
 					{detailsTab}
 				</AIHubUpgradeCard>

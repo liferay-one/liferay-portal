@@ -16,6 +16,36 @@ type AIHubCostBreakdownProps = {
 	pricing: AIHubSubscriptionUpgradePricing;
 };
 
+const getRemainingPeriod = ({
+	remainingDays,
+	remainingMonths,
+}: AIHubSubscriptionUpgradePricing) => {
+	const days = String(remainingDays);
+	const months = String(remainingMonths);
+
+	if (remainingMonths === 0) {
+		return remainingDays === 1
+			? i18n.translate('1-day')
+			: i18n.sub('x-days', days);
+	}
+
+	if (remainingDays === 0) {
+		return remainingMonths === 1
+			? i18n.translate('1-month')
+			: i18n.sub('x-months', months);
+	}
+
+	if (remainingMonths === 1) {
+		return remainingDays === 1
+			? i18n.translate('1-month-and-1-day')
+			: i18n.sub('1-month-and-x-days', days);
+	}
+
+	return remainingDays === 1
+		? i18n.sub('x-months-and-1-day', months)
+		: i18n.sub('x-months-and-x-days', [months, days]);
+};
+
 const AIHubCostBreakdown = ({pricing}: AIHubCostBreakdownProps) => {
 	const format = (amount: number) =>
 		formatCurrency(
@@ -24,7 +54,7 @@ const AIHubCostBreakdown = ({pricing}: AIHubCostBreakdownProps) => {
 			Liferay.ThemeDisplay.getBCP47LanguageId()
 		);
 
-	const remainingMonths = String(pricing.remainingMonths);
+	const remainingPeriod = getRemainingPeriod(pricing);
 
 	const rows = [
 		{
@@ -33,7 +63,7 @@ const AIHubCostBreakdown = ({pricing}: AIHubCostBreakdownProps) => {
 		},
 		{
 			credit: true,
-			label: i18n.sub('credit-x-months-remaining', remainingMonths),
+			label: i18n.sub('credit-x-remaining', remainingPeriod),
 			value: format(pricing.credit),
 		},
 		{
@@ -41,7 +71,7 @@ const AIHubCostBreakdown = ({pricing}: AIHubCostBreakdownProps) => {
 			value: i18n.sub('x-per-month', format(pricing.targetMonthlyPrice)),
 		},
 		{
-			label: i18n.sub('new-subscription-cost-x-months', remainingMonths),
+			label: i18n.sub('new-subscription-cost-x', remainingPeriod),
 			value: format(pricing.targetCost),
 		},
 	];
