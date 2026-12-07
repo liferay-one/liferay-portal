@@ -344,6 +344,20 @@ describe('SubscriptionUpgradeLayout', () => {
 		);
 	});
 
+	it('returns to the home page when the URL asks for it', async () => {
+		mockSearch(
+			'?accountExternalReferenceCode=ACCNT-1&productId=42&projectExternalReferenceCode=PRJCT-1&returnTo=home&subscriptionUpgradeKey=liferay-platform-cmp&upgradeType=cmp'
+		);
+
+		renderLayout();
+
+		await userEvent.click(await screen.findByText('cmp step'));
+
+		expect(Liferay.Util.navigate).toHaveBeenCalledWith(
+			expect.stringMatching(/^(\/web\/[^/]+)?\/$/)
+		);
+	});
+
 	it('returns to the plan step when going back from the summary step', async () => {
 		const {container} = renderLayout(
 			[
