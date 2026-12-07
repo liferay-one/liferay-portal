@@ -55,6 +55,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
@@ -62,12 +63,15 @@ import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * @author Ricardo Mariz
  */
 @DisplayName("[SVC-COMMERCEORDERSERVICE] CommerceOrderService")
+@ExtendWith(OutputCaptureExtension.class)
 public class CommerceOrderServiceTest {
 
 	@BeforeEach
@@ -96,6 +100,7 @@ public class CommerceOrderServiceTest {
 		_salesforceService = Mockito.mock(SalesforceService.class);
 		_subscriptionUpgradeOrderService = Mockito.mock(
 			SubscriptionUpgradeOrderService.class);
+		_usageReportService = Mockito.mock(UsageReportService.class);
 		_userAccountService = Mockito.mock(UserAccountService.class);
 
 		ReflectionTestUtils.setField(
@@ -141,6 +146,8 @@ public class CommerceOrderServiceTest {
 		ReflectionTestUtils.setField(
 			_commerceOrderService, "_subscriptionUpgradeOrderService",
 			_subscriptionUpgradeOrderService);
+		ReflectionTestUtils.setField(
+			_commerceOrderService, "_usageReportService", _usageReportService);
 		ReflectionTestUtils.setField(
 			_commerceOrderService, "_userAccountService", _userAccountService);
 
@@ -2439,6 +2446,29 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testDispatchOrderUpdateCompletesUsageReportsOfCancelledOverageOrder()
+		throws Exception {
+
+		_setUpCommerceOrderUsageReports(
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW);
+
+		_whenFetchCommerceOrder(
+			_createOverageOrder(
+				"{\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_CANCELLED));
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		Mockito.verify(
+			_usageReportService
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_COMPLETED, 1
+		);
+
+		_verifyNeverPostedOpportunity();
+	}
+
+	@Test
 	public void testDispatchOrderUpdateCreatesAIHubOpportunity()
 		throws Exception {
 
@@ -2460,6 +2490,63 @@ public class CommerceOrderServiceTest {
 			_commerceOrderService
 		).createAIHubOpportunity(
 			ArgumentMatchers.any(Order.class)
+		);
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).completeSettledOrder(
+			ArgumentMatchers.any(Order.class)
+		);
+	}
+
+	@Test
+	public void testDispatchOrderUpdateCreatesOverageOpportunity()
+		throws Exception {
+
+		_setUpCommerceOrderUsageReports(
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
+			UsageReportService.REVIEW_STATUS_APPROVED);
+
+		_whenPostSalesforceOpportunity("006TEST");
+
+		_whenFetchCommerceOrder(
+			_createOverageOrder(
+				"{\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_PROCESSING));
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		ArgumentCaptor<Map<String, String>> mapArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		Mockito.verify(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			ArgumentMatchers.eq(_ORDER_ID), mapArgumentCaptor.capture()
+		);
+
+		Map<String, String> customFields = mapArgumentCaptor.getValue();
+
+		JSONObject orderMetadataJSONObject = new JSONObject(
+			customFields.get("order-metadata"));
+
+		Assertions.assertEquals(
+			"006TEST",
+			orderMetadataJSONObject.getString("salesforceOpportunityId"));
+
+		Assertions.assertEquals(
+			"006TEST", customFields.get("salesforceOpportunityId"));
+
+		Mockito.verify(
+			_usageReportService
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 1
+		);
+
+		Mockito.verify(
+			_usageReportService, Mockito.never()
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 2
 		);
 
 		Mockito.verify(
@@ -2571,6 +2658,35 @@ public class CommerceOrderServiceTest {
 			ArgumentMatchers.eq(
 				CommerceOrderConstants.ORDER_PAYMENT_STATUS_NOT_REQUIRED)
 		);
+	}
+
+	@Test
+	public void testDispatchOrderUpdateLogsOverageOrderWithoutProject(
+			CapturedOutput capturedOutput)
+		throws Exception {
+
+		_whenFetchCommerceOrder(
+			_createOverageOrder(
+				"{}", CommerceOrderConstants.ORDER_STATUS_PROCESSING));
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		Assertions.assertTrue(
+			capturedOutput.getOut(
+			).contains(
+				"Unable to create a Salesforce opportunity for overage order " +
+					_ORDER_ID
+			));
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).patchOrderCustomFields(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+
+		Mockito.verifyNoInteractions(_usageReportService);
+
+		_verifyNeverPostedOpportunity();
 	}
 
 	@Test
@@ -3013,6 +3129,126 @@ public class CommerceOrderServiceTest {
 		).createAIHubOpportunity(
 			ArgumentMatchers.any(Order.class)
 		);
+	}
+
+	@Test
+	public void testDispatchOrderUpdateSkipsOverageOrderInFlight(
+			CapturedOutput capturedOutput)
+		throws Exception {
+
+		_setUpCommerceOrderUsageReports(
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW);
+
+		Order order = _createOverageOrder(
+			"{\"salesforceProjectId\": \"a1tTEST\"}",
+			CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		Mockito.doAnswer(
+			invocation -> {
+				_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+				return new JSONObject(
+				).put(
+					"data",
+					new JSONObject(
+					).put(
+						"opportunityId", "006TEST"
+					)
+				);
+			}
+		).when(
+			_salesforceService
+		).postSalesforceOpportunity(
+			ArgumentMatchers.any(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.any(Order.class), ArgumentMatchers.any()
+		);
+
+		_whenFetchCommerceOrder(order);
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		Mockito.verify(
+			_salesforceService
+		).postSalesforceOpportunity(
+			ArgumentMatchers.any(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.any(Order.class), ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_usageReportService
+		).getCommerceOrderUsageReports(
+			_ORDER_ID
+		);
+
+		Mockito.verify(
+			_usageReportService
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 1
+		);
+
+		Assertions.assertFalse(
+			capturedOutput.getOut(
+			).contains(
+				"Unable to create a Salesforce opportunity"
+			));
+	}
+
+	@Test
+	public void testDispatchOrderUpdateSkipsOverageOrderWithSalesforceOpportunityId()
+		throws Exception {
+
+		_setUpCommerceOrderUsageReports(
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
+			UsageReportService.REVIEW_STATUS_APPROVED);
+
+		Order order = _createOverageOrder(
+			"{\"salesforceProjectId\": \"a1tTEST\"}",
+			CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		Map<String, String> customFields =
+			(Map<String, String>)order.getCustomFields();
+
+		customFields.put("salesforceOpportunityId", "006TEST");
+
+		_whenFetchCommerceOrder(order);
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		Mockito.verify(
+			_usageReportService
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 1
+		);
+
+		Mockito.verify(
+			_usageReportService, Mockito.never()
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 2
+		);
+
+		_verifyNeverPostedOpportunity();
+	}
+
+	@Test
+	public void testDispatchOrderUpdateSkipsPendingOverageOrder()
+		throws Exception {
+
+		_whenFetchCommerceOrder(
+			_createOverageOrder(
+				"{\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_PENDING));
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).completeSettledOrder(
+			ArgumentMatchers.any(Order.class)
+		);
+
+		Mockito.verifyNoInteractions(_usageReportService);
+
+		_verifyNeverPostedOpportunity();
 	}
 
 	@Test
@@ -4556,6 +4792,20 @@ public class CommerceOrderServiceTest {
 		return page;
 	}
 
+	private Order _createOverageOrder(String orderMetadata, int orderStatus) {
+		Order order = _createOrder(
+			orderStatus, "SALESFORCE", _PAYMENT_STATUS_PENDING);
+
+		_setAIHubOrderFields(order, orderMetadata);
+
+		Map<String, String> customFields =
+			(Map<String, String>)order.getCustomFields();
+
+		customFields.put("marketplaceOrderType", "overage");
+
+		return order;
+	}
+
 	private Product _createProduct(String solutionType) {
 		Product product = new Product();
 
@@ -4861,6 +5111,29 @@ public class CommerceOrderServiceTest {
 		ReflectionTestUtils.setField(
 			_commerceOrderService, "_commerceChannelService",
 			commerceChannelService);
+	}
+
+	private void _setUpCommerceOrderUsageReports(String... reviewStatuses)
+		throws Exception {
+
+		List<UsageReport> usageReports = new ArrayList<>();
+
+		for (int i = 0; i < reviewStatuses.length; i++) {
+			usageReports.add(
+				new UsageReport(
+					new JSONObject(
+					).put(
+						"id", i + 1
+					).put(
+						"reviewStatus", reviewStatuses[i]
+					)));
+		}
+
+		Mockito.when(
+			_usageReportService.getCommerceOrderUsageReports(_ORDER_ID)
+		).thenReturn(
+			usageReports
+		);
 	}
 
 	private void _setUpUpdateAIHubOrderMetadata(String orderMetadata)
@@ -5368,6 +5641,7 @@ public class CommerceOrderServiceTest {
 	private ProjectService _projectService;
 	private SalesforceService _salesforceService;
 	private SubscriptionUpgradeOrderService _subscriptionUpgradeOrderService;
+	private UsageReportService _usageReportService;
 	private UserAccountService _userAccountService;
 	private final List<String> _warningMessages = new ArrayList<>();
 

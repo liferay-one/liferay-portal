@@ -39,19 +39,35 @@ public class ObjectActionUsageReportApprovedRestControllerTest {
 	}
 
 	@Test
-	public void testPostReportsApprovedUsageReport(
+	public void testPostReportsApprovedUsageReportWithoutOrder(
 			CapturedOutput capturedOutput)
 		throws Exception {
 
-		_mockUsageReport(UsageReportService.REVIEW_STATUS_APPROVED);
+		_mockUsageReport(0, UsageReportService.REVIEW_STATUS_APPROVED);
 
 		_objectActionUsageReportApprovedRestController.post(_JSON);
 
 		Assertions.assertTrue(
 			capturedOutput.getOut(
 			).contains(
-				"Unable to create an overage order for usage report " +
+				"Unable to find the overage order of usage report " +
 					_EXTERNAL_REFERENCE_CODE
+			));
+	}
+
+	@Test
+	public void testPostSkipsApprovedUsageReportWithOrder(
+			CapturedOutput capturedOutput)
+		throws Exception {
+
+		_mockUsageReport(55, UsageReportService.REVIEW_STATUS_APPROVED);
+
+		_objectActionUsageReportApprovedRestController.post(_JSON);
+
+		Assertions.assertFalse(
+			capturedOutput.getOut(
+			).contains(
+				_EXTERNAL_REFERENCE_CODE
 			));
 	}
 
@@ -71,7 +87,7 @@ public class ObjectActionUsageReportApprovedRestControllerTest {
 			CapturedOutput capturedOutput)
 		throws Exception {
 
-		_mockUsageReport(UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW);
+		_mockUsageReport(0, UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW);
 
 		_objectActionUsageReportApprovedRestController.post(_JSON);
 
@@ -88,8 +104,16 @@ public class ObjectActionUsageReportApprovedRestControllerTest {
 			));
 	}
 
-	private void _mockUsageReport(String reviewStatus) throws Exception {
+	private void _mockUsageReport(long commerceOrderId, String reviewStatus)
+		throws Exception {
+
 		UsageReport usageReport = Mockito.mock(UsageReport.class);
+
+		Mockito.when(
+			usageReport.getCommerceOrderId()
+		).thenReturn(
+			commerceOrderId
+		);
 
 		Mockito.when(
 			usageReport.getExternalReferenceCode()

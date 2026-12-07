@@ -20,6 +20,7 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.exception.SalesforceOpportunityException;
 import com.liferay.one.salesforce.model.SalesforceQuery;
+import com.liferay.one.util.CommerceOrderItemUtil;
 
 import java.math.BigDecimal;
 
@@ -198,6 +199,36 @@ public class SalesforceServiceTest {
 		Assertions.assertEquals("New", jsonObject.getString("orderType"));
 		Assertions.assertEquals(
 			"2026-12-03", jsonObject.getString("startDate"));
+	}
+
+	@Test
+	public void testGetLineItemsJSONArraySendsTheUsagePeriodOfAnOverageOrder() {
+		Order order = new Order();
+
+		order.setCustomFields(Map.of("marketplaceOrderType", "overage"));
+
+		OrderItem orderItem = _createOrderItem(2, "KOR-17691682");
+
+		orderItem.setCustomFields(
+			CommerceOrderItemUtil.toCustomFields(
+				Map.of(
+					"endDate", "2026-09-01T00:00:00Z", "startDate",
+					"2026-08-01T00:00:00Z")));
+		orderItem.setUnitPrice(() -> BigDecimal.ZERO);
+
+		order.setOrderItems(() -> new OrderItem[] {orderItem});
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			null, "Subscription", order, null);
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assertions.assertEquals("2026-08-31", jsonObject.getString("endDate"));
+		Assertions.assertEquals(
+			"2026-08-01", jsonObject.getString("startDate"));
+		Assertions.assertEquals(
+			0,
+			BigDecimal.ZERO.compareTo(jsonObject.getBigDecimal("unitPrice")));
 	}
 
 	@Test
