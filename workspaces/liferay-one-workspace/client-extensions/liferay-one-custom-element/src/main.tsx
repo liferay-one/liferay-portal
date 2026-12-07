@@ -20,7 +20,11 @@ import {baseAttributes, getAttributes} from '~/utils/attributeUtils';
 
 type RouterComponent = React.ComponentType;
 
-const WIDGET_ROUTES = ['account-invitation', 'account-selector'];
+const WIDGET_ROUTES = [
+	'account-invitation',
+	'account-selector',
+	'subscription-upgrade-banner',
+];
 
 const routers: Record<string, React.LazyExoticComponent<RouterComponent>> = {
 	'account-invitation': React.lazy(() => import('~/pages/AccountInvitation')),
@@ -45,6 +49,12 @@ const routers: Record<string, React.LazyExoticComponent<RouterComponent>> = {
 	),
 	'publisher-dashboard': React.lazy(
 		() => import('~/pages/PublisherDashboard/PublisherDashboardRouter')
+	),
+	'subscription-upgrade-banner': React.lazy(
+		() =>
+			import(
+				'~/pages/SubscriptionUpgradeBanner/SubscriptionUpgradeBannerRouter'
+			)
 	),
 	'ticket-attachments': React.lazy(
 		() => import('~/pages/TicketAttachments/TicketAttachmentsRouter')
