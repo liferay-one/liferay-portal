@@ -137,6 +137,7 @@ export default {
 	'ai-hub-information': 'AI Hub Information',
 	'ai-hub-region': 'AI Hub Region',
 	'ai-hub-requirements': 'AI Hub Requirements',
+	'ai-hub-studio': 'AI Hub Studio',
 	'ai-hub-studio-plan-description':
 		'Build and own your own AI agents, powered by the language model of your choice.',
 	'ai-hub-url': 'AI Hub URL',
@@ -290,6 +291,7 @@ export default {
 	'becoming-a-liferay-marketplace-publisher':
 		'Becoming a Liferay Marketplace publisher',
 	'before': 'Before',
+	'begin-trial': 'Begin Trial',
 	'beta': 'Beta',
 	'beta-product-feedback-form': 'Beta Product Feedback Form',
 	'billing-address': 'Billing Address',
@@ -2545,6 +2547,8 @@ export default {
 	'your-order-id-is': 'Your Order ID is:',
 	'your-peak-usage-for-this-billing-period-exceeded-your-entitlement-limits-overage-charges-may-apply':
 		'Your peak usage for this billing period exceeded your entitlement limits. Overage charges may apply.',
+	'your-platform-just-got-smarter-try-our-new-ai-hub-and-see-how-liferay-agents-can-supercharge-your-digital-experiences':
+		'Your platform just got smarter. Try our new AI Hub and see how Liferay agents can supercharge your Digital Experiences.',
 	'your-request-completed-successfully':
 		'Your request completed successfully',
 	'your-tokens-will-be-credited-to-your-ai-hub-account-shortly-we-will-notify-you-by-email-once-they-are-available':
