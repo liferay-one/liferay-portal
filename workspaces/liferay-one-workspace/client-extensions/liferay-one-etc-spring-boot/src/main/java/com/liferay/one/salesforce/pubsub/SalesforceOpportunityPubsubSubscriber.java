@@ -37,6 +37,7 @@ import com.liferay.one.service.ProvisioningOrderService;
 import com.liferay.one.service.ProvisioningProjectEntitlementService;
 import com.liferay.one.service.ProvisioningSubdomainService;
 import com.liferay.one.service.UserAccountService;
+import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.ContractUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -354,6 +355,26 @@ public class SalesforceOpportunityPubsubSubscriber
 		}
 
 		return ArrayUtil.isNotEmpty(order.getOrderItems());
+	}
+
+	private boolean _isSubscriptionUpgrade(Order order) {
+		if (order == null) {
+			return false;
+		}
+
+		try {
+			JSONObject orderMetadataJSONObject =
+				CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+			return orderMetadataJSONObject.has("subscriptionUpgradeKey");
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to read the order metadata of order " + order.getId(),
+				exception);
+
+			return false;
+		}
 	}
 
 	private boolean _isValidOpportunity(
@@ -684,7 +705,8 @@ public class SalesforceOpportunityPubsubSubscriber
 			_updateAIHubOrderMetadata(
 				newOrder, renewal, salesforceOpportunity,
 				provisionableSalesforceOpportunityLineItems, salesforceProject,
-				salesforceProjectContactRoles, warningMessages);
+				salesforceProjectContactRoles, _isSubscriptionUpgrade(order),
+				warningMessages);
 		}
 
 		if (!contracts.isEmpty()) {
@@ -871,7 +893,7 @@ public class SalesforceOpportunityPubsubSubscriber
 		List<SalesforceOpportunityLineItem> salesforceOpportunityLineItems,
 		SalesforceProject salesforceProject,
 		List<SalesforceProjectContactRole> salesforceProjectContactRoles,
-		List<String> warningMessages) {
+		boolean subscriptionUpgrade, List<String> warningMessages) {
 
 		SalesforceProjectContactRole administratorSalesforceProjectContactRole =
 			null;
@@ -880,7 +902,7 @@ public class SalesforceOpportunityPubsubSubscriber
 
 		boolean purchase = false;
 
-		if (!renewal &&
+		if (!renewal && !subscriptionUpgrade &&
 			Validator.isNull(
 				salesforceOpportunity.getAmendedContractOpportunityId())) {
 
