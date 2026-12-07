@@ -46,8 +46,7 @@ public class ObjectActionUsageReportApprovedRestController
 		}
 
 		// The action fires on every update, so only an approved report goes
-		// on. Creating the overage order and the Salesforce opportunity is
-		// not implemented yet.
+		// on.
 
 		UsageReport usageReport = _usageReportService.fetchUsageReport(
 			objectEntryJSONObject.optString("externalReferenceCode"));
@@ -55,14 +54,15 @@ public class ObjectActionUsageReportApprovedRestController
 		if ((usageReport == null) ||
 			!StringUtil.equals(
 				usageReport.getReviewStatus(),
-				UsageReportService.REVIEW_STATUS_APPROVED)) {
+				UsageReportService.REVIEW_STATUS_APPROVED) ||
+			(usageReport.getCommerceOrderId() > 0)) {
 
 			return;
 		}
 
 		if (_log.isWarnEnabled()) {
 			_log.warn(
-				"Unable to create an overage order for usage report " +
+				"Unable to find the overage order of usage report " +
 					usageReport.getExternalReferenceCode());
 		}
 	}

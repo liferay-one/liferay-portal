@@ -38,6 +38,7 @@ import com.liferay.one.salesforce.model.SalesforceProjectContactRole;
 import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.CommerceProductUtil;
+import com.liferay.one.util.OverageOrderUtil;
 import com.liferay.one.util.SupportLanguageUtil;
 import com.liferay.one.util.SupportRegionUtil;
 import com.liferay.one.util.UserAgentUtil;
@@ -550,6 +551,32 @@ public class CommerceOrderService extends OneBaseService {
 		}
 
 		_sendInvoiceNotification(order);
+
+		if (OverageOrderUtil.isOverageOrder(order)) {
+			if (Objects.equals(
+					order.getOrderStatus(),
+					CommerceOrderConstants.ORDER_STATUS_CANCELLED)) {
+
+				_updateUsageReportsReviewStatus(
+					orderId, UsageReportService.REVIEW_STATUS_COMPLETED);
+			}
+			else if (Objects.equals(
+						order.getOrderStatus(),
+						CommerceOrderConstants.ORDER_STATUS_PROCESSING)) {
+
+				try {
+					_createOverageOpportunity(order);
+				}
+				catch (Exception exception) {
+					_log.error(
+						"Unable to create a Salesforce opportunity for order " +
+							orderId,
+						exception);
+				}
+			}
+
+			return;
+		}
 
 		if (Objects.equals(
 				order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
@@ -1487,6 +1514,55 @@ public class CommerceOrderService extends OneBaseService {
 		completeOrder(orderId, paymentStatus);
 	}
 
+	private void _createOverageOpportunity(Order order) throws Exception {
+		long orderId = order.getId();
+
+		if (!_inFlightOrderIds.add(orderId)) {
+			return;
+		}
+
+		try {
+			Map<String, String> customFields =
+				(Map<String, String>)order.getCustomFields();
+
+			if (Validator.isNotNull(
+					customFields.get("salesforceOpportunityId"))) {
+
+				_updateUsageReportsReviewStatus(
+					orderId, UsageReportService.REVIEW_STATUS_APPROVED);
+
+				return;
+			}
+
+			JSONObject orderMetadataJSONObject =
+				CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+			if (!_createSalesforceOpportunity(order, orderMetadataJSONObject)) {
+				_log.error(
+					StringBundler.concat(
+						"Unable to create a Salesforce opportunity for ",
+						"overage order ", orderId));
+
+				return;
+			}
+
+			patchOrderCustomFields(
+				orderId,
+				HashMapBuilder.put(
+					"order-metadata", orderMetadataJSONObject.toString()
+				).put(
+					"salesforceOpportunityId",
+					orderMetadataJSONObject.getString("salesforceOpportunityId")
+				).build());
+
+			_updateUsageReportsReviewStatus(
+				orderId, UsageReportService.REVIEW_STATUS_APPROVED);
+		}
+		finally {
+			_inFlightOrderIds.remove(orderId);
+		}
+	}
+
 	private boolean _createSalesforceOpportunity(
 			Order order, JSONObject orderMetadataJSONObject)
 		throws Exception {
@@ -2250,7 +2326,9 @@ public class CommerceOrderService extends OneBaseService {
 				"salesforceContractId", contract.getExternalReferenceCode());
 		}
 
-		customFields.put("marketplaceOrderType", "overage");
+		customFields.put(
+			"marketplaceOrderType",
+			CommerceOrderConstants.MARKETPLACE_ORDER_TYPE_OVERAGE);
 		customFields.put("order-metadata", orderMetadataJSONObject.toString());
 
 		if (Validator.isNotNull(project.getName())) {
@@ -3177,6 +3255,23 @@ public class CommerceOrderService extends OneBaseService {
 		return orderItem;
 	}
 
+	private void _updateUsageReportsReviewStatus(
+			long commerceOrderId, String reviewStatus)
+		throws Exception {
+
+		for (UsageReport usageReport :
+				_usageReportService.getCommerceOrderUsageReports(
+					commerceOrderId)) {
+
+			if (Objects.equals(usageReport.getReviewStatus(), reviewStatus)) {
+				continue;
+			}
+
+			_usageReportService.patchReviewStatus(
+				reviewStatus, usageReport.getUsageReportId());
+		}
+	}
+
 	private Order _upsertOrder(String externalReferenceCode, Order order)
 		throws Exception {
 
@@ -3306,6 +3401,9 @@ public class CommerceOrderService extends OneBaseService {
 	@Autowired
 	@Lazy
 	private SubscriptionUpgradeOrderService _subscriptionUpgradeOrderService;
+
+	@Autowired
+	private UsageReportService _usageReportService;
 
 	@Autowired
 	private UserAccountService _userAccountService;

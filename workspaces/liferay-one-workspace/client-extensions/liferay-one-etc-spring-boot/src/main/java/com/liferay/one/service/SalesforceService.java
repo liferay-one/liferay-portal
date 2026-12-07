@@ -22,7 +22,9 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.exception.SalesforceOpportunityException;
 import com.liferay.one.salesforce.model.SalesforceQuery;
 import com.liferay.one.salesforce.util.SalesforceCSVUtil;
+import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.CommerceOrderUtil;
+import com.liferay.one.util.OverageOrderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -31,6 +33,7 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -215,7 +218,25 @@ public class SalesforceService extends BaseService {
 		for (OrderItem orderItem : order.getOrderItems()) {
 			JSONObject jsonObject = new JSONObject();
 
-			if ((endLocalDate != null) && (startLocalDate != null)) {
+			if (OverageOrderUtil.isOverageOrder(order)) {
+				jsonObject.put(
+					"endDate",
+					_format(
+						Date.from(
+							CommerceOrderItemUtil.getEndDateInstant(
+								orderItem
+							).minus(
+								1, ChronoUnit.DAYS
+							)))
+				).put(
+					"startDate",
+					_format(
+						Date.from(
+							CommerceOrderItemUtil.getStartDateInstant(
+								orderItem)))
+				);
+			}
+			else if ((endLocalDate != null) && (startLocalDate != null)) {
 				jsonObject.put(
 					"endDate",
 					endLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
