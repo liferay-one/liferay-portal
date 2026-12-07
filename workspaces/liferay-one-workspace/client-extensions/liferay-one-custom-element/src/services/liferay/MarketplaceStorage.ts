@@ -15,6 +15,7 @@ export enum CONSENT_TYPE {
 export enum STORAGE_KEYS {
 	FILTERABLE_LIST_CARD = '@marketplace/filterable-list-card-',
 	LIST_VIEW_COLUMNS = '@marketplace/listview-columns-',
+	SUBSCRIPTION_UPGRADE_BANNER_DISMISSED = '@marketplace/subscription-upgrade-banner-dismissed-',
 	SWR_CACHE = '@marketplace/swr-cache',
 }
 
