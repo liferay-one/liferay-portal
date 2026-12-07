@@ -50,6 +50,7 @@ Terms used in this file:
 | REQ-ACCOUNTS-028 | Before the system adds a user to an account or an organization, it activates the Okta contact of the user. | P1 | LPD-98505 | `SVC-USERASSIGNMENTSERVICE` |
 | REQ-ACCOUNTS-029 | The Account Members page lists the members with their account roles, and the pending invitations. It hides an account invitation for an email address that already belongs to a member. A removal confirmation names the projects that the member belongs to. | P1 | LPD-95390 | `HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS`, `HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERACTIONS`, `ROUTE-MY-ACCOUNT-ACCOUNT-MEMBERS` |
 | REQ-ACCOUNTS-067 | The Account Members page shows every member and invitation of the account only to a user who can see every project of the account: an account administrator, an Account Member, a partner role, a global role that can see every account, or a member of an organization that is linked to the account. Another user sees only the members that have a project role on a project where the user also has a project role, and the pending invitations to those projects. A user with no project role sees only the user. The page applies this scope to what it shows. It does not restrict the APIs that it reads. | P0 | LPD-116491 | `HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS`, `MOD-MYACCOUNT-ACCOUNTMEMBERS-GETSHAREDPROJECTSCOPE` |
+| REQ-ACCOUNTS-068 | The list of roles in the invite and edit permissions dialogs is as wide as its field. | P2 | — | `HOOK-USEMEASUREDWIDTH` |
 
 ## Account Invitations
 

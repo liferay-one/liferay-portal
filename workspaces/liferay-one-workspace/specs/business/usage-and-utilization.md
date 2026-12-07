@@ -106,7 +106,7 @@ Terms used in this file:
 
 | ID | Requirement | Priority | Tickets | Verified By |
 | --- | --- | --- | --- | --- |
-| REQ-USAGE-070 | A customer can buy Liferay tokens only for a project with a provisioned AI Hub environment. The token order takes its contract from that environment. The system refuses a project without one. | P0 | LPD-90605 | `CLIENT-COMMERCE-PRODUCTPURCHASEAIHUBTOKEN`, `FLOW-AI-HUB-PURCHASE` |
+| REQ-USAGE-070 | A customer can buy Liferay tokens only for a project with a provisioned AI Hub environment. The token order takes its contract from that environment. The system refuses a project without one. | P0 | LPD-90605 | `CLIENT-COMMERCE-PRODUCTPURCHASEAIHUBTOKEN`, `FLOW-AI-HUB-PURCHASE`, `CLIENT-OBJECTS-ENVIRONMENTS`, `MOD-AIHUBENVIRONMENTUTILS` |
 | REQ-USAGE-071 | When a token order completes, the system buys one prepaid quota block on the AI Hub of the project. The block size of each order item is the default quantity of the `aiTokenBlock` entitlement definition of its SKU, multiplied by its quantity. | P0 | LPD-90605 | `SVC-AIHUBSERVICE`, `FLOW-AI-HUB-PURCHASE`, `HOOK-USEAITOKENBLOCKSIZES` |
 | REQ-USAGE-072 | The system buys the quota block of an order only once. The order ID identifies the purchase to AI Hub. A repeated completion of the same order buys nothing more. | P0 | LPD-90605 | `SVC-AIHUBSERVICE`, `FLOW-AI-HUB-PURCHASE` |
 | REQ-USAGE-073 | The system does not complete a token order when the project has no AI Hub or the order has no token item. | P0 | LPD-90605 | `SVC-AIHUBSERVICE`, `FLOW-AI-HUB-PURCHASE` |

@@ -34,6 +34,7 @@ Terms used in this file:
 | REQ-PLATFORM-032 | An address shows the street, the city, the region, the postal code, and the country name in the language of the user. An empty address shows a dash. | P2 | — | `MOD-FORMATADDRESS` |
 | REQ-PLATFORM-033 | A marketing form reports success or failure within 8 seconds. | P2 | — | `HOOK-USEMARKETOFORM` |
 | REQ-PLATFORM-034 | The custom element shows every date as its calendar day in UTC, and every time in UTC with the time zone named, so a date reads the same in every time zone and on every page. A new activation key starts on the current day in UTC by default. | P1 | LPD-112772 | `MOD-DATEUTILS` |
+| REQ-PLATFORM-035 | A stored value, such as a filter value, a business event type, or a product name, shows through the language key that is the value in lowercase words joined by dashes. | P2 | — | `MOD-GETKEBABCASE` |
 
 ## Lists and Navigation
 
@@ -73,6 +74,12 @@ Terms used in this file:
 | REQ-PLATFORM-072 | When an administrator impersonates a user, the Spring Boot service uses the impersonated user as the current user. The service refuses the request when the real user is not an administrator. A provisioning administrator cannot impersonate. The Liferay calls that the service makes with the token of the request still run as the administrator, so a page that reads Liferay data through those calls shows the data of the administrator. | P1 | LPD-116180 | `SVC-USERACCOUNTSERVICE`, `FLOW-IMPERSONATION-SPRING-BOOT` |
 | REQ-PLATFORM-073 | The data that the browser keeps between page loads belongs to one user. A page load as another user, or as an impersonated user, does not show it. | P1 | LPD-116180 | `CLIENT-FETCHER-PERSISTSWRCACHE`, `FLOW-IMPERSONATION` |
 | REQ-PLATFORM-074 | While an administrator impersonates a user, the Spring Boot service accepts POST, PUT, PATCH, and DELETE requests, so that support can do what the user did, and it logs each one with the real user, the impersonated user, the method, and the path. The service refuses with status 403 the requests that act outside Liferay or that cannot be undone: provisioning, a trial change, the completion of an order, the generation of an activation key, an entitlement, or a free license key, and a cloud environment activation or manifest. When the property `liferay.one.impersonation.write.enabled` is false, the service refuses every POST, PUT, PATCH, and DELETE request while an administrator impersonates a user. | P1 | LPD-116180 | `CLS-IMPERSONATIONINTERCEPTOR`, `FLOW-IMPERSONATION-SPRING-BOOT` |
+
+## Widget Configuration
+
+| ID | Requirement | Priority | Tickets | Verified By |
+| --- | --- | --- | --- | --- |
+| REQ-PLATFORM-080 | The links to support, to the Cloud console, and to Analytics Cloud come from the configuration of the widget, so each environment sets its own links. | P2 | — | `CTX-PROPERTIESCONTEXT` |
 
 ## Not Yet Built
 
