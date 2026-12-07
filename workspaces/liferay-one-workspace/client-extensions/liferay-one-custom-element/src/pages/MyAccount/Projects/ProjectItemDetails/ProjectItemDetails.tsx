@@ -10,6 +10,7 @@ import Button from '~/components/Button/Button';
 import Loading from '~/components/Loading/Loading';
 import {useAccount} from '~/context/AccountContext';
 import {useProject} from '~/context/ProjectContext';
+import {useOrdersEnabled} from '~/hooks/useOrdersEnabled';
 import {
 	useActiveSkuExternalReferenceCodes,
 	useHasActiveExperienceOffering,
@@ -113,6 +114,8 @@ export default function ProjectItemDetails({
 		account?.id
 	);
 
+	const ordersEnabled = useOrdersEnabled();
+
 	const renderMessage = (word: Word) => (
 		<ProjectDetailTabs
 			header={<p className="text-neutral-7">{i18n.translate(word)}</p>}
@@ -177,6 +180,7 @@ export default function ProjectItemDetails({
 			) ?? [],
 		hasActiveExperienceOffering,
 		itemType,
+		ordersEnabled,
 		product,
 	});
 
