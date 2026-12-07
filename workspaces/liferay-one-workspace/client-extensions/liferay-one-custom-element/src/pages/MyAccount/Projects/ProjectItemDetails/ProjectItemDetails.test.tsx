@@ -68,15 +68,15 @@ vi.mock(
 	() => ({
 		default: ({
 			children,
-			productId,
 			projectExternalReferenceCode,
+			skuExternalReferenceCodes,
 		}: {
 			children: ReactNode;
-			productId: number;
 			projectExternalReferenceCode: string;
+			skuExternalReferenceCodes: string[];
 		}) => (
 			<div>
-				{`Upgrade card for ${productId} in ${projectExternalReferenceCode}`}
+				{`Upgrade card for ${skuExternalReferenceCodes.join()} in ${projectExternalReferenceCode}`}
 
 				{children}
 			</div>
@@ -85,7 +85,11 @@ vi.mock(
 );
 
 vi.mock('~/pages/MyAccount/Projects/components/DetailsTab/DetailsTab', () => ({
-	default: () => <div>Details Tab</div>,
+	default: ({
+		skuExternalReferenceCodes,
+	}: {
+		skuExternalReferenceCodes: string[];
+	}) => <div>{`Details Tab for ${skuExternalReferenceCodes.join()}`}</div>,
 }));
 
 vi.mock(
@@ -174,6 +178,10 @@ describe('[FLOW-PROJECT-ITEM-HEADER] ProjectItemDetails header', () => {
 						name: 'Liferay DXP',
 						productId: 101,
 						productSpecifications: [],
+						skus: [
+							{externalReferenceCode: 'SKU-ACTIVATE'},
+							{externalReferenceCode: 'SKU-STUDIO'},
+						],
 					},
 				],
 			},
@@ -376,13 +384,17 @@ describe('[FLOW-PROJECT-ITEM-HEADER] ProjectItemDetails header', () => {
 			} as unknown as ReturnType<typeof resolveProductTabConfig>);
 		});
 
-		it('wraps the details of an AI Hub product with the upgrade card', () => {
+		it('wraps the details of an AI Hub product with the upgrade card for its SKUs', () => {
 			render(<ProjectItemDetails itemType="product" />);
 
 			expect(
-				screen.getByText('Upgrade card for 101 in PRJCT-1')
+				screen.getByText(
+					'Upgrade card for SKU-ACTIVATE,SKU-STUDIO in PRJCT-1'
+				)
 			).toBeTruthy();
-			expect(screen.getByText('Details Tab')).toBeTruthy();
+			expect(
+				screen.getByText('Details Tab for SKU-ACTIVATE,SKU-STUDIO')
+			).toBeTruthy();
 		});
 
 		it('shows only the details of an AI Hub product without a project', () => {
@@ -395,7 +407,7 @@ describe('[FLOW-PROJECT-ITEM-HEADER] ProjectItemDetails header', () => {
 			render(<ProjectItemDetails itemType="product" />);
 
 			expect(screen.queryByText(/Upgrade card for/)).toBeNull();
-			expect(screen.getByText('Details Tab')).toBeTruthy();
+			expect(screen.getByText(/Details Tab/)).toBeTruthy();
 		});
 
 		it('shows only the details of a product that is not AI Hub', () => {
@@ -406,7 +418,7 @@ describe('[FLOW-PROJECT-ITEM-HEADER] ProjectItemDetails header', () => {
 			render(<ProjectItemDetails itemType="product" />);
 
 			expect(screen.queryByText(/Upgrade card for/)).toBeNull();
-			expect(screen.getByText('Details Tab')).toBeTruthy();
+			expect(screen.getByText(/Details Tab/)).toBeTruthy();
 		});
 	});
 });

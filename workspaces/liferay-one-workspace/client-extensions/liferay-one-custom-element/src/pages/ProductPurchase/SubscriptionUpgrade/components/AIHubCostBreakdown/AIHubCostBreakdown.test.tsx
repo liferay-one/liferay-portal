@@ -25,8 +25,10 @@ const pricing: AIHubSubscriptionUpgradePricing = {
 	total: 9000,
 };
 
-function renderBreakdown() {
-	render(<AIHubCostBreakdown pricing={pricing} />);
+function renderBreakdown(
+	remainingTerm: Partial<AIHubSubscriptionUpgradePricing> = {}
+) {
+	render(<AIHubCostBreakdown pricing={{...pricing, ...remainingTerm}} />);
 }
 
 function getValue(label: string) {
@@ -61,6 +63,39 @@ describe('AIHubCostBreakdown', () => {
 		expect(getValue('Credit (9 Months Remaining)')).toHaveClass(
 			'text-success'
 		);
+	});
+
+	it('shows a remaining term of days only', () => {
+		renderBreakdown({remainingDays: 20, remainingMonths: 0});
+
+		expect(
+			screen.getByText('Credit (20 Days Remaining)')
+		).toBeInTheDocument();
+		expect(
+			screen.getByText('New Subscription Cost (20 Days)')
+		).toBeInTheDocument();
+	});
+
+	it('shows a remaining term of one month as singular', () => {
+		renderBreakdown({remainingDays: 0, remainingMonths: 1});
+
+		expect(
+			screen.getByText('Credit (1 Month Remaining)')
+		).toBeInTheDocument();
+		expect(
+			screen.getByText('New Subscription Cost (1 Month)')
+		).toBeInTheDocument();
+	});
+
+	it('shows a remaining term of months and days', () => {
+		renderBreakdown({remainingDays: 12, remainingMonths: 9});
+
+		expect(
+			screen.getByText('Credit (9 Months and 12 Days Remaining)')
+		).toBeInTheDocument();
+		expect(
+			screen.getByText('New Subscription Cost (9 Months and 12 Days)')
+		).toBeInTheDocument();
 	});
 
 	it('renders the total excluding taxes as sent by the backend', () => {

@@ -48,12 +48,15 @@ function expectOnlyDetails() {
 	expect(screen.queryByText('Move to Studio')).not.toBeInTheDocument();
 }
 
-function renderCard(projectExternalReferenceCode: string, productId = 4321) {
+function renderCard(
+	projectExternalReferenceCode: string,
+	skuExternalReferenceCodes = ['AI-HUB-ACTIVATE']
+) {
 	return render(
 		<AIHubUpgradeCard
 			productExternalReferenceCode="AI HUB"
-			productId={productId}
 			projectExternalReferenceCode={projectExternalReferenceCode}
+			skuExternalReferenceCodes={skuExternalReferenceCodes}
 		>
 			<div>Details</div>
 		</AIHubUpgradeCard>
@@ -83,6 +86,16 @@ describe('AIHubUpgradeCard', () => {
 		expectOnlyDetails();
 	});
 
+	it('renders only the details when the AI Hub tier upgrade is not to Studio', () => {
+		mockSubscriptionUpgrades([
+			{...aiHubTierUpgrade, key: 'ai-hub-enterprise'},
+		]);
+
+		renderCard('PROJECT-1');
+
+		expectOnlyDetails();
+	});
+
 	it('renders only the details while the upgrades are unknown', () => {
 		mockSubscriptionUpgrades(undefined);
 
@@ -91,10 +104,10 @@ describe('AIHubUpgradeCard', () => {
 		expectOnlyDetails();
 	});
 
-	it('renders only the details when the upgrade is for another product', () => {
+	it('renders only the details when the upgrade is from a SKU of another product', () => {
 		mockSubscriptionUpgrades([aiHubTierUpgrade]);
 
-		renderCard('PROJECT-1', 9999);
+		renderCard('PROJECT-1', ['DXP-SUBSCRIPTION']);
 
 		expectOnlyDetails();
 	});
