@@ -25,6 +25,15 @@ describe('isAIHubStudioUpgrade', () => {
 		expect(isAIHubStudioUpgrade(aiHubTierUpgrade)).toBe(true);
 	});
 
+	it('rejects an AI Hub tier upgrade to another target', () => {
+		expect(
+			isAIHubStudioUpgrade({
+				...aiHubTierUpgrade,
+				key: 'ai-hub-enterprise',
+			})
+		).toBe(false);
+	});
+
 	it('rejects an upgrade of another type', () => {
 		expect(
 			isAIHubStudioUpgrade({
