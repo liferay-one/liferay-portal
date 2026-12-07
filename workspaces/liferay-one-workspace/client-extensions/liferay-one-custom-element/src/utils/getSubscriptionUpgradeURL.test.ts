@@ -50,4 +50,20 @@ describe('getSubscriptionUpgradeURL', () => {
 
 		expect(url.searchParams.get('accountExternalReferenceCode')).toBe('');
 	});
+
+	it('asks the upgrade flow to return to the home page', () => {
+		const url = new URL(
+			getSubscriptionUpgradeURL({
+				projectExternalReferenceCode: 'PROJECT 1',
+				returnTo: 'home',
+				subscriptionUpgrade,
+			}),
+			'http://localhost'
+		);
+
+		expect(
+			url.searchParams.get('currentProductExternalReferenceCode')
+		).toBe('');
+		expect(url.searchParams.get('returnTo')).toBe('home');
+	});
 });
