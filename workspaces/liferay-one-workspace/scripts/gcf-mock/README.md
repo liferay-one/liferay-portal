@@ -53,9 +53,12 @@ The mock serves these routes:
 | `/ldp_metrics_api/api/v1/projects/<projectId>/ldp/usage` | `usage.json` |
 | `/ldp_metrics_api/api/v1/projects/<projectId>/ldp/usage/event-history` | `event-history.json` |
 | `/ldp_metrics_api/api/v1/projects/<projectId>/ldp/usage/event-summary?startDate=<yyyy-MM-dd>` | `event-summary-<startDate>.json`, or `event-summary-empty.json` for a month with no row |
+| `POST /marketplace-api/v1/opportunities` | `opportunity.json`, with a new opportunity ID and new line item IDs for each request |
 
 The composable and customer usage routes ignore the project ID, so every project reads the same
 numbers.
+
+The opportunity route ignores the request body. It answers with line items for the six Experience overage SKUs, so only an order with exactly those SKUs gets its item ERCs changed to the line item IDs. Any other order gets the opportunity ID and logs that it is unable to stamp its order items.
 
 ## How It Is Wired
 
