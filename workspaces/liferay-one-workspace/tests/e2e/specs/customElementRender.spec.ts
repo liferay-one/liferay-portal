@@ -8,6 +8,7 @@ import {test} from '@playwright/test';
 import {gotoAndExpectRender} from '../utils/customElementUtils';
 import {sitePath} from '../utils/environmentUtils';
 import {liferayLogin, liferayLogout} from '../utils/loginUtils';
+import {ORDERS_HIDDEN} from '../utils/myAccountUtils';
 
 const ADMIN = sitePath('/admin');
 const BUSINESS_EVENTS = sitePath('/support/business-events');
@@ -300,9 +301,17 @@ test.beforeEach(async ({page}) => {
 	await liferayLogin(page);
 });
 
+const HIDDEN_ORDER_PLAN_IDS = [
+	'ROUTE-MY-ACCOUNT-HISTORY',
+	'ROUTE-MY-ACCOUNT-ORDERID',
+	'ROUTE-MY-ACCOUNT-ORDERS',
+];
+
 test.describe('Custom element render @render', () => {
 	for (const {name, planId, url} of ROUTE_CHECKS) {
 		test(`[${planId}] ${name} renders`, async ({page}) => {
+			test.skip(HIDDEN_ORDER_PLAN_IDS.includes(planId), ORDERS_HIDDEN);
+
 			await gotoAndExpectRender(page, url);
 		});
 	}

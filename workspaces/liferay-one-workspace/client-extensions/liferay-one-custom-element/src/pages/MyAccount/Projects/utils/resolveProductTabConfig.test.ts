@@ -22,15 +22,28 @@ function toProduct(specifications: Record<string, string | string[]> = {}) {
 }
 
 describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConfig', () => {
-	it('always includes details and orders', () => {
+	it('includes details, and orders when orders are enabled', () => {
 		expect(
 			resolveProductTabConfig({
 				activeSkuExternalReferenceCodes: [],
 				hasActiveExperienceOffering: false,
 				itemType: 'product',
+				ordersEnabled: true,
 				product: toProduct(),
 			})
 		).toEqual({detailsProfile: 'basic', tabKeys: ['details', 'orders']});
+	});
+
+	it('hides orders when orders are disabled', () => {
+		expect(
+			resolveProductTabConfig({
+				activeSkuExternalReferenceCodes: [],
+				hasActiveExperienceOffering: false,
+				itemType: 'product',
+				ordersEnabled: false,
+				product: toProduct(),
+			})
+		).toEqual({detailsProfile: 'basic', tabKeys: ['details']});
 	});
 
 	it('hides activation for none and for the license key profiles', () => {
@@ -45,6 +58,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 				activeSkuExternalReferenceCodes: [],
 				hasActiveExperienceOffering: false,
 				itemType: 'product',
+				ordersEnabled: true,
 				product: toProduct({'project-activation-profile': profile}),
 			});
 
@@ -58,6 +72,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 			activeSkuExternalReferenceCodes: [],
 			hasActiveExperienceOffering: false,
 			itemType: 'product',
+			ordersEnabled: true,
 			product: toProduct({'project-activation-profile': 'status'}),
 		});
 
@@ -75,6 +90,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 				activeSkuExternalReferenceCodes: [],
 				hasActiveExperienceOffering: true,
 				itemType: 'product',
+				ordersEnabled: true,
 				product,
 			}).tabKeys
 		).not.toContain('activation');
@@ -83,6 +99,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 				activeSkuExternalReferenceCodes: [],
 				hasActiveExperienceOffering: false,
 				itemType: 'product',
+				ordersEnabled: true,
 				product,
 			}).tabKeys
 		).toContain('activation');
@@ -93,6 +110,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 			activeSkuExternalReferenceCodes: ['SKU-1'],
 			hasActiveExperienceOffering: false,
 			itemType: 'product',
+			ordersEnabled: true,
 			product: toProduct({
 				'project-activation-profile': 'commerce',
 				'project-download-profile': 'bundle',
@@ -126,6 +144,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 			activeSkuExternalReferenceCodes: [],
 			hasActiveExperienceOffering: false,
 			itemType: 'product',
+			ordersEnabled: true,
 			product: toProduct({
 				'project-utilization-profile': 'experience-dashboard',
 			}),
@@ -140,6 +159,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 			activeSkuExternalReferenceCodes: [],
 			hasActiveExperienceOffering: false,
 			itemType: 'application',
+			ordersEnabled: true,
 			product: toProduct({type: 'client-extension'}),
 		});
 
@@ -158,6 +178,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 			activeSkuExternalReferenceCodes: [],
 			hasActiveExperienceOffering: false,
 			itemType: 'application',
+			ordersEnabled: true,
 			product: toProduct({type: 'cloud'}),
 		});
 
@@ -172,6 +193,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 				activeSkuExternalReferenceCodes: [],
 				hasActiveExperienceOffering: false,
 				itemType: 'application',
+				ordersEnabled: true,
 				product: toProduct({
 					'support-email-address': 'help@example.com',
 					'type': 'other',
@@ -186,6 +208,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-RESOLVEPRODUCTTABCONFIG] resolveProductTabConf
 				activeSkuExternalReferenceCodes: [],
 				hasActiveExperienceOffering: false,
 				itemType: 'product',
+				ordersEnabled: true,
 				product: toProduct({
 					'support-email-address': 'help@example.com',
 				}),

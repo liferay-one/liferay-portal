@@ -167,7 +167,7 @@ test.describe('[FLOW-NAVIGATION] site header and navigation', () => {
 		).toHaveCount(0);
 	});
 
-	test('[FLOW-NAVIGATION] [ROUTE-MY-ACCOUNT-ORDERS] [ROUTE-MY-ACCOUNT-ACCOUNT-MEMBERS] the My Account menu opens the orders and members pages', async ({
+	test('[FLOW-NAVIGATION] [ROUTE-MY-ACCOUNT-ORDERS] [ROUTE-MY-ACCOUNT-ACCOUNT-MEMBERS] the My Account menu opens the members page and has no orders link', async ({
 		page,
 		signIn,
 	}) => {
@@ -182,7 +182,6 @@ test.describe('[FLOW-NAVIGATION] site header and navigation', () => {
 		await navigation.getByRole('button', {name: 'My Account'}).click();
 
 		for (const [item, hash] of [
-			['Orders', '#/orders'],
 			['Account Details', '#/account-details'],
 			['Account Members', '#/account-members'],
 		]) {
@@ -194,12 +193,9 @@ test.describe('[FLOW-NAVIGATION] site header and navigation', () => {
 			).toHaveAttribute('href', new RegExp(`/my-account/${hash}$`));
 		}
 
-		await gotoAndExpectRender(page, sitePath('/my-account#/orders'));
-
-		await expect(page).toHaveURL(new RegExp(`#/${ACCOUNT_ERC}/orders`));
 		await expect(
-			page.getByText('Orders List', {exact: true})
-		).toBeVisible();
+			navigation.getByRole('link', {name: /^Orders/})
+		).toHaveCount(0);
 
 		await gotoAndExpectRender(
 			page,
