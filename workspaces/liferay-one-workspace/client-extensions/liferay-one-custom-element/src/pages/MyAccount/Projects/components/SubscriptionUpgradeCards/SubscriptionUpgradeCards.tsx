@@ -12,7 +12,7 @@ import i18n, {Word} from '~/i18n';
 import {isUnassignedProject} from '~/pages/MyAccount/Projects/utils/isUnassignedProject';
 import {Liferay} from '~/services/liferay/liferay';
 import {SubscriptionUpgradeType} from '~/types/SubscriptionUpgradeType';
-import {getSiteURL} from '~/utils/siteUtils';
+import getSubscriptionUpgradeURL from '~/utils/getSubscriptionUpgradeURL';
 
 import './SubscriptionUpgradeCards.css';
 
@@ -80,24 +80,15 @@ export default function SubscriptionUpgradeCards({
 									displayType="unstyled"
 									onClick={() =>
 										Liferay.Util.navigate(
-											`${getSiteURL()}/product-purchase?${new URLSearchParams(
-												{
-													accountExternalReferenceCode:
-														account?.externalReferenceCode ??
-														'',
-													currentProductExternalReferenceCode:
-														productExternalReferenceCode,
-													productId: String(
-														subscriptionUpgrade.targetProductId
-													),
-													projectExternalReferenceCode:
-														projectId,
-													subscriptionUpgradeKey:
-														subscriptionUpgrade.key,
-													upgradeType:
-														subscriptionUpgrade.type,
-												}
-											)}#/`
+											getSubscriptionUpgradeURL({
+												accountExternalReferenceCode:
+													account?.externalReferenceCode,
+												currentProductExternalReferenceCode:
+													productExternalReferenceCode,
+												projectExternalReferenceCode:
+													projectId,
+												subscriptionUpgrade,
+											})
 										)
 									}
 								>

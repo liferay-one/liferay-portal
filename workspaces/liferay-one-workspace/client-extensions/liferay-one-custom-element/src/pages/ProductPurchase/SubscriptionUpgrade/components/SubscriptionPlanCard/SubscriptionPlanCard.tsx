@@ -16,7 +16,6 @@ import type {Word} from '~/i18n';
 type SubscriptionPlanCardProps = {
 	current?: boolean;
 	description: Word;
-	disabled?: boolean;
 	features: Word[];
 	name: Word;
 	onPurchase?: () => void;
@@ -27,7 +26,6 @@ type SubscriptionPlanCardProps = {
 const SubscriptionPlanCard = ({
 	current = false,
 	description,
-	disabled = false,
 	features,
 	name,
 	onPurchase,
@@ -86,7 +84,7 @@ const SubscriptionPlanCard = ({
 
 		<ClayButton
 			className="mt-auto w-100"
-			disabled={current || disabled}
+			disabled={current || !onPurchase}
 			displayType={current ? 'secondary' : 'primary'}
 			onClick={onPurchase}
 		>

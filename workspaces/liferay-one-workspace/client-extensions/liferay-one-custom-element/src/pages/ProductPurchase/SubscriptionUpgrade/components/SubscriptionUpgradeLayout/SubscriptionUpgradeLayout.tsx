@@ -186,7 +186,7 @@ const SubscriptionUpgradeLayout = ({
 		<ClayButton
 			className={`font-weight-semi-bold subscription-upgrade-go-back ${className}`}
 			displayType="unstyled"
-			onClick={exit}
+			onClick={context.actions.previousStep}
 		>
 			<ClayIcon className="mr-2" symbol="order-arrow-left" />
 
