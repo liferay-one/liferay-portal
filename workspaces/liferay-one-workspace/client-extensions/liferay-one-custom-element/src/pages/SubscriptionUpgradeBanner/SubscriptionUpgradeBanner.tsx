@@ -5,8 +5,10 @@
 
 import ClayButton, {ClayButtonWithIcon} from '@clayui/button';
 import ClayIcon from '@clayui/icon';
+import {useId} from 'react';
 import aiHubIconUrl from '~/assets/icons/ai_hub_icon.svg';
 import backgroundImageUrl from '~/assets/images/subscription_upgrade_banner_background.png';
+import {useOneContext} from '~/context/OneContextProvider';
 import useStorage from '~/hooks/useStorage';
 import i18n from '~/i18n';
 import {useUserProjects} from '~/pages/MyAccount/Projects/hooks/useUserProjects';
@@ -15,7 +17,11 @@ import {
 	STORAGE_KEYS,
 } from '~/services/liferay/MarketplaceStorage';
 import {Liferay} from '~/services/liferay/liferay';
-import {getSiteURL} from '~/utils/siteUtils';
+import {
+	ACCOUNT_ADMINISTRATOR,
+	ACCOUNT_BUYER,
+} from '~/utils/accountRoleConstants';
+import getSubscriptionUpgradeURL from '~/utils/getSubscriptionUpgradeURL';
 
 import {useAIHubStudioUpgrade} from './hooks/useAIHubStudioUpgrade';
 
@@ -26,28 +32,48 @@ type AIHubStudioUpgradeBannerProps = {
 };
 
 function AIHubStudioUpgradeBanner({onDismiss}: AIHubStudioUpgradeBannerProps) {
-	const {projects} = useUserProjects();
+	const titleId = useId();
 
-	const {data: projectAIHubStudioUpgrade} = useAIHubStudioUpgrade(
-		projects.map((project) => project.externalReferenceCode)
+	const {userAccountModel} = useOneContext();
+
+	const {loading, projects} = useUserProjects();
+
+	const accountBrief = userAccountModel.accountBriefs.find(
+		(accountBrief) =>
+			accountBrief.id ===
+			Number(Liferay.CommerceContext.account?.accountId)
 	);
 
-	if (!projectAIHubStudioUpgrade) {
+	const canUpgrade = Boolean(
+		accountBrief?.roleBriefs.some(
+			(roleBrief) =>
+				roleBrief.name === ACCOUNT_ADMINISTRATOR ||
+				roleBrief.name === ACCOUNT_BUYER
+		)
+	);
+
+	const {data: projectAIHubStudioUpgrade} = useAIHubStudioUpgrade(
+		canUpgrade && !loading
+			? projects.map((project) => project.externalReferenceCode)
+			: []
+	);
+
+	if (!accountBrief || !canUpgrade || !projectAIHubStudioUpgrade) {
 		return null;
 	}
 
 	const {projectExternalReferenceCode, subscriptionUpgrade} =
 		projectAIHubStudioUpgrade;
 
-	const upgradeURL = `${getSiteURL()}/product-purchase?${new URLSearchParams({
-		productId: String(subscriptionUpgrade.targetProductId),
+	const upgradeURL = getSubscriptionUpgradeURL({
+		accountExternalReferenceCode: accountBrief.externalReferenceCode,
 		projectExternalReferenceCode,
-		subscriptionUpgradeKey: subscriptionUpgrade.key,
-		upgradeType: subscriptionUpgrade.type,
-	})}#/`;
+		subscriptionUpgrade,
+	});
 
 	return (
 		<div
+			aria-labelledby={titleId}
 			className="align-items-md-center d-flex flex-column flex-md-row mt-6 p-4 subscription-upgrade-banner"
 			role="region"
 		>
@@ -69,7 +95,10 @@ function AIHubStudioUpgradeBanner({onDismiss}: AIHubStudioUpgradeBannerProps) {
 				/>
 
 				<div>
-					<h2 className="mb-1 subscription-upgrade-banner-title">
+					<h2
+						className="mb-1 subscription-upgrade-banner-title"
+						id={titleId}
+					>
 						{i18n.translate('ai-hub-studio')}
 					</h2>
 

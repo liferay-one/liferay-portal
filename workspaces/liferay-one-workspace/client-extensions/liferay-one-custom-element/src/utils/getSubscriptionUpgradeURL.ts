@@ -9,7 +9,7 @@ import type {SubscriptionUpgrade} from '~/types/subscriptionUpgrade';
 
 type SubscriptionUpgradeURLParameters = {
 	accountExternalReferenceCode?: string;
-	currentProductExternalReferenceCode: string;
+	currentProductExternalReferenceCode?: string;
 	projectExternalReferenceCode: string;
 	subscriptionUpgrade: SubscriptionUpgrade;
 };
@@ -22,7 +22,8 @@ export function getSubscriptionUpgradeURL({
 }: SubscriptionUpgradeURLParameters) {
 	const searchParams = new URLSearchParams({
 		accountExternalReferenceCode: accountExternalReferenceCode ?? '',
-		currentProductExternalReferenceCode,
+		currentProductExternalReferenceCode:
+			currentProductExternalReferenceCode ?? '',
 		productId: String(subscriptionUpgrade.targetProductId),
 		projectExternalReferenceCode,
 		subscriptionUpgradeKey: subscriptionUpgrade.key,
