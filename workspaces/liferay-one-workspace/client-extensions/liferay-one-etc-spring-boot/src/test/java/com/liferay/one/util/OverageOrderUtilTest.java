@@ -21,6 +21,8 @@ public class OverageOrderUtilTest {
 
 	@Test
 	public void testIsOverageOrder() {
+		Assertions.assertFalse(OverageOrderUtil.isOverageOrder(null));
+
 		Order order = new Order();
 
 		Assertions.assertFalse(OverageOrderUtil.isOverageOrder(order));
