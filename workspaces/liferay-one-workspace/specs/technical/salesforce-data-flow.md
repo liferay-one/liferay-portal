@@ -478,7 +478,7 @@ The opposite case also exists. A Salesforce user who clears a field cannot clear
 
 ## Outbound Opportunities
 
-Liferay One sends one kind of request to Salesforce: a new opportunity for an AI Hub order. The marketplace function is not in this repository. The `liferay-one-gcf-mock` client extension mocks only the DataOps usage APIs.
+Liferay One sends one kind of request to Salesforce: a new opportunity for an AI Hub order. The marketplace function is not in this repository. The `liferay-one-gcf-mock` client extension mocks the DataOps usage APIs and the opportunity `POST`.
 
 1. The `CommerceOrderUpdate` object action calls `dispatchOrderUpdate`. For an `AI_HUB` order in the pending status, it calls `createAIHubOpportunity` (`service/CommerceOrderService.java:340`).
 
