@@ -14,6 +14,8 @@ import java.util.List;
  */
 public class CommerceOrderConstants {
 
+	public static final String MARKETPLACE_ORDER_TYPE_OVERAGE = "overage";
+
 	public static final int ORDER_PAYMENT_STATUS_COMPLETED = 0;
 
 	public static final int ORDER_PAYMENT_STATUS_NOT_REQUIRED = 23;
