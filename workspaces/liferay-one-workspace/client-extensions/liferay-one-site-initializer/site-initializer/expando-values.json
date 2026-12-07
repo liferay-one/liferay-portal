@@ -533,34 +533,6 @@
 	},
 	{
 		"className": "com.liferay.site.navigation.model.SiteNavigationMenuItem",
-		"classPk": "[#SITE_NAVIGATION_MENU_ITEM_ID:LO_NAV_MY_ACCOUNT_ORDERS#]",
-		"columnName": "Menu Item Description",
-		"data": {
-			"en_US": "Track your one off and historical purchases.",
-			"es_ES": "Track your one off and historical purchases.",
-			"ja_JP": "Track your one off and historical purchases.",
-			"pt_BR": "Track your one off and historical purchases."
-		}
-	},
-	{
-		"className": "com.liferay.site.navigation.model.SiteNavigationMenuItem",
-		"classPk": "[#SITE_NAVIGATION_MENU_ITEM_ID:LO_NAV_MY_ACCOUNT_ORDERS#]",
-		"columnName": "Menu Item Image URL",
-		"data": {
-			"en_US": "/documents/d/one/orders-svg",
-			"es_ES": "/documents/d/one/orders-svg",
-			"ja_JP": "/documents/d/one/orders-svg",
-			"pt_BR": "/documents/d/one/orders-svg"
-		}
-	},
-	{
-		"className": "com.liferay.site.navigation.model.SiteNavigationMenuItem",
-		"classPk": "[#SITE_NAVIGATION_MENU_ITEM_ID:LO_NAV_MY_ACCOUNT_ORDERS#]",
-		"columnName": "Menu Item Type",
-		"data": "Image"
-	},
-	{
-		"className": "com.liferay.site.navigation.model.SiteNavigationMenuItem",
 		"classPk": "[#SITE_NAVIGATION_MENU_ITEM_ID:LO_NAV_MY_ACCOUNT_ACCOUNT_DETAILS#]",
 		"columnName": "Menu Item Description",
 		"data": {

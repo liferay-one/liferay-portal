@@ -42,11 +42,13 @@ export function resolveProductTabConfig({
 	activeSkuExternalReferenceCodes,
 	hasActiveExperienceOffering,
 	itemType,
+	ordersEnabled,
 	product,
 }: {
 	activeSkuExternalReferenceCodes: string[];
 	hasActiveExperienceOffering: boolean;
 	itemType: ProjectItemType;
+	ordersEnabled: boolean;
 	product: DeliveryProduct;
 }): ProductTabConfig {
 	const activationProfile = resolveActivationProfile({itemType, product});
@@ -78,7 +80,7 @@ export function resolveProductTabConfig({
 		'download': downloadProfile !== 'none',
 		'environment': environmentProfile !== 'none',
 		'help-and-support': hasSupportInfo,
-		'orders': true,
+		'orders': ordersEnabled,
 		'utilization': utilizationProfile !== 'none',
 	};
 
