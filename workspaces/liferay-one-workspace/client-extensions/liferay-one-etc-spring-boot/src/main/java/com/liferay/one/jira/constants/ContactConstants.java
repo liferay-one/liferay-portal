@@ -43,8 +43,6 @@ public interface ContactConstants {
 
 	public static final String ATTRIBUTE_NAME_TEAMS = "Teams";
 
-	public static final String ATTRIBUTE_NAME_UUID = "UUID";
-
 	public static final String OBJECT_TYPE_NAME = "Contact";
 
 }

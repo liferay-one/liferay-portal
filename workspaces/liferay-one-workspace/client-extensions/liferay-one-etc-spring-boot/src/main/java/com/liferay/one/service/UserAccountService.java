@@ -323,6 +323,19 @@ public class UserAccountService extends OneBaseService {
 		userAccountResource.patchUserAccount(userId, userAccount);
 	}
 
+	public void updateExternalReferenceCode(
+			String externalReferenceCode, long userId)
+		throws Exception {
+
+		UserAccountResource userAccountResource = _buildUserAccountResource();
+
+		UserAccount userAccount = new UserAccount();
+
+		userAccount.setExternalReferenceCode(() -> externalReferenceCode);
+
+		userAccountResource.patchUserAccount(userId, userAccount);
+	}
+
 	public void updateUser(
 			String familyName, String givenName, long userId, String uuid)
 		throws Exception {
