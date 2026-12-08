@@ -488,7 +488,7 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 
 1. It sends the `POST` through `SalesforceService` with a Google identity token for `liferay.one.salesforce.gcf.audience` (`service/SalesforceService.java:51`, `:146`). An HTTP error returns null, and the caller throws (`service/CommerceOrderService.java:939`). The order of a subscription upgrade goes through `postSalesforceOpportunityOrThrow`, which throws a `SalesforceOpportunityException` with the status (see "Order of an Upgrade" in `order-to-entitlement.md`).
 
-1. It sets the order ERC to `data.opportunityId` (`:950`), and each order item ERC to the `data.lineItems[].id` of the same SKU (`:1633`).
+1. It sets the order ERC to `data.opportunityId` (`:950`), and each order item ERC to the `data.opportunityLineItems[].id` of the same SKU (`:1633`).
 
 1. It writes `salesforceOpportunityId` into the order metadata and moves the order to processing (`:331`).
 
