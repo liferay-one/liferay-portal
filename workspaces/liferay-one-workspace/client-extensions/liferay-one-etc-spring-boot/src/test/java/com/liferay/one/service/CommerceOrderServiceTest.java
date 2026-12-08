@@ -391,6 +391,72 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testAddOverageOrderDatesItemsByTheMonth() throws Exception {
+		_setUpCommerceChannelService();
+
+		Mockito.doReturn(
+			null
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		Account account = new Account();
+
+		account.setExternalReferenceCode(_ACCOUNT_EXTERNAL_REFERENCE_CODE);
+		account.setId(_ACCOUNT_ID);
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> _commerceOrderService.addOverageOrder(
+				account, null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+				new Project(
+					new JSONObject(
+					).put(
+						"externalReferenceCode", "PRJCT-001"
+					)),
+				List.of(
+					new UsageReport(
+						new JSONObject(
+						).put(
+							"dateFrom", "2026-02-01T00:00:00Z"
+						).put(
+							"dateTo", "2026-02-28T23:59:59Z"
+						).put(
+							"id", 7
+						).put(
+							"overageSkuQuantity", 1
+						)))));
+
+		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
+			Order.class);
+
+		Mockito.verify(
+			orderResource
+		).postOrder(
+			orderArgumentCaptor.capture()
+		);
+
+		Order order = orderArgumentCaptor.getValue();
+
+		OrderItem[] orderItems = order.getOrderItems();
+
+		Map<String, Object> orderItemCustomFields = new HashMap<>();
+
+		for (CustomField customField : orderItems[0].getCustomFields()) {
+			CustomValue customValue = customField.getCustomValue();
+
+			orderItemCustomFields.put(
+				customField.getName(), customValue.getData());
+		}
+
+		Assertions.assertEquals(
+			"2026-03-01T00:00:00Z", orderItemCustomFields.get("endDate"));
+		Assertions.assertEquals(
+			"2026-02-01T00:00:00Z", orderItemCustomFields.get("startDate"));
+	}
+
+	@Test
 	public void testAddOverageOrderReturnsExistingOrder() throws Exception {
 		Order existingOrder = new Order();
 
@@ -2690,6 +2756,42 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testDispatchOrderUpdatePatchesOverageOpportunityIdFromOrderMetadata()
+		throws Exception {
+
+		_setUpCommerceOrderUsageReports(
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW);
+
+		_whenFetchCommerceOrder(
+			_createOverageOrder(
+				"{\"salesforceOpportunityId\": \"006TEST\", " +
+					"\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_PROCESSING));
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		Mockito.verify(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			_ORDER_ID, Map.of("salesforceOpportunityId", "006TEST")
+		);
+
+		Mockito.verify(
+			_commerceOrderService
+		).patchOrderExternalReferenceCode(
+			_ORDER_ID, "006TEST"
+		);
+
+		Mockito.verify(
+			_usageReportService
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 1
+		);
+
+		_verifyNeverPostedOpportunity();
+	}
+
+	@Test
 	public void testDispatchOrderUpdateProcessesPendingSubscriptionUpgradeOrder()
 		throws Exception {
 
@@ -2875,6 +2977,59 @@ public class CommerceOrderServiceTest {
 		JSONObject provisionJSONObject = provisionArgumentCaptor.getValue();
 
 		Assertions.assertFalse(provisionJSONObject.has("tier"));
+	}
+
+	@Test
+	public void testDispatchOrderUpdateSavesOverageOpportunityIdBeforeExternalReferenceCode()
+		throws Exception {
+
+		_setUpCommerceOrderUsageReports(
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW);
+
+		_whenPostSalesforceOpportunity("006TEST");
+
+		_whenFetchCommerceOrder(
+			_createOverageOrder(
+				"{\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_PROCESSING));
+
+		Mockito.doThrow(
+			new IllegalStateException()
+		).when(
+			_commerceOrderService
+		).patchOrderExternalReferenceCode(
+			_ORDER_ID, "006TEST"
+		);
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		ArgumentCaptor<Map<String, String>> mapArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		InOrder inOrder = Mockito.inOrder(_commerceOrderService);
+
+		inOrder.verify(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			ArgumentMatchers.eq(_ORDER_ID), mapArgumentCaptor.capture()
+		);
+
+		inOrder.verify(
+			_commerceOrderService
+		).patchOrderExternalReferenceCode(
+			_ORDER_ID, "006TEST"
+		);
+
+		Map<String, String> customFields = mapArgumentCaptor.getValue();
+
+		Assertions.assertEquals(
+			"006TEST", customFields.get("salesforceOpportunityId"));
+
+		Mockito.verify(
+			_usageReportService, Mockito.never()
+		).patchReviewStatus(
+			ArgumentMatchers.anyString(), ArgumentMatchers.anyLong()
+		);
 	}
 
 	@Test
@@ -5692,7 +5847,7 @@ public class CommerceOrderServiceTest {
 	private static final long _ORDER_ID = 1000L;
 
 	private static final String _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE =
-		"C_OVERAGE_ORDER_PRJCT_001_44_2026_08";
+		"OVERAGE_ORDER_PRJCT_001_44_2026_08";
 
 	private static final int _PAYMENT_STATUS_PENDING = 1;
 
