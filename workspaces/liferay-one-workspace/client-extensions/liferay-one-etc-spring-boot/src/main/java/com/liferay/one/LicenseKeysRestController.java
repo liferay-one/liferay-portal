@@ -322,9 +322,11 @@ public class LicenseKeysRestController extends OneBaseRestController {
 		Account account = _accountService.getAccount(
 			accountExternalReferenceCode, jwt);
 
-		if (_licenseKeyService.fetchActiveLicenseKeyTypeFree(
-				account.getId(), domains, 0) != null) {
+		LicenseKey activeLicenseKey =
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				account.getId(), domains, 0);
 
+		if (activeLicenseKey != null) {
 			throw _toLicenseKeyTypeFreeConflictException();
 		}
 	}

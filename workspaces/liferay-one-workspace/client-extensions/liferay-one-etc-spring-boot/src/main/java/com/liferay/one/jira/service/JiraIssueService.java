@@ -270,7 +270,7 @@ public class JiraIssueService extends BaseJiraService {
 	}
 
 	private JiraOrganization _getJiraOrganization(JSONObject jsonObject)
-		throws OrganizationNotFoundException {
+		throws Exception {
 
 		if (jsonObject == null) {
 			throw new OrganizationNotFoundException();

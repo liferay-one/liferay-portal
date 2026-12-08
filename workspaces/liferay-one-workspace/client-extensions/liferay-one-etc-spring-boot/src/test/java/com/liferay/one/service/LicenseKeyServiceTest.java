@@ -216,12 +216,14 @@ public class LicenseKeyServiceTest {
 
 		Assertions.assertTrue(
 			_getActiveLicenseKeyTypeFreeFilter().matches(
-				"\\(active eq true\\) and \\(\\(customExpirationDate eq " +
-					"null\\) or \\(customExpirationDate gt \\d{4}-\\d{2}-" +
-						"\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\)\\) and \\(domains eq " +
-							"'example\\.com,localhost'\\) and \\(licenseType " +
-								"eq 'free'\\) and \\(r_accountEntryToLicenseKey_" +
-									"accountEntryId eq '10'\\)"));
+				StringBundler.concat(
+					"\\(active eq true\\) and \\(\\(customExpirationDate eq ",
+					"null\\) or \\(customExpirationDate gt ",
+					"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\)\\) and ",
+					"\\(domains eq 'example\\.com,localhost'\\) and ",
+					"\\(licenseType eq 'free'\\) and ",
+					"\\(r_accountEntryToLicenseKey_accountEntryId eq ",
+					"'10'\\)")));
 	}
 
 	@Test
@@ -235,8 +237,8 @@ public class LicenseKeyServiceTest {
 
 		Assertions.assertTrue(
 			_getActiveLicenseKeyTypeFreeFilter().endsWith(
-				"(r_accountEntryToLicenseKey_accountEntryId eq '10') and " +
-					"(id ne '5')"));
+				"(r_accountEntryToLicenseKey_accountEntryId eq '10') and (id " +
+					"ne '5')"));
 	}
 
 	@Test

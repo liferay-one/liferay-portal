@@ -21,9 +21,8 @@ public final class SubscriptionUpgrade {
 
 	public SubscriptionUpgrade(
 		Entitlement baseEntitlement, Order baseOrder, OrderItem baseOrderItem,
-		Instant contractEndDateInstant,
-		String currentSkuExternalReferenceCode, String key,
-		String targetProduct, long targetProductId,
+		Instant contractEndDateInstant, String currentSkuExternalReferenceCode,
+		String key, String targetProduct, long targetProductId,
 		String targetSkuExternalReferenceCode, String type) {
 
 		_baseEntitlement = baseEntitlement;

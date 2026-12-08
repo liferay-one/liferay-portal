@@ -661,7 +661,8 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
-				_log.warn("Unable to get Jira issue " + jiraIssueKey, exception);
+				_log.warn(
+					"Unable to get Jira issue " + jiraIssueKey, exception);
 			}
 
 			return TicketCheck.UNKNOWN;
@@ -778,6 +779,10 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			jsonObject = new JSONObject(draftCommentBody);
 		}
 		catch (JSONException jsonException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(jsonException);
+			}
+
 			return draftCommentBody;
 		}
 
@@ -785,7 +790,8 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			return jsonObject.optString("commentBody");
 		}
 
-		Object object = jsonObject.optQuery("/body/content/1/content/0/content");
+		Object object = jsonObject.optQuery(
+			"/body/content/1/content/0/content");
 
 		if (!(object instanceof JSONArray)) {
 			return StringPool.BLANK;
@@ -798,9 +804,11 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		for (int i = 0; i < jsonArray.length(); i++) {
 			JSONObject textJSONObject = jsonArray.optJSONObject(i);
 
-			if (textJSONObject != null) {
-				sb.append(textJSONObject.optString("text"));
+			if (textJSONObject == null) {
+				continue;
 			}
+
+			sb.append(textJSONObject.optString("text"));
 		}
 
 		return sb.toString();

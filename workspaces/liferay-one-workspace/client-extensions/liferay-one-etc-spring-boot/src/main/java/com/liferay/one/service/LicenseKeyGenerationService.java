@@ -471,10 +471,12 @@ public class LicenseKeyGenerationService {
 			excludedLicenseKeyId = renewedFreeLicenseKey.getLicenseKeyId();
 		}
 
-		if (_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+		LicenseKey activeLicenseKey =
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
 				activationKeyScope.getAccountId(), domains,
-				excludedLicenseKeyId) != null) {
+				excludedLicenseKeyId);
 
+		if (activeLicenseKey != null) {
 			throw new LicenseKeyEntitlementException(
 				"A free key is already active for this domain");
 		}

@@ -941,10 +941,9 @@ public class LicenseKeysRestControllerTest {
 					licenseKeysRestController.
 						postLicenseKeysTypeFreeDomainsCheck(
 							_jwt,
-							"{\"accountExternalReferenceCode\": " +
-								"\"ACCNT-1\", \"domains\": " +
-									"\"example.com\", \"owner\": " +
-										"\"owner@example.com\"}"));
+							"{\"accountExternalReferenceCode\": \"ACCNT-1\", " +
+								"\"domains\": \"example.com\", \"owner\": " +
+									"\"owner@example.com\"}"));
 
 		Assertions.assertEquals(
 			HttpStatus.CONFLICT, responseStatusException.getStatusCode());
