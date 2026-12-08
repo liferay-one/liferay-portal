@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.net.URI;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -219,22 +220,24 @@ public class SalesforceService extends BaseService {
 			JSONObject jsonObject = new JSONObject();
 
 			if (OverageOrderUtil.isOverageOrder(order)) {
-				jsonObject.put(
-					"endDate",
-					_format(
-						Date.from(
-							CommerceOrderItemUtil.getEndDateInstant(
-								orderItem
-							).minus(
-								1, ChronoUnit.DAYS
-							)))
-				).put(
-					"startDate",
-					_format(
-						Date.from(
-							CommerceOrderItemUtil.getStartDateInstant(
-								orderItem)))
-				);
+				Instant endDateInstant =
+					CommerceOrderItemUtil.getEndDateInstant(orderItem);
+
+				if (endDateInstant != null) {
+					jsonObject.put(
+						"endDate",
+						_format(
+							Date.from(
+								endDateInstant.minus(1, ChronoUnit.DAYS))));
+				}
+
+				Instant startDateInstant =
+					CommerceOrderItemUtil.getStartDateInstant(orderItem);
+
+				if (startDateInstant != null) {
+					jsonObject.put(
+						"startDate", _format(Date.from(startDateInstant)));
+				}
 			}
 			else if ((endLocalDate != null) && (startLocalDate != null)) {
 				jsonObject.put(
