@@ -136,11 +136,11 @@ function _configure_env {
 
 	local kept
 
-	kept=$(grep --invert-match --no-messages --regexp="^GCE_METADATA_HOST=" --regexp="^LIFERAY_ONE_GCF_BASE_URL=" --regexp="^LIFERAY_ONE_LDP_BASE_URL=" "${path}")
+	kept=$(grep --invert-match --no-messages --regexp="^GCE_METADATA_HOST=" --regexp="^LIFERAY_ONE_GCF_BASE_URL=" --regexp="^LIFERAY_ONE_LDP_BASE_URL=" --regexp="^LIFERAY_ONE_SALESFORCE_GCF_BASE_URL=" "${path}")
 
 	if [ "${remove}" == "false" ]
 	then
-		kept=$(printf '%s\nGCE_METADATA_HOST=%s:80\nLIFERAY_ONE_GCF_BASE_URL=http://%s\nLIFERAY_ONE_LDP_BASE_URL=http://%s/ldp_metrics_api' "${kept}" "${host}" "${host}" "${host}")
+		kept=$(printf '%s\nGCE_METADATA_HOST=%s:80\nLIFERAY_ONE_GCF_BASE_URL=http://%s\nLIFERAY_ONE_LDP_BASE_URL=http://%s/ldp_metrics_api\nLIFERAY_ONE_SALESFORCE_GCF_BASE_URL=http://%s' "${kept}" "${host}" "${host}" "${host}" "${host}")
 	fi
 
 	# Drop a file that held nothing but these overrides, rather than leaving
@@ -162,12 +162,12 @@ function _configure_env {
 
 	if [ "${remove}" == "true" ]
 	then
-		echo "Removed GCE_METADATA_HOST, LIFERAY_ONE_GCF_BASE_URL, LIFERAY_ONE_LDP_BASE_URL from ${path}"
+		echo "Removed GCE_METADATA_HOST, LIFERAY_ONE_GCF_BASE_URL, LIFERAY_ONE_LDP_BASE_URL, LIFERAY_ONE_SALESFORCE_GCF_BASE_URL from ${path}"
 
 		return 0
 	fi
 
-	echo "Set GCE_METADATA_HOST, LIFERAY_ONE_GCF_BASE_URL, LIFERAY_ONE_LDP_BASE_URL to ${host} in ${path}"
+	echo "Set GCE_METADATA_HOST, LIFERAY_ONE_GCF_BASE_URL, LIFERAY_ONE_LDP_BASE_URL, LIFERAY_ONE_SALESFORCE_GCF_BASE_URL to ${host} in ${path}"
 }
 
 main "${@}"

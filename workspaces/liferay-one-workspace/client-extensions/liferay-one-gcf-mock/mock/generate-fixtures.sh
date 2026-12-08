@@ -289,7 +289,7 @@ function _write_opportunity {
 	{
 		printf '{\n'
 		printf '\t"data": {\n'
-		printf '\t\t"lineItems": [\n'
+		printf '\t\t"opportunityLineItems": [\n'
 
 		local index=0
 
