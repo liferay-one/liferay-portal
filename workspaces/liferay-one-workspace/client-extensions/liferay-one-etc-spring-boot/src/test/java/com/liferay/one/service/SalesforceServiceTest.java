@@ -232,6 +232,27 @@ public class SalesforceServiceTest {
 	}
 
 	@Test
+	public void testGetLineItemsJSONArraySkipsTheMissingDatesOfAnOverageOrderItem() {
+		Order order = new Order();
+
+		order.setCustomFields(Map.of("marketplaceOrderType", "overage"));
+
+		OrderItem orderItem = _createOrderItem(2, "KOR-17691682");
+
+		orderItem.setUnitPrice(() -> BigDecimal.ZERO);
+
+		order.setOrderItems(() -> new OrderItem[] {orderItem});
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			null, "Subscription", order, null);
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assertions.assertFalse(jsonObject.has("endDate"));
+		Assertions.assertFalse(jsonObject.has("startDate"));
+	}
+
+	@Test
 	public void testGetProjectJSONObjectOfASubscriptionUpgradeSendsNoAIHubFields() {
 		Order order = new Order();
 

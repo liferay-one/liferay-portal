@@ -106,13 +106,13 @@ public class OverageOrderGeneratorTest {
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
 		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _START_INSTANT, _YEAR_MONTH);
+			_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_usageReportService
 		).getUsageReports(
-			"reviewStatus eq 'readyForReview' and dateFrom ge " +
-				"2026-08-01T00:00:00Z and dateFrom lt 2026-09-01T00:00:00Z"
+			"reviewStatus eq 'readyForReview' and dateFrom lt " +
+				"2026-09-01T00:00:00Z"
 		);
 
 		ArgumentCaptor<List<UsageReport>> argumentCaptor =
@@ -175,7 +175,7 @@ public class OverageOrderGeneratorTest {
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
 		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _START_INSTANT, _YEAR_MONTH);
+			_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_usageReportService
@@ -185,6 +185,42 @@ public class OverageOrderGeneratorTest {
 
 		Mockito.verify(
 			_usageReportService, Mockito.times(1)
+		).patchCommerceOrderId(
+			Mockito.anyLong(), Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testGenerateOverageOrdersKeysEachOrderByTheMonthOfItsUsageReports()
+		throws Exception {
+
+		_setUpUsageReports(
+			_createUsageReport(
+				0, "2026-07-01T00:00:00Z", 1, _PROJECT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_ID, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS),
+			_createUsageReport(
+				0, "2026-08-01T00:00:00Z", 2, _PROJECT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_ID, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS));
+
+		_setUpAddOverageOrder("OVERAGE_ORDER_PRJCT_001_44_2026_07", 54);
+		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
+
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
+
+		Mockito.verify(
+			_usageReportService
+		).patchCommerceOrderId(
+			54, 1
+		);
+
+		Mockito.verify(
+			_usageReportService
+		).patchCommerceOrderId(
+			_ORDER_ID, 2
+		);
+
+		Mockito.verify(
+			_usageReportService, Mockito.times(2)
 		).patchCommerceOrderId(
 			Mockito.anyLong(), Mockito.anyLong()
 		);
@@ -202,10 +238,10 @@ public class OverageOrderGeneratorTest {
 				_OTHER_PROJECT_ID, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS));
 
 		_setUpAddOverageOrder(
-			"C_OVERAGE_ORDER_PRJCT_002_44_2026_08", _ORDER_ID);
+			"OVERAGE_ORDER_PRJCT_002_44_2026_08", _ORDER_ID);
 
 		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _START_INSTANT, _YEAR_MONTH);
+			_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_usageReportService
@@ -234,7 +270,7 @@ public class OverageOrderGeneratorTest {
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
 		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _START_INSTANT, _YEAR_MONTH);
+			_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_commerceOrderService, Mockito.never()
@@ -266,6 +302,8 @@ public class OverageOrderGeneratorTest {
 			new UsageReport(
 				new JSONObject(
 				).put(
+					"dateFrom", "2026-08-01T00:00:00Z"
+				).put(
 					"id", 2
 				).put(
 					"overageQuantity", 400000
@@ -285,7 +323,7 @@ public class OverageOrderGeneratorTest {
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
 		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _START_INSTANT, _YEAR_MONTH);
+			_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_usageReportService
@@ -312,12 +350,24 @@ public class OverageOrderGeneratorTest {
 		long commerceOrderId, long id, String projectExternalReferenceCode,
 		long projectId, String skuExternalReferenceCode) {
 
+		return _createUsageReport(
+			commerceOrderId, "2026-08-01T00:00:00Z", id,
+			projectExternalReferenceCode, projectId, skuExternalReferenceCode);
+	}
+
+	private UsageReport _createUsageReport(
+		long commerceOrderId, String dateFrom, long id,
+		String projectExternalReferenceCode, long projectId,
+		String skuExternalReferenceCode) {
+
 		return new UsageReport(
 			new JSONObject(
 			).put(
 				"accountExternalReferenceCode", _ACCOUNT_EXTERNAL_REFERENCE_CODE
 			).put(
 				"commerceOrderId", commerceOrderId
+			).put(
+				"dateFrom", dateFrom
 			).put(
 				"contractExternalReferenceCode",
 				_CONTRACT_EXTERNAL_REFERENCE_CODE
@@ -386,7 +436,7 @@ public class OverageOrderGeneratorTest {
 		"2026-09-01T00:00:00Z");
 
 	private static final String _EXTERNAL_REFERENCE_CODE =
-		"C_OVERAGE_ORDER_PRJCT_001_44_2026_08";
+		"OVERAGE_ORDER_PRJCT_001_44_2026_08";
 
 	private static final String _LOWER_CASE_PROJECT_EXTERNAL_REFERENCE_CODE =
 		"prjct-002";
@@ -394,7 +444,7 @@ public class OverageOrderGeneratorTest {
 	private static final long _ORDER_ID = 55;
 
 	private static final String _OTHER_EXTERNAL_REFERENCE_CODE =
-		"C_OVERAGE_ORDER_PRJCT_002_44_2026_08";
+		"OVERAGE_ORDER_PRJCT_002_44_2026_08";
 
 	private static final String _OTHER_PROJECT_EXTERNAL_REFERENCE_CODE =
 		"PRJCT-002";
@@ -418,9 +468,6 @@ public class OverageOrderGeneratorTest {
 
 	private static final String _SKU_EXTERNAL_REFERENCE_CODE_TRAFFIC =
 		"PRDCT-DATA-PLATFORM-TRAFFIC-OVERAGE-BUCKET";
-
-	private static final Instant _START_INSTANT = Instant.parse(
-		"2026-08-01T00:00:00Z");
 
 	private static final YearMonth _YEAR_MONTH = YearMonth.of(2026, 8);
 

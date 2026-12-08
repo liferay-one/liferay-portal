@@ -197,7 +197,7 @@ public class UsageReportGeneratorTest {
 		).when(
 			_overageOrderGenerator
 		).generateOverageOrders(
-			Mockito.any(), Mockito.any(), Mockito.eq(_YEAR_MONTH)
+			Mockito.any(), Mockito.eq(_YEAR_MONTH)
 		);
 
 		_setUpUsage(1400000D);
@@ -216,7 +216,7 @@ public class UsageReportGeneratorTest {
 		Mockito.verify(
 			_overageOrderGenerator
 		).generateOverageOrders(
-			Mockito.any(), Mockito.any(), Mockito.eq(_YEAR_MONTH)
+			Mockito.any(), Mockito.eq(_YEAR_MONTH)
 		);
 	}
 
