@@ -379,7 +379,7 @@ public class CommerceOrderServiceTest {
 			).put(
 				"contractId", 11L
 			).put(
-				"endDate", "2026-08-31T23:59:59.999Z"
+				"endDate", "2026-09-01T00:00:00Z"
 			).put(
 				"entitledQuantity", 1000000.0
 			).put(
