@@ -4521,7 +4521,8 @@ public class CommerceOrderServiceTest {
 				CommerceOrderConstants.ORDER_STATUS_PROCESSING, "SALESFORCE",
 				_PAYMENT_STATUS_PENDING));
 
-		Assertions.assertEquals("LDP", order.getOrderTypeExternalReferenceCode());
+		Assertions.assertEquals(
+			"LDP", order.getOrderTypeExternalReferenceCode());
 	}
 
 	@Test
