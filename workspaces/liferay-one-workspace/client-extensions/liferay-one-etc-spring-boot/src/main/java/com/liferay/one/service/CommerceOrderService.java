@@ -3236,7 +3236,11 @@ public class CommerceOrderService extends OneBaseService {
 
 		customFieldValues.put(
 			"endDate",
-			String.valueOf(usageReport.getDateToInstant().plusMillis(1)));
+			String.valueOf(
+				usageReport.getDateToInstant(
+				).plusMillis(
+					1
+				)));
 
 		customFieldValues.put(
 			"entitledQuantity", usageReport.getEntitledQuantity());
