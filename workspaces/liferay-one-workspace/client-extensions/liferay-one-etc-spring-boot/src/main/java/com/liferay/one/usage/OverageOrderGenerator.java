@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.time.Instant;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -43,16 +44,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class OverageOrderGenerator {
 
-	public void generateOverageOrders(
-			Instant endInstant, Instant startInstant, YearMonth yearMonth)
+	public void generateOverageOrders(Instant endInstant, YearMonth yearMonth)
 		throws Exception {
 
 		List<UsageReport> usageReports = _usageReportService.getUsageReports(
 			StringBundler.concat(
 				"reviewStatus eq '",
 				UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
-				"' and dateFrom ge ", startInstant, " and dateFrom lt ",
-				endInstant));
+				"' and dateFrom lt ", endInstant));
 
 		Map<String, List<UsageReport>> usageReportsMap = new LinkedHashMap<>();
 
@@ -63,7 +62,8 @@ public class OverageOrderGenerator {
 
 			String key = StringBundler.concat(
 				usageReport.getProjectId(), "_",
-				usageReport.getProductExternalReferenceCode());
+				usageReport.getProductExternalReferenceCode(), "_",
+				_getYearMonth(usageReport));
 
 			List<UsageReport> groupUsageReports =
 				usageReportsMap.computeIfAbsent(
@@ -76,7 +76,7 @@ public class OverageOrderGenerator {
 
 		for (List<UsageReport> groupUsageReports : usageReportsMap.values()) {
 			try {
-				if (_generateOverageOrder(groupUsageReports, yearMonth)) {
+				if (_generateOverageOrder(groupUsageReports)) {
 					generatedCount++;
 				}
 			}
@@ -89,7 +89,7 @@ public class OverageOrderGenerator {
 						usageReport.getProjectExternalReferenceCode(),
 						" and product ",
 						usageReport.getProductExternalReferenceCode(), " for ",
-						yearMonth),
+						_getYearMonth(usageReport)),
 					exception);
 			}
 		}
@@ -102,11 +102,12 @@ public class OverageOrderGenerator {
 		}
 	}
 
-	private boolean _generateOverageOrder(
-			List<UsageReport> usageReports, YearMonth yearMonth)
+	private boolean _generateOverageOrder(List<UsageReport> usageReports)
 		throws Exception {
 
 		UsageReport usageReport = usageReports.get(0);
+
+		YearMonth yearMonth = _getYearMonth(usageReport);
 
 		Set<String> repeatedSkuExternalReferenceCodes =
 			_getRepeatedSkuExternalReferenceCodes(usageReports);
@@ -203,8 +204,24 @@ public class OverageOrderGenerator {
 		return repeatedSkuExternalReferenceCodes;
 	}
 
+	private YearMonth _getYearMonth(UsageReport usageReport) {
+		Instant dateFromInstant = usageReport.getDateFromInstant();
+
+		return YearMonth.from(dateFromInstant.atZone(ZoneOffset.UTC));
+	}
+
 	private boolean _isOrderable(UsageReport usageReport) {
 		if (usageReport.getCommerceOrderId() != 0) {
+			return false;
+		}
+
+		if (usageReport.getDateFromInstant() == null) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to create an overage order item for usage report ",
+					usageReport.getExternalReferenceCode(),
+					" because it has no start date"));
+
 			return false;
 		}
 
@@ -238,7 +255,7 @@ public class OverageOrderGenerator {
 	}
 
 	private static final String _EXTERNAL_REFERENCE_CODE_PREFIX =
-		"C_OVERAGE_ORDER_";
+		"OVERAGE_ORDER_";
 
 	private static final Log _log = LogFactory.getLog(
 		OverageOrderGenerator.class);

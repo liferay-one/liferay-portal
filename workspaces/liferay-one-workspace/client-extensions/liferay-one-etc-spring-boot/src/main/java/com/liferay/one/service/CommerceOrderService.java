@@ -54,7 +54,9 @@ import java.math.BigDecimal;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 
@@ -1531,8 +1533,28 @@ public class CommerceOrderService extends OneBaseService {
 			Map<String, String> customFields =
 				(Map<String, String>)order.getCustomFields();
 
-			if (Validator.isNotNull(
-					customFields.get("salesforceOpportunityId"))) {
+			JSONObject orderMetadataJSONObject =
+				CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+			String salesforceOpportunityId = customFields.get(
+				"salesforceOpportunityId");
+
+			if (Validator.isNull(salesforceOpportunityId)) {
+				salesforceOpportunityId = orderMetadataJSONObject.optString(
+					"salesforceOpportunityId");
+
+				if (Validator.isNotNull(salesforceOpportunityId)) {
+					patchOrderCustomFields(
+						orderId,
+						Map.of(
+							"salesforceOpportunityId",
+							salesforceOpportunityId));
+				}
+			}
+
+			if (Validator.isNotNull(salesforceOpportunityId)) {
+				_patchOrderExternalReferenceCode(
+					order, salesforceOpportunityId);
 
 				_updateUsageReportsReviewStatus(
 					orderId, UsageReportService.REVIEW_STATUS_APPROVED);
@@ -1540,10 +1562,9 @@ public class CommerceOrderService extends OneBaseService {
 				return;
 			}
 
-			JSONObject orderMetadataJSONObject =
-				CommerceOrderUtil.getOrderMetadataJSONObject(order);
+			if (Validator.isNull(
+					orderMetadataJSONObject.optString("salesforceProjectId"))) {
 
-			if (!_createSalesforceOpportunity(order, orderMetadataJSONObject)) {
 				_log.error(
 					StringBundler.concat(
 						"Unable to create a Salesforce opportunity for ",
@@ -1552,14 +1573,36 @@ public class CommerceOrderService extends OneBaseService {
 				return;
 			}
 
+			JSONObject salesforceOpportunityJSONObject =
+				_postSalesforceOpportunity(
+					null, "Subscription", order, null, false);
+
+			if (salesforceOpportunityJSONObject == null) {
+				throw new IllegalStateException(
+					"Unable to create a Salesforce opportunity for order " +
+						orderId);
+			}
+
+			JSONObject dataJSONObject =
+				salesforceOpportunityJSONObject.getJSONObject("data");
+
+			salesforceOpportunityId = dataJSONObject.getString(
+				"opportunityId");
+
+			orderMetadataJSONObject.put(
+				"salesforceOpportunityId", salesforceOpportunityId);
+
 			patchOrderCustomFields(
 				orderId,
 				HashMapBuilder.put(
 					"order-metadata", orderMetadataJSONObject.toString()
 				).put(
-					"salesforceOpportunityId",
-					orderMetadataJSONObject.getString("salesforceOpportunityId")
+					"salesforceOpportunityId", salesforceOpportunityId
 				).build());
+
+			_patchOrderExternalReferenceCode(order, salesforceOpportunityId);
+
+			_patchOrderItemExternalReferenceCodes(dataJSONObject, order);
 
 			_updateUsageReportsReviewStatus(
 				orderId, UsageReportService.REVIEW_STATUS_APPROVED);
@@ -3234,13 +3277,22 @@ public class CommerceOrderService extends OneBaseService {
 			customFieldValues.put("contractId", contract.getId());
 		}
 
+		YearMonth yearMonth = YearMonth.from(
+			usageReport.getDateFromInstant(
+			).atZone(
+				ZoneOffset.UTC
+			));
+
 		customFieldValues.put(
 			"endDate",
 			String.valueOf(
-				usageReport.getDateToInstant(
-				).plusMillis(
+				yearMonth.plusMonths(
 					1
-				)));
+				).atDay(
+					1
+				).atStartOfDay(
+					ZoneOffset.UTC
+				).toInstant()));
 
 		customFieldValues.put(
 			"entitledQuantity", usageReport.getEntitledQuantity());
@@ -3248,7 +3300,13 @@ public class CommerceOrderService extends OneBaseService {
 			"overageQuantity", usageReport.getOverageQuantity());
 
 		customFieldValues.put(
-			"startDate", String.valueOf(usageReport.getDateFromInstant()));
+			"startDate",
+			String.valueOf(
+				yearMonth.atDay(
+					1
+				).atStartOfDay(
+					ZoneOffset.UTC
+				).toInstant()));
 
 		orderItem.setCustomFields(
 			() -> CommerceOrderItemUtil.toCustomFields(customFieldValues));
