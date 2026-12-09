@@ -18,6 +18,7 @@ import com.liferay.one.model.LicenseKey;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -341,8 +342,21 @@ public class LicenseKeyService extends OneBaseService {
 			_getProjectFilterString(projectExternalReferenceCode),
 			unlinkedLicenseKeys);
 
+		if (unlinkedLicenseKeys.isEmpty()) {
+			return counts;
+		}
+
+		Instant nowInstant = Instant.now();
+
+		List<Entitlement> startedEntitlements = ListUtil.filter(
+			entitlements,
+			entitlement ->
+				(entitlement.getStartDateInstant() == null) ||
+				!nowInstant.isBefore(entitlement.getStartDateInstant()));
+
 		for (LicenseKey licenseKey : unlinkedLicenseKeys) {
-			_addUnlinkedLicenseKeyCount(counts, entitlements, licenseKey);
+			_addUnlinkedLicenseKeyCount(
+				counts, startedEntitlements, licenseKey);
 		}
 
 		return counts;
