@@ -128,8 +128,7 @@ public class CMPSubscriptionUpgradeCheckerTest {
 	@Test
 	public void testCheckBlankCMPSkuExternalReferenceCode() throws Exception {
 		ReflectionTestUtils.setField(
-			_cmpSubscriptionUpgradeChecker, "_cmpSkuExternalReferenceCode",
-			"");
+			_cmpSubscriptionUpgradeChecker, "_cmpSkuExternalReferenceCode", "");
 
 		Assertions.assertNull(
 			_cmpSubscriptionUpgradeChecker.check(
