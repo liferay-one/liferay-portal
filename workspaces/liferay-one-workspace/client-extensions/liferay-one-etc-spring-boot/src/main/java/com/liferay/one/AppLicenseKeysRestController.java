@@ -114,9 +114,10 @@ public class AppLicenseKeysRestController extends OneBaseRestController {
 		Entitlement entitlement = _entitlementService.getEntitlement(
 			entitlementId);
 
-		String owner = jsonObject.optString("owner");
+		String owner = StringUtil.trim(jsonObject.optString("owner"));
 
-		String description = jsonObject.optString("description");
+		String description = StringUtil.trim(
+			jsonObject.optString("description"));
 
 		if (Validator.isNull(description)) {
 			description = owner;
