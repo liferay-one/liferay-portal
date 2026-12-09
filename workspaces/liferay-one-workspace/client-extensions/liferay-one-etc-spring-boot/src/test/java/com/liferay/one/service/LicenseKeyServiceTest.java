@@ -216,12 +216,14 @@ public class LicenseKeyServiceTest {
 
 		Assertions.assertTrue(
 			_getActiveLicenseKeyTypeFreeFilter().matches(
-				"\\(active eq true\\) and \\(\\(customExpirationDate eq " +
-					"null\\) or \\(customExpirationDate gt \\d{4}-\\d{2}-" +
-						"\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\)\\) and \\(domains eq " +
-							"'example\\.com,localhost'\\) and \\(licenseType " +
-								"eq 'free'\\) and \\(r_accountEntryToLicenseKey_" +
-									"accountEntryId eq '10'\\)"));
+				StringBundler.concat(
+					"\\(active eq true\\) and \\(\\(customExpirationDate eq ",
+					"null\\) or \\(customExpirationDate gt ",
+					"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\)\\) and ",
+					"\\(domains eq 'example\\.com,localhost'\\) and ",
+					"\\(licenseType eq 'free'\\) and ",
+					"\\(r_accountEntryToLicenseKey_accountEntryId eq ",
+					"'10'\\)")));
 	}
 
 	@Test
@@ -235,8 +237,8 @@ public class LicenseKeyServiceTest {
 
 		Assertions.assertTrue(
 			_getActiveLicenseKeyTypeFreeFilter().endsWith(
-				"(r_accountEntryToLicenseKey_accountEntryId eq '10') and " +
-					"(id ne '5')"));
+				"(r_accountEntryToLicenseKey_accountEntryId eq '10') and (id " +
+					"ne '5')"));
 	}
 
 	@Test
@@ -420,9 +422,9 @@ public class LicenseKeyServiceTest {
 		Map<Long, Integer> counts =
 			_licenseKeyService.getActiveLicenseKeyCounts(
 				Arrays.asList(
-					_createEntitlement(5L, "2026-12-31", 10L, 2D, "2025-01-01"),
+					_createEntitlement(5L, "2024-12-31", 10L, 2D, "2024-01-01"),
 					_createEntitlement(
-						5L, "2029-12-31", 20L, 2D, "2027-01-01")),
+						5L, "2029-12-31", 20L, 2D, "2025-01-01")),
 				Collections.emptyList(), "PRJCT-1");
 
 		Assertions.assertNull(counts.get(10L));
@@ -554,6 +556,27 @@ public class LicenseKeyServiceTest {
 			_licenseKeyService.getActiveLicenseKeyCounts("PRJCT-1");
 
 		Assertions.assertEquals(4, counts.get(10L));
+	}
+
+	@Test
+	public void testGetActiveLicenseKeyCountsCountsUnlinkedTermKeyOnlyAgainstStartedEntitlements()
+		throws Exception {
+
+		_whenGetAllProjectedItems(
+			_createLicenseKey(1L, true, false, 10L, 1L),
+			_createTermLicenseKey(
+				false, 5L, 0L, "2099-06-01", 2L, "2026-01-01"));
+
+		Map<Long, Integer> counts =
+			_licenseKeyService.getActiveLicenseKeyCounts(
+				Arrays.asList(
+					_createEntitlement(5L, "2098-12-31", 10L, 1D, "2020-01-01"),
+					_createEntitlement(
+						5L, "2099-12-31", 20L, 1D, "2099-01-01")),
+				Collections.emptyList(), "PRJCT-1");
+
+		Assertions.assertEquals(2, counts.get(10L));
+		Assertions.assertNull(counts.get(20L));
 	}
 
 	@Test
