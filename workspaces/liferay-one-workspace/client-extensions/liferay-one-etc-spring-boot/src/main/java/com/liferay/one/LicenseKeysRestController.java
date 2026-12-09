@@ -52,7 +52,6 @@ import java.util.Set;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -121,18 +120,11 @@ public class LicenseKeysRestController extends OneBaseRestController {
 					bundleEntitlementIds,
 				keyType, productName, project, version);
 
-		String fileName = _licenseKeyExporter.getFileName(
-			productName, version, keyType);
-
-		return ResponseEntity.ok(
-		).contentType(
-			MediaType.TEXT_XML
-		).header(
-			HttpHeaders.CONTENT_DISPOSITION,
-			"attachment; filename=\"" + fileName + "\""
-		).body(
-			licenseXML
-		);
+		return getDownloadResponseEntity(
+			licenseXML,
+			_licenseKeyExporter.getFileName(
+				productName, version, project.getName()),
+			MediaType.TEXT_XML);
 	}
 
 	@GetMapping("/{licenseKeyId}/download")
@@ -152,15 +144,9 @@ public class LicenseKeysRestController extends OneBaseRestController {
 
 		String fileName = _licenseKeyExporter.getFileName(licenseKey);
 
-		return ResponseEntity.ok(
-		).contentType(
-			MediaType.TEXT_XML
-		).header(
-			HttpHeaders.CONTENT_DISPOSITION,
-			"attachment; filename=\"" + fileName + "\""
-		).body(
-			_licenseKeyExporter.toXML(licenseKey)
-		);
+		return getDownloadResponseEntity(
+			_licenseKeyExporter.toXML(licenseKey), fileName,
+			MediaType.TEXT_XML);
 	}
 
 	@GetMapping("/download")
@@ -180,15 +166,9 @@ public class LicenseKeysRestController extends OneBaseRestController {
 
 		String fileName = _licenseKeyExporter.getFileName(licenseKeys);
 
-		return ResponseEntity.ok(
-		).contentType(
-			MediaType.TEXT_XML
-		).header(
-			HttpHeaders.CONTENT_DISPOSITION,
-			"attachment; filename=\"" + fileName + "\""
-		).body(
-			_licenseKeyExporter.toXML(licenseKeys)
-		);
+		return getDownloadResponseEntity(
+			_licenseKeyExporter.toXML(licenseKeys), fileName,
+			MediaType.TEXT_XML);
 	}
 
 	@GetMapping("/subscriptions")

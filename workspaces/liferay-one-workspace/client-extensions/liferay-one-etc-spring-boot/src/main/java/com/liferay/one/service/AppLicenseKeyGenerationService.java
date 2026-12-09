@@ -54,8 +54,7 @@ public class AppLicenseKeyGenerationService {
 
 	public ActivationKey generateActivationKey(
 			Account account,
-			LicenseKeyGenerationService.GenerateRequest generateRequest,
-			String owner)
+			LicenseKeyGenerationService.GenerateRequest generateRequest)
 		throws Exception {
 
 		if (ListUtil.isEmpty(generateRequest.getServers())) {
@@ -73,7 +72,7 @@ public class AppLicenseKeyGenerationService {
 
 		return _keyedLock.withLock(
 			_LOCK_KEY_PREFIX + account.getId(),
-			() -> _generateActivationKey(account, generateRequest, owner));
+			() -> _generateActivationKey(account, generateRequest));
 	}
 
 	public JSONObject getGenerateForm(long accountEntryId) throws Exception {
@@ -131,8 +130,7 @@ public class AppLicenseKeyGenerationService {
 
 	private ActivationKey _generateActivationKey(
 			Account account,
-			LicenseKeyGenerationService.GenerateRequest generateRequest,
-			String owner)
+			LicenseKeyGenerationService.GenerateRequest generateRequest)
 		throws Exception {
 
 		long accountEntryId = account.getId();
@@ -211,7 +209,8 @@ public class AppLicenseKeyGenerationService {
 					null, licenseKeyFamily, StringPool.BLANK,
 					appEntitlement._getKeyType(), _LICENSE_VERSION,
 					ServerInfoUtil.toCommaSeparated(server.getMacAddresses()),
-					0, 0, 0, 0, 0, name, null, owner,
+					0, 0, 0, 0, 0, name, null,
+					LicenseKeyGenerationService.getOwner(account.getName()),
 					appEntitlement._getProductExternalId(),
 					appEntitlement._getProductName(), _PRODUCT_VERSION, null,
 					StringPool.BLANK, StringPool.BLANK, startDate);

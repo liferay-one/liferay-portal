@@ -81,7 +81,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -230,18 +229,11 @@ public class AccountsRestController extends OneBaseRestController {
 
 		_licenseKeyPermission.check(account.getId(), ActionKeys.VIEW, jwt);
 
-		return ResponseEntity.ok(
-		).contentType(
-			_CONTENT_TYPE_CSV
-		).header(
-			HttpHeaders.CONTENT_DISPOSITION,
-			"attachment; filename=\"" + _licenseKeyCSVExporter.getFileName() +
-				"\""
-		).body(
+		return getDownloadResponseEntity(
 			_licenseKeyCSVExporter.toCSV(
 				_licenseKeyService.getLicenseKeysByAccountEntryId(
-					account.getId()))
-		);
+					account.getId())),
+			_licenseKeyCSVExporter.getFileName(), _CONTENT_TYPE_CSV);
 	}
 
 	@GetMapping("/{externalReferenceCode}/placed-orders")

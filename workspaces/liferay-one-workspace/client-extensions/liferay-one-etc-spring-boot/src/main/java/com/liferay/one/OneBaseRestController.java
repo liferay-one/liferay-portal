@@ -36,7 +36,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -238,6 +241,27 @@ public abstract class OneBaseRestController extends BaseRestController {
 
 		return _toResponseEntity(
 			HttpStatus.BAD_REQUEST, salesforceQueryJobException.getMessage());
+	}
+
+	protected ResponseEntity<String> getDownloadResponseEntity(
+		String body, String fileName, MediaType mediaType) {
+
+		return ResponseEntity.ok(
+		).contentType(
+			mediaType
+		).header(
+			HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,
+			HttpHeaders.CONTENT_DISPOSITION
+		).header(
+			HttpHeaders.CONTENT_DISPOSITION,
+			ContentDisposition.attachment(
+			).filename(
+				fileName
+			).build(
+			).toString()
+		).body(
+			body
+		);
 	}
 
 	protected UserAccount getMyUserAccount(Jwt jwt) throws Exception {

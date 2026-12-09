@@ -55,7 +55,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -124,15 +123,9 @@ public class ActivationKeysRestController extends OneBaseRestController {
 
 		String fileName = _licenseKeyExporter.getFileName(licenseKeys);
 
-		return ResponseEntity.ok(
-		).contentType(
-			MediaType.TEXT_XML
-		).header(
-			HttpHeaders.CONTENT_DISPOSITION,
-			"attachment; filename=\"" + fileName + "\""
-		).body(
-			_licenseKeyExporter.toXML(licenseKeys)
-		);
+		return getDownloadResponseEntity(
+			_licenseKeyExporter.toXML(licenseKeys), fileName,
+			MediaType.TEXT_XML);
 	}
 
 	@GetMapping("/generate-form")
@@ -419,11 +412,9 @@ public class ActivationKeysRestController extends OneBaseRestController {
 						account, generateRequest));
 			}
 
-			UserAccount userAccount = getMyUserAccount(jwt);
-
 			return _toResponseEntity(
 				_appLicenseKeyGenerationService.generateActivationKey(
-					account, generateRequest, userAccount.getEmailAddress()));
+					account, generateRequest));
 		}
 
 		Project project =
