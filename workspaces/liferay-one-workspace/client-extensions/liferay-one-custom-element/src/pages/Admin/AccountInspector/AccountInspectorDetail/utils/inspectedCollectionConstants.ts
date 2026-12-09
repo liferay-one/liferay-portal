@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {ORDER_TYPE_TEMPORARY} from '~/types/orders';
+
 import type {Word} from '~/i18n';
 import type {
 	InspectedCollectionKey,
@@ -13,6 +15,7 @@ import type {
 } from '~/types/accountInspection';
 
 export type InspectedCollectionColumn<Entry = InspectedEntry> = {
+	checkmark?: boolean;
 	hidden?: boolean;
 	label: Word;
 	value: (entry: Entry, accountId: number) => unknown;
@@ -105,6 +108,7 @@ export const INSPECTED_COLLECTION_COLUMNS: Record<
 			'order-item',
 			'r_commerceOrderItemToEntitlement_commerceOrderItemId'
 		),
+		hiddenField('order-type', 'orderType'),
 		hiddenField('start-date', 'startDate'),
 	],
 	environments: [
@@ -145,6 +149,13 @@ export const INSPECTED_COLLECTION_COLUMNS: Record<
 			label: 'contract',
 			value: (entry) =>
 				(entry as InspectedOrderItem).customFields?.contractId,
+		},
+		{
+			checkmark: true,
+			label: 'temporary',
+			value: (entry) =>
+				(entry as InspectedOrderItem).customFields?.orderType ===
+				ORDER_TYPE_TEMPORARY,
 		},
 		hiddenField('external-reference-code', 'externalReferenceCode'),
 	],

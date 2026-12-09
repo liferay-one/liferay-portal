@@ -5,6 +5,7 @@
 
 package com.liferay.one.model;
 
+import com.liferay.one.constants.CommerceOrderItemConstants;
 import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -37,6 +38,7 @@ public final class Entitlement {
 		_licenseKeyType = jsonObject.optString("licenseKeyType");
 		_maxQuantity = jsonObject.optDoubleObject("maxQuantity", null);
 		_name = jsonObject.optString("name");
+		_orderType = jsonObject.optString("orderType");
 		_overagePricing = OveragePricing.of(jsonObject);
 		_projectExternalReferenceCode = jsonObject.optString(
 			"r_projectToEntitlement_c_projectERC");
@@ -144,6 +146,10 @@ public final class Entitlement {
 		return _name;
 	}
 
+	public String getOrderType() {
+		return _orderType;
+	}
+
 	public OveragePricing getOveragePricing() {
 		return _overagePricing;
 	}
@@ -236,6 +242,11 @@ public final class Entitlement {
 		return false;
 	}
 
+	public boolean isTemporary() {
+		return Objects.equals(
+			CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY, _orderType);
+	}
+
 	public boolean isTerminated() {
 		return Objects.equals(
 			getTerminationStatus(),
@@ -257,6 +268,7 @@ public final class Entitlement {
 	private final String _licenseKeyType;
 	private final Double _maxQuantity;
 	private final String _name;
+	private final String _orderType;
 	private final OveragePricing _overagePricing;
 	private final String _projectExternalReferenceCode;
 	private final Double _quantity;

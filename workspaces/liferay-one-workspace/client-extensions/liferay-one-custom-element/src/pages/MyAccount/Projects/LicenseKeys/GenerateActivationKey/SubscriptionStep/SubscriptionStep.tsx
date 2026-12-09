@@ -203,6 +203,7 @@ export default function SubscriptionStep({
 			),
 			disabled: !available,
 			id: subscription.entitlementId,
+			label: subscription.temporary ? translate('temporary') : undefined,
 			selected: subscription.entitlementId === subscriptionEntitlementId,
 			title: (
 				<span className="generate-activation-key-subscription-title">

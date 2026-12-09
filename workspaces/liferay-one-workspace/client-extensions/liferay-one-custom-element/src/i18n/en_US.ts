@@ -1940,6 +1940,7 @@ export default {
 	'technology-partnership-with-integrations':
 		'Technology Partnership With Integrations',
 	'telecommunications': 'Telecommunications',
+	'temporary': 'Temporary',
 	'term': 'Term',
 	'terminated': 'Terminated',
 	'terms': 'terms',
@@ -2461,6 +2462,7 @@ export default {
 		'<b>{0}</b> saved as a <b>draft</b> successfully',
 	'x-selected': '{0} Selected',
 	'x-solutions-available': '{0} solutions available',
+	'x-temporary': '{0} (Temporary)',
 	'x-tickets': '{0} Tickets',
 	'x-tokens': '{0} tokens',
 	'x-was-set-to-active': '{0} was set to active.',

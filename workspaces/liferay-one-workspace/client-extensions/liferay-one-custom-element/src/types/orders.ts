@@ -235,6 +235,8 @@ export type OrderStatus =
 	| 'pending'
 	| 'processing';
 
+export const ORDER_TYPE_TEMPORARY = 'Temporary';
+
 export const OrderTypes = {
 	ADDONS: 'ADDONS',
 	AI_HUB: 'AI_HUB',

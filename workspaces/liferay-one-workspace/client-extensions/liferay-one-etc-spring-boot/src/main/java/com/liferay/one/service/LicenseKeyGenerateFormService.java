@@ -102,7 +102,7 @@ public class LicenseKeyGenerateFormService {
 		boolean allowPermanentLicenses, Entitlement entitlement,
 		String licenseEntryType) {
 
-		if (!allowPermanentLicenses ||
+		if (!allowPermanentLicenses || entitlement.isTemporary() ||
 			Objects.equals(
 				LicenseKeyGenerationConstants.LICENSE_KEY_FAMILY_CLOUD_NATIVE,
 				getLicenseKeyFamily(entitlement))) {
@@ -887,6 +887,12 @@ public class LicenseKeyGenerateFormService {
 			List<Entitlement> keyTypeEntitlements = entitlements.get(
 				entitlementsKey);
 
+			if (complimentary && (keyTypeEntitlements != null)) {
+				keyTypeEntitlements = ListUtil.filter(
+					keyTypeEntitlements,
+					keyTypeEntitlement -> !keyTypeEntitlement.isTemporary());
+			}
+
 			if (ListUtil.isEmpty(keyTypeEntitlements)) {
 				continue;
 			}
@@ -1286,30 +1292,33 @@ public class LicenseKeyGenerateFormService {
 
 			int availableCount = Math.max(0, totalCount - usedCount);
 
-			jsonArray.put(
-				new JSONObject(
-				).put(
-					"availableCount", availableCount
-				).put(
-					"endDate", toISO8601(entitlement.getEndDateInstant())
-				).put(
-					"entitlementId", entitlement.getEntitlementId()
-				).put(
-					"instanceSize", getInstanceSize(entitlement)
-				).put(
-					"licenseKeyDurationDays",
-					getLicenseKeyDurationDays(entitlement)
-				).put(
-					"licenseKeyExpirationDate",
-					toISO8601(
-						getLicenseKeyExpirationInstant(
-							allowPermanentLicenses, entitlement,
-							licenseEntryType))
-				).put(
-					"startDate", toISO8601(entitlement.getStartDateInstant())
-				).put(
-					"totalCount", totalCount
-				));
+			JSONObject jsonObject = new JSONObject(
+			).put(
+				"availableCount", availableCount
+			).put(
+				"endDate", toISO8601(entitlement.getEndDateInstant())
+			).put(
+				"entitlementId", entitlement.getEntitlementId()
+			).put(
+				"instanceSize", getInstanceSize(entitlement)
+			).put(
+				"licenseKeyDurationDays", getLicenseKeyDurationDays(entitlement)
+			).put(
+				"licenseKeyExpirationDate",
+				toISO8601(
+					getLicenseKeyExpirationInstant(
+						allowPermanentLicenses, entitlement, licenseEntryType))
+			).put(
+				"startDate", toISO8601(entitlement.getStartDateInstant())
+			).put(
+				"totalCount", totalCount
+			);
+
+			if (entitlement.isTemporary()) {
+				jsonObject.put("temporary", true);
+			}
+
+			jsonArray.put(jsonObject);
 		}
 
 		return jsonArray;

@@ -68,7 +68,8 @@ public class EntitlementService extends OneBaseService {
 			String endDate, boolean generatesActivationKey, String grantType,
 			int licenseKeyDurationDays, String licenseKeyFamily,
 			String licenseKeyType, Double maxQuantity, String name,
-			OveragePricing overagePricing, Map<String, String> productOptions,
+			String orderType, OveragePricing overagePricing,
+			Map<String, String> productOptions,
 			String projectExternalReferenceCode, Double quantity,
 			String skuExternalReferenceCode, String startDate)
 		throws Exception {
@@ -105,6 +106,8 @@ public class EntitlementService extends OneBaseService {
 			"maxQuantity", maxQuantity
 		).put(
 			"name", name
+		).put(
+			"orderType", orderType
 		).put(
 			"quantity", quantity
 		).put(
@@ -799,6 +802,7 @@ public class EntitlementService extends OneBaseService {
 				orderItem);
 		Instant endDateInstant =
 			CommerceOrderItemUtil.getEntitlementEndDateInstant(orderItem);
+		String orderType = CommerceOrderItemUtil.getOrderType(orderItem);
 		Instant startDateInstant = CommerceOrderItemUtil.getStartDateInstant(
 			orderItem);
 
@@ -848,6 +852,10 @@ public class EntitlementService extends OneBaseService {
 				}
 			}
 
+			if (!Objects.equals(entitlement.getOrderType(), orderType)) {
+				entitlementJSONObject.put("orderType", orderType);
+			}
+
 			EntitlementDefinition entitlementDefinition =
 				entitlement.getEntitlementDefinition();
 
@@ -887,7 +895,8 @@ public class EntitlementService extends OneBaseService {
 			long accountEntryId, long commerceOrderItemId, long contractId,
 			String effectiveEndDate, String endDate,
 			List<EntitlementDefinition> entitlementDefinitions,
-			BigDecimal orderItemQuantity, Map<String, String> productOptions,
+			BigDecimal orderItemQuantity, String orderType,
+			Map<String, String> productOptions,
 			String projectExternalReferenceCode, boolean selfServiceTrial,
 			String skuExternalReferenceCode, String startDate)
 		throws Exception {
@@ -918,7 +927,7 @@ public class EntitlementService extends OneBaseService {
 					_multiply(
 						orderItemQuantity,
 						entitlementDefinition.getMaxQuantity()),
-					entitlementDefinition.getName(),
+					entitlementDefinition.getName(), orderType,
 					entitlementDefinition.getOveragePricing(), productOptions,
 					projectExternalReferenceCode,
 					_multiply(
@@ -996,6 +1005,7 @@ public class EntitlementService extends OneBaseService {
 				orderItem));
 		String endDate = _toString(
 			CommerceOrderItemUtil.getEntitlementEndDateInstant(orderItem));
+		String orderType = CommerceOrderItemUtil.getOrderType(orderItem);
 		String startDate = _toString(
 			CommerceOrderItemUtil.getStartDateInstant(orderItem));
 
@@ -1023,8 +1033,8 @@ public class EntitlementService extends OneBaseService {
 						accountEntryId, commerceOrderItemId, contractId,
 						effectiveEndDate, endDate,
 						missingEntitlementDefinitions, orderItem.getQuantity(),
-						productOptions, projectExternalReferenceCode, false,
-						skuExternalReferenceCode, startDate);
+						orderType, productOptions, projectExternalReferenceCode,
+						false, skuExternalReferenceCode, startDate);
 
 					return;
 				}
@@ -1045,7 +1055,7 @@ public class EntitlementService extends OneBaseService {
 				_addEntitlements(
 					accountEntryId, commerceOrderItemId, contractId,
 					effectiveEndDate, endDate, missingEntitlementDefinitions,
-					BigDecimal.ONE, productOptions,
+					BigDecimal.ONE, orderType, productOptions,
 					projectExternalReferenceCode, true,
 					skuExternalReferenceCode, startDate);
 			});

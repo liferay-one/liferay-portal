@@ -9,6 +9,7 @@ import {useFetch} from '~/hooks/useFetch';
 import {useActivationKeyScope} from '~/pages/MyAccount/Projects/LicenseKeys/hooks/useActivationKeyScope';
 import SearchBuilder from '~/services/fetcher/SearchBuilder';
 import ActivationKeys from '~/services/spring-boot/ActivationKeys';
+import {ORDER_TYPE_TEMPORARY} from '~/types/orders';
 import {getEnvironment} from '~/utils/orderItemOptionUtils';
 
 import type {ProductOrderItem} from '~/hooks/useProjectOrders';
@@ -23,6 +24,7 @@ export type EnvironmentEntitlement = {
 	quantity: number;
 	skuProductName: string;
 	startDate: string;
+	temporary: boolean;
 	terminationStatus: string;
 };
 
@@ -35,6 +37,7 @@ type EntitlementNode = {
 	id: number;
 	licenseKeyType?: string;
 	maxQuantity?: number;
+	orderType?: string;
 	quantity?: number;
 	r_commerceOrderItemToEntitlement_commerceOrderItemId?: number;
 	startDate?: string;
@@ -55,6 +58,7 @@ const ENTITLEMENT_FIELDS = [
 	'id',
 	'licenseKeyType',
 	'maxQuantity',
+	'orderType',
 	'quantity',
 	'r_commerceOrderItemToEntitlement_commerceOrderItemId',
 	'startDate',
@@ -150,6 +154,7 @@ export function useProductEnvironmentEntitlements(
 				quantity: entitlementNode.quantity ?? 0,
 				skuProductName: orderItem?.skuProductName ?? '',
 				startDate: entitlementNode.startDate ?? '',
+				temporary: entitlementNode.orderType === ORDER_TYPE_TEMPORARY,
 				terminationStatus: entitlementNode.terminationStatus ?? '',
 			};
 		});
