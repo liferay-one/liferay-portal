@@ -54,14 +54,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public class SubscriptionUpgradeOrderService {
 
-	/**
-	 * Tells the team about each order of an upgrade that is Processing and has
-	 * no Salesforce opportunity. An order becomes Processing under the lock
-	 * and is sent to Salesforce after the lock is released, so a server that
-	 * stops between the two leaves the order with no opportunity and no Jira
-	 * issue, and that order refuses every new order of the same upgrade.
-	 * Nothing is sent again, because an opportunity may already exist.
-	 */
 	@Async
 	@EventListener(ApplicationReadyEvent.class)
 	public void onApplicationReady() {
@@ -104,21 +96,6 @@ public class SubscriptionUpgradeOrderService {
 		}
 	}
 
-	/**
-	 * Turns an order that a customer placed for an upgrade in the middle of a
-	 * contract into the order of that upgrade. The customer checks the order
-	 * out like any other purchase, with the project and the key of the upgrade
-	 * in the order metadata, and the order arrives here Pending. An order that
-	 * the project cannot buy is canceled. Any other order gets the prorated
-	 * price and the contract, becomes Processing, and is sent to Salesforce. It
-	 * stays Processing, with no payment, until Salesforce closes the
-	 * opportunity. An order that fails for any other reason stays Pending, and
-	 * the team is told through a Jira issue, because nothing writes to the
-	 * order after checkout to process it again. The orders of one upgrade are
-	 * processed one at a time for each account. The lock is keyed by the
-	 * account of the order and not by the project that the customer wrote,
-	 * because the same project can be written in more than one way.
-	 */
 	public void processSubscriptionUpgradeOrder(Order order) {
 		JSONObject orderMetadataJSONObject =
 			CommerceOrderUtil.getOrderMetadataJSONObject(order);
@@ -249,12 +226,6 @@ public class SubscriptionUpgradeOrderService {
 		}
 	}
 
-	/**
-	 * Sends the order to Salesforce with the term that was priced. A request
-	 * that fails is never sent again, because it may have left an opportunity
-	 * behind, and a second request would create another one. The order is
-	 * kept, and the team is told through a Jira issue.
-	 */
 	private void _createSubscriptionUpgradeOpportunity(
 		LocalDate endLocalDate, long orderId,
 		String projectExternalReferenceCode, LocalDate startLocalDate) {
@@ -296,11 +267,6 @@ public class SubscriptionUpgradeOrderService {
 			subscriptionUpgrade.getContractEndDateInstant(), ZoneOffset.UTC);
 	}
 
-	/**
-	 * Returns the project that the order names. The external reference code
-	 * comes from the customer and becomes part of a request path, so only a
-	 * code made of letters, digits, hyphens, and underscores is looked up.
-	 */
 	private Project _getProject(
 			long orderId, String projectExternalReferenceCode)
 		throws Exception {
@@ -336,12 +302,6 @@ public class SubscriptionUpgradeOrderService {
 		return project;
 	}
 
-	/**
-	 * Returns the reason that the customer can read in the order when the
-	 * project does not exist or the creator has no role in it. The two cases
-	 * get the same reason, so an order cannot be used to find out which
-	 * projects exist.
-	 */
 	private String _getRefusedMessage(
 		long orderId, String projectExternalReferenceCode) {
 
@@ -374,21 +334,6 @@ public class SubscriptionUpgradeOrderService {
 		}
 	}
 
-	/**
-	 * Returns whether another order of the project already holds the same
-	 * upgrade of the same contract. An order holds the upgrade while it is
-	 * Processing, and from the time it has a Salesforce opportunity until it is
-	 * canceled, because Salesforce completes the order through Pending when it
-	 * closes the opportunity, and a second order placed then would send a
-	 * second opportunity. The order of an earlier contract does not hold the
-	 * upgrade of this one. The orders are found through the search index,
-	 * which shows a new status only about a second after it is written, so an
-	 * order that the previous run just set to Processing can still be indexed
-	 * as Pending. The search filters only on the account and the order type,
-	 * which do not change after checkout, and the status is read from each
-	 * order, which the portal loads from the database. Only the custom fields
-	 * are loaded with each order, because nothing else is read.
-	 */
 	private boolean _hasBlockingOrder(
 			Contract contract, Order order,
 			String orderTypeExternalReferenceCode, Project project,
@@ -470,19 +415,6 @@ public class SubscriptionUpgradeOrderService {
 		return true;
 	}
 
-	/**
-	 * Returns the upgrade of the order when the order became Processing, or
-	 * <code>null</code> otherwise. The order is read again under the lock,
-	 * because each write to it runs the order update action again, and only
-	 * the first run may find it Pending. The portal sends that action from
-	 * its own executor and does not wait for the answer, so a write made under
-	 * the lock returns while the run it caused waits for the lock, and that
-	 * run then finds the order Processing or canceled. An order that already
-	 * has a Salesforce opportunity is skipped, because Salesforce completes
-	 * the order through Pending when it closes the opportunity, and a run that
-	 * found it Pending then would send it again. The project, the key, and the
-	 * cart come from the customer, so each of them is checked here.
-	 */
 	private SubscriptionUpgrade _processSubscriptionUpgradeOrder(
 			String key, long orderId, String projectExternalReferenceCode,
 			LocalDate startLocalDate)
@@ -612,20 +544,6 @@ public class SubscriptionUpgradeOrderService {
 		}
 	}
 
-	/**
-	 * Writes the prorated price, the contract, the term that was priced, and
-	 * the Processing status. A customer cannot set them, and the order was
-	 * checked out at the list price. The upgrade has no tax on the order, so
-	 * the subtotal, the total, and the amounts with tax all get the prorated
-	 * price, none of them stays at the list price, and the tax is zero even if
-	 * the cart was taxed before checkout. The order metadata is written anew
-	 * with only the keys of an upgrade, because the customer wrote it at
-	 * checkout, and an opportunity ID or a provisioning form in it would change
-	 * what is sent to Salesforce. An item that already has the price is not
-	 * written again, because each write runs the order update action again. An
-	 * order that cannot be written is canceled, so it does not stay Pending
-	 * with a price that nobody confirmed.
-	 */
 	private void _updateOrder(
 			Contract contract, Order order, Project project,
 			LocalDate startLocalDate, SubscriptionUpgrade subscriptionUpgrade,
