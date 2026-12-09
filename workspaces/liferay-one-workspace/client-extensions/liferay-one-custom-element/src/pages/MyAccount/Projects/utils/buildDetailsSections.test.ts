@@ -70,6 +70,7 @@ const environmentEntitlement = {
 	quantity: 2,
 	skuProductName: '',
 	startDate: '2026-08-09T12:00:00Z',
+	temporary: false,
 	terminationStatus: '',
 };
 
@@ -273,6 +274,38 @@ describe('[ROUTE-MY-ACCOUNT-PRODUCTERC] buildDetailsSections', () => {
 					['Key Activations Provisioned', '3 of 5'],
 					['Start Date', 'Aug 9, 2025'],
 					['Expiration Date', 'Aug 9, 2100'],
+					['Status', 'Active'],
+				],
+			],
+		]);
+	});
+
+	it('keeps a temporary subscription apart from the other subscriptions of its environment', () => {
+		expect(
+			getSections('env-instance', {
+				environmentEntitlements: [
+					{
+						...environmentEntitlement,
+						endDate: '2099-11-09T12:00:00Z',
+						provisionableCount: 3,
+						provisionedCount: 0,
+						quantity: 3,
+						temporary: true,
+					},
+					environmentEntitlement,
+				],
+			})
+		).toEqual([
+			[
+				'Production',
+				[['Key Activations Provisioned', '1 of 2'], ...environmentRows],
+			],
+			[
+				'Production (Temporary)',
+				[
+					['Key Activations Provisioned', '0 of 3'],
+					['Start Date', 'Aug 9, 2026'],
+					['Expiration Date', 'Nov 9, 2099'],
 					['Status', 'Active'],
 				],
 			],

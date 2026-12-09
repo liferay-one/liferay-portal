@@ -10,6 +10,7 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductSpecification;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Sku;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.SkuOption;
+import com.liferay.one.constants.CommerceOrderItemConstants;
 import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.one.constants.LicenseKeyGenerationConstants;
 import com.liferay.one.constants.ProductSpecificationConstants;
@@ -1212,6 +1213,67 @@ public class LicenseKeyGenerateFormServiceTest {
 	}
 
 	@Test
+	public void testGetKeyTypesMarksOnlyATemporarySubscription() {
+		LicenseKeyTypeService licenseKeyTypeService = Mockito.mock(
+			LicenseKeyTypeService.class);
+
+		Mockito.when(
+			licenseKeyTypeService.getLicenseKeyTypes()
+		).thenReturn(
+			Collections.singletonList(LicenseKeyType.PRODUCTION)
+		);
+
+		LicenseKeyGenerateFormService licenseKeyGenerateFormService =
+			new LicenseKeyGenerateFormService();
+
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_licenseKeyTypeService",
+			licenseKeyTypeService);
+
+		JSONArray jsonArray = ReflectionTestUtils.invokeMethod(
+			licenseKeyGenerateFormService, "_getKeyTypesJSONArray", false, true,
+			false, false, false, Collections.emptyMap(), "DXP",
+			HashMapBuilder.<String, Map<String, List<Entitlement>>>put(
+				"DXP",
+				(Map<String, List<Entitlement>>)HashMapBuilder.put(
+					"production",
+					Arrays.asList(
+						_toEntitlement(1L, "liferay-self-hosted-prod-sizing-1"),
+						new Entitlement(
+							new JSONObject(
+							).put(
+								"id", 2L
+							).put(
+								"name", "liferay-self-hosted-prod-sizing-1"
+							).put(
+								"orderType",
+								CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY
+							)))
+				).build()
+			).build(),
+			Collections.emptyList(), true, false);
+
+		JSONArray subscriptionsJSONArray = jsonArray.getJSONObject(
+			0
+		).getJSONArray(
+			"subscriptions"
+		);
+
+		Assertions.assertEquals(2, subscriptionsJSONArray.length());
+
+		JSONObject subscriptionJSONObject =
+			subscriptionsJSONArray.getJSONObject(0);
+
+		Assertions.assertFalse(subscriptionJSONObject.has("temporary"));
+
+		JSONObject temporarySubscriptionJSONObject =
+			subscriptionsJSONArray.getJSONObject(1);
+
+		Assertions.assertTrue(
+			temporarySubscriptionJSONObject.getBoolean("temporary"));
+	}
+
+	@Test
 	public void testGetKeyTypesOffersComplimentaryForADXPProductionEntitlement() {
 		JSONArray jsonArray = _getComplimentaryKeyTypesJSONArray(
 			true, false, "DXP", "production");
@@ -1279,6 +1341,28 @@ public class LicenseKeyGenerateFormServiceTest {
 					"virtualCluster"
 				));
 		}
+	}
+
+	@Test
+	public void testGetKeyTypesSkipsComplimentaryForATemporaryEntitlement() {
+		JSONArray jsonArray = _getComplimentaryKeyTypesJSONArray(
+			true, false,
+			new Entitlement(
+				new JSONObject(
+				).put(
+					"endDate", "2027-01-01T00:00:00Z"
+				).put(
+					"id", 1L
+				).put(
+					"maxQuantity", 1.0
+				).put(
+					"orderType", CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY
+				).put(
+					"startDate", "2026-01-01T00:00:00Z"
+				)),
+			"DXP", "production");
+
+		Assertions.assertEquals(0, jsonArray.length());
 	}
 
 	@Test
@@ -1755,6 +1839,32 @@ public class LicenseKeyGenerateFormServiceTest {
 				false,
 				_toSubscriptionEntitlement(
 					LicenseKeyGenerationConstants.LICENSE_KEY_FAMILY_DXP),
+				LicenseConstants.TYPE_PRODUCTION));
+	}
+
+	@Test
+	public void testGetLicenseKeyExpirationInstantEndsTemporaryKeysWithTheEffectiveEndDate() {
+		Assertions.assertEquals(
+			Instant.parse("2027-01-01T00:00:00Z"),
+			LicenseKeyGenerateFormService.getLicenseKeyExpirationInstant(
+				true,
+				new Entitlement(
+					new JSONObject(
+					).put(
+						"effectiveEndDate", "2027-01-01T00:00:00Z"
+					).put(
+						"endDate", "2027-01-01T00:00:00Z"
+					).put(
+						"id", 1L
+					).put(
+						"licenseKeyFamily",
+						LicenseKeyGenerationConstants.LICENSE_KEY_FAMILY_DXP
+					).put(
+						"orderType",
+						CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY
+					).put(
+						"startDate", "2026-01-01T00:00:00Z"
+					)),
 				LicenseConstants.TYPE_PRODUCTION));
 	}
 

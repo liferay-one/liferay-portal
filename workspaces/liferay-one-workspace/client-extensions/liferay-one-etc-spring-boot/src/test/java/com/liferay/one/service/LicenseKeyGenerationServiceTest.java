@@ -9,6 +9,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.Account;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductSpecification;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.CommerceOrderItemConstants;
 import com.liferay.one.constants.LicenseKeyGenerationConstants;
 import com.liferay.one.constants.LicenseVersion;
 import com.liferay.one.constants.ProductSpecificationConstants;
@@ -272,6 +273,61 @@ public class LicenseKeyGenerationServiceTest {
 		Assertions.assertEquals(
 			Arrays.asList("DXP", "DSR"),
 			_getInvocationArguments(_licenseKeyService, "addLicenseKey", 14));
+	}
+
+	@Test
+	public void testGenerateActivationKeyBundlesNoAddOnOfAnotherOrderType()
+		throws Exception {
+
+		Entitlement leadingEntitlement = _toOrderTypeEntitlement(
+			1L, 1L, CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY,
+			"PRDCT-DXP");
+		Entitlement addOnEntitlement = _toOrderTypeEntitlement(
+			2L, 2L, StringPool.BLANK, "PRDCT-DSR");
+
+		_stubEntitlements(leadingEntitlement, addOnEntitlement);
+
+		_stubBundledProducts(addOnEntitlement, leadingEntitlement);
+
+		_stubActivationKey();
+
+		_stubAddLicenseKey();
+
+		_licenseKeyGenerationService.generateActivationKey(
+			_toGenerateRequest(Arrays.asList(1L, 2L), 1L));
+
+		Assertions.assertEquals(
+			Collections.singletonList(1L),
+			_getInvocationArguments(_licenseKeyService, "addLicenseKey", 9));
+	}
+
+	@Test
+	public void testGenerateActivationKeyBundlesTheAddOnOfTheSubscriptionOrderType()
+		throws Exception {
+
+		Entitlement leadingEntitlement = _toOrderTypeEntitlement(
+			1L, 1L, StringPool.BLANK, "PRDCT-DXP");
+		Entitlement temporaryAddOnEntitlement = _toOrderTypeEntitlement(
+			2L, 2L, CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY,
+			"PRDCT-DSR");
+		Entitlement addOnEntitlement = _toOrderTypeEntitlement(
+			2L, 3L, StringPool.BLANK, "PRDCT-DSR");
+
+		_stubEntitlements(
+			leadingEntitlement, temporaryAddOnEntitlement, addOnEntitlement);
+
+		_stubBundledProducts(addOnEntitlement, leadingEntitlement);
+
+		_stubActivationKey();
+
+		_stubAddLicenseKey();
+
+		_licenseKeyGenerationService.generateActivationKey(
+			_toGenerateRequest(Arrays.asList(1L, 2L), 1L));
+
+		Assertions.assertEquals(
+			Arrays.asList(1L, 3L),
+			_getInvocationArguments(_licenseKeyService, "addLicenseKey", 9));
 	}
 
 	@Test
@@ -984,6 +1040,56 @@ public class LicenseKeyGenerationServiceTest {
 		Assertions.assertEquals(
 			"The start date must be before the subscription end date",
 			licenseKeyDateException.getMessage());
+
+		_verifyNoActivationKeyAdded();
+
+		Mockito.verifyNoInteractions(_licenseKeyService);
+	}
+
+	@Test
+	public void testGenerateActivationKeyComplimentaryRejectsATemporaryEntitlement()
+		throws Exception {
+
+		_stubEntitlements(
+			new Entitlement(
+				new JSONObject(
+				).put(
+					"entitlementDefinitionToEntitlement",
+					new JSONObject(
+					).put(
+						"id", 1L
+					)
+				).put(
+					"generatesActivationKey", true
+				).put(
+					"id", 1L
+				).put(
+					"licenseKeyFamily", "DXP"
+				).put(
+					"licenseKeyType", "production"
+				).put(
+					"maxQuantity", 1.0
+				).put(
+					"name", "Entitlement 1"
+				).put(
+					"orderType", CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY
+				)));
+
+		LicenseKeyEntitlementException licenseKeyEntitlementException =
+			Assertions.assertThrows(
+				LicenseKeyEntitlementException.class,
+				() -> _licenseKeyGenerationService.generateActivationKey(
+					_toComplimentaryGenerateRequest(1)));
+
+		Assertions.assertEquals(
+			"A temporary subscription does not allow a complimentary key",
+			licenseKeyEntitlementException.getMessage());
+
+		Mockito.verify(
+			_licenseKeyGenerateFormService, Mockito.never()
+		).isAllowComplimentary(
+			Mockito.any()
+		);
 
 		_verifyNoActivationKeyAdded();
 
@@ -4532,6 +4638,44 @@ public class LicenseKeyGenerationServiceTest {
 			).put(
 				"name", name
 			));
+	}
+
+	private Entitlement _toOrderTypeEntitlement(
+		long entitlementDefinitionId, long entitlementId, String orderType,
+		String skuExternalReferenceCode) {
+
+		JSONObject jsonObject = new JSONObject(
+		).put(
+			"endDate", "2027-08-09T00:00:00Z"
+		).put(
+			"entitlementDefinitionToEntitlement",
+			new JSONObject(
+			).put(
+				"id", entitlementDefinitionId
+			)
+		).put(
+			"generatesActivationKey", true
+		).put(
+			"id", entitlementId
+		).put(
+			"licenseKeyFamily",
+			_licenseKeyFamilies.get(skuExternalReferenceCode)
+		).put(
+			"licenseKeyType", "backup"
+		).put(
+			"maxQuantity", 5.0
+		).put(
+			"name", "Entitlement " + entitlementId
+		).put(
+			"orderType", orderType
+		).put(
+			"r_entitlementDefinitionToEntitlement_c_entitlementDefinitionId",
+			entitlementDefinitionId
+		).put(
+			"skuExternalReferenceCode", skuExternalReferenceCode
+		);
+
+		return new Entitlement(jsonObject);
 	}
 
 	private Product _toProduct(String name, String externalReferenceCode) {

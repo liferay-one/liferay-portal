@@ -276,7 +276,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
@@ -288,6 +288,7 @@ public class EntitlementServiceTest {
 			Mockito.anyLong(), Mockito.any(), Mockito.any(),
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any(),
 			Mockito.eq(entitlementDefinition.getOveragePricing()),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any()
@@ -335,7 +336,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
@@ -349,7 +350,57 @@ public class EntitlementServiceTest {
 			Mockito.eq("production"), Mockito.any(),
 			Mockito.eq("liferay-self-hosted-prod-sizing-3"), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any()
+			Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
+	public void testGenerateEntitlementsCopiesTheOrderType() throws Exception {
+		OrderItem orderItem = _createOrderItem();
+
+		orderItem.setCustomFields(
+			new CustomField[] {
+				_createCustomField(
+					"orderType",
+					CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY)
+			});
+
+		_setUpOrderItem(orderItem);
+
+		Mockito.when(
+			_entitlementDefinitionService.getEntitlementDefinitions(
+				Mockito.anyMap(), Mockito.anyString())
+		).thenReturn(
+			List.of(
+				_createEntitlementDefinition(
+					1.0, 1L, "liferay-self-hosted-prod-sizing-3"))
+		);
+
+		Mockito.doReturn(
+			_createEntitlement(1, "liferay-self-hosted-prod-sizing-3")
+		).when(
+			_entitlementService
+		).addEntitlement(
+			Mockito.anyLong(), Mockito.anyLong(), Mockito.anyLong(),
+			Mockito.anyLong(), Mockito.any(), Mockito.any(),
+			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any()
+		);
+
+		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
+
+		Mockito.verify(
+			_entitlementService
+		).addEntitlement(
+			Mockito.anyLong(), Mockito.anyLong(), Mockito.anyLong(),
+			Mockito.anyLong(), Mockito.any(), Mockito.any(),
+			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.eq(CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -391,7 +442,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
@@ -406,8 +457,9 @@ public class EntitlementServiceTest {
 			Mockito.anyLong(), Mockito.any(), Mockito.any(),
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			overagePricingArgumentCaptor.capture(), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), overagePricingArgumentCaptor.capture(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any()
 		);
 
 		OveragePricing overagePricing = overagePricingArgumentCaptor.getValue();
@@ -454,7 +506,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
@@ -467,7 +519,7 @@ public class EntitlementServiceTest {
 			Mockito.any(), Mockito.anyBoolean(), Mockito.any(),
 			Mockito.anyInt(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -514,8 +566,8 @@ public class EntitlementServiceTest {
 			Mockito.anyLong(), Mockito.any(), Mockito.any(),
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.eq(3.0),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.eq(3.0), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -597,7 +649,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
@@ -609,9 +661,10 @@ public class EntitlementServiceTest {
 			Mockito.eq(_CONTRACT_ID), Mockito.eq(1L), Mockito.any(),
 			Mockito.isNull(), Mockito.anyBoolean(), Mockito.eq("fixed"),
 			Mockito.eq(0), Mockito.any(), Mockito.any(), Mockito.isNull(),
-			Mockito.eq("storage"), Mockito.isNull(), Mockito.eq(Map.of()),
-			Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE), Mockito.eq(200.0),
-			Mockito.eq(_SKU_EXTERNAL_REFERENCE_CODE), Mockito.isNull()
+			Mockito.eq("storage"), Mockito.any(), Mockito.isNull(),
+			Mockito.eq(Map.of()), Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
+			Mockito.eq(200.0), Mockito.eq(_SKU_EXTERNAL_REFERENCE_CODE),
+			Mockito.isNull()
 		);
 	}
 
@@ -652,7 +705,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
@@ -664,8 +717,8 @@ public class EntitlementServiceTest {
 			Mockito.anyLong(), Mockito.any(), Mockito.any(),
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.eq(2.0), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.eq(2.0),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.eq(2.0), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -728,7 +781,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		Assertions.assertSame(
@@ -807,7 +860,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
@@ -819,7 +872,8 @@ public class EntitlementServiceTest {
 			Mockito.eq(2L), Mockito.any(), Mockito.any(), Mockito.anyBoolean(),
 			Mockito.any(), Mockito.anyInt(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any()
 		);
 
 		Mockito.verify(
@@ -829,7 +883,8 @@ public class EntitlementServiceTest {
 			Mockito.eq(1L), Mockito.any(), Mockito.any(), Mockito.anyBoolean(),
 			Mockito.any(), Mockito.anyInt(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any()
 		);
 	}
 
@@ -853,7 +908,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verify(
@@ -912,7 +967,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -970,7 +1025,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateOrderEntitlements(_ORDER_ID);
@@ -982,7 +1037,8 @@ public class EntitlementServiceTest {
 			Mockito.eq(1L), Mockito.any(), Mockito.any(), Mockito.anyBoolean(),
 			Mockito.any(), Mockito.anyInt(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any()
 		);
 
 		Mockito.verify(
@@ -993,7 +1049,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -1049,7 +1105,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		_entitlementService.generateOrderEntitlements(_ORDER_ID);
@@ -1061,7 +1117,8 @@ public class EntitlementServiceTest {
 			Mockito.eq(1L), Mockito.any(), Mockito.any(), Mockito.anyBoolean(),
 			Mockito.any(), Mockito.anyInt(), Mockito.any(), Mockito.any(),
 			Mockito.eq(2.0), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.eq(2.0), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.eq(2.0), Mockito.any(),
+			Mockito.any()
 		);
 
 		Mockito.verify(
@@ -1071,8 +1128,8 @@ public class EntitlementServiceTest {
 			Mockito.anyLong(), Mockito.eq(1L), Mockito.any(), Mockito.any(),
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.eq(3.0), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.eq(3.0),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.eq(3.0), Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verify(
@@ -1083,7 +1140,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -1870,6 +1927,51 @@ public class EntitlementServiceTest {
 	}
 
 	@Test
+	public void testUpdateEntitlementsSyncsTheOrderType() throws Exception {
+		OrderItem orderItem = _createOrderItem();
+
+		orderItem.setCustomFields(
+			new CustomField[] {
+				_createCustomField(
+					"orderType",
+					CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY)
+			});
+
+		_setUpOrderItem(orderItem);
+
+		JSONObject entitlementJSONObject = _createEntitlementJSONObject(
+			12, "liferay-self-hosted-prod-sizing-3");
+
+		entitlementJSONObject.put(
+			"orderType", CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY);
+
+		Mockito.doReturn(
+			List.of(
+				new Entitlement(
+					_createEntitlementJSONObject(
+						11, "liferay-self-hosted-prod-sizing-3")),
+				new Entitlement(entitlementJSONObject))
+		).when(
+			_entitlementService
+		).getEntitlements(
+			_ORDER_ITEM_ID
+		);
+
+		_entitlementService.updateEntitlements(_ORDER_ITEM_ID);
+
+		Assertions.assertEquals(
+			List.of(URI.create("/o/c/entitlements/11")), _patchURIs);
+		Assertions.assertEquals(1, _patchBodies.size());
+
+		JSONObject jsonObject = new JSONObject(_patchBodies.get(0));
+
+		Assertions.assertEquals(
+			CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY,
+			jsonObject.getString("orderType"));
+		Assertions.assertEquals(1, jsonObject.length());
+	}
+
+	@Test
 	public void testUpdateEntitlementsTrimsCanceledOrderItem()
 		throws Exception {
 
@@ -2191,7 +2293,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -2255,7 +2357,7 @@ public class EntitlementServiceTest {
 			Mockito.anyBoolean(), Mockito.any(), Mockito.anyInt(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -2289,7 +2391,7 @@ public class EntitlementServiceTest {
 			Mockito.eq(licenseKeyDurationDays), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.eq("cmp-trial"), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any()
+			Mockito.any(), Mockito.any()
 		);
 	}
 
