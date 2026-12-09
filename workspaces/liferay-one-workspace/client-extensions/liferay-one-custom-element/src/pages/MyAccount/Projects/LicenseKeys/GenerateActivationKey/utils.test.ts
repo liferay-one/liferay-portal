@@ -513,21 +513,20 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 			).toBe(false);
 		});
 
-		it('sends only the selected server field', () => {
+		it('sends every server field that was typed', () => {
 			const server = {
-				hostName: 'node-1',
-				ipAddresses: '10.0.0.1',
+				hostName: ' node-1 ',
+				ipAddresses: '10.0.0.1\n',
 				macAddresses: '00:1A:2B:3C:4D:5E',
 			};
 
-			expect(
-				toRequestServers(false, 'ipAddresses', [server, server])
-			).toEqual([
-				{...buildEmptyServer(), ipAddresses: '10.0.0.1'},
-				{...buildEmptyServer(), ipAddresses: '10.0.0.1'},
-			]);
-			expect(toRequestServers(false, 'hostName', [server])).toEqual([
-				{...buildEmptyServer(), hostName: 'node-1'},
+			expect(toRequestServers([server, buildEmptyServer()])).toEqual([
+				{
+					hostName: 'node-1',
+					ipAddresses: '10.0.0.1',
+					macAddresses: '00:1A:2B:3C:4D:5E',
+				},
+				buildEmptyServer(),
 			]);
 		});
 
@@ -545,9 +544,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 				},
 			];
 
-			expect(toRequestServers(true, 'hostName', servers)).toEqual(
-				servers
-			);
+			expect(toRequestServers(servers)).toEqual(servers);
 		});
 	});
 
