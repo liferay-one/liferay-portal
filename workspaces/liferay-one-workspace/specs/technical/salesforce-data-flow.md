@@ -128,8 +128,8 @@ The code uses the Salesforce ID as the external reference code (ERC) with no pre
 | AccountEntry | Account `Id` | Account | `001…` | `service/AccountService.java:732` |
 | C_CONTRACT | Contract `Id` | Contract | `800…` | `service/ContractService.java:429` |
 | C_PROJECT | Project__c `Id` | Project__c | custom object ID | `service/ProjectService.java:112` |
-| CommerceOrder | Opportunity `Id` | Opportunity | `006…` | `service/CommerceOrderService.java:693` |
-| CommerceOrder (project entitlement) | ProjectEntitlement__c `Id` | ProjectEntitlement__c | custom object ID | `service/ProvisioningProjectEntitlementService.java:386`, `service/CommerceOrderService.java:768` |
+| CommerceOrder | Opportunity `Id` | Opportunity | `006…` | `service/CommerceOrderService.java:673` |
+| CommerceOrder (project entitlement) | ProjectEntitlement__c `Id` | ProjectEntitlement__c | custom object ID | `service/ProvisioningProjectEntitlementService.java:386`, `service/CommerceOrderService.java:748` |
 | CommerceOrderItem | OpportunityLineItem `Id` or ProjectEntitlementLineItem__c `Id` | Line item | `00k…` | `service/CommerceOrderItemService.java:99` |
 | CPDefinition (product) | `Product_Group__c` | Product2 | product group name | `service/CommerceProductService.java:194` |
 | CPInstance (SKU) | Product2 `Id`, also the SKU code | Product2 | `01t…` | `service/CommerceProductService.java:526`, `:530` |
@@ -192,34 +192,34 @@ The handler runs these steps for each record in `records`, in this order. A step
 
 ### Opportunity to CommerceOrder
 
-The order is written by `service/CommerceOrderService.java:673`. Its custom fields come from `_getCustomFields` at `:1178`. The "Missing Value" column states what a missing or blank Salesforce field does to an order that already exists.
+The order is written by `service/CommerceOrderService.java:653`. Its custom fields come from `_getCustomFields` at `:1178`. The "Missing Value" column states what a missing or blank Salesforce field does to an order that already exists.
 
 | Salesforce Field | Transform | Liferay Target | Required | Missing Value | Source |
 | --- | --- | --- | --- | --- | --- |
 | `AccountId` | Fallback account for the project upsert | `C_PROJECT.r_accountEntryToProject_accountEntryERC` | No | Project skipped when `Account__c` is also blank | `salesforce/pubsub/SalesforceOpportunityPubsubSubscriber.java:447` |
-| `First_Line_Support__c` | `optBoolean`, written as the text `true` or `false` | `CommerceOrder.partnerFirstLineSupport` (expando) | No | **Clears**: written as `false` | `service/CommerceOrderService.java:1248` |
-| `Has_Renewal__c` | Number above 0 is true | `CommerceOrder.renewal` (expando) | No | **Clears**: written as `false` | `service/CommerceOrderService.java:1258` |
-| `Id` | As is | `CommerceOrder.externalReferenceCode`, `CommerceOrder.salesforceOpportunityId` (expando) | Yes | Fetch by a blank ERC fails | `service/CommerceOrderService.java:693`, `:1259` |
+| `First_Line_Support__c` | `optBoolean`, written as the text `true` or `false` | `CommerceOrder.partnerFirstLineSupport` (expando) | No | **Clears**: written as `false` | `service/CommerceOrderService.java:1228` |
+| `Has_Renewal__c` | Number above 0 is true | `CommerceOrder.renewal` (expando) | No | **Clears**: written as `false` | `service/CommerceOrderService.java:1238` |
+| `Id` | As is | `CommerceOrder.externalReferenceCode`, `CommerceOrder.salesforceOpportunityId` (expando) | Yes | Fetch by a blank ERC fails | `service/CommerceOrderService.java:673`, `:1259` |
 | `Name` | Not read by any handler | none | No | none | `salesforce/model/SalesforceOpportunity.java:22` |
-| `Owner.Email` | Used only when a portal user has this email address | `CommerceOrder.creatorEmailAddress`, `CommerceOrder.accountOwnerEmailAddress` (expando) | No | Keeps | `service/CommerceOrderService.java:713`, `:1185` |
-| `Owner.FirstName` | As is | `CommerceOrder.accountOwnerFirstName` (expando) | No | Keeps | `service/CommerceOrderService.java:1191` |
-| `Owner.LastName` | As is | `CommerceOrder.accountOwnerLastName` (expando) | No | Keeps | `service/CommerceOrderService.java:1197` |
-| `Pricebook2Id` | As is | `CommerceOrder.salesforcePricebookId` (expando) | No | Keeps | `service/CommerceOrderService.java:1262` |
-| `Product_Family__c` | Gate: must contain `E`, `P`, or `S` | `CommerceOrder.opportunityProductFamily` (expando) | Yes | Record skipped | `service/CommerceOrderService.java:1214` |
-| `Project__c` | As is | `CommerceOrder.salesforceProjectId` (expando). Also the project for the renewal trim. | No | Keeps | `service/CommerceOrderService.java:1268` |
-| `Reseller__r.Name` | As is | `CommerceOrder.partnerAccount` (expando) | No | Keeps | `service/CommerceOrderService.java:1243` |
+| `Owner.Email` | Used only when a portal user has this email address | `CommerceOrder.creatorEmailAddress`, `CommerceOrder.accountOwnerEmailAddress` (expando) | No | Keeps | `service/CommerceOrderService.java:693`, `:1185` |
+| `Owner.FirstName` | As is | `CommerceOrder.accountOwnerFirstName` (expando) | No | Keeps | `service/CommerceOrderService.java:1171` |
+| `Owner.LastName` | As is | `CommerceOrder.accountOwnerLastName` (expando) | No | Keeps | `service/CommerceOrderService.java:1177` |
+| `Pricebook2Id` | As is | `CommerceOrder.salesforcePricebookId` (expando) | No | Keeps | `service/CommerceOrderService.java:1242` |
+| `Product_Family__c` | Gate: must contain `E`, `P`, or `S` | `CommerceOrder.opportunityProductFamily` (expando) | Yes | Record skipped | `service/CommerceOrderService.java:1194` |
+| `Project__c` | As is | `CommerceOrder.salesforceProjectId` (expando). Also the project for the renewal trim. | No | Keeps | `service/CommerceOrderService.java:1248` |
+| `Reseller__r.Name` | As is | `CommerceOrder.partnerAccount` (expando) | No | Keeps | `service/CommerceOrderService.java:1223` |
 | `SBQQ__AmendedContract__c` | Contract lookup by ERC, added to the contracts of the message | `CommerceOrderItem.contractId` (expando), through the contract that matches the end date of the line | No | Only the contracts of the message | `salesforce/pubsub/SalesforceOpportunityPubsubSubscriber.java` |
-| `SBQQ__AmendedContract__r.SBQQ__Opportunity__c` | As is. Also the parent family for the realignment trim. | `CommerceOrder.parentOpportunityId` (expando) | Only with realignment lines | Keeps | `service/CommerceOrderService.java:1235` |
-| `Sold_By__c` | As is. | `CommerceOrder.opportunitySoldBy` (expando) | No | Keeps | `service/CommerceOrderService.java:1220` |
-| `StageName` | Gate. Also mapped to the item status. | `CommerceOrder.opportunityStageName` (expando) | Yes | Record skipped | `service/CommerceOrderService.java:1225` |
-| `Type` | Gate for renewals, project warnings, and contacts | `CommerceOrder.opportunityType` (expando) | No | Keeps | `service/CommerceOrderService.java:1230` |
-| line item `CurrencyIsoCode` | One code for all provisionable lines, else `USD` | `CommerceOrder.currencyCode` | No | **Overwrites** with `USD` | `salesforce/pubsub/SalesforceOpportunityPubsubSubscriber.java:141`, `service/CommerceOrderService.java:703` |
-| line item `Product2Id` | SKU, then product, then the `solution-type` specification | `CommerceOrder.orderTypeExternalReferenceCode` (`CMP`, `DSR`, or `LDP`, and `AI_HUB` for an AI Hub plan SKU) | No | Keeps. Not set when the lines give more than one type. | `service/CommerceOrderService.java:1633` |
-| line item `TotalPrice` | Sum of the provisionable lines. A negative sum is dropped. | `CommerceOrder.total` | No | Keeps | `service/CommerceOrderService.java:1525` |
-| project `LDP_Workspace_Name__c` | As is | `CommerceOrder.ldpWorkspaceName` (expando) | No | Keeps | `service/CommerceOrderService.java:1207` |
-| project `Name` | As is | `CommerceOrder.projectName` (expando) | No | Keeps | `service/CommerceOrderService.java:1252` |
-| (account) | Default billing and shipping address of the account | `CommerceOrder.billingAddressId`, `shippingAddressId` | No | Keeps | `service/CommerceOrderService.java:695` |
-| (configuration) | `liferay.one.commerce.channel.external.reference.code` | `CommerceOrder.channelId` | Yes | none | `service/CommerceOrderService.java:688` |
+| `SBQQ__AmendedContract__r.SBQQ__Opportunity__c` | As is. Also the parent family for the realignment trim. | `CommerceOrder.parentOpportunityId` (expando) | Only with realignment lines | Keeps | `service/CommerceOrderService.java:1215` |
+| `Sold_By__c` | As is. | `CommerceOrder.opportunitySoldBy` (expando) | No | Keeps | `service/CommerceOrderService.java:1200` |
+| `StageName` | Gate. Also mapped to the item status. | `CommerceOrder.opportunityStageName` (expando) | Yes | Record skipped | `service/CommerceOrderService.java:1205` |
+| `Type` | Gate for renewals, project warnings, and contacts | `CommerceOrder.opportunityType` (expando) | No | Keeps | `service/CommerceOrderService.java:1210` |
+| line item `CurrencyIsoCode` | One code for all provisionable lines, else `USD` | `CommerceOrder.currencyCode` | No | **Overwrites** with `USD` | `salesforce/pubsub/SalesforceOpportunityPubsubSubscriber.java:141`, `service/CommerceOrderService.java:683` |
+| line item `Product2Id` | SKU, then product, then the `solution-type` specification | `CommerceOrder.orderTypeExternalReferenceCode` (`CMP`, `DSR`, or `LDP`, and `AI_HUB` for an AI Hub plan SKU) | No | Keeps. Not set when the lines give more than one type. | `service/CommerceOrderService.java:1613` |
+| line item `TotalPrice` | Sum of the provisionable lines. A negative sum is dropped. | `CommerceOrder.total` | No | Keeps | `service/CommerceOrderService.java:1505` |
+| project `LDP_Workspace_Name__c` | As is | `CommerceOrder.ldpWorkspaceName` (expando) | No | Keeps | `service/CommerceOrderService.java:1187` |
+| project `Name` | As is | `CommerceOrder.projectName` (expando) | No | Keeps | `service/CommerceOrderService.java:1232` |
+| (account) | Default billing and shipping address of the account | `CommerceOrder.billingAddressId`, `shippingAddressId` | No | Keeps | `service/CommerceOrderService.java:675` |
+| (configuration) | `liferay.one.commerce.channel.external.reference.code` | `CommerceOrder.channelId` | Yes | none | `service/CommerceOrderService.java:668` |
 
 ### OpportunityLineItem to CommerceOrderItem
 
@@ -277,7 +277,7 @@ The opportunity path builds the account from the `account` block and takes the a
 | `Data_Center_Location__c` | As is | `C_PROJECT.dataCenterLocation` | No | Keeps | `service/ProjectService.java:106` |
 | `Friendly_Workspace_URL__c` | As is | `C_PROJECT.friendlyWorkspaceURL` | No | Keeps | `service/ProjectService.java:114` |
 | `Id` | As is | `C_PROJECT.externalReferenceCode` | Yes | Project skipped with a warning | `service/ProjectService.java:112` |
-| `LDP_Workspace_Name__c` | Not written to the project. Goes to the order and to Analytics Cloud. | `CommerceOrder.ldpWorkspaceName` (expando) | No | Keeps | `service/CommerceOrderService.java:1207` |
+| `LDP_Workspace_Name__c` | Not written to the project. Goes to the order and to Analytics Cloud. | `CommerceOrder.ldpWorkspaceName` (expando) | No | Keeps | `service/CommerceOrderService.java:1187` |
 | `Liferay_Version__c` | As is | `C_PROJECT.liferayVersion` | No | Keeps | `service/ProjectService.java:120` |
 | `Name` | As is | `C_PROJECT.name` | Yes | Project skipped with a warning | `service/ProjectService.java:125` |
 | `Security_Contact_Email_Address__c` | As is | `C_PROJECT.securityContactEmailAddress` | No | Keeps | `service/ProjectService.java:131` |
@@ -407,7 +407,7 @@ The price list is added in the catalog `LIFERAY_INC_CATALOG` when it does not ex
 
 ### ProjectEntitlement__c and ProjectEntitlementLineItem__c
 
-`upsertProjectEntitlement` finds the project by `Project__c` and ignores the record with a warning when it does not exist (`service/ProvisioningProjectEntitlementService.java:173`). When an order with the project entitlement ID exists, it updates only `projectName` and `salesforceProjectId` (`:189`). Otherwise it copies the order of `Purchasing_Opportunity__c` into a new order, and throws when that order does not exist (`:206`, `service/CommerceOrderService.java:896`). The copy keeps every custom field of the source order and replaces `projectName`, `salesforceOpportunityId`, and `salesforceProjectId`.
+`upsertProjectEntitlement` finds the project by `Project__c` and ignores the record with a warning when it does not exist (`service/ProvisioningProjectEntitlementService.java:173`). When an order with the project entitlement ID exists, it updates only `projectName` and `salesforceProjectId` (`:189`). Otherwise it copies the order of `Purchasing_Opportunity__c` into a new order, and throws when that order does not exist (`:206`, `service/CommerceOrderService.java:876`). The copy keeps every custom field of the source order and replaces `projectName`, `salesforceOpportunityId`, and `salesforceProjectId`.
 
 `upsertProjectEntitlementLineItem` throws when the order of `ProjectEntitlement__c` does not exist (`:228`). It trims the renewed items of the project when the order has `renewal` set, upserts the item with the stage `Closed Won`, and completes the order when it is not completed (`:243`, `:265`). It links the item to the contract of the opportunity that matches its end date. It keeps the contract of an item that no contract matches. The message reads only the contracts that carry its opportunity ID, not the amended contract, so a new item gets no contract from the amended contract. Only the next opportunity message links that item. The reconcile reads the same contracts as this message. It then sets the contract of each entitlement of the order items that the message carries to the contract of its order item. The message carries one line, so the other items of the order keep their entitlements. This message does not unlink an entitlement. It skips an entitlement whose item has no contract.
 
@@ -465,8 +465,8 @@ The workspace rule in [`.agents/rules/code-style.md`](../../.agents/rules/code-s
 
 | Mapping | What a Missing Field Does | Source |
 | --- | --- | --- |
-| `First_Line_Support__c` to `partnerFirstLineSupport` | Writes `false` | `service/CommerceOrderService.java:1248` |
-| `Has_Renewal__c` to `renewal` | Writes `false` | `service/CommerceOrderService.java:1258` |
+| `First_Line_Support__c` to `partnerFirstLineSupport` | Writes `false` | `service/CommerceOrderService.java:1228` |
+| `Has_Renewal__c` to `renewal` | Writes `false` | `service/CommerceOrderService.java:1238` |
 | `IsActive` to price entry `active` | Writes `false` | `salesforce/model/SalesforcePricebookEntry.java:16` |
 | `Name` and `Description` of `Product2` to the product | Writes an empty name and description on a product with one SKU | `service/CommerceProductService.java:114` |
 | `StageName` to `customStatus` | Writes `On Hold` for any unknown stage | `service/CommerceOrderItemService.java:263` |
@@ -480,13 +480,13 @@ The opposite case also exists. A Salesforce user who clears a field cannot clear
 
 Liferay One sends one kind of request to Salesforce: a new opportunity for an AI Hub order. The marketplace function is not in this repository. The `liferay-one-gcf-mock` client extension mocks the DataOps usage APIs and the opportunity `POST`.
 
-1. The `CommerceOrderUpdate` object action calls `dispatchOrderUpdate`. For an `AI_HUB` order in the pending status, it calls `createAIHubOpportunity` (`service/CommerceOrderService.java:340`).
+1. The `CommerceOrderUpdate` object action calls `dispatchOrderUpdate`. For an `AI_HUB` order in the pending status, it calls `createAIHubOpportunity` (`service/CommerceOrderService.java:331`).
 
 1. The method skips an order that is not pending or processing, removes `aiHubAccountEntryId` from the order metadata, and sets `projectName` (`:254`).
 
 1. When the metadata already holds `salesforceOpportunityId`, it sets the order ERC to that ID and stops (`:917`). When the metadata has no `salesforceProjectId`, it stops (`:923`).
 
-1. It sends the `POST` through `SalesforceService` with a Google identity token for `liferay.one.salesforce.gcf.audience` (`service/SalesforceService.java:51`, `:146`). An HTTP error returns null, and the caller throws (`service/CommerceOrderService.java:939`). The order of a subscription upgrade goes through `postSalesforceOpportunityOrThrow`, which throws a `SalesforceOpportunityException` with the status (see "Order of an Upgrade" in `order-to-entitlement.md`).
+1. It sends the `POST` through `SalesforceService` with a Google identity token for `liferay.one.salesforce.gcf.audience` (`service/SalesforceService.java:51`, `:146`). An HTTP error returns null, and the caller throws (`service/CommerceOrderService.java:919`). The order of a subscription upgrade goes through `postSalesforceOpportunityOrThrow`, which throws a `SalesforceOpportunityException` with the status (see "Order of an Upgrade" in `order-to-entitlement.md`).
 
 1. It sets the order ERC to `data.opportunityId` (`:950`), and each order item ERC to the `data.opportunityLineItems[].id` of the same SKU (`:1633`).
 
@@ -495,15 +495,15 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 | Request Field | Liferay Source | Source |
 | --- | --- | --- |
 | `accountId` | Account ERC (the Salesforce account ID) | `service/SalesforceService.java:140` |
-| `billingAddress` | Order billing address. Country and state as default locale names. Street is `street1 + " " + street2`. | `service/SalesforceService.java:161` |
-| `closeDate` | Order create date, `yyyy-MM-dd` UTC | `service/SalesforceService.java:360` |
+| `billingAddress` | Order billing address. Country and state as default locale names. Street is `street1 + " " + street2`. | `service/SalesforceService.java:151` |
+| `closeDate` | Order create date, `yyyy-MM-dd` UTC | `service/SalesforceService.java:342` |
 | `lineItems[]` | SKU ERC as `productId`, `quantity`, `unitPrice`, `orderType` `New`, or `Renewal Upgrade` for an AI Hub subscription upgrade. Start and end dates except for `AI_HUB_TOKEN`. A subscription upgrade gives the term that was priced. | `service/SalesforceService.java:89` |
-| `marketplaceDealId` | Order ID | `service/SalesforceService.java:364` |
-| `opportunityCurrency` | Order currency | `service/SalesforceService.java:366` |
-| `opportunityOwner`, `termType`, `typeOfBusiness` | `Marketplace Integration`, `Single Year` (`Prorated` for a subscription upgrade), `Existing Business` | `service/SalesforceService.java:368` |
-| `paymentMethodType` | `Offline` for `money-order` and for a subscription upgrade, else `Online` | `service/SalesforceService.java:223` |
-| `primaryContact` | Administrator or owner email of the metadata form, user names, role `Opportunity Owner` | `service/SalesforceService.java:254` |
-| `project` | `salesforceProjectId`, `salesforceContractId`, and the AI Hub or provisioning form. A subscription upgrade gives no form. | `service/SalesforceService.java:269` |
+| `marketplaceDealId` | Order ID | `service/SalesforceService.java:346` |
+| `opportunityCurrency` | Order currency | `service/SalesforceService.java:348` |
+| `opportunityOwner`, `termType`, `typeOfBusiness` | `Marketplace Integration`, `Single Year` (`Prorated` for a subscription upgrade), `Existing Business` | `service/SalesforceService.java:350` |
+| `paymentMethodType` | `Offline` for `money-order` and for a subscription upgrade, else `Online` | `service/SalesforceService.java:213` |
+| `primaryContact` | Administrator or owner email of the metadata form, user names, role `Opportunity Owner` | `service/SalesforceService.java:244` |
+| `project` | `salesforceProjectId`, `salesforceContractId`, and the AI Hub or provisioning form. A subscription upgrade gives no form. | `service/SalesforceService.java:259` |
 
 When Salesforce later publishes the new opportunity as closed won, the inbound path finds the order by the opportunity ID, and the items by the line item IDs, and updates them.
 
@@ -570,11 +570,11 @@ The audit checked the Salesforce path against this change. Salesforce contact ro
 
 1. **The contract create path is not idempotent.** `service/ContractService.java:609` and `:615` write `contractType` and `r_projectToContract_c_projectERC` on every create message, while the update path writes the project only when it is empty (`:908`). A redelivered create message replaces a project that the reconcile or a person set with the project of the order or of the predecessor contract.
 
-1. **A failed SKU stamp after the outbound opportunity can duplicate order items.** `service/CommerceOrderService.java:1633` only logs when it cannot set the item ERCs to the Salesforce line item IDs. When Salesforce then publishes that opportunity, `service/CommerceOrderItemService.java:148` finds no item with the line item ERC and adds a second item, which generates a second set of entitlements.
+1. **A failed SKU stamp after the outbound opportunity can duplicate order items.** `service/CommerceOrderService.java:1613` only logs when it cannot set the item ERCs to the Salesforce line item IDs. When Salesforce then publishes that opportunity, `service/CommerceOrderItemService.java:148` finds no item with the line item ERC and adds a second item, which generates a second set of entitlements.
 
 1. **The account contact information can lose entries.** `service/AccountService.java:470` sends only the email address, phones, and web URL that are present. When Liferay treats the list as complete, a message without `Fax` removes the fax. This needs a check against the headless account `PATCH`.
 
-1. **The order currency falls back to USD.** `salesforce/pubsub/SalesforceOpportunityPubsubSubscriber.java:172` returns `USD` when no line has a currency or the lines mix currencies, and `service/CommerceOrderService.java:703` always writes it. A redelivery with no line currency changes the currency of an existing order.
+1. **The order currency falls back to USD.** `salesforce/pubsub/SalesforceOpportunityPubsubSubscriber.java:172` returns `USD` when no line has a currency or the lines mix currencies, and `service/CommerceOrderService.java:683` always writes it. A redelivery with no line currency changes the currency of an existing order.
 
 1. **A price book entry with no `UnitPrice` reads as NaN.** `salesforce/model/SalesforcePricebookEntry.java:21` calls `optDouble` with no default. The price entry request then carries NaN, which is not a valid JSON number, so the record likely fails and the whole message is nacked again.
 
@@ -584,13 +584,13 @@ The audit checked the Salesforce path against this change. Salesforce contact ro
 
 1. **A renewal with no project trims every order of the account that has no project.** The opportunity gives an empty `Project__c` (`salesforce/model/SalesforceOpportunity.java:28`), and `service/ProvisioningOrderService.java:268` compares it to `GetterUtil.getString` of a missing `salesforceProjectId`, which is also empty. Every order of the account with no project matches, and its items of the same SKU get a new `effectiveEndDate`.
 
-1. **A duplicate Salesforce opportunity is possible.** `service/CommerceOrderService.java:950` sets the order ERC to the new opportunity ID, but the metadata gets `salesforceOpportunityId` only at `:331`. When `updateOrder` fails between the two, the next attempt reads metadata with no ID (`:917`) and sends a second `POST`. The check could also use the order ERC.
+1. **A duplicate Salesforce opportunity is possible.** `service/CommerceOrderService.java:930` sets the order ERC to the new opportunity ID, but the metadata gets `salesforceOpportunityId` only at `:331`. When `updateOrder` fails between the two, the next attempt reads metadata with no ID (`:917`) and sends a second `POST`. The check could also use the order ERC.
 
-1. **The billing street can end in "null".** `service/SalesforceService.java:180` joins `getStreet1()` and `getStreet2()` with no null check, so an address with one street line sends `Main Street null`.
+1. **The billing street can end in "null".** `service/SalesforceService.java:170` joins `getStreet1()` and `getStreet2()` with no null check, so an address with one street line sends `Main Street null`.
 
 ## Open Questions
 
-1. Does the Pub/Sub owner enable message ordering on the two Salesforce subscriptions, and with which ordering key? The handlers hold no lock, so two messages for one opportunity can run at the same time, and `service/CommerceOrderService.java:1950` can then send two `POST` requests for one ERC.
+1. Does the Pub/Sub owner enable message ordering on the two Salesforce subscriptions, and with which ordering key? The handlers hold no lock, so two messages for one opportunity can run at the same time, and `service/CommerceOrderService.java:1930` can then send two `POST` requests for one ERC.
 
 1. Which dead letter policy and maximum delivery count does the owner set on the object subscription? Without one, a record that always fails keeps its message in redelivery.
 
