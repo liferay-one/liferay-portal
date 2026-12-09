@@ -72,6 +72,19 @@ public class CommerceOrderItemUtil {
 			_getCustomFieldValue(orderItem, "contractId"));
 	}
 
+	public static Instant getEffectiveEndDateInstant(
+		Instant endDateInstant, String orderType) {
+
+		if (Objects.equals(
+				orderType, CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY)) {
+
+			return endDateInstant;
+		}
+
+		return endDateInstant.plus(
+			CommerceOrderItemConstants.EFFECTIVE_END_DATE_GRACE);
+	}
+
 	public static Instant getEffectiveEndDateInstant(OrderItem orderItem) {
 		return _getCustomFieldInstant(orderItem, "effectiveEndDate");
 	}
@@ -109,6 +122,11 @@ public class CommerceOrderItemUtil {
 		}
 
 		return endDateInstant;
+	}
+
+	public static String getOrderType(OrderItem orderItem) {
+		return GetterUtil.getString(
+			_getCustomFieldValue(orderItem, "orderType"));
 	}
 
 	public static Map<String, String> getProductOptions(OrderItem orderItem) {
@@ -164,18 +182,29 @@ public class CommerceOrderItemUtil {
 	}
 
 	public static boolean isUpdateEffectiveEndDate(
-		OrderItem existingOrderItem, Instant messageEndDateInstant) {
+		OrderItem existingOrderItem, Instant messageEndDateInstant,
+		String messageOrderType) {
 
 		if (messageEndDateInstant == null) {
 			return false;
 		}
 
+		String orderType = messageOrderType;
+
+		if (Validator.isNull(orderType)) {
+			orderType = getOrderType(existingOrderItem);
+		}
+
 		if (_isEffectiveEndDateTrimmed(existingOrderItem)) {
-			Instant messageEffectiveEndDateInstant = messageEndDateInstant.plus(
-				CommerceOrderItemConstants.EFFECTIVE_END_DATE_GRACE);
+			Instant messageEffectiveEndDateInstant = getEffectiveEndDateInstant(
+				messageEndDateInstant, orderType);
 
 			return messageEffectiveEndDateInstant.isBefore(
 				getEffectiveEndDateInstant(existingOrderItem));
+		}
+
+		if (!Objects.equals(orderType, getOrderType(existingOrderItem))) {
+			return true;
 		}
 
 		return !Objects.equals(
@@ -312,8 +341,8 @@ public class CommerceOrderItemUtil {
 		}
 
 		return effectiveEndDateInstant.isBefore(
-			endDateInstant.plus(
-				CommerceOrderItemConstants.EFFECTIVE_END_DATE_GRACE));
+			getEffectiveEndDateInstant(
+				endDateInstant, getOrderType(orderItem)));
 	}
 
 	private static final Log _log = LogFactory.getLog(

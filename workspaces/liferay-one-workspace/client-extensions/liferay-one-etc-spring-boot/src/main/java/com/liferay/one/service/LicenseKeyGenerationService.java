@@ -416,8 +416,14 @@ public class LicenseKeyGenerationService {
 			_getServerId(generateRequest), sizing, startDate);
 	}
 
-	private void _checkComplimentary(ActivationKeyScope activationKeyScope)
+	private void _checkComplimentary(
+			ActivationKeyScope activationKeyScope, Entitlement entitlement)
 		throws Exception {
+
+		if (entitlement.isTemporary()) {
+			throw new LicenseKeyEntitlementException(
+				"A temporary subscription does not allow a complimentary key");
+		}
 
 		if (!_licenseKeyGenerateFormService.isAllowComplimentary(
 				activationKeyScope.getProjectExternalReferenceCode())) {
@@ -618,6 +624,33 @@ public class LicenseKeyGenerationService {
 						entitlement, product))) {
 
 				return entitlement;
+			}
+		}
+
+		return null;
+	}
+
+	private Entitlement _fetchEntitlement(
+		List<Entitlement> activeEntitlements, Entitlement bundleEntitlement,
+		boolean temporary) {
+
+		if (bundleEntitlement.isTemporary() == temporary) {
+			return bundleEntitlement;
+		}
+
+		long entitlementDefinitionId =
+			bundleEntitlement.getEntitlementDefinitionId();
+
+		if (entitlementDefinitionId <= 0) {
+			return null;
+		}
+
+		for (Entitlement activeEntitlement : activeEntitlements) {
+			if ((activeEntitlement.getEntitlementDefinitionId() ==
+					entitlementDefinitionId) &&
+				(activeEntitlement.isTemporary() == temporary)) {
+
+				return activeEntitlement;
 			}
 		}
 
@@ -858,7 +891,7 @@ public class LicenseKeyGenerationService {
 		boolean startsLicenseKeyDuration = false;
 
 		if (complimentary) {
-			_checkComplimentary(activationKeyScope);
+			_checkComplimentary(activationKeyScope, subscriptionEntitlement);
 			_checkComplimentaryRequest(generateRequest);
 
 			Calendar calendar = Calendar.getInstance(
@@ -933,7 +966,7 @@ public class LicenseKeyGenerationService {
 			}
 			else {
 				bundleEntitlements = _toBundleEntitlements(
-					bundleEntitlements, subscriptionEntitlement);
+					entitlements, bundleEntitlements, subscriptionEntitlement);
 			}
 
 			for (Entitlement entitlement : bundleEntitlements) {
@@ -1626,6 +1659,7 @@ public class LicenseKeyGenerationService {
 	}
 
 	private List<Entitlement> _toBundleEntitlements(
+		List<Entitlement> activeEntitlements,
 		List<Entitlement> bundleEntitlements,
 		Entitlement subscriptionEntitlement) {
 
@@ -1645,22 +1679,27 @@ public class LicenseKeyGenerationService {
 			subscriptionEntitlement);
 
 		for (Entitlement bundleEntitlement : bundleEntitlements) {
-			if ((bundleEntitlement.getEntitlementId() ==
+			Entitlement entitlement = _fetchEntitlement(
+				activeEntitlements, bundleEntitlement,
+				subscriptionEntitlement.isTemporary());
+
+			if ((entitlement == null) || entitlements.contains(entitlement) ||
+				(entitlement.getEntitlementId() ==
 					subscriptionEntitlement.getEntitlementId()) ||
 				(leadingLicenseKeyFamily &&
 				 Objects.equals(
 					 licenseKeyFamily,
 					 LicenseKeyGenerateFormService.getLicenseKeyFamily(
-						 bundleEntitlement))) ||
+						 entitlement))) ||
 				(Validator.isNotNull(skuExternalReferenceCode) &&
 				 Objects.equals(
 					 skuExternalReferenceCode,
-					 _getSkuExternalReferenceCode(bundleEntitlement)))) {
+					 _getSkuExternalReferenceCode(entitlement)))) {
 
 				continue;
 			}
 
-			entitlements.add(bundleEntitlement);
+			entitlements.add(entitlement);
 		}
 
 		return entitlements;

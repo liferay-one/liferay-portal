@@ -2367,6 +2367,24 @@
 					"type": "String"
 				},
 				{
+					"DBType": "String",
+					"businessType": "Text",
+					"externalReferenceCode": "C_ENTITLEMENT_ORDER_TYPE",
+					"indexed": true,
+					"indexedAsKeyword": true,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Order Type"
+					},
+					"name": "orderType",
+					"objectFieldSettings": [
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "String"
+				},
+				{
 					"DBType": "Double",
 					"businessType": "Decimal",
 					"externalReferenceCode": "C_ENTITLEMENT_OVERAGE_RATE",

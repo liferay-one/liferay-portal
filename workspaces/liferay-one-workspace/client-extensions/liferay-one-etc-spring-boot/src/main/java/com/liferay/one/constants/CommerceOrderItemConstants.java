@@ -14,6 +14,8 @@ public class CommerceOrderItemConstants {
 
 	public static final Duration EFFECTIVE_END_DATE_GRACE = Duration.ofDays(30);
 
+	public static final String ORDER_TYPE_TEMPORARY = "Temporary";
+
 	public static final String STATUS_APPROVED = "Approved";
 
 	public static final String STATUS_CANCELED = "Canceled";
