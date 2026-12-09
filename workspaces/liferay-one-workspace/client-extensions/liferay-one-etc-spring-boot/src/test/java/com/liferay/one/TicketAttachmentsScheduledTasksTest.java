@@ -340,7 +340,8 @@ public class TicketAttachmentsScheduledTasksTest {
 
 		Mockito.when(
 			_projectPermission.contains(
-				ArgumentMatchers.eq(ActionKeys.UPDATE), ArgumentMatchers.isNull(),
+				ArgumentMatchers.eq(ActionKeys.UPDATE),
+				ArgumentMatchers.isNull(),
 				ArgumentMatchers.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
 				ArgumentMatchers.any(UserAccount.class))
 		).thenReturn(
@@ -590,36 +591,6 @@ public class TicketAttachmentsScheduledTasksTest {
 	}
 
 	@Test
-	public void testScheduledUpdateTicketAttachmentDraftCommentBodyPostsCommentOfProvisioningWorker()
-		throws Exception {
-
-		RoleBrief roleBrief = new RoleBrief();
-
-		roleBrief.setName(RoleConstants.NAME_PROVISIONING_WORKER);
-
-		UserAccount userAccount = new UserAccount();
-
-		userAccount.setRoleBriefs(new RoleBrief[] {roleBrief});
-
-		Mockito.when(
-			_userAccountService.fetchUserAccount(1L)
-		).thenReturn(
-			userAccount
-		);
-
-		_mockSearch(
-			_DRAFT_COMMENT_BODY_FILTER,
-			_createTicketAttachment("Comment 1", "LRP-1", 1L));
-
-		_ticketAttachmentsRestController.
-			scheduledUpdateTicketAttachmentDraftCommentBody();
-
-		_assertCommentPosted("Comment 1");
-
-		Mockito.verifyNoInteractions(_projectPermission);
-	}
-
-	@Test
 	public void testScheduledUpdateTicketAttachmentDraftCommentBodyPostsCommentBodyOfDraft()
 		throws Exception {
 
@@ -679,6 +650,36 @@ public class TicketAttachmentsScheduledTasksTest {
 		String body = _assertCommentPosted("Comment 1");
 
 		Assertions.assertFalse(body.contains("Mallory"), body);
+	}
+
+	@Test
+	public void testScheduledUpdateTicketAttachmentDraftCommentBodyPostsCommentOfProvisioningWorker()
+		throws Exception {
+
+		RoleBrief roleBrief = new RoleBrief();
+
+		roleBrief.setName(RoleConstants.NAME_PROVISIONING_WORKER);
+
+		UserAccount userAccount = new UserAccount();
+
+		userAccount.setRoleBriefs(new RoleBrief[] {roleBrief});
+
+		Mockito.when(
+			_userAccountService.fetchUserAccount(1L)
+		).thenReturn(
+			userAccount
+		);
+
+		_mockSearch(
+			_DRAFT_COMMENT_BODY_FILTER,
+			_createTicketAttachment("Comment 1", "LRP-1", 1L));
+
+		_ticketAttachmentsRestController.
+			scheduledUpdateTicketAttachmentDraftCommentBody();
+
+		_assertCommentPosted("Comment 1");
+
+		Mockito.verifyNoInteractions(_projectPermission);
 	}
 
 	@Test
@@ -814,7 +815,8 @@ public class TicketAttachmentsScheduledTasksTest {
 		throws Exception {
 
 		Mockito.when(
-			_jiraIssueService.fetchJiraSupportIssue(ArgumentMatchers.anyString())
+			_jiraIssueService.fetchJiraSupportIssue(
+				ArgumentMatchers.anyString())
 		).thenReturn(
 			new JiraSupportIssue(
 				new JSONObject(

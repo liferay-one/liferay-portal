@@ -345,7 +345,8 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 			AIHubStudioSubscriptionUpgradeChecker.KEY,
 			subscriptionUpgradePrice.getKey());
 		Assertions.assertEquals(
-			new BigDecimal("8348.05"), subscriptionUpgradePrice.getTargetCost());
+			new BigDecimal("8348.05"),
+			subscriptionUpgradePrice.getTargetCost());
 		Assertions.assertEquals(
 			new BigDecimal("1380.00"),
 			subscriptionUpgradePrice.getTargetMonthlyPrice());
