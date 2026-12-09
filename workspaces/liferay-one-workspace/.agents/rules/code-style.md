@@ -233,3 +233,17 @@ _accountExternalReferenceCodes = new MemoizedValue<>(
 	"accounts for user account " + externalReferenceCode, _log,
 	this::_toAccountExternalReferenceCodes);
 ```
+
+## Trim Typed Text Where the Controller Reads It
+
+DXP trims each value of a license key file before it checks the signature. When the signature covers a space at the start or the end of a value, DXP refuses the file as "Corrupt license file". Nobody can repair the file, because the signature covers the space. Trim each value that a person types, such as a key name, an owner, or a description, before it reaches a signature or a record.
+
+Trim a value from a request one time, where the REST controller reads it. Do not trim it in a shared request object or in the service. A value that the service reads from a stored record, such as a project name, is different: the service trims it where it reads the record, as `ActivationKeyScope` does. The controller also uses the value to look up existing records, and a lookup with the raw value does not find a record that holds the trimmed value. On LPD-120056, a trim in the `GenerateRequest` constructor stored the trimmed owner, and `fetchLicenseKeyTypeFree` in `LicenseKeysRestController` still looked up the raw owner.
+
+```java
+// Wrong: the lookup uses " a@b.com ", and the service stores "a@b.com"
+String owner = jsonObject.optString("owner");
+
+// Correct: the lookup and the stored record get the same value
+String owner = StringUtil.trim(jsonObject.optString("owner"));
+```
