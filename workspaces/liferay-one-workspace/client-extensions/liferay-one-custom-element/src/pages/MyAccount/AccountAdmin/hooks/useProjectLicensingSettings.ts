@@ -3,14 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {useMemo} from 'react';
 import {useAccount} from '~/context/AccountContext';
 import {useDataQuery} from '~/hooks/useDataQuery';
-import {projectOrdersQuery} from '~/hooks/useProjectOrders';
-import {getProjectsWithOrders} from '~/pages/MyAccount/Projects/utils/getProjectsWithOrders';
 import SearchBuilder from '~/services/fetcher/SearchBuilder';
 import {queryGraphQL, toGraphQLString} from '~/services/graphql/GraphQL';
-import {isActiveOrFutureOrder} from '~/utils/orderUtils';
 
 import type {APIResponse, DataQuery} from '~/types/api';
 import type {ProjectLicensingSettings} from '~/types/projects';
@@ -65,28 +61,7 @@ export function projectLicensingSettingsQuery(
 export default function useProjectLicensingSettings() {
 	const {account, loading} = useAccount();
 
-	const ordersQuery = useDataQuery(
-		projectOrdersQuery(account?.externalReferenceCode, account?.id)
-	);
-
 	const query = useDataQuery(projectLicensingSettingsQuery(account?.id));
 
-	const projects = useMemo(() => {
-		const accountProjects = query.data?.items ?? [];
-
-		if (ordersQuery.error || !ordersQuery.data) {
-			return accountProjects;
-		}
-
-		return getProjectsWithOrders(
-			accountProjects,
-			ordersQuery.data.items.filter(isActiveOrFutureOrder)
-		);
-	}, [ordersQuery.data, ordersQuery.error, query.data]);
-
-	return {
-		...query,
-		isLoading: loading || ordersQuery.isLoading || query.isLoading,
-		projects,
-	};
+	return {...query, isLoading: loading || query.isLoading};
 }
