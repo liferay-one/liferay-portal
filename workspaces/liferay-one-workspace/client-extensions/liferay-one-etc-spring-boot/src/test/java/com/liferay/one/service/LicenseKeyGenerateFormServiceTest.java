@@ -10,6 +10,7 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductSpecification;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Sku;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.SkuOption;
+import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.one.constants.LicenseKeyGenerationConstants;
 import com.liferay.one.constants.ProductSpecificationConstants;
 import com.liferay.one.license.LicenseEntry;
@@ -1387,8 +1388,7 @@ public class LicenseKeyGenerateFormServiceTest {
 			EntitlementService.class);
 
 		Mockito.when(
-			entitlementService.getActiveEntitlements(
-				Mockito.any(ActivationKeyScope.class))
+			entitlementService.getUnexpiredEntitlements("PRJCT-1")
 		).thenReturn(
 			Arrays.asList(
 				new Entitlement(
@@ -1453,6 +1453,108 @@ public class LicenseKeyGenerateFormServiceTest {
 			1, endedEntitlementJSONObject.getInt("usedCount"));
 
 		Assertions.assertEquals(2, jsonObject.length());
+	}
+
+	@Test
+	public void testGetLicenseKeyCountsCountsThePermanentKeysOfAnEarlierTermAgainstAnUnstartedRenewal()
+		throws Exception {
+
+		Project project = Mockito.mock(Project.class);
+
+		Mockito.when(
+			project.getExternalReferenceCode()
+		).thenReturn(
+			"PRJCT-1"
+		);
+
+		EntitlementService entitlementService = Mockito.mock(
+			EntitlementService.class);
+
+		Mockito.when(
+			entitlementService.getUnexpiredEntitlements("PRJCT-1")
+		).thenReturn(
+			Arrays.asList(
+				new Entitlement(
+					new JSONObject(
+					).put(
+						"endDate", "2098-12-31T00:00:00Z"
+					).put(
+						"id", 10L
+					).put(
+						"maxQuantity", 1D
+					).put(
+						"r_entitlementDefinitionToEntitlement_c_" +
+							"entitlementDefinitionId",
+						5L
+					).put(
+						"startDate", "2026-01-01T00:00:00Z"
+					)),
+				new Entitlement(
+					new JSONObject(
+					).put(
+						"endDate", "2099-12-31T00:00:00Z"
+					).put(
+						"id", 20L
+					).put(
+						"maxQuantity", 1D
+					).put(
+						"r_entitlementDefinitionToEntitlement_c_" +
+							"entitlementDefinitionId",
+						5L
+					).put(
+						"startDate", "2099-01-01T00:00:00Z"
+					)))
+		);
+
+		LicenseKeyService licenseKeyService = Mockito.spy(
+			new LicenseKeyService());
+
+		Mockito.doReturn(
+			Arrays.asList(
+				new LicenseKey(
+					new JSONObject(
+					).put(
+						"active", true
+					).put(
+						"customExpirationDate", "2126-01-01T00:00:00Z"
+					).put(
+						"entitlementDefinitionId", 5L
+					).put(
+						"entitlementId", 10L
+					).put(
+						"id", 1L
+					).put(
+						"r_activationKeyToLicenseKey_c_activationKeyId", 1L
+					).put(
+						"startDate", "2026-01-01T00:00:00Z"
+					)))
+		).when(
+			licenseKeyService
+		).getAllProjectedItems(
+			Mockito.eq("/o/c/licensekeys"), Mockito.any(), Mockito.any(),
+			Mockito.any()
+		);
+
+		LicenseKeyGenerateFormService licenseKeyGenerateFormService =
+			new LicenseKeyGenerateFormService();
+
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_entitlementService",
+			entitlementService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_licenseKeyService",
+			licenseKeyService);
+
+		JSONObject jsonObject =
+			licenseKeyGenerateFormService.getLicenseKeyCounts(project);
+
+		JSONObject renewalEntitlementJSONObject = jsonObject.getJSONObject(
+			"20");
+
+		Assertions.assertEquals(
+			1, renewalEntitlementJSONObject.getInt("totalCount"));
+		Assertions.assertEquals(
+			1, renewalEntitlementJSONObject.getInt("usedCount"));
 	}
 
 	@Test
@@ -1529,6 +1631,92 @@ public class LicenseKeyGenerateFormServiceTest {
 		).getActiveLicenseKeyCounts(
 			Mockito.anyList(), Mockito.anyCollection(), Mockito.anyString()
 		);
+	}
+
+	@Test
+	public void testGetLicenseKeyCountsSkipsTerminatedEntitlements()
+		throws Exception {
+
+		Project project = Mockito.mock(Project.class);
+
+		Mockito.when(
+			project.getExternalReferenceCode()
+		).thenReturn(
+			"PRJCT-1"
+		);
+
+		EntitlementService entitlementService = Mockito.mock(
+			EntitlementService.class);
+
+		Mockito.when(
+			entitlementService.getUnexpiredEntitlements("PRJCT-1")
+		).thenReturn(
+			Arrays.asList(
+				new Entitlement(
+					new JSONObject(
+					).put(
+						"endDate", "2098-12-31T00:00:00Z"
+					).put(
+						"id", 10L
+					).put(
+						"maxQuantity", 1D
+					).put(
+						"r_entitlementDefinitionToEntitlement_c_" +
+							"entitlementDefinitionId",
+						5L
+					).put(
+						"startDate", "2026-01-01T00:00:00Z"
+					)),
+				new Entitlement(
+					new JSONObject(
+					).put(
+						"endDate", "2099-06-30T00:00:00Z"
+					).put(
+						"id", 20L
+					).put(
+						"maxQuantity", 1D
+					).put(
+						"r_entitlementDefinitionToEntitlement_c_" +
+							"entitlementDefinitionId",
+						5L
+					).put(
+						"startDate", "2026-01-01T00:00:00Z"
+					).put(
+						"terminationStatus",
+						EntitlementConstants.TERMINATION_STATUS_TERMINATED
+					)))
+		);
+
+		LicenseKeyService licenseKeyService = Mockito.spy(
+			new LicenseKeyService());
+
+		Mockito.doReturn(
+			Arrays.asList(_toLicenseKey(false, 5L, 0L, 1L))
+		).when(
+			licenseKeyService
+		).getAllProjectedItems(
+			Mockito.eq("/o/c/licensekeys"), Mockito.any(), Mockito.any(),
+			Mockito.any()
+		);
+
+		LicenseKeyGenerateFormService licenseKeyGenerateFormService =
+			new LicenseKeyGenerateFormService();
+
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_entitlementService",
+			entitlementService);
+		ReflectionTestUtils.setField(
+			licenseKeyGenerateFormService, "_licenseKeyService",
+			licenseKeyService);
+
+		JSONObject jsonObject =
+			licenseKeyGenerateFormService.getLicenseKeyCounts(project);
+
+		JSONObject entitlementJSONObject = jsonObject.getJSONObject("10");
+
+		Assertions.assertEquals(1, entitlementJSONObject.getInt("usedCount"));
+
+		Assertions.assertFalse(jsonObject.has("20"));
 	}
 
 	@Test
