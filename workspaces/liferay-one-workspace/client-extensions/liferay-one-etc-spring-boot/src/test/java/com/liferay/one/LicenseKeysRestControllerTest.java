@@ -92,6 +92,12 @@ public class LicenseKeysRestControllerTest {
 		Project project = Mockito.mock(Project.class);
 
 		Mockito.when(
+			project.getName()
+		).thenReturn(
+			"Project One"
+		);
+
+		Mockito.when(
 			_projectService.fetchProject(_PROJECT_ERC)
 		).thenReturn(
 			project
@@ -105,9 +111,9 @@ public class LicenseKeysRestControllerTest {
 		);
 
 		Mockito.when(
-			_licenseKeyExporter.getFileName("DXP", "7.4", "developer")
+			_licenseKeyExporter.getFileName("DXP", "7.4", "Project One")
 		).thenReturn(
-			"activation-key-dxp-7.4-developer.xml"
+			"activation-key-dxp-7.4-project-one.xml"
 		);
 
 		ResponseEntity<String> responseEntity =
@@ -121,7 +127,10 @@ public class LicenseKeysRestControllerTest {
 		HttpHeaders httpHeaders = responseEntity.getHeaders();
 
 		Assertions.assertEquals(
-			"attachment; filename=\"activation-key-dxp-7.4-developer.xml\"",
+			HttpHeaders.CONTENT_DISPOSITION,
+			httpHeaders.getFirst(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS));
+		Assertions.assertEquals(
+			"attachment; filename=\"activation-key-dxp-7.4-project-one.xml\"",
 			httpHeaders.getFirst(HttpHeaders.CONTENT_DISPOSITION));
 	}
 

@@ -68,17 +68,57 @@ public class LicenseKeyExporterTest {
 	}
 
 	@Test
+	public void testGetFileNameFromFreeLicenseKey() {
+		Assertions.assertEquals(
+			"activation-key-dxp-7.4-production.xml",
+			_licenseKeyExporter.getFileName(
+				new LicenseKey(
+					new JSONObject(
+					).put(
+						"accountName", "Liferay Free Activation Key"
+					).put(
+						"id", 1L
+					).put(
+						"licenseType", LicenseConstants.TYPE_FREE
+					).put(
+						"name", "Production"
+					).put(
+						"productName", "DXP"
+					).put(
+						"productVersion", "7.4"
+					))));
+	}
+
+	@Test
 	public void testGetFileNameFromLicenseKey() {
 		Assertions.assertEquals(
-			"activation-key-dxp-2025.q3.9-key-1.xml",
+			"activation-key-dxp-2025.q3.9-acme.xml",
 			_licenseKeyExporter.getFileName(
 				_toLicenseKey(1L, "KEY1", "key-1")));
 	}
 
 	@Test
+	public void testGetFileNameFromLicenseKeyWithoutAnAccountName() {
+		Assertions.assertEquals(
+			"activation-key-dxp-7.4-production.xml",
+			_licenseKeyExporter.getFileName(
+				new LicenseKey(
+					new JSONObject(
+					).put(
+						"id", 1L
+					).put(
+						"name", "Production"
+					).put(
+						"productName", "DXP"
+					).put(
+						"productVersion", "7.4"
+					))));
+	}
+
+	@Test
 	public void testGetFileNameFromLicenseKeys() {
 		Assertions.assertEquals(
-			"activation-key-dxp-key-1-key-2.xml",
+			"activation-key-dxp-acme.xml",
 			_licenseKeyExporter.getFileName(
 				List.of(
 					_toLicenseKey(1L, "KEY1", "key-1"),
@@ -86,11 +126,25 @@ public class LicenseKeyExporterTest {
 	}
 
 	@Test
+	public void testGetFileNameHyphenatesTheProjectName() {
+		Assertions.assertEquals(
+			"activation-key-dxp-7.4-acme-corp-portal.xml",
+			_licenseKeyExporter.getFileName("DXP", "7.4", "Acme Corp Portal!"));
+	}
+
+	@Test
 	public void testGetFileNameKeepsUnicodeCharacters() {
 		Assertions.assertEquals(
-			"activation-key-dxp-7.2-serviciostecnológicos–portales.xml",
+			"activation-key-dxp-7.2-servicios-tecnológicos-portales.xml",
 			_licenseKeyExporter.getFileName(
 				"DXP", "7.2", "Servicios Tecnológicos – Portales"));
+	}
+
+	@Test
+	public void testGetFileNameLeavesOutABlankProjectName() {
+		Assertions.assertEquals(
+			"activation-key-dxp-7.4.xml",
+			_licenseKeyExporter.getFileName("DXP", "7.4", "!!!"));
 	}
 
 	@Test
@@ -101,9 +155,16 @@ public class LicenseKeyExporterTest {
 	}
 
 	@Test
+	public void testGetFileNameStripsEdgeHyphens() {
+		Assertions.assertEquals(
+			"activation-key-dxp-7.4-acme-eu.xml",
+			_licenseKeyExporter.getFileName("DXP", "7.4", "- Acme (EU) -"));
+	}
+
+	@Test
 	public void testGetFileNameStripsPathSeparators() {
 		Assertions.assertEquals(
-			"activation-key-dxp-7.4-......etccron.d.xml",
+			"activation-key-dxp-7.4-etccrond.xml",
 			_licenseKeyExporter.getFileName(
 				"DXP", "7.4", "../../../etc/cron.d"));
 	}
