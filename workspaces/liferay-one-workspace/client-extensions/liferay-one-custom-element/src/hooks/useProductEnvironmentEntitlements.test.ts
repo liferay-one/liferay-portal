@@ -40,6 +40,7 @@ const entitlementNodes = [
 		id: 11,
 		licenseKeyType: 'production',
 		maxQuantity: 3,
+		orderType: 'Temporary',
 		quantity: 2,
 		startDate: '2026-08-09T00:00:00.000Z',
 	},
@@ -97,6 +98,7 @@ describe('[HOOK-USEPRODUCTENVIRONMENTENTITLEMENTS] useProductEnvironmentEntitlem
 			"r_commerceOrderItemToEntitlement_commerceOrderItemId in ('7','8')"
 		);
 		expect(params.nestedFields).toBe('entitlementDefinitionToEntitlement');
+		expect(params.fields).toContain('orderType');
 		expect(params.fields).toContain('terminationStatus');
 		expect(result.current.loading).toBe(true);
 	});
@@ -274,6 +276,7 @@ describe('[HOOK-USEPRODUCTENVIRONMENTENTITLEMENTS] useProductEnvironmentEntitlem
 				quantity: 2,
 				skuProductName: '',
 				startDate: '2026-08-09T00:00:00.000Z',
+				temporary: true,
 				terminationStatus: '',
 			},
 			{
@@ -284,6 +287,7 @@ describe('[HOOK-USEPRODUCTENVIRONMENTENTITLEMENTS] useProductEnvironmentEntitlem
 				quantity: 0,
 				skuProductName: '',
 				startDate: '',
+				temporary: false,
 				terminationStatus: 'terminated',
 			},
 		]);
