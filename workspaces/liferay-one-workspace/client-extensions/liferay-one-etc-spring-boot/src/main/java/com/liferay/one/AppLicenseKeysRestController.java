@@ -23,7 +23,6 @@ import java.util.Date;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -78,16 +77,9 @@ public class AppLicenseKeysRestController extends OneBaseRestController {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
 
-		return ResponseEntity.ok(
-		).contentType(
-			MediaType.TEXT_XML
-		).header(
-			HttpHeaders.CONTENT_DISPOSITION,
-			"attachment; filename=\"" +
-				_licenseKeyExporter.getFileName(licenseKey) + "\""
-		).body(
-			_licenseKeyExporter.toXML(licenseKey)
-		);
+		return getDownloadResponseEntity(
+			_licenseKeyExporter.toXML(licenseKey),
+			_licenseKeyExporter.getFileName(licenseKey), MediaType.TEXT_XML);
 	}
 
 	@PostMapping
