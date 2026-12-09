@@ -39,19 +39,22 @@ describe('[ROUTE-MY-ACCOUNT-ACCOUNT-ADMIN] LicensingSettings', () => {
 		mocks.canManageAccountAdmin = true;
 
 		mocks.useProjectLicensingSettings.mockReturnValue({
+			data: {
+				items: [
+					{
+						allowComplimentary: true,
+						allowPermanentLicenses: false,
+						allowSelfProvisioning: true,
+						externalReferenceCode: 'PRJCT-1',
+						id: 1,
+						name: 'Alpha',
+					},
+				],
+				totalCount: 1,
+			},
 			error: undefined,
 			isLoading: false,
 			mutate: mocks.mutate,
-			projects: [
-				{
-					allowComplimentary: true,
-					allowPermanentLicenses: false,
-					allowSelfProvisioning: true,
-					externalReferenceCode: 'PRJCT-1',
-					id: 1,
-					name: 'Alpha',
-				},
-			],
 		});
 
 		vi.spyOn(Liferay.Util, 'openToast').mockImplementation(mocks.openToast);
@@ -77,19 +80,22 @@ describe('[ROUTE-MY-ACCOUNT-ACCOUNT-ADMIN] LicensingSettings', () => {
 
 	it('shows the default of each setting that a project has no value for', () => {
 		mocks.useProjectLicensingSettings.mockReturnValue({
+			data: {
+				items: [
+					{
+						allowComplimentary: null,
+						allowPermanentLicenses: null,
+						allowSelfProvisioning: null,
+						externalReferenceCode: 'PRJCT-1',
+						id: 1,
+						name: 'Alpha',
+					},
+				],
+				totalCount: 1,
+			},
 			error: undefined,
 			isLoading: false,
 			mutate: mocks.mutate,
-			projects: [
-				{
-					allowComplimentary: null,
-					allowPermanentLicenses: null,
-					allowSelfProvisioning: null,
-					externalReferenceCode: 'PRJCT-1',
-					id: 1,
-					name: 'Alpha',
-				},
-			],
 		});
 
 		render(<LicensingSettings />);
