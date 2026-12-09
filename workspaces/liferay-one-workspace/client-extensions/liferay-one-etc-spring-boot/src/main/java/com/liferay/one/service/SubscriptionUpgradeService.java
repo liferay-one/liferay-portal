@@ -43,11 +43,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public class SubscriptionUpgradeService {
 
-	/**
-	 * Returns the upgrade with the given key that the project can buy. The
-	 * purchase calls this before it creates an order, so a user without the
-	 * role is refused and not answered as if the upgrade did not exist.
-	 */
 	public SubscriptionUpgrade getSubscriptionUpgrade(
 			String key, Project project, UserAccount userAccount)
 		throws Exception {
@@ -83,12 +78,6 @@ public class SubscriptionUpgradeService {
 		return subscriptionUpgrade;
 	}
 
-	/**
-	 * Returns the price of an upgrade that was already checked for the
-	 * project, for the term that starts on the given date. The order of an
-	 * upgrade calls this after it checked the role and found the upgrade, so
-	 * neither is read again.
-	 */
 	public SubscriptionUpgradePrice getSubscriptionUpgradePrice(
 			LocalDate localDate, Project project,
 			SubscriptionUpgrade subscriptionUpgrade)
