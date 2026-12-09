@@ -175,6 +175,14 @@ Account account = new Account();
 account.setName(...);
 ```
 
+## Reuse Existing Methods
+
+Before you add a method, look for a method that already gives the value or does the work. Read the class that you change and the utility classes that it calls, such as `CommerceOrderItemUtil`. When a new case changes how an existing method works, put the condition in that method. Do not add a helper that the callers must call first, and do not change the signature of a method that works.
+
+A new method is correct when no existing method does the work, or when two or more callers need the same new logic. Name it for what it returns.
+
+Each new method and each changed signature is more code for the next developer to read. A changed signature also changes every call site and its tests. In an integration with many paths, such as the Salesforce sync, a new helper beside an existing method gives two ways to do one thing. A later change updates one of them and not the other, and that causes a regression.
+
 ## Immutable Collections Reject Null Lookups
 
 `Set.of`, `Map.of`, `List.of`, and their `copyOf` forms throw a `NullPointerException` when `contains`, `containsKey`, `get`, or `indexOf` receives `null`. A `HashSet`, a `HashMap`, or a list from `Arrays.asList` returns `false` or `null` for the same call. Check a value for `null` before you look it up in one of these collections.

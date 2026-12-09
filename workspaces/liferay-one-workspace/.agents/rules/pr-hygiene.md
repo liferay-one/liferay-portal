@@ -32,6 +32,18 @@ Valid prefixes: `BLADE`, `CLDSVCS`, `COMMERCE`, `IDE`, `ISOPS`, `ISSD`, `ISSUP`,
 
 PRs should address a single Jira ticket. If your fix actually addresses a different problem from the stated ticket, use the correct ticket or create a new one.
 
+## Format and Build Before Every Commit
+
+Run the `format-source` skill and then the `one-format` skill before each commit, not only before the PR. `format-source` runs the Liferay source formatter. `one-format` also runs ESLint and Prettier, on the custom element, the site initializer JSON, and the Playwright tests. Commit the changes that they make to your files.
+
+The formatters also list the problems that they cannot fix, such as a line over 80 columns or a string concatenation. Fix each problem in a file that your commit changes. A problem in a file that your commit does not change is not yours to fix.
+
+The formatter changes each file in the workspace that does not pass, including files that your ticket does not change. Run `git status` before and after the formatters. Do not commit a file that the formatter changed only because `master-temp` already failed the check. Leave it out, or tell the person you work for about it.
+
+Code that is committed without the formatter makes the formatter change those files on every later branch. Each developer then gets changes that do not belong to their ticket.
+
+After the formatters, build each client extension that the commit changes, and deploy it to the local environment with the `one-deploy` skill. The formatters can change the code, so build after them, not before. Commit only when the build has no compile errors, the tests of that client extension pass, and the deployed client extension starts.
+
 ## Tests, Docs, and Agent Files Go in Their Own Commits
 
 A branch can hold four kinds of change: code, tests, docs, and agent files. Each commit holds one kind only. A branch that changes behavior has at least two commits. The first commit holds the code. The next commit holds the tests for that code. When the branch also changes docs or agent files, each of those kinds goes in a commit of its own after the tests.
