@@ -351,17 +351,12 @@ export function hasServerInfo(
 }
 
 export function toRequestServers(
-	renewing: boolean,
-	serverField: GenerateActivationKeyServerField,
 	servers: GenerateActivationKeyServer[]
 ): GenerateActivationKeyServer[] {
-	if (renewing) {
-		return servers;
-	}
-
-	return servers.map((server) => ({
-		...buildEmptyServer(),
-		[serverField]: server[serverField],
+	return servers.map(({hostName, ipAddresses, macAddresses}) => ({
+		hostName: hostName.trim(),
+		ipAddresses: ipAddresses.trim(),
+		macAddresses: macAddresses.trim(),
 	}));
 }
 
