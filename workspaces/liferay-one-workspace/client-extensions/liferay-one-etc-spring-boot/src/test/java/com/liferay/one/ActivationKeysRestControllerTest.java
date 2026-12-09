@@ -2207,6 +2207,54 @@ public class ActivationKeysRestControllerTest {
 	}
 
 	@Test
+	public void testPostActivationKeysGenerateTrimsTheDescriptionAndTheEnvironmentName()
+		throws Exception {
+
+		ActivationKeysRestController activationKeysRestController =
+			_createController();
+
+		Mockito.when(
+			_environmentActivationPermission.checkLicenseKeyActivation(
+				null, _PROJECT_ERC)
+		).thenReturn(
+			Mockito.mock(Project.class)
+		);
+
+		Mockito.when(
+			_licenseKeyGenerationService.generateActivationKey(Mockito.any())
+		).thenReturn(
+			Mockito.mock(ActivationKey.class)
+		);
+
+		activationKeysRestController.postActivationKeysGenerate(
+			null,
+			new JSONObject(
+				_toGenerateJSON()
+			).put(
+				"description", " Production "
+			).put(
+				"environmentName", "TABULADOR "
+			).toString());
+
+		ArgumentCaptor<LicenseKeyGenerationService.GenerateRequest>
+			argumentCaptor = ArgumentCaptor.forClass(
+				LicenseKeyGenerationService.GenerateRequest.class);
+
+		Mockito.verify(
+			_licenseKeyGenerationService
+		).generateActivationKey(
+			argumentCaptor.capture()
+		);
+
+		LicenseKeyGenerationService.GenerateRequest generateRequest =
+			argumentCaptor.getValue();
+
+		Assertions.assertEquals("Production", generateRequest.getDescription());
+		Assertions.assertEquals(
+			"TABULADOR", generateRequest.getEnvironmentName());
+	}
+
+	@Test
 	public void testPostActivationKeysGenerateVirtualClusterAllowsAProvisioningWorker()
 		throws Exception {
 
