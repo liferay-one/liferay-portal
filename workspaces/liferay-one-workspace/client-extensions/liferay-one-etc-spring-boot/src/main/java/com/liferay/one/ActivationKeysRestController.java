@@ -38,6 +38,7 @@ import com.liferay.one.util.UserAccountUtil;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.time.Instant;
@@ -795,9 +796,9 @@ public class ActivationKeysRestController extends OneBaseRestController {
 
 		return new LicenseKeyGenerationService.GenerateRequest(
 			_toLongs(jsonObject.optJSONArray("bundleEntitlementIds")),
-			jsonObject.optString("description"),
+			StringUtil.trim(jsonObject.optString("description")),
 			jsonObject.optString("domains"),
-			jsonObject.optString("environmentName"),
+			StringUtil.trim(jsonObject.optString("environmentName")),
 			jsonObject.optString("keyType"),
 			jsonObject.optInt("maxClusterNodes"), null, owner, project,
 			jsonObject.optString("purpose", null),
