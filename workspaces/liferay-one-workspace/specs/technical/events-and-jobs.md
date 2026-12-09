@@ -197,7 +197,7 @@ Every job runs in `liferay-one-etc-spring-boot`. The schedule is a Spring cron e
 | Job (Class.method) | Schedule | Property and Default | Lock or Guard | Reads | Writes | External Systems | Idempotent | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `AccountRoleSynchronizer.syncAccountRoles` | `0 0 0 * * SUN` (server time zone) | `liferay.one.jira.account.role.sync.cron` (`client-extensions/liferay-one-etc-spring-boot/src/main/resources/application-default.properties:26`) | None | Account roles | JSM Contact Role assets | JSM Assets | Yes. An upsert that skips unchanged assets. | `…/one/jira/synchronizer/AccountRoleSynchronizer.java:44` |
-| `CommerceOrderService.completeSettledOrders` | `0 0 0 * * *` (server time zone) | Hard coded | None | Orders that are pending or processing with payment completed or not required | Order status to `COMPLETED`; SEO Studio and AI Hub provisioning metadata | AI Hub | Partly. See `OA_COMMERCE_ORDER_UPDATE`. | `…/one/service/CommerceOrderService.java:209` |
+| `CommerceOrderService.completeSettledOrders` | `0 0 0 * * *` (server time zone) | Hard coded | None | Orders that are pending or processing with payment completed or not required | Order status to `COMPLETED`; SEO Studio and AI Hub provisioning metadata | AI Hub | Partly. See `OA_COMMERCE_ORDER_UPDATE`. | `…/one/service/CommerceOrderService.java:200` |
 | `ContractService.reconcileOpportunityContracts` | `0 */15 * * * *` (server time zone) | `liferay.one.contract.reconcile.cron` (`client-extensions/liferay-one-etc-spring-boot/src/main/resources/application-default.properties:21`) | in memory `AtomicBoolean` | Contracts changed in the last 1 day, the order for each opportunity, the Entitlements of each order item | Contract account and project links (only when empty); order item `contractId` custom field (only when the item has no contract in its own field or in the `contractId` field of its order); Entitlement contract (only when 0); Entitlement project (only when empty) | None | Yes. Every write is conditional. | `…/one/service/ContractService.java:313` |
 | `EntitlementDefinitionService.reconcileEntitlementDefinitions` | `0 0 3 * * *` (server time zone) | `liferay.one.entitlement.definition.reconcile.cron` (`client-extensions/liferay-one-etc-spring-boot/src/main/resources/application-default.properties:23`) | in memory `AtomicBoolean` | Every approved product and its SKUs, every Entitlement Definition and Entitlement Definition SKU | Creates, updates, and deactivates generated Entitlement Definitions and their SKU links | None | Yes. Matched by the SKU ERC. | `…/one/service/EntitlementDefinitionService.java:137` |
 | `JiraBusinessEventService.scheduledAssetObjectsCacheEviction` | `0 0 0 * * *` (server time zone) | Hard coded | None | Nothing | Evicts the JSM asset object cache (the method body is empty) | None | Yes. | `…/one/jira/service/JiraBusinessEventService.java:146` |
@@ -219,7 +219,7 @@ These methods run once on `ApplicationReadyEvent`. A listener that is not asynch
 | Listener (Class.method) | Asynchronous | What It Does | Source |
 | --- | --- | --- | --- |
 | `AccountRoleSynchronizer.onApplicationReady` | Yes | Runs `syncAccountRoles`. | `…/one/jira/synchronizer/AccountRoleSynchronizer.java:32` |
-| `CommerceOrderService.onApplicationReady` | Yes | Runs `completeSettledOrders`. | `…/one/service/CommerceOrderService.java:485` |
+| `CommerceOrderService.onApplicationReady` | Yes | Runs `completeSettledOrders`. | `…/one/service/CommerceOrderService.java:869` |
 | `GoogleConnectivityCheck.checkOnStartup` | Yes | Logs whether each Google ID token dependency resolves. Writes nothing. | `…/one/connectivity/GoogleConnectivityCheck.java:50` |
 | `OrganizationRoleSynchronizer.onApplicationReady` | Yes | Runs `syncOrganizationRoles`. | `…/one/jira/synchronizer/OrganizationRoleSynchronizer.java:32` |
 | `OrphanedAssignmentReconciler.onApplicationReady` | Yes | Runs `reconcileOrphanedAssignments`. | `…/one/jira/synchronizer/OrphanedAssignmentReconciler.java:52` |
@@ -257,7 +257,7 @@ The site initializer creates 30 templates from `client-extensions/liferay-one-si
 | `MARKETPLACE-ACTION-FREE-APP-EMAIL-TEMPLATE` | `next-steps-template-free` | email | `MKT-DXP-FREE-EMAIL` | None |
 | `MARKETPLACE-ACTION-PUBLISHER-ACCOUNT-REQUEST-EMAIL-TEMPLATE` | `publisher-account-request` | email | `ONE-PUBLISHER-ACCOUNT-REQUEST-EMAIL` | None |
 | `MARKETPLACE-CONGRATULATIONS-TO-BE-A-PUBLISHER` | `congratulations-to-be-a-publisher` | email | `OA_PUBLISHER_ACCOUNT_REQUEST_UPDATE` | `…/one/service/PublisherAccountRequestService.java:29` |
-| `MARKETPLACE-INVOICE-ORDER-SUBMIT-TEMPLATE` | `invoice-payment-template` | email | None | `…/one/service/CommerceOrderService.java:374` |
+| `MARKETPLACE-INVOICE-ORDER-SUBMIT-TEMPLATE` | `invoice-payment-template` | email | None | `…/one/service/CommerceOrderService.java:365` |
 | `MARKETPLACE-NEW-APP-APPROVED-AND-PUBLISHED` | `new-app-approved-and-published` | email | `OA_COMMERCE_PRODUCT_DEFINITION_UPDATE` | `…/one/service/CommerceProductService.java:168` |
 | `MARKETPLACE-NEW-APP-SUBMITTED-ADMIN` | `new-app-submitted-admin` | email | None | `…/one/service/CommerceProductService.java:704`, called by `POST /products/{productId}/submit` |
 | `MARKETPLACE-NEW-APP-SUBMITTED-PUBLISHER` | `new-app-submitted-publisher` | email | None | `…/one/service/CommerceProductService.java:748`, called by `POST /products/{productId}/submit` |
@@ -324,7 +324,7 @@ Each finding names the file and line. The findings are ordered by risk.
 
 ### Medium
 
-1. **External calls happen before the order records them.** For an `AI_HUB` order, the Salesforce opportunity is created at `…/one/service/CommerceOrderService.java:314`, but `salesforceOpportunityId` is saved in the order metadata only at `:331`. For `SEO_STUDIO`, the AI Hub provision runs at `:601` and the result is saved at `:622`. A failure between the two, or a second pod, repeats the external call and creates a duplicate opportunity or a second provision.
+1. **External calls happen before the order records them.** For an `AI_HUB` order, the Salesforce opportunity is created at `…/one/service/CommerceOrderService.java:305`, but `salesforceOpportunityId` is saved in the order metadata only at `:331`. For `SEO_STUDIO`, the AI Hub provision runs at `:601` and the result is saved at `:622`. A failure between the two, or a second pod, repeats the external call and creates a duplicate opportunity or a second provision.
 
 1. **No job has a distributed lock.** Every guard is in memory (see How the Events Run). `LCP.json:30` sets one replica, but a rolling deploy runs two pods. The new pod also runs `completeSettledOrders`, `reconcileOrphanedAssignments`, and both Jira role syncs at startup, while the old pod can run the same cron. 11 of the 15 jobs have no job level guard. `completeSettledOrders` has a guard for each order only.
 

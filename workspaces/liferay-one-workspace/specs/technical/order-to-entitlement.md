@@ -86,13 +86,13 @@ sequenceDiagram
 
 | Target | Value | Source in code |
 | --- | --- | --- |
-| Order ERC | Salesforce opportunity ID | `CommerceOrderService.upsertOrder` → `_upsertOrder` (`…/one/service/CommerceOrderService.java:1947`) |
+| Order ERC | Salesforce opportunity ID | `CommerceOrderService.upsertOrder` → `_upsertOrder` (`…/one/service/CommerceOrderService.java:1927`) |
 | Order `projectName` | Name of the Salesforce project in the message, when there is one | `_getCustomFields` |
 | Order `salesforceProjectId` | `ProjectId` of the opportunity | `_getCustomFields` |
 | Order `salesforceOpportunityId` | Opportunity ID | `_getCustomFields` |
 | Order `renewal`, `opportunityType`, `opportunityStageName`, `parentOpportunityId` | From the opportunity | `_getCustomFields` |
-| Order type | `CMP`, `DSR`, or `LDP` when all SKUs share one `solution-type` specification, and `AI_HUB` when an AI Hub plan SKU is the only type (AI Hub token and trial SKUs add no type), otherwise none | `_getOrderTypeExternalReferenceCode` (`CommerceOrderService.java:1633`) |
-| Order total | Sum of line item `TotalPrice`, or not set when the sum is negative | `_getTotal` (`CommerceOrderService.java:1525`) |
+| Order type | `CMP`, `DSR`, or `LDP` when all SKUs share one `solution-type` specification, and `AI_HUB` when an AI Hub plan SKU is the only type (AI Hub token and trial SKUs add no type), otherwise none | `_getOrderTypeExternalReferenceCode` (`CommerceOrderService.java:1613`) |
+| Order total | Sum of line item `TotalPrice`, or not set when the sum is negative | `_getTotal` (`CommerceOrderService.java:1505`) |
 | Order item ERC | Salesforce line item ID | `CommerceOrderItemService.upsertOrderItems` (`…/one/service/CommerceOrderItemService.java`) |
 | Order item SKU | `Product2Id`, which is the SKU ERC | `upsertOrderItems` |
 | Order item `contractId` | ID of the contract of the message whose `EndDate` plus one day equals the end date of the line, or `0` when no contract matches. The value `0` removes an earlier link. Only the opportunity message writes `0`. A project entitlement line item message writes no value for an item that no contract matches, so the item keeps its contract. | `_getCustomFieldValues`, `ContractUtil.fetchContract` |
@@ -193,7 +193,7 @@ sequenceDiagram
 
 ### AI Hub Orders Loop Through Salesforce
 
-An `AI_HUB` order in pending status triggers `createAIHubOpportunity` (`CommerceOrderService.java:254`). The sidecar posts a Salesforce opportunity, renames the order ERC to the new opportunity ID, and renames each order item ERC to its Salesforce line item ID (`_createSalesforceOpportunity`, `CommerceOrderService.java:908`). When Salesforce later sends the closed won message, Source 1 finds the same order and items by ERC, completes the order, and provisions AI Hub. The ERCs are what keep this from creating a second order.
+An `AI_HUB` order in pending status triggers `createAIHubOpportunity` (`CommerceOrderService.java:245`). The sidecar posts a Salesforce opportunity, renames the order ERC to the new opportunity ID, and renames each order item ERC to its Salesforce line item ID (`_createSalesforceOpportunity`, `CommerceOrderService.java:888`). When Salesforce later sends the closed won message, Source 1 finds the same order and items by ERC, completes the order, and provisions AI Hub. The ERCs are what keep this from creating a second order.
 
 An AI Hub sale that starts in Salesforce has no order in One. Source 1 creates an `AI_HUB` order and, before it completes the order, writes into the order metadata the Salesforce opportunity ID, the project, the tier of the plan SKU, and an AI Hub form (`updateAIHubOrderMetadata`). The form takes the tenant name from `AI_Hub_Account_Name__c` of the project and the administrator from the project contact with the `AI Hub Administrator` role. The opportunity ID stops `createAIHubOpportunity` from posting a second opportunity. A renewal or an amendment gets no form, so it does not provision AI Hub again. Without the project, the tenant name, or the administrator, the order completes with no tenant and the subscriber logs a warning.
 
@@ -286,7 +286,7 @@ Every source ends when an order item is added or changed. The object actions are
 | Action | Object | Trigger | Condition | Handler path | What it changes |
 | --- | --- | --- | --- | --- | --- |
 | `CommerceOrderItemUpdate` | `L_COMMERCE_ORDER_ITEM` | `onAfterUpdate` | None | `/object/action/commerce/order/item/update` | When a PaaS Experience item becomes Canceled and the account has no other active PaaS Experience item, deletes the account's Okta application and its property (`…/one/ObjectActionCommerceOrderItemUpdateRestController.java`). Nothing else. |
-| `CommerceOrderUpdate` | `L_COMMERCE_ORDER` | `onAfterUpdate` | None | `/object/action/commerce/order/update` | When the order is completed, generates the missing entitlements of every order item (`EntitlementService.generateOrderEntitlements`). A failure is logged and does not stop the rest. Then sets the default currency. `AI_HUB` in pending: creates the Salesforce opportunity. `SEO_STUDIO`: provisions SEO Studio. Other types: `completeSettledOrder` (`CommerceOrderService.java:340`). |
+| `CommerceOrderUpdate` | `L_COMMERCE_ORDER` | `onAfterUpdate` | None | `/object/action/commerce/order/update` | When the order is completed, generates the missing entitlements of every order item (`EntitlementService.generateOrderEntitlements`). A failure is logged and does not stop the rest. Then sets the default currency. `AI_HUB` in pending: creates the Salesforce opportunity. `SEO_STUDIO`: provisions SEO Studio. Other types: `completeSettledOrder` (`CommerceOrderService.java:331`). |
 | `CommerceProductDefinitionUpdate` | `L_COMMERCE_PRODUCT_DEFINITION` | `onAfterUpdate` | `status == 0` | `/object/action/commerce/product/definition/update` | For an approved paid App product, upserts one entitlement definition per SKU that has a license usage type option (`EntitlementDefinitionService.generateEntitlementDefinition`). The definition has a default quantity and a maximum quantity of 1, so each purchased unit allows one app key. |
 | `EntitlementGeneration` | `L_COMMERCE_ORDER_ITEM` | `onAfterAdd` | None | `/object/action/commerce/order/item/entitlement/generation` | When the order is completed, creates one entitlement for each active matching entitlement definition that the item does not have yet. Skips an item of an order in any other status. |
 | `EntitlementUpdate` | `L_COMMERCE_ORDER_ITEM` | `onAfterUpdate` | None | `/object/action/commerce/order/item/entitlement/update` | Updates start date, end date, quantity, and max quantity of the item's existing entitlements. |
@@ -596,7 +596,7 @@ Only `EntitlementUpdate` moves the dates, and only from the order item custom fi
 
 1. **High. Self service entitlements have no dates.** Self service order items carry no `startDate` or `endDate` custom fields, and generation copies those fields as they are (`EntitlementService.java:214`). The entitlement then never expires (`EntitlementService._getActiveEntitlements`, `:608`).
 
-1. **Medium. The sidecar and the custom element disagree on the project of a self service order.** `ProductPurchaseApp` and `ProductPurchaseAIHub` write the project to `order-metadata.salesforceProjectId`. `EntitlementService._getProjectExternalReferenceCode` (`:710`) reads only the `salesforceProjectId` custom field. The custom element shows the order under the project (`useProjectOrders.ts:110`), but its entitlements have no project, so the Products list contract filter and the Utilization tab do not see them. `createAIHubOpportunity` copies the field for `AI_HUB` orders only, and only after the items exist (`CommerceOrderService.java:329`).
+1. **Medium. The sidecar and the custom element disagree on the project of a self service order.** `ProductPurchaseApp` and `ProductPurchaseAIHub` write the project to `order-metadata.salesforceProjectId`. `EntitlementService._getProjectExternalReferenceCode` (`:710`) reads only the `salesforceProjectId` custom field. The custom element shows the order under the project (`useProjectOrders.ts:110`), but its entitlements have no project, so the Products list contract filter and the Utilization tab do not see them. `createAIHubOpportunity` copies the field for `AI_HUB` orders only, and only after the items exist (`CommerceOrderService.java:320`).
 
 1. **Medium. Nothing repairs a missing entitlement.** A failed `POST /o/c/entitlements`, a definition created after the order, or a definition that becomes active later leaves the order item without its entitlement. Contract reconcile fixes only the contract and project links (`…/one/service/ContractService.java:758`).
 
