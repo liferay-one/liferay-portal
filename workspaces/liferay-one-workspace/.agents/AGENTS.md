@@ -51,9 +51,9 @@ Run from `workspaces/liferay-one-workspace/`.
 - Liferay MCP setup: Run `/one-mcp` skill.
 - **Build:** `./gradlew build`
 - **Lint:** `yarn lint`
-- **Format:** Run the `/format-source` skill.
+- **Format:** Run the `/format-source` skill, then the `/one-format` skill.
 - **Deploy:** Run the `/one-deploy` skill.
-- **Pre-commit:** Run format and build first; do not deploy a failing build.
+- **Pre-commit:** Before every commit, run the `/format-source` skill and then the `/one-format` skill, and fix each problem that they report in your files. Then build and deploy the client extensions that the commit changes, with no compile errors. Do not commit or deploy a failing build. See [`rules/pr-hygiene.md`](./rules/pr-hygiene.md), Format and Build Before Every Commit.
 - **Rebase:** Run the `/one-rebase` skill.
 - PR: Run the `/one-pr` skill.
 - Release to UAT: Run the `/one-uat-release` skill.
@@ -71,9 +71,10 @@ Run from `workspaces/liferay-one-workspace/`.
 - [`rules/custom-element-structure.md`](./rules/custom-element-structure.md) — file location by tier, read and write separation, page and component placement
 - [`rules/data-access.md`](./rules/data-access.md) — one-row reads, service calls in loops, pagination bounds
 - [`rules/naming.md`](./rules/naming.md) — brand name casing, file naming, REST controller naming
+- [`rules/no-comments.md`](./rules/no-comments.md) — no comments or comment blocks in Java files; only the `@author` block at the top is allowed (rare exceptions are still reported)
 - [`rules/object-naming.md`](./rules/object-naming.md) — ERC patterns, Object names, field casing
 - [`rules/page-folder-structure.md`](./rules/page-folder-structure.md) — one subfolder per sub-page component
-- [`rules/pr-hygiene.md`](./rules/pr-hygiene.md) — PR scope, merge conflicts, commit messages
+- [`rules/pr-hygiene.md`](./rules/pr-hygiene.md) — PR scope, merge conflicts, formatting and building before each commit, commit messages
 - [`rules/simplified-technical-english.md`](./rules/simplified-technical-english.md) — ASD-STE100 controlled language for everything a person reads
 - [`rules/spring-boot-analysis.md`](./rules/spring-boot-analysis.md) — SpotBugs coverage, its limits, and the open findings
 
