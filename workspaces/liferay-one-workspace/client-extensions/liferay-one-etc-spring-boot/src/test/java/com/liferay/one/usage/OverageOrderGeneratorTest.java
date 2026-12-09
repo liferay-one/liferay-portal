@@ -105,8 +105,7 @@ public class OverageOrderGeneratorTest {
 
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
-		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _YEAR_MONTH);
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_usageReportService
@@ -174,8 +173,7 @@ public class OverageOrderGeneratorTest {
 
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
-		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _YEAR_MONTH);
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_usageReportService
@@ -237,11 +235,9 @@ public class OverageOrderGeneratorTest {
 				0, 1, _LOWER_CASE_PROJECT_EXTERNAL_REFERENCE_CODE,
 				_OTHER_PROJECT_ID, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS));
 
-		_setUpAddOverageOrder(
-			"OVERAGE_ORDER_PRJCT_002_44_2026_08", _ORDER_ID);
+		_setUpAddOverageOrder("OVERAGE_ORDER_PRJCT_002_44_2026_08", _ORDER_ID);
 
-		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _YEAR_MONTH);
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_usageReportService
@@ -269,8 +265,7 @@ public class OverageOrderGeneratorTest {
 
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
-		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _YEAR_MONTH);
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_commerceOrderService, Mockito.never()
@@ -322,8 +317,7 @@ public class OverageOrderGeneratorTest {
 
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
-		_overageOrderGenerator.generateOverageOrders(
-			_END_INSTANT, _YEAR_MONTH);
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
 
 		Mockito.verify(
 			_usageReportService
@@ -367,10 +361,10 @@ public class OverageOrderGeneratorTest {
 			).put(
 				"commerceOrderId", commerceOrderId
 			).put(
-				"dateFrom", dateFrom
-			).put(
 				"contractExternalReferenceCode",
 				_CONTRACT_EXTERNAL_REFERENCE_CODE
+			).put(
+				"dateFrom", dateFrom
 			).put(
 				"id", id
 			).put(
