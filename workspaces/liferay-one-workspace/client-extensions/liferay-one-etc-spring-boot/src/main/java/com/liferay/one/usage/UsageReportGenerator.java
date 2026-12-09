@@ -191,8 +191,7 @@ public class UsageReportGenerator {
 		}
 
 		try {
-			_overageOrderGenerator.generateOverageOrders(
-				endInstant, yearMonth);
+			_overageOrderGenerator.generateOverageOrders(endInstant, yearMonth);
 		}
 		catch (Exception exception) {
 			_log.error(
