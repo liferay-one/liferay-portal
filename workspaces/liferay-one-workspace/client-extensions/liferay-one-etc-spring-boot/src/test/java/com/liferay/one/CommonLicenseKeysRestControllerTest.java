@@ -143,6 +143,50 @@ public class CommonLicenseKeysRestControllerTest {
 	}
 
 	@Test
+	public void testGetCommonLicenseKeysDownloadEscapesQuotesInTheFileName()
+		throws Exception {
+
+		JSONObject jsonObject = new JSONObject(
+		).put(
+			"fileContent", "<license/>"
+		).put(
+			"fileName", "commerce \"prod\".xml"
+		).put(
+			"productFamily",
+			new JSONObject(
+			).put(
+				"key", "commerce"
+			)
+		);
+
+		Mockito.when(
+			_commonLicenseKeyService.getCommonLicenseKey(5L)
+		).thenReturn(
+			jsonObject
+		);
+
+		ResponseEntity<String> responseEntity =
+			_commonLicenseKeysRestController.getCommonLicenseKeysDownload(
+				null, 5L);
+
+		Assertions.assertEquals("<license/>", responseEntity.getBody());
+
+		HttpHeaders httpHeaders = responseEntity.getHeaders();
+
+		Assertions.assertEquals(
+			"attachment; filename=\"commerce \\\"prod\\\".xml\"",
+			httpHeaders.getFirst(HttpHeaders.CONTENT_DISPOSITION));
+		Assertions.assertEquals(
+			MediaType.APPLICATION_XML, httpHeaders.getContentType());
+
+		Mockito.verify(
+			_commonLicenseKeyPermission
+		).check(
+			"commerce", null
+		);
+	}
+
+	@Test
 	public void testGetCommonLicenseKeysDownloadRejectsWithoutEntitlement()
 		throws Exception {
 

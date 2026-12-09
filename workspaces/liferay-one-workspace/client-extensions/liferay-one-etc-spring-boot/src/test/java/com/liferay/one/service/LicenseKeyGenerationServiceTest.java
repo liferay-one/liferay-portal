@@ -1277,6 +1277,40 @@ public class LicenseKeyGenerationServiceTest {
 	}
 
 	@Test
+	public void testGenerateActivationKeyCutsALongProjectNameAsTheOwner()
+		throws Exception {
+
+		_stubEntitlements(_toEntitlement(1L, 5.0));
+
+		_stubLicensedProducts();
+
+		_stubActivationKey();
+
+		_stubAddLicenseKey();
+
+		_licenseKeyGenerationService.generateActivationKey(
+			new LicenseKeyGenerationService.GenerateRequest(
+				Collections.singletonList(1L), "Description", null,
+				"Environment", "backup", 0, null, null,
+				new Project(
+					new JSONObject(
+					).put(
+						"externalReferenceCode", "PROJ-1"
+					).put(
+						"name", "Acme " + "A".repeat(80)
+					)),
+				null, null, _toServers(1), null, 1L, "DXP 2026.Q3", false));
+
+		String owner = (String)_getInvocationArguments(
+			_licenseKeyGenerator, "generateKey", 7
+		).get(
+			0
+		);
+
+		Assertions.assertEquals("Acme " + "A".repeat(70), owner);
+	}
+
+	@Test
 	public void testGenerateActivationKeyDeactivatesThePartialActivationKey()
 		throws Exception {
 
@@ -2833,6 +2867,71 @@ public class LicenseKeyGenerationServiceTest {
 			).contains(
 				"belongs to another project"
 			));
+	}
+
+	@Test
+	public void testGenerateActivationKeySignsTheProjectNameAsTheOwner()
+		throws Exception {
+
+		_stubEntitlements(_toEntitlement(1L, 5.0));
+
+		_stubLicensedProducts();
+
+		_stubActivationKey();
+
+		_stubAddLicenseKey();
+
+		_licenseKeyGenerationService.generateActivationKey(
+			_toGenerateRequest(Collections.singletonList(1L), 1L));
+
+		Assertions.assertEquals(
+			Collections.singletonList("Project One"),
+			_getInvocationArguments(_licenseKeyGenerator, "generateKey", 7));
+		Assertions.assertEquals(
+			Collections.singletonList("Project One"),
+			_getInvocationArguments(_licenseKeyExporter, "toXML", 8));
+		Assertions.assertEquals(
+			Collections.singletonList("Environment"),
+			_getInvocationArguments(_licenseKeyService, "addLicenseKey", 24));
+		Assertions.assertEquals(
+			Collections.singletonList("Project One"),
+			_getInvocationArguments(_licenseKeyService, "addLicenseKey", 26));
+	}
+
+	@Test
+	public void testGenerateActivationKeySignsTheTrimmedProjectName()
+		throws Exception {
+
+		_stubEntitlements(_toEntitlement(1L, 5.0));
+
+		_stubLicensedProducts();
+
+		_stubActivationKey();
+
+		_stubAddLicenseKey();
+
+		_licenseKeyGenerationService.generateActivationKey(
+			new LicenseKeyGenerationService.GenerateRequest(
+				Collections.singletonList(1L), "Description", null,
+				"Environment", "backup", 0, null, null,
+				new Project(
+					new JSONObject(
+					).put(
+						"externalReferenceCode", "PROJ-1"
+					).put(
+						"name", " Project One "
+					)),
+				null, null, _toServers(1), null, 1L, "DXP 2026.Q3", false));
+
+		Assertions.assertEquals(
+			Collections.singletonList("Project One"),
+			_getInvocationArguments(_licenseKeyGenerator, "generateKey", 0));
+		Assertions.assertEquals(
+			Collections.singletonList("Project One"),
+			_getInvocationArguments(_licenseKeyGenerator, "generateKey", 7));
+		Assertions.assertEquals(
+			Collections.singletonList("Project One"),
+			_getInvocationArguments(_licenseKeyService, "addLicenseKey", 1));
 	}
 
 	@Test

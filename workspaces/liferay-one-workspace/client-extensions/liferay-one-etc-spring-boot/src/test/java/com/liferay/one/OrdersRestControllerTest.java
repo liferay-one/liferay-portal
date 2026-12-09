@@ -70,6 +70,9 @@ public class OrdersRestControllerTest {
 		HttpHeaders httpHeaders = responseEntity.getHeaders();
 
 		Assertions.assertEquals(
+			HttpHeaders.CONTENT_DISPOSITION,
+			httpHeaders.getFirst(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS));
+		Assertions.assertEquals(
 			"attachment; filename=\"orders.csv\"",
 			httpHeaders.getFirst(HttpHeaders.CONTENT_DISPOSITION));
 		Assertions.assertEquals(
