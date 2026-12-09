@@ -1586,8 +1586,7 @@ public class CommerceOrderService extends OneBaseService {
 			JSONObject dataJSONObject =
 				salesforceOpportunityJSONObject.getJSONObject("data");
 
-			salesforceOpportunityId = dataJSONObject.getString(
-				"opportunityId");
+			salesforceOpportunityId = dataJSONObject.getString("opportunityId");
 
 			orderMetadataJSONObject.put(
 				"salesforceOpportunityId", salesforceOpportunityId);

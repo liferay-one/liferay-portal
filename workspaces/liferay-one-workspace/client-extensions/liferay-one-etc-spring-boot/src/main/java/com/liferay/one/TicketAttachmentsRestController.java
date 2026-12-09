@@ -661,7 +661,8 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
-				_log.warn("Unable to get Jira issue " + jiraIssueKey, exception);
+				_log.warn(
+					"Unable to get Jira issue " + jiraIssueKey, exception);
 			}
 
 			return TicketCheck.UNKNOWN;
@@ -785,7 +786,8 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			return jsonObject.optString("commentBody");
 		}
 
-		Object object = jsonObject.optQuery("/body/content/1/content/0/content");
+		Object object = jsonObject.optQuery(
+			"/body/content/1/content/0/content");
 
 		if (!(object instanceof JSONArray)) {
 			return StringPool.BLANK;
