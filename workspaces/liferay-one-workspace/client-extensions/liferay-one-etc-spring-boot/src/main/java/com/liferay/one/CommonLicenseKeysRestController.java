@@ -20,7 +20,6 @@ import java.time.format.DateTimeParseException;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -98,15 +97,9 @@ public class CommonLicenseKeysRestController extends OneBaseRestController {
 
 		_commonLicenseKeyPermission.check(_getProductFamily(jsonObject), jwt);
 
-		return ResponseEntity.ok(
-		).contentType(
-			MediaType.APPLICATION_XML
-		).header(
-			HttpHeaders.CONTENT_DISPOSITION,
-			"attachment; filename=\"" + jsonObject.getString("fileName") + "\""
-		).body(
-			jsonObject.getString("fileContent")
-		);
+		return getDownloadResponseEntity(
+			jsonObject.getString("fileContent"),
+			jsonObject.getString("fileName"), MediaType.APPLICATION_XML);
 	}
 
 	@PostMapping

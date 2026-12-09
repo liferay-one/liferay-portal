@@ -11,7 +11,6 @@ import com.liferay.one.util.CommerceOrderCSVUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,17 +35,11 @@ public class OrdersRestController extends OneBaseRestController {
 
 		_adminPermission.check(jwt);
 
-		return ResponseEntity.ok(
-		).contentType(
-			_CONTENT_TYPE_CSV
-		).header(
-			HttpHeaders.CONTENT_DISPOSITION,
-			"attachment; filename=\"" + CommerceOrderCSVUtil.FILE_NAME + "\""
-		).body(
+		return getDownloadResponseEntity(
 			CommerceOrderCSVUtil.toCSV(
 				_commerceOrderService.getLatestOrders(
-					Validator.isNull(filters) ? null : filters, _MAX_ORDERS))
-		);
+					Validator.isNull(filters) ? null : filters, _MAX_ORDERS)),
+			CommerceOrderCSVUtil.FILE_NAME, _CONTENT_TYPE_CSV);
 	}
 
 	private static final MediaType _CONTENT_TYPE_CSV = MediaType.parseMediaType(

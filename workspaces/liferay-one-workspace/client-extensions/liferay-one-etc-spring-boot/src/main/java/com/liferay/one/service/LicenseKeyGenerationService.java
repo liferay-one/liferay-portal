@@ -31,6 +31,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.time.Instant;
@@ -66,6 +67,16 @@ public class LicenseKeyGenerationService {
 
 	public static String getFreeLicenseKeyLockKey(long accountId) {
 		return "account-" + accountId;
+	}
+
+	public static String getOwner(String name) {
+		String owner = StringUtil.trim(name);
+
+		if ((owner == null) || (owner.length() <= 75)) {
+			return owner;
+		}
+
+		return StringUtil.trim(owner.substring(0, 75));
 	}
 
 	public ActivationKey generateActivationKey(
@@ -372,8 +383,8 @@ public class LicenseKeyGenerationService {
 			ActivationKey activationKey, ActivationKeyScope activationKeyScope,
 			boolean complimentary, String description, Entitlement entitlement,
 			Date expirationDate, GenerateRequest generateRequest,
-			LicensedProduct licensedProduct, GenerateRequest.Server server,
-			String sizing, Date startDate)
+			LicensedProduct licensedProduct, String owner,
+			GenerateRequest.Server server, String sizing, Date startDate)
 		throws Exception {
 
 		String licenseType = licensedProduct._getLicenseType();
@@ -391,16 +402,16 @@ public class LicenseKeyGenerationService {
 			ServerInfoUtil.toCommaSeparated(server.getIpAddresses()),
 			_toLicenseXML(
 				activationKeyScope, description, expirationDate,
-				generateRequest, licensedProduct, server, sizing, startDate),
+				generateRequest, licensedProduct, owner, server, sizing,
+				startDate),
 			LicenseKeyGenerateFormService.getLicenseKeyFamily(entitlement),
 			licensedProduct._getLicenseEntryName(), licenseType,
 			_getLicenseVersion(productId, productName, version),
 			ServerInfoUtil.toCommaSeparated(server.getMacAddresses()),
 			LicenseKeyGenerationConstants.getMaxClusterNodes(
 				licenseType, generateRequest.getMaxClusterNodes()),
-			0, 0, 0, 0, generateRequest.getEnvironmentName(), null,
-			generateRequest.getEnvironmentName(), productId, productName,
-			_getProductVersion(productId, version),
+			0, 0, 0, 0, generateRequest.getEnvironmentName(), null, owner,
+			productId, productName, _getProductVersion(productId, version),
 			activationKeyScope.getProjectExternalReferenceCode(),
 			_getServerId(generateRequest), sizing, startDate);
 	}
@@ -471,10 +482,12 @@ public class LicenseKeyGenerationService {
 			excludedLicenseKeyId = renewedFreeLicenseKey.getLicenseKeyId();
 		}
 
-		if (_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+		LicenseKey activeLicenseKey =
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
 				activationKeyScope.getAccountId(), domains,
-				excludedLicenseKeyId) != null) {
+				excludedLicenseKeyId);
 
+		if (activeLicenseKey != null) {
 			throw new LicenseKeyEntitlementException(
 				"A free key is already active for this domain");
 		}
@@ -1021,6 +1034,7 @@ public class LicenseKeyGenerationService {
 					subscriptionEntitlement);
 			}
 			else {
+				String owner = getOwner(activationKeyScope.getName());
 				String sizing = _getSizing(
 					generateRequest, subscriptionEntitlement);
 
@@ -1034,7 +1048,7 @@ public class LicenseKeyGenerationService {
 							generateRequest,
 							licensedProducts.get(
 								entitlement.getEntitlementId()),
-							server, sizing, startDate);
+							owner, server, sizing, startDate);
 					}
 				}
 			}
@@ -1665,7 +1679,7 @@ public class LicenseKeyGenerationService {
 			String productName, Project project, Date startDate, String version)
 		throws Exception {
 
-		String accountName = project.getName();
+		String accountName = StringUtil.trim(project.getName());
 		String description = StringBundler.concat(
 			productName, StringPool.SPACE, _getDeveloperLabel(keyType));
 
@@ -1696,9 +1710,11 @@ public class LicenseKeyGenerationService {
 			productId, productName, version);
 		String productVersion = _getProductVersion(productId, version);
 
+		String owner = getOwner(accountName);
+
 		String key = _licenseKeyGenerator.generateKey(
 			accountName, description, keyType, licenseVersion, productName,
-			productId, productVersion, accountName, 0, 0,
+			productId, productVersion, owner, 0, 0,
 			LicenseKeyGenerationConstants.DEVELOPER_MAX_HTTP_SESSIONS, 0, 0,
 			StringPool.BLANK, description, StringPool.BLANK, StringPool.BLANK,
 			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK, startDate,
@@ -1706,7 +1722,7 @@ public class LicenseKeyGenerationService {
 
 		return _licenseKeyExporter.toXML(
 			key, accountName, description, keyType, licenseVersion, productName,
-			productId, productVersion, accountName, 0, 0,
+			productId, productVersion, owner, 0, 0,
 			LicenseKeyGenerationConstants.DEVELOPER_MAX_HTTP_SESSIONS, 0, 0,
 			StringPool.BLANK, description, StringPool.BLANK, StringPool.BLANK,
 			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK, startDate,
@@ -1716,15 +1732,14 @@ public class LicenseKeyGenerationService {
 	private String _toLicenseXML(
 			ActivationKeyScope activationKeyScope, String description,
 			Date expirationDate, GenerateRequest generateRequest,
-			LicensedProduct licensedProduct, GenerateRequest.Server server,
-			String sizing, Date startDate)
+			LicensedProduct licensedProduct, String owner,
+			GenerateRequest.Server server, String sizing, Date startDate)
 		throws Exception {
 
 		String productId = licensedProduct._getProductId();
 		String productName = licensedProduct._getProductName();
 
 		String accountName = activationKeyScope.getName();
-		String environmentName = generateRequest.getEnvironmentName();
 		String hostName = ServerInfoUtil.toCommaSeparated(server.getHostName());
 		String ipAddresses = ServerInfoUtil.toCommaSeparated(
 			server.getIpAddresses());
@@ -1744,17 +1759,17 @@ public class LicenseKeyGenerationService {
 
 		String key = _licenseKeyGenerator.generateKey(
 			accountName, licenseEntryName, licenseType, licenseVersion,
-			productName, productId, productVersion, environmentName,
-			maxClusterNodes, maxServers, 0, 0, 0, sizing, description,
-			StringPool.BLANK, hostName, ipAddresses, macAddresses, serverId,
-			startDate, expirationDate);
+			productName, productId, productVersion, owner, maxClusterNodes,
+			maxServers, 0, 0, 0, sizing, description, StringPool.BLANK,
+			hostName, ipAddresses, macAddresses, serverId, startDate,
+			expirationDate);
 
 		return _licenseKeyExporter.toXML(
 			key, accountName, licenseEntryName, licenseType, licenseVersion,
-			productName, productId, productVersion, environmentName,
-			maxClusterNodes, maxServers, 0, 0, 0, sizing, description,
-			StringPool.BLANK, hostName, ipAddresses, macAddresses, serverId,
-			startDate, expirationDate);
+			productName, productId, productVersion, owner, maxClusterNodes,
+			maxServers, 0, 0, 0, sizing, description, StringPool.BLANK,
+			hostName, ipAddresses, macAddresses, serverId, startDate,
+			expirationDate);
 	}
 
 	private static final String _SIZING_COMPLIMENTARY = "Sizing 4";
