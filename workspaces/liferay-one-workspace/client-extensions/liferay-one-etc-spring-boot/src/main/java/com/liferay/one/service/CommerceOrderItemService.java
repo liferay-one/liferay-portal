@@ -13,7 +13,6 @@ import com.liferay.headless.commerce.admin.order.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.order.client.problem.Problem;
 import com.liferay.headless.commerce.admin.order.client.resource.v1_0.OrderItemResource;
 import com.liferay.headless.commerce.admin.order.client.resource.v1_0.OrderResource;
-import com.liferay.one.constants.CommerceOrderItemConstants;
 import com.liferay.one.model.Contract;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.util.CommerceOrderItemUtil;
@@ -263,11 +262,12 @@ public class CommerceOrderItemService extends OneBaseService {
 			salesforceOpportunityLineItem.getEndDateInstant();
 
 		if (endDateInstant != null) {
-			Instant effectiveEndDateInstant = endDateInstant.plus(
-				CommerceOrderItemConstants.EFFECTIVE_END_DATE_GRACE);
-
 			customFieldValues.put(
-				"effectiveEndDate", effectiveEndDateInstant.toString());
+				"effectiveEndDate",
+				String.valueOf(
+					CommerceOrderItemUtil.getEffectiveEndDateInstant(
+						endDateInstant,
+						salesforceOpportunityLineItem.getProductType())));
 
 			customFieldValues.put("endDate", endDateInstant.toString());
 		}
@@ -445,7 +445,8 @@ public class CommerceOrderItemService extends OneBaseService {
 
 			if (!CommerceOrderItemUtil.isUpdateEffectiveEndDate(
 					existingOrderItem,
-					salesforceOpportunityLineItem.getEndDateInstant())) {
+					salesforceOpportunityLineItem.getEndDateInstant(),
+					salesforceOpportunityLineItem.getProductType())) {
 
 				customFieldValues.remove("effectiveEndDate");
 			}

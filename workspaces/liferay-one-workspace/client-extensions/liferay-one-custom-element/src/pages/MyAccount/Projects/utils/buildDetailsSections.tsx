@@ -65,6 +65,7 @@ type EnvironmentSummary = {
 	skuProductNames: string[];
 	startDate: string;
 	status: Word;
+	temporary: boolean;
 };
 
 function formatDate(value?: string): string {
@@ -94,6 +95,13 @@ function getStatus({
 	}
 
 	return 'active';
+}
+
+function getSectionId({
+	environment,
+	temporary,
+}: Pick<EnvironmentSummary, 'environment' | 'temporary'>) {
+	return temporary ? `${environment}-temporary` : environment;
 }
 
 function sortDates(values: string[]): string[] {
@@ -172,7 +180,21 @@ function summarizeEnvironment(
 		skuProductNames: term.map(({skuProductName}) => skuProductName),
 		startDate: sortDates(term.map(({startDate}) => startDate))[0] ?? '',
 		status,
+		temporary: environmentEntitlements.some(({temporary}) => temporary),
 	};
+}
+
+function getEnvironmentTitle({
+	environment,
+	temporary,
+}: EnvironmentSummary): string | undefined {
+	if (temporary) {
+		return environment
+			? i18n.sub('x-temporary', [environment])
+			: i18n.translate('temporary');
+	}
+
+	return environment ? i18n.translate(environment as Word) : undefined;
 }
 
 function getEnvironmentRank(environment: string): number {
@@ -184,28 +206,27 @@ function getEnvironmentRank(environment: string): number {
 function summarizeEnvironments(
 	environmentEntitlements: EnvironmentEntitlement[]
 ): EnvironmentSummary[] {
-	const entitlementsByEnvironment = new Map<
-		string,
-		EnvironmentEntitlement[]
-	>();
+	const entitlementsBySectionId = new Map<string, EnvironmentEntitlement[]>();
 
 	for (const environmentEntitlement of environmentEntitlements) {
-		const {environment} = environmentEntitlement;
+		const sectionId = getSectionId(environmentEntitlement);
 
-		entitlementsByEnvironment.set(environment, [
-			...(entitlementsByEnvironment.get(environment) ?? []),
+		entitlementsBySectionId.set(sectionId, [
+			...(entitlementsBySectionId.get(sectionId) ?? []),
 			environmentEntitlement,
 		]);
 	}
 
-	return [...entitlementsByEnvironment]
-		.map(([environment, entitlements]) =>
-			summarizeEnvironment(environment, entitlements)
+	return [...entitlementsBySectionId.values()]
+		.map((entitlements) =>
+			summarizeEnvironment(entitlements[0].environment, entitlements)
 		)
 		.sort(
 			(environmentSummary1, environmentSummary2) =>
 				getEnvironmentRank(environmentSummary1.environment) -
-				getEnvironmentRank(environmentSummary2.environment)
+					getEnvironmentRank(environmentSummary2.environment) ||
+				Number(environmentSummary1.temporary) -
+					Number(environmentSummary2.temporary)
 		);
 }
 
@@ -230,14 +251,12 @@ function environmentSections(
 	}
 
 	return environmentSummaries.map((environmentSummary) => ({
-		id: environmentSummary.environment,
+		id: getSectionId(environmentSummary),
 		rows: [
 			...productRows(context, environmentSummary.skuProductNames),
 			...toRows(environmentSummary),
 		],
-		title: environmentSummary.environment
-			? i18n.translate(environmentSummary.environment as Word)
-			: undefined,
+		title: getEnvironmentTitle(environmentSummary),
 	}));
 }
 

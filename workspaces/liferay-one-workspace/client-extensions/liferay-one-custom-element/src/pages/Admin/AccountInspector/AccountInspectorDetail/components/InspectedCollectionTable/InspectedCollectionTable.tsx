@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import ClayIcon from '@clayui/icon';
 import ClayTable from '@clayui/table';
 import classNames from 'classnames';
 import {Fragment, useState} from 'react';
@@ -79,10 +80,28 @@ export default function InspectedCollectionTable({
 							})}
 							id={toRowId(collectionKey, entry.id)}
 						>
-							{columns.map(({label, value}) => {
-								const text = formatInspectedValue(
-									value(entry, account.id)
-								);
+							{columns.map(({checkmark, label, value}) => {
+								const cellValue = value(entry, account.id);
+
+								const text = formatInspectedValue(cellValue);
+
+								if (checkmark) {
+									return (
+										<ClayTable.Cell
+											key={label}
+											title={text}
+										>
+											{cellValue === true && (
+												<ClayIcon
+													aria-label={i18n.translate(
+														label
+													)}
+													symbol="check"
+												/>
+											)}
+										</ClayTable.Cell>
+									);
+								}
 
 								return (
 									<ClayTable.Cell key={label} title={text}>

@@ -36,6 +36,7 @@ export type GenerateFormSubscription = {
 	licenseKeyDurationDays: number;
 	licenseKeyExpirationDate?: string;
 	startDate?: string;
+	temporary?: boolean;
 	totalCount: number;
 };
 
