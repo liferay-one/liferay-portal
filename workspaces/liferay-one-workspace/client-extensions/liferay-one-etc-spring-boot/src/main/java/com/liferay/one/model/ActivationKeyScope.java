@@ -6,6 +6,7 @@
 package com.liferay.one.model;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.Account;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 /**
@@ -64,7 +65,7 @@ public final class ActivationKeyScope {
 		long accountId, String name, String projectExternalReferenceCode) {
 
 		_accountId = accountId;
-		_name = name;
+		_name = StringUtil.trim(name);
 		_projectExternalReferenceCode = projectExternalReferenceCode;
 	}
 

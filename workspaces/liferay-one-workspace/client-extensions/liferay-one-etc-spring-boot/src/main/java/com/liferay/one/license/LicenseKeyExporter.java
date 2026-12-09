@@ -28,6 +28,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TimeZone;
 
@@ -57,7 +58,7 @@ public class LicenseKeyExporter {
 	public String getFileName(LicenseKey licenseKey) {
 		return getFileName(
 			licenseKey.getProductName(), licenseKey.getProductVersion(),
-			licenseKey.getName());
+			_getName(licenseKey));
 	}
 
 	public String getFileName(List<LicenseKey> licenseKeys) {
@@ -69,7 +70,7 @@ public class LicenseKeyExporter {
 		Set<String> productNames = new LinkedHashSet<>();
 
 		for (LicenseKey licenseKey : licenseKeys) {
-			licenseKeyNames.add(licenseKey.getName());
+			licenseKeyNames.add(_getName(licenseKey));
 			productNames.add(licenseKey.getProductName());
 		}
 
@@ -87,14 +88,18 @@ public class LicenseKeyExporter {
 
 		sb.append("activation-key-");
 		sb.append(productName);
-		sb.append(StringPool.DASH);
 
 		if (Validator.isNotNull(productVersion)) {
-			sb.append(productVersion);
 			sb.append(StringPool.DASH);
+			sb.append(productVersion);
 		}
 
-		sb.append(licenseKeyName);
+		String fileNamePart = _toFileNamePart(licenseKeyName);
+
+		if (Validator.isNotNull(fileNamePart)) {
+			sb.append(StringPool.DASH);
+			sb.append(fileNamePart);
+		}
 
 		return formatFileName(sb.toString());
 	}
@@ -111,8 +116,14 @@ public class LicenseKeyExporter {
 		}
 
 		for (String licenseKeyName : licenseKeyNames) {
+			String fileNamePart = _toFileNamePart(licenseKeyName);
+
+			if (Validator.isNull(fileNamePart)) {
+				continue;
+			}
+
 			sb.append(StringPool.DASH);
-			sb.append(licenseKeyName);
+			sb.append(fileNamePart);
 		}
 
 		return formatFileName(sb.toString());
@@ -614,12 +625,38 @@ public class LicenseKeyExporter {
 		}
 	}
 
+	private String _getName(LicenseKey licenseKey) {
+		if (Validator.isNull(licenseKey.getAccountName()) ||
+			Objects.equals(
+				licenseKey.getLicenseType(), LicenseConstants.TYPE_FREE)) {
+
+			return licenseKey.getName();
+		}
+
+		return licenseKey.getAccountName();
+	}
+
 	private boolean _isXMLDocument(String key) {
 		if (key == null) {
 			return false;
 		}
 
 		return key.startsWith(StringPool.LESS_THAN);
+	}
+
+	private String _toFileNamePart(String name) {
+		if (Validator.isNull(name)) {
+			return StringPool.BLANK;
+		}
+
+		name = StringUtil.toLowerCase(StringUtil.trim(name), Locale.ROOT);
+
+		name = name.replaceAll("\\s+", StringPool.DASH);
+		name = name.replaceAll("[^\\p{L}\\p{N}-]", StringPool.BLANK);
+
+		name = name.replaceAll("-{2,}", StringPool.DASH);
+
+		return name.replaceAll("^-|-$", StringPool.BLANK);
 	}
 
 	private static final String _LICENSE_DATE_FORMAT =
