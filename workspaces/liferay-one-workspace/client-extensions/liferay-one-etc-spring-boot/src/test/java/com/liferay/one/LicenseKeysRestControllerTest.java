@@ -934,20 +934,47 @@ public class LicenseKeysRestControllerTest {
 			Mockito.mock(LicenseKey.class)
 		);
 
+		String json = new JSONObject(
+		).put(
+			"accountExternalReferenceCode", "ACCNT-1"
+		).put(
+			"domains", "example.com"
+		).put(
+			"owner", "owner@example.com"
+		).toString();
+
 		ResponseStatusException responseStatusException =
 			Assertions.assertThrows(
 				ResponseStatusException.class,
 				() ->
 					licenseKeysRestController.
-						postLicenseKeysTypeFreeDomainsCheck(
-							_jwt,
-							"{\"accountExternalReferenceCode\": " +
-								"\"ACCNT-1\", \"domains\": " +
-									"\"example.com\", \"owner\": " +
-										"\"owner@example.com\"}"));
+						postLicenseKeysTypeFreeDomainsCheck(_jwt, json));
 
 		Assertions.assertEquals(
 			HttpStatus.CONFLICT, responseStatusException.getStatusCode());
+	}
+
+	@Test
+	public void testPostLicenseKeysTypeFreeDomainsCheckTrimsTheOwner()
+		throws Exception {
+
+		LicenseKeysRestController licenseKeysRestController =
+			_createController();
+
+		licenseKeysRestController.postLicenseKeysTypeFreeDomainsCheck(
+			_jwt,
+			new JSONObject(
+			).put(
+				"domains", "example.com"
+			).put(
+				"owner", " owner@example.com "
+			).toString());
+
+		Mockito.verify(
+			_licenseKeyService
+		).fetchLicenseKeyTypeFree(
+			"example.com", "owner@example.com"
+		);
 	}
 
 	@Test
@@ -1176,6 +1203,36 @@ public class LicenseKeysRestControllerTest {
 					"\"owner\": \"owner@example.com\"}"));
 
 		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
+	}
+
+	@Test
+	public void testPostLicenseKeysTypeFreeTrimsTheOwner() throws Exception {
+		LicenseKeysRestController licenseKeysRestController =
+			_createController();
+
+		_stubTypeFreeOrder();
+
+		LicenseKey licenseKey = Mockito.mock(LicenseKey.class);
+
+		Mockito.when(
+			licenseKey.getOrderId()
+		).thenReturn(
+			"999"
+		);
+
+		Mockito.when(
+			_licenseKeyService.fetchLicenseKeyTypeFree(
+				"example.com", "owner@example.com")
+		).thenReturn(
+			licenseKey
+		);
+
+		Assertions.assertSame(
+			licenseKey,
+			licenseKeysRestController.postLicenseKeysTypeFree(
+				_jwt,
+				"{\"domains\": \"example.com\", \"orderId\": \"999\", " +
+					"\"owner\": \" owner@example.com \"}"));
 	}
 
 	@Test
