@@ -146,16 +146,6 @@ public class SalesforceService extends BaseService {
 		}
 	}
 
-	/**
-	 * Sends the opportunity like {@link #postSalesforceOpportunity}, but tells
-	 * the caller the status of a failed request, so the caller can know
-	 * whether Salesforce refused it. A caller that knows the term of the
-	 * order gives its start and end dates, and each line carries them. The
-	 * order metadata is never read for the term, because the customer writes
-	 * it at checkout. That term is shorter than a year, so the opportunity has
-	 * a prorated term, and the line of an AI Hub order upgrades the tier of
-	 * the contract, so its order type is a renewal upgrade.
-	 */
 	public JSONObject postSalesforceOpportunityOrThrow(
 			Country country, LocalDate endLocalDate, String licenseType,
 			Order order, LocalDate startLocalDate, UserAccount userAccount)
@@ -279,14 +269,6 @@ public class SalesforceService extends BaseService {
 		return jsonArray;
 	}
 
-	/**
-	 * Returns the project of the opportunity. The order of a subscription
-	 * upgrade is for a project that is already provisioned, so it has no
-	 * provisioning data, and none is sent for it. An AI Hub upgrade sends an
-	 * empty list of contacts, as the tokens of an AI Hub project do. Any other
-	 * <code>AI_HUB</code> order must have the AI Hub form, because the tenant
-	 * cannot be created without it.
-	 */
 	protected JSONObject getProjectJSONObject(
 		Order order, boolean subscriptionUpgrade, UserAccount userAccount) {
 
@@ -477,11 +459,6 @@ public class SalesforceService extends BaseService {
 		return (IdTokenProvider)_getGoogleCredentials();
 	}
 
-	/**
-	 * Returns how the opportunity is paid. A subscription upgrade has no
-	 * payment method on the order, because Salesforce bills it, so it is paid
-	 * offline.
-	 */
 	private String _getPaymentMethodType(
 		Order order, boolean subscriptionUpgrade) {
 

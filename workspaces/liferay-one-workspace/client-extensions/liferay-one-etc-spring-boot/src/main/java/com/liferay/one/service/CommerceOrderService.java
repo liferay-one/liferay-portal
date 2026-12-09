@@ -167,15 +167,6 @@ public class CommerceOrderService extends OneBaseService {
 		return orderResource.postOrder(order);
 	}
 
-	/**
-	 * Adds the tax to a cart. The purchase calls this at the payment step,
-	 * before checkout, so an order that is no longer Open is not changed. The
-	 * buyer can call this for any of their orders, and a placed order must
-	 * keep the total it was placed with, such as the order of a subscription
-	 * upgrade, whose total Salesforce receives without tax. The status is
-	 * checked and not the order metadata, because the customer writes the
-	 * order metadata.
-	 */
 	public void calculateTax(long commerceOrderId) throws Exception {
 		OrderResource orderResource = _buildOrderResource();
 
@@ -474,17 +465,6 @@ public class CommerceOrderService extends OneBaseService {
 		}
 	}
 
-	/**
-	 * Sends the order of a subscription upgrade to Salesforce, with the term
-	 * that was priced, and saves the opportunity ID as the external reference
-	 * code of the order. An order that already has an opportunity is not sent
-	 * again. The opportunity ID is written to the order metadata before the
-	 * external reference codes, because the upgrade order service skips an
-	 * order by that key alone. Salesforce finds the order by its external
-	 * reference code when it closes the opportunity, and completes it through
-	 * Pending, so an order with the external reference code and no key in its
-	 * metadata would be sent again.
-	 */
 	public void createSubscriptionUpgradeOpportunity(
 			LocalDate endLocalDate, long orderId, LocalDate startLocalDate)
 		throws Exception {
