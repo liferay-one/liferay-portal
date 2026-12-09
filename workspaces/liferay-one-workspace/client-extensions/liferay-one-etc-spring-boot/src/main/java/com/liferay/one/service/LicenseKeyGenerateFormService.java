@@ -375,13 +375,6 @@ public class LicenseKeyGenerateFormService {
 		return _getLicenseKeyCountsJSONObject(ActivationKeyScope.of(account));
 	}
 
-	/**
-	 * Returns the used and the total license key count of each active
-	 * entitlement of the project, with the rules the generate form enforces. A
-	 * key with no entitlement link counts only against an active entitlement.
-	 * An entitlement that holds keys but is no longer active has no total
-	 * count.
-	 */
 	public JSONObject getLicenseKeyCounts(Project project) throws Exception {
 		return _getLicenseKeyCountsJSONObject(ActivationKeyScope.of(project));
 	}
@@ -1000,8 +993,18 @@ public class LicenseKeyGenerateFormService {
 			ActivationKeyScope activationKeyScope)
 		throws Exception {
 
-		List<Entitlement> entitlements =
-			_entitlementService.getActiveEntitlements(activationKeyScope);
+		List<Entitlement> entitlements = null;
+
+		if (activationKeyScope.isProject()) {
+			entitlements = ListUtil.filter(
+				_entitlementService.getUnexpiredEntitlements(
+					activationKeyScope.getProjectExternalReferenceCode()),
+				entitlement -> !entitlement.isTerminated());
+		}
+		else {
+			entitlements = _entitlementService.getActiveEntitlements(
+				activationKeyScope);
+		}
 
 		Map<Long, Integer> licenseKeyCounts =
 			_licenseKeyService.getActiveLicenseKeyCounts(
