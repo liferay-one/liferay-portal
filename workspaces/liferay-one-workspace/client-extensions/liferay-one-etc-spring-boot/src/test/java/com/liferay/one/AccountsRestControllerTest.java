@@ -650,6 +650,9 @@ public class AccountsRestControllerTest {
 		HttpHeaders httpHeaders = responseEntity.getHeaders();
 
 		Assertions.assertEquals(
+			HttpHeaders.CONTENT_DISPOSITION,
+			httpHeaders.getFirst(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS));
+		Assertions.assertEquals(
 			"attachment; filename=\"activation-key-details.csv\"",
 			httpHeaders.getFirst(HttpHeaders.CONTENT_DISPOSITION));
 

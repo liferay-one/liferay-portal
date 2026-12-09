@@ -122,8 +122,7 @@ public class AppLicenseKeyGenerationServiceTest {
 
 		ActivationKey activationKey =
 			_appLicenseKeyGenerationService.generateActivationKey(
-				_account, _toGenerateRequest(1L, "production", 2),
-				"owner@liferay.com");
+				_account, _toGenerateRequest(1L, "production", 2));
 
 		Assertions.assertEquals(
 			_ACTIVATION_KEY_ID, activationKey.getActivationKeyId());
@@ -163,7 +162,7 @@ public class AppLicenseKeyGenerationServiceTest {
 		Assertions.assertEquals("production", arguments[16]);
 		Assertions.assertEquals(3, arguments[17]);
 		Assertions.assertEquals("Staging", arguments[24]);
-		Assertions.assertEquals("owner@liferay.com", arguments[26]);
+		Assertions.assertEquals("Acme", arguments[26]);
 		Assertions.assertEquals("app-uuid-1", arguments[27]);
 		Assertions.assertEquals("Acme App", arguments[28]);
 		Assertions.assertEquals("1", arguments[29]);
@@ -199,8 +198,7 @@ public class AppLicenseKeyGenerationServiceTest {
 		Assertions.assertThrows(
 			IllegalStateException.class,
 			() -> _appLicenseKeyGenerationService.generateActivationKey(
-				_account, _toGenerateRequest(1L, "production", 1),
-				"owner@liferay.com"));
+				_account, _toGenerateRequest(1L, "production", 1)));
 
 		Mockito.verify(
 			_activationKeyService
@@ -219,8 +217,7 @@ public class AppLicenseKeyGenerationServiceTest {
 		_stubProduct("SKU-APP", _toApp("PRDCT-APP", null, null));
 
 		_appLicenseKeyGenerationService.generateActivationKey(
-			_account, _toGenerateRequest(1L, "production", 1),
-			"owner@liferay.com");
+			_account, _toGenerateRequest(1L, "production", 1));
 
 		Object[] arguments = _getAddLicenseKeyArguments().get(0);
 
@@ -240,8 +237,7 @@ public class AppLicenseKeyGenerationServiceTest {
 		Assertions.assertThrows(
 			LicenseKeyEntitlementException.class,
 			() -> _appLicenseKeyGenerationService.generateActivationKey(
-				_account, _toGenerateRequest(1L, "production", 1),
-				"owner@liferay.com"));
+				_account, _toGenerateRequest(1L, "production", 1)));
 
 		Mockito.verifyNoInteractions(_activationKeyService);
 	}
@@ -256,8 +252,7 @@ public class AppLicenseKeyGenerationServiceTest {
 		Assertions.assertThrows(
 			LicenseKeyEntitlementException.class,
 			() -> _appLicenseKeyGenerationService.generateActivationKey(
-				_account, _toGenerateRequest(2L, "production", 1),
-				"owner@liferay.com"));
+				_account, _toGenerateRequest(2L, "production", 1)));
 
 		Mockito.verifyNoInteractions(_activationKeyService);
 	}
@@ -272,8 +267,7 @@ public class AppLicenseKeyGenerationServiceTest {
 		Assertions.assertThrows(
 			LicenseKeyEntitlementException.class,
 			() -> _appLicenseKeyGenerationService.generateActivationKey(
-				_account, _toGenerateRequest(1L, "developer", 1),
-				"owner@liferay.com"));
+				_account, _toGenerateRequest(1L, "developer", 1)));
 
 		Mockito.verifyNoInteractions(_activationKeyService);
 	}
@@ -290,8 +284,7 @@ public class AppLicenseKeyGenerationServiceTest {
 		Assertions.assertThrows(
 			LicenseKeyEntitlementException.class,
 			() -> _appLicenseKeyGenerationService.generateActivationKey(
-				_account, _toGenerateRequest(1L, "production", 2),
-				"owner@liferay.com"));
+				_account, _toGenerateRequest(1L, "production", 2)));
 
 		Mockito.verifyNoInteractions(_activationKeyService);
 	}
@@ -308,8 +301,7 @@ public class AppLicenseKeyGenerationServiceTest {
 					Arrays.asList(
 						new LicenseKeyGenerationService.GenerateRequest.Server(
 							"host", null, null)),
-					null, 1L, null, false),
-				"owner@liferay.com"));
+					null, 1L, null, false)));
 
 		Mockito.verifyNoInteractions(_entitlementService);
 	}

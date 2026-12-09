@@ -1877,7 +1877,7 @@ public class ActivationKeysRestControllerTest {
 
 		Mockito.when(
 			_appLicenseKeyGenerationService.generateActivationKey(
-				Mockito.any(), Mockito.any(), Mockito.eq(_EMAIL_ADDRESS))
+				Mockito.any(), Mockito.any())
 		).thenReturn(
 			new ActivationKey(
 				new JSONObject(
@@ -1894,7 +1894,7 @@ public class ActivationKeysRestControllerTest {
 		Mockito.verify(
 			_appLicenseKeyGenerationService
 		).generateActivationKey(
-			Mockito.any(), Mockito.any(), Mockito.eq(_EMAIL_ADDRESS)
+			Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
@@ -1917,8 +1917,7 @@ public class ActivationKeysRestControllerTest {
 
 		Mockito.when(
 			_appLicenseKeyGenerationService.generateActivationKey(
-				Mockito.eq(account), generateRequestCaptor.capture(),
-				Mockito.eq(_EMAIL_ADDRESS))
+				Mockito.eq(account), generateRequestCaptor.capture())
 		).thenReturn(
 			new ActivationKey(
 				new JSONObject(
@@ -1964,7 +1963,7 @@ public class ActivationKeysRestControllerTest {
 
 		Mockito.when(
 			_appLicenseKeyGenerationService.generateActivationKey(
-				Mockito.any(), Mockito.any(), Mockito.eq(_EMAIL_ADDRESS))
+				Mockito.any(), Mockito.any())
 		).thenReturn(
 			new ActivationKey(
 				new JSONObject(
@@ -1981,7 +1980,7 @@ public class ActivationKeysRestControllerTest {
 		Mockito.verify(
 			_appLicenseKeyGenerationService
 		).generateActivationKey(
-			Mockito.any(), Mockito.any(), Mockito.eq(_EMAIL_ADDRESS)
+			Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
@@ -2000,7 +1999,7 @@ public class ActivationKeysRestControllerTest {
 
 		Mockito.when(
 			_appLicenseKeyGenerationService.generateActivationKey(
-				Mockito.any(), Mockito.any(), Mockito.eq(_EMAIL_ADDRESS))
+				Mockito.any(), Mockito.any())
 		).thenReturn(
 			new ActivationKey(
 				new JSONObject(
@@ -2017,7 +2016,7 @@ public class ActivationKeysRestControllerTest {
 		Mockito.verify(
 			_appLicenseKeyGenerationService
 		).generateActivationKey(
-			Mockito.any(), Mockito.any(), Mockito.eq(_EMAIL_ADDRESS)
+			Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verifyNoInteractions(_licenseKeyGenerationService);
@@ -2042,7 +2041,7 @@ public class ActivationKeysRestControllerTest {
 
 		Mockito.when(
 			_appLicenseKeyGenerationService.generateActivationKey(
-				Mockito.any(), Mockito.any(), Mockito.eq(_EMAIL_ADDRESS))
+				Mockito.any(), Mockito.any())
 		).thenReturn(
 			new ActivationKey(
 				new JSONObject(
@@ -2059,7 +2058,7 @@ public class ActivationKeysRestControllerTest {
 		Mockito.verify(
 			_appLicenseKeyGenerationService
 		).generateActivationKey(
-			Mockito.any(), Mockito.any(), Mockito.eq(_EMAIL_ADDRESS)
+			Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verify(
