@@ -98,7 +98,8 @@ sequenceDiagram
 | Order item `contractId` | ID of the contract of the message whose `EndDate` plus one day equals the end date of the line, or `0` when no contract matches. The value `0` removes an earlier link. Only the opportunity message writes `0`. A project entitlement line item message writes no value for an item that no contract matches, so the item keeps its contract. | `_getCustomFieldValues`, `ContractUtil.fetchContract` |
 | Order item `startDate` | Line item `ServiceDate` | `_getCustomFieldValues` |
 | Order item `endDate` | Line item end date | `_getCustomFieldValues` |
-| Order item `effectiveEndDate` | End date plus 30 days (`EFFECTIVE_END_DATE_GRACE`) | `_getCustomFieldValues`, `…/one/constants/CommerceOrderItemConstants.java` |
+| Order item `effectiveEndDate` | End date plus 30 days (`EFFECTIVE_END_DATE_GRACE`). A `Temporary` item gets the end date, with no grace period. | `_getCustomFieldValues`, `…/one/constants/CommerceOrderItemConstants.java` |
+| Order item `orderType` | Line item `Product_Type__c` | `_getCustomFieldValues` |
 | Order item `customStatus` | Closed Won → Approved. Closed, Closed Lost, Disqualified, Rejected → Canceled. Any other stage → On Hold. | `_stageNameCustomStatuses` |
 
 On reprocessing, `upsertOrderItems` keeps a Canceled status and keeps a trimmed `effectiveEndDate` unless the new end date is earlier.
@@ -345,6 +346,7 @@ Each new entitlement gets these values (`…/one/service/EntitlementService.java
 | `startDate` | Order item `startDate`, or empty |
 | `endDate` | Order item `endDate`, or empty. The `effectiveEndDate` is not used here. |
 | `skuExternalReferenceCode` | Order item SKU |
+| `orderType` | Order item `orderType` |
 | `productOptions` | Order item options as JSON |
 | `r_accountEntryToEntitlement_accountEntryId` | Order account |
 | `r_contractToEntitlement_c_contractId` | Order item `contractId`, when above 0. Else the `contractId` of the order, which orders from before LPD-113729 and AI Hub orders hold. |
@@ -362,6 +364,7 @@ The SKU join is the `C_ENTITLEMENT_DEFINITION_SKU` object: one row per SKU, link
 - `endDate` from the earlier of the item `endDate` and `effectiveEndDate`, but never before the start date.
 - `quantity` from definition `defaultQuantity` × item quantity.
 - `maxQuantity` from definition `maxQuantity` × item quantity.
+- `orderType` from the item `orderType`.
 
 It does not look at `customStatus`. A Canceled item keeps its entitlements until its `effectiveEndDate` moves. Renewals, realignments, and deleted project entitlements use exactly that: they move `effectiveEndDate` earlier, and `EntitlementUpdate` shortens the entitlement.
 

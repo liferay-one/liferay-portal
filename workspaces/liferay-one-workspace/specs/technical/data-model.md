@@ -255,7 +255,7 @@ Replaces `SubscriptionItem`. Each row corresponds to a Salesforce OpportunityLin
 | `userId` | long | |
 | `createDate`, `modifiedDate` | datetime | |
 
-**Custom fields:** `cloudRegion` (e.g. `us-central1`), `contractId` (long; ID of the Contract that matches the end date of the item), `machineType` (`Standard` · `High`), `orderType` (`New Business` · `Renewal`), `sizing` (int), `startDate`, `endDate`, `effectiveEndDate` (endDate + 30-day grace period), `customStatus` (`Approved` · `Canceled` · `On Hold`), `spendLimit` (double; per-product spend cap), `opportunitySoldBy`
+**Custom fields:** `cloudRegion` (e.g. `us-central1`), `contractId` (long; ID of the Contract that matches the end date of the item), `machineType` (`Standard` · `High`), `orderType` (the line item `Product_Type__c`, such as `Subscription` · `Temporary`), `sizing` (int), `startDate`, `endDate`, `effectiveEndDate` (endDate + 30 day grace period, or endDate for a `Temporary` item), `customStatus` (`Approved` · `Canceled` · `On Hold`), `spendLimit` (double; per-product spend cap), `opportunitySoldBy`
 
 **Relationships:** parent of Entitlement (`commerceOrderItemToEntitlement`, disassociate).
 
@@ -317,6 +317,7 @@ Materialized grant records derived from CommerceOrderItems via EntitlementDefini
 | `overageSkuExternalReferenceCode` | string | Overage bucket SKU, copied from the definition at grant time |
 | `productOptions` | longtext | SKU option map, copied from the definition at grant time |
 | `skuExternalReferenceCode` | string | SKU of the order item that granted this entitlement |
+| `orderType` | string | Copied from the order item `orderType`. A `Temporary` entitlement gives no permanent key and no complimentary key, and its keys bundle only `Temporary` add-ons |
 | `terminationStatus` | string | Returned to the cloud console with the entitlement |
 | `startDate` | datetime | |
 | `endDate` | datetime | |
