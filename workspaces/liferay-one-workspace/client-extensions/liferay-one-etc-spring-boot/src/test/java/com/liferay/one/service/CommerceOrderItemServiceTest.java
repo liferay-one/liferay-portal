@@ -616,6 +616,44 @@ public class CommerceOrderItemServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderItemsSetsTheEffectiveEndDateOfATemporaryOrderItem()
+		throws Exception {
+
+		Order order = _createOrder();
+
+		Mockito.when(
+			_orderResource.patchOrder(
+				ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.any())
+		).thenReturn(
+			order
+		);
+
+		_upsertOrderItems(
+			order, _createLineItemJSON(_ERC_A, 1, "2027-10-31"),
+			_createLineItemJSON(
+				_ERC_B, 1, "2027-10-31"
+			).put(
+				"Product_Type__c",
+				CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY
+			));
+
+		OrderItem[] patchedOrderItems = _getPatchedOrderItems();
+
+		Assertions.assertEquals(
+			"2027-12-01T00:00:00Z",
+			_getCustomFieldData(patchedOrderItems[0], "effectiveEndDate"));
+		Assertions.assertEquals(
+			"2027-11-01T00:00:00Z",
+			_getCustomFieldData(patchedOrderItems[1], "effectiveEndDate"));
+		Assertions.assertEquals(
+			"2027-11-01T00:00:00Z",
+			_getCustomFieldData(patchedOrderItems[1], "endDate"));
+		Assertions.assertEquals(
+			CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY,
+			_getCustomFieldData(patchedOrderItems[1], "orderType"));
+	}
+
+	@Test
 	public void testUpsertOrderItemsThrowsWhenPatchOrderFails()
 		throws Exception {
 

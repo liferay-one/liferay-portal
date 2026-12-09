@@ -161,6 +161,18 @@ public class CommerceOrderItemUtilTest {
 	}
 
 	@Test
+	public void testGetOrderType() {
+		Assertions.assertEquals(
+			"", CommerceOrderItemUtil.getOrderType(_createOrderItem()));
+		Assertions.assertEquals(
+			CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY,
+			CommerceOrderItemUtil.getOrderType(
+				_createOrderItem(
+					"orderType",
+					CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY)));
+	}
+
+	@Test
 	public void testGetProductOptionsParsesOptions() {
 		OrderItem orderItem = _createOrderItem();
 
@@ -261,17 +273,57 @@ public class CommerceOrderItemUtilTest {
 
 		Assertions.assertFalse(
 			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
-				orderItem, Instant.parse(_DECEMBER_31)));
+				orderItem, Instant.parse(_DECEMBER_31), null));
 		Assertions.assertTrue(
 			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
-				orderItem, Instant.parse(_JUNE_30)));
+				orderItem, Instant.parse(_JUNE_30), null));
 	}
 
 	@Test
 	public void testIsUpdateEffectiveEndDateRejectsNullMessageEndDate() {
 		Assertions.assertFalse(
 			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
-				_createOrderItem("endDate", _DECEMBER_31), null));
+				_createOrderItem("endDate", _DECEMBER_31), null,
+				CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY));
+	}
+
+	@Test
+	public void testIsUpdateEffectiveEndDateWithChangedOrderType() {
+		OrderItem orderItem = _createOrderItem(
+			"effectiveEndDate", "2027-01-30T00:00:00Z", "endDate",
+			_DECEMBER_31);
+
+		Assertions.assertTrue(
+			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
+				orderItem, Instant.parse(_DECEMBER_31),
+				CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY));
+
+		orderItem = _createOrderItem(
+			"effectiveEndDate", _DECEMBER_31, "endDate", _DECEMBER_31,
+			"orderType", CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY);
+
+		Assertions.assertTrue(
+			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
+				orderItem, Instant.parse(_DECEMBER_31), "Subscription"));
+	}
+
+	@Test
+	public void testIsUpdateEffectiveEndDateWithTemporaryOrderItem() {
+		OrderItem orderItem = _createOrderItem(
+			"effectiveEndDate", _JUNE_30, "endDate", _JUNE_30, "orderType",
+			CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY);
+
+		Assertions.assertFalse(
+			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
+				orderItem, Instant.parse(_JUNE_30),
+				CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY));
+		Assertions.assertFalse(
+			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
+				orderItem, Instant.parse(_JUNE_30), null));
+		Assertions.assertTrue(
+			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
+				orderItem, Instant.parse(_DECEMBER_31),
+				CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY));
 	}
 
 	@Test
@@ -281,13 +333,17 @@ public class CommerceOrderItemUtilTest {
 
 		Assertions.assertTrue(
 			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
-				orderItem, Instant.parse("2026-05-01T00:00:00Z")));
+				orderItem, Instant.parse("2026-05-01T00:00:00Z"), null));
 		Assertions.assertFalse(
 			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
-				orderItem, Instant.parse("2026-06-15T00:00:00Z")));
+				orderItem, Instant.parse("2026-06-15T00:00:00Z"), null));
 		Assertions.assertFalse(
 			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
-				orderItem, Instant.parse(_DECEMBER_31)));
+				orderItem, Instant.parse(_DECEMBER_31), null));
+		Assertions.assertFalse(
+			CommerceOrderItemUtil.isUpdateEffectiveEndDate(
+				orderItem, Instant.parse(_DECEMBER_31),
+				CommerceOrderItemConstants.ORDER_TYPE_TEMPORARY));
 	}
 
 	@Test

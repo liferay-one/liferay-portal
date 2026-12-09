@@ -419,4 +419,22 @@ describe('SubscriptionStep', () => {
 		expect(screen.getByText(/2027/)).toHaveTextContent(/Jun/);
 		expect(screen.queryByText(/Does Not Expire/)).not.toBeInTheDocument();
 	});
+
+	it('labels only the temporary subscription', () => {
+		const generateForm = toGenerateForm();
+
+		generateForm.products[0].keyTypes[0].subscriptions.push({
+			...toSubscription(3),
+			temporary: true,
+		});
+
+		render(
+			<SubscriptionStepWrapper
+				defaultValues={PRODUCTION_DEFAULT_VALUES}
+				generateForm={generateForm}
+			/>
+		);
+
+		expect(screen.getAllByText('Temporary')).toHaveLength(1);
+	});
 });

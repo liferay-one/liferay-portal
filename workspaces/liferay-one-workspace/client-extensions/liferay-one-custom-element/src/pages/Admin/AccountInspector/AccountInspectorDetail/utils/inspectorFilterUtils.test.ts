@@ -5,6 +5,7 @@
 
 import {describe, expect, it} from 'vitest';
 
+import {INSPECTED_COLLECTION_COLUMNS} from './inspectedCollectionConstants';
 import {
 	EMPTY_FILTER,
 	filterInspectedEntries,
@@ -92,6 +93,22 @@ describe('[MOD-ADMIN-ACCOUNTINSPECTOR-ACCOUNTINSPECTORDETAIL-INSPECTORFILTERUTIL
 		expect(getFilterOptions(entries, COLUMNS, 100)).toEqual([
 			{label: 'status', values: ['closed', 'open']},
 		]);
+	});
+
+	it('offers the temporary column of order items as a yes or no filter', () => {
+		const orderItems = [
+			{customFields: {orderType: 'Temporary'}, id: 1},
+			{customFields: {orderType: 'Subscription'}, id: 2},
+			{id: 3},
+		];
+
+		expect(
+			getFilterOptions(
+				orderItems,
+				INSPECTED_COLLECTION_COLUMNS.orderItems,
+				100
+			)
+		).toContainEqual({label: 'temporary', values: ['No', 'Yes']});
 	});
 
 	it('toggles a value on and off in a filter', () => {
