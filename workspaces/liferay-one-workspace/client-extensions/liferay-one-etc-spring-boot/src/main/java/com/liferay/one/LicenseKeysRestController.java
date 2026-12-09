@@ -38,6 +38,7 @@ import com.liferay.one.util.KeyedLock;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
@@ -275,7 +276,7 @@ public class LicenseKeysRestController extends OneBaseRestController {
 		}
 
 		String domains = jsonObject.optString("domains");
-		String owner = jsonObject.optString("owner");
+		String owner = StringUtil.trim(jsonObject.optString("owner"));
 
 		LicenseKey licenseKey = _licenseKeyService.fetchLicenseKeyTypeFree(
 			domains, owner);
@@ -306,7 +307,7 @@ public class LicenseKeysRestController extends OneBaseRestController {
 		String domains = jsonObject.optString("domains");
 
 		LicenseKey licenseKey = _licenseKeyService.fetchLicenseKeyTypeFree(
-			domains, jsonObject.optString("owner"));
+			domains, StringUtil.trim(jsonObject.optString("owner")));
 
 		if (licenseKey != null) {
 			throw _toLicenseKeyTypeFreeConflictException();
@@ -322,9 +323,11 @@ public class LicenseKeysRestController extends OneBaseRestController {
 		Account account = _accountService.getAccount(
 			accountExternalReferenceCode, jwt);
 
-		if (_licenseKeyService.fetchActiveLicenseKeyTypeFree(
-				account.getId(), domains, 0) != null) {
+		LicenseKey activeLicenseKey =
+			_licenseKeyService.fetchActiveLicenseKeyTypeFree(
+				account.getId(), domains, 0);
 
+		if (activeLicenseKey != null) {
 			throw _toLicenseKeyTypeFreeConflictException();
 		}
 	}
