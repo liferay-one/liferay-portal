@@ -742,11 +742,7 @@ export default function GenerateActivationKey() {
 					isServerlessKeyType(values.keyType) ||
 					virtualCluster
 						? []
-						: toRequestServers(
-								renewing,
-								values.serverField,
-								values.servers
-							),
+						: toRequestServers(values.servers),
 				startDate:
 					complimentary && !startsToday
 						? toISODate(values.startDate)
