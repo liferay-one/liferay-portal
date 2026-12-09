@@ -837,6 +837,7 @@ Object name `Entitlement`. REST `/o/c/entitlements`. Title field `name`. Account
 | `grantType` | Text | |
 | `maxQuantity` | Decimal | |
 | `name` | Text | required |
+| `orderType` | Text | copied from the order item, such as `Subscription` or `Temporary` |
 | `overageRate` | Decimal | |
 | `overageSkuExternalReferenceCode` | Text | soft link to `X_CP_INSTANCE` |
 | `productOptions` | LongText | |
