@@ -24,6 +24,7 @@ import com.liferay.one.constants.CommerceOrderConstants;
 import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.one.constants.EnvironmentConstants;
 import com.liferay.one.constants.ProductSpecificationConstants;
+import com.liferay.one.constants.SkuOptionConstants;
 import com.liferay.one.exception.SEOStudioEligibilityException;
 import com.liferay.one.model.AccountSupportInfo;
 import com.liferay.one.model.Contract;
@@ -1181,10 +1182,11 @@ public class CommerceOrderService extends OneBaseService {
 		}
 
 		orderMetadataJSONObject.put(
-			"salesforceOpportunityId", salesforceOpportunity.getId()
-		).put(
-			"salesforceProjectId", projectId
-		);
+			"salesforceOpportunityId", salesforceOpportunity.getId());
+
+		if (Validator.isNotNull(projectId)) {
+			orderMetadataJSONObject.put("salesforceProjectId", projectId);
+		}
 
 		for (SalesforceOpportunityLineItem salesforceOpportunityLineItem :
 				salesforceOpportunityLineItems) {
@@ -1470,6 +1472,91 @@ public class CommerceOrderService extends OneBaseService {
 		).parameters(
 			"nestedFields", nestedFields, "orderItems.pageSize", "-1"
 		).build();
+	}
+
+	private void _changeAIHubTier(
+		Order order, JSONObject orderMetadataJSONObject) {
+
+		long orderId = order.getId();
+
+		if (orderMetadataJSONObject.has("aiHubTierChangeDate")) {
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					"Skipping the AI Hub tier change of order " + orderId +
+						" because it already changed the tier");
+			}
+
+			return;
+		}
+
+		String salesforceProjectId = orderMetadataJSONObject.optString(
+			"salesforceProjectId");
+		String tier = orderMetadataJSONObject.optString("tier");
+
+		try {
+			if (!Objects.equals(tier, SkuOptionConstants.AI_HUB_TIER_STUDIO)) {
+				throw new IllegalStateException(
+					StringBundler.concat(
+						"Order ", orderId, " has the AI Hub tier \"", tier,
+						"\" and not \"", SkuOptionConstants.AI_HUB_TIER_STUDIO,
+						"\""));
+			}
+
+			JSONObject aiHubOrderMetadataJSONObject =
+				_getAIHubOrderMetadataJSONObject(order, salesforceProjectId);
+
+			if (aiHubOrderMetadataJSONObject == null) {
+				throw new IllegalStateException(
+					"No AI Hub exists for project " + salesforceProjectId);
+			}
+
+			JSONObject aiHubJSONObject = _aiHubService.patchProvisioningTier(
+				_getAIHubRegion(
+					aiHubOrderMetadataJSONObject.optString("aiHubRegion")),
+				salesforceProjectId, tier);
+
+			String aiHubTier = aiHubJSONObject.optString("tier");
+
+			if (Validator.isNotNull(aiHubTier) &&
+				!Objects.equals(aiHubTier, tier)) {
+
+				throw new IllegalStateException(
+					StringBundler.concat(
+						"AI Hub set the tier of project ", salesforceProjectId,
+						" to \"", aiHubTier, "\" and not \"", tier, "\""));
+			}
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to change the AI Hub tier of order " + orderId,
+				exception);
+
+			_provisioningIssueService.
+				addSubscriptionUpgradeTierChangeErrorIssue(
+					exception, orderId, salesforceProjectId);
+
+			return;
+		}
+
+		try {
+			patchOrderCustomFields(
+				orderId,
+				Map.of(
+					"order-metadata",
+					orderMetadataJSONObject.put(
+						"aiHubTierChangeDate",
+						Instant.now(
+						).toString()
+					).toString()));
+		}
+		catch (Exception exception) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to record the AI Hub tier change of order ",
+					orderId, " after AI Hub set the tier of project ",
+					salesforceProjectId, " to ", tier),
+				exception);
+		}
 	}
 
 	private void _completeAIHubTokenOrder(Order order, int paymentStatus)
@@ -1766,6 +1853,8 @@ public class CommerceOrderService extends OneBaseService {
 
 		long aiHubOrderId = 0;
 		Set<String> aiHubRegions = new TreeSet<>();
+		String tier = null;
+		long tierOrderId = 0;
 
 		for (Order aiHubOrder : aiHubOrders) {
 			JSONObject orderMetadataJSONObject = null;
@@ -1783,11 +1872,24 @@ public class CommerceOrderService extends OneBaseService {
 				continue;
 			}
 
-			if (!orderMetadataJSONObject.has("aiHubForm") ||
-				(orderMetadataJSONObject.optLong("aiHubAccountEntryId") <= 0) ||
-				!Objects.equals(
+			if (!Objects.equals(
 					orderMetadataJSONObject.optString("salesforceProjectId"),
 					salesforceProjectId)) {
+
+				continue;
+			}
+
+			String aiHubOrderTier = orderMetadataJSONObject.optString("tier");
+
+			if (Validator.isNotNull(aiHubOrderTier) &&
+				(aiHubOrder.getId() > tierOrderId)) {
+
+				tier = aiHubOrderTier;
+				tierOrderId = aiHubOrder.getId();
+			}
+
+			if (!orderMetadataJSONObject.has("aiHubForm") ||
+				(orderMetadataJSONObject.optLong("aiHubAccountEntryId") <= 0)) {
 
 				continue;
 			}
@@ -1815,6 +1917,10 @@ public class CommerceOrderService extends OneBaseService {
 					"The AI Hub orders of project ", salesforceProjectId,
 					" have the AI Hub regions ", aiHubRegions, " so order ",
 					aiHubOrderId, " is used"));
+		}
+
+		if ((aiHubOrderMetadataJSONObject != null) && (tier != null)) {
+			aiHubOrderMetadataJSONObject.put("tier", tier);
 		}
 
 		return aiHubOrderMetadataJSONObject;
@@ -2980,6 +3086,12 @@ public class CommerceOrderService extends OneBaseService {
 			JSONObject orderMetadataJSONObject = new JSONObject(
 				customFields.get("order-metadata"));
 
+			if (orderMetadataJSONObject.has("subscriptionUpgradeKey")) {
+				_changeAIHubTier(order, orderMetadataJSONObject);
+
+				return;
+			}
+
 			if (!orderMetadataJSONObject.has("aiHubForm")) {
 				return;
 			}
@@ -3454,6 +3566,9 @@ public class CommerceOrderService extends OneBaseService {
 
 	@Autowired
 	private ProjectService _projectService;
+
+	@Autowired
+	private ProvisioningIssueService _provisioningIssueService;
 
 	@Autowired
 	private SalesforceService _salesforceService;

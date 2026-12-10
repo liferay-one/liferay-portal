@@ -61,39 +61,9 @@ public class AIHubService extends OneBaseService {
 		String aiHubRegion, String externalReferenceCode,
 		JSONObject jsonObject) {
 
-		String homePageURL = _getHomePageURL(aiHubRegion);
-
-		String authorization =
-			_liferayOAuth2AccessTokenManager.getAuthorization(
-				_getExternalReferenceCode(aiHubRegion));
-
-		if (_log.isInfoEnabled()) {
-			_log.info(
-				StringBundler.concat(
-					"Updating AI Hub account with external reference code ",
-					externalReferenceCode, " in region ",
-					_getAIHubRegionName(aiHubRegion), " at ", homePageURL));
-		}
-
 		try {
-			String response = patch(
-				authorization, jsonObject.toString(),
-				UriComponentsBuilder.fromUriString(
-					homePageURL
-				).path(
-					"/o/ai-hub/v1.0/provisioning/by-external-reference-code" +
-						"/{externalReferenceCode}"
-				).buildAndExpand(
-					externalReferenceCode
-				).toUri());
-
-			if (_log.isInfoEnabled()) {
-				_log.info(
-					"Updated AI Hub account with external reference code " +
-						externalReferenceCode);
-			}
-
-			return new JSONObject(response);
+			return _patchProvisioning(
+				aiHubRegion, externalReferenceCode, jsonObject);
 		}
 		catch (WebClientResponseException webClientResponseException) {
 			_log.error(
@@ -104,6 +74,17 @@ public class AIHubService extends OneBaseService {
 
 			return null;
 		}
+	}
+
+	public JSONObject patchProvisioningTier(
+		String aiHubRegion, String externalReferenceCode, String tier) {
+
+		return _patchProvisioning(
+			aiHubRegion, externalReferenceCode,
+			new JSONObject(
+			).put(
+				"tier", tier
+			));
 	}
 
 	public JSONObject provision(String aiHubRegion, JSONObject jsonObject) {
@@ -340,6 +321,48 @@ public class AIHubService extends OneBaseService {
 		).replaceAll(
 			"-"
 		);
+	}
+
+	private JSONObject _patchProvisioning(
+		String aiHubRegion, String externalReferenceCode,
+		JSONObject jsonObject) {
+
+		String homePageURL = _getHomePageURL(aiHubRegion);
+
+		String authorization =
+			_liferayOAuth2AccessTokenManager.getAuthorization(
+				_getExternalReferenceCode(aiHubRegion));
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				StringBundler.concat(
+					"Updating AI Hub account with external reference code ",
+					externalReferenceCode, " in region ",
+					_getAIHubRegionName(aiHubRegion), " at ", homePageURL));
+		}
+
+		String response = patch(
+			authorization, jsonObject.toString(),
+			UriComponentsBuilder.fromUriString(
+				homePageURL
+			).path(
+				"/o/ai-hub/v1.0/provisioning/by-external-reference-code" +
+					"/{externalReferenceCode}"
+			).buildAndExpand(
+				externalReferenceCode
+			).toUri());
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				"Updated AI Hub account with external reference code " +
+					externalReferenceCode);
+		}
+
+		if (Validator.isNull(response)) {
+			return new JSONObject();
+		}
+
+		return new JSONObject(response);
 	}
 
 	private static final String _EXTERNAL_REFERENCE_CODE_EU =
