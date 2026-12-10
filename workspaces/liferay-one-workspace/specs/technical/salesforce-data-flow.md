@@ -168,7 +168,7 @@ The handler runs these steps for each record in `records`, in this order. A step
 
 1. Find the contracts: the contracts of the `contracts` array of the message, and the contract of `SBQQ__AmendedContract__c`, by their external reference codes in one query. A message without the array, or with an empty array, finds only the amended contract. When the query finds no contract, the subscriber adds a warning. Attach the account and the project to each contract when they are empty.
 
-1. Trim the realigned order items of the parent opportunity family (`:477`).
+1. Trim the realigned order items of the parent opportunity family (`:477`). The new `effectiveEndDate` of an item is the `End_Date__c` of the realignment line, or its `ServiceDate` when the line has no `End_Date__c`. A line with the `Product_Type__c` `Renewal Upgrade` that matches an item of an `AI_HUB` order uses its `ServiceDate` when it has one, because the -1 line of an upgrade ends the current plan on the day the new plan starts, and its `End_Date__c` is the contract end. The skip of an item whose start date and end date are the same as those of the line does not apply to such a line, because an upgrade on the first day of the plan has the same dates and must still end it. A `Renewal Upgrade` line that matches an item of another order type keeps the general rule, because the trim ends the whole item and does not read the quantity of the line (`service/ProvisioningOrderService.java`).
 
 1. Trim the renewed order items of the same project when `Has_Renewal__c` is above 0 or the type is `Renewal` (`:504`).
 
@@ -488,7 +488,7 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 
 1. It sends the `POST` through `SalesforceService` with a Google identity token for `liferay.one.salesforce.gcf.audience` (`service/SalesforceService.java:51`, `:146`). An HTTP error returns null, and the caller throws (`service/CommerceOrderService.java:919`). The order of a subscription upgrade goes through `postSalesforceOpportunityOrThrow`, which throws a `SalesforceOpportunityException` with the status (see "Order of an Upgrade" in `order-to-entitlement.md`).
 
-1. It sets the order ERC to `data.opportunityId` (`:950`), and each order item ERC to the `data.opportunityLineItems[].id` of the same SKU (`:1633`).
+1. It sets the order ERC to `data.opportunityId` (`:950`), and each order item ERC to the `data.opportunityLineItems[].id` of the same SKU (`:1633`). The line of the current SKU of an AI Hub subscription upgrade has no order item, so it is ignored.
 
 1. It writes `salesforceOpportunityId` into the order metadata and moves the order to processing (`:331`).
 
@@ -497,7 +497,7 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 | `accountId` | Account ERC (the Salesforce account ID) | `service/SalesforceService.java:140` |
 | `billingAddress` | Order billing address. Country and state as default locale names. Street is `street1 + " " + street2`. | `service/SalesforceService.java:151` |
 | `closeDate` | Order create date, `yyyy-MM-dd` UTC | `service/SalesforceService.java:342` |
-| `lineItems[]` | SKU ERC as `productId`, `quantity`, `unitPrice`, `orderType` `New`, or `Renewal Upgrade` for an AI Hub subscription upgrade. Start and end dates except for `AI_HUB_TOKEN`. A subscription upgrade gives the term that was priced. | `service/SalesforceService.java:89` |
+| `lineItems[]` | SKU ERC as `productId`, `quantity`, `unitPrice`, `orderType` `New`, or `Renewal Upgrade` for an AI Hub subscription upgrade. Start and end dates except for `AI_HUB_TOKEN`. A subscription upgrade gives the term that was priced. An AI Hub subscription upgrade also gives a line for the current SKU from `order-metadata.subscriptionUpgradeCurrentSkuExternalReferenceCode`, with `quantity` -1 and `unitPrice` 0. | `service/SalesforceService.java:89` |
 | `marketplaceDealId` | Order ID | `service/SalesforceService.java:346` |
 | `opportunityCurrency` | Order currency | `service/SalesforceService.java:348` |
 | `opportunityOwner`, `termType`, `typeOfBusiness` | `Marketplace Integration`, `Single Year` (`Prorated` for a subscription upgrade), `Existing Business` | `service/SalesforceService.java:350` |
