@@ -519,6 +519,37 @@ public class ProvisioningIssueServiceTest {
 					"Processing and has no Salesforce opportunity"));
 	}
 
+	@Test
+	public void testAddSubscriptionUpgradeTierChangeErrorIssue()
+		throws Exception {
+
+		_provisioningIssueService.addSubscriptionUpgradeTierChangeErrorIssue(
+			new RuntimeException("boom"), 55, "PROJECT");
+
+		ArgumentCaptor<JSONObject> descriptionArgumentCaptor =
+			ArgumentCaptor.forClass(JSONObject.class);
+
+		Mockito.verify(
+			_jiraIssueService
+		).addIssue(
+			Mockito.anyMap(), descriptionArgumentCaptor.capture(),
+			Mockito.eq(_JIRA_ISSUE_PROVISIONING_ID),
+			Mockito.eq(_JIRA_PROJECT_SUPPORT_HC),
+			Mockito.eq("Subscription Upgrade Tier Change Error for Order 55")
+		);
+
+		String descriptionJSON = String.valueOf(
+			descriptionArgumentCaptor.getValue());
+
+		Assertions.assertTrue(descriptionJSON.contains("boom"));
+		Assertions.assertTrue(
+			descriptionJSON.contains("Change the tier in AI Hub by hand"));
+		Assertions.assertTrue(
+			descriptionJSON.contains(
+				"Unable to change the AI Hub tier for subscription upgrade " +
+					"order 55 of project PROJECT"));
+	}
+
 	private void _invokeAddOpportunityInvoicedIssue(
 		String billingCountry, String ownerEmail,
 		List<String> warningMessages) {
