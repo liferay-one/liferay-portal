@@ -275,6 +275,10 @@ public class SubscriptionUpgradeOrderServiceTest {
 			"2027-09-30",
 			orderMetadataJSONObject.getString("subscriptionUpgradeEndDate"));
 		Assertions.assertEquals(
+			"SKU_PLATFORM",
+			orderMetadataJSONObject.getString(
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode"));
+		Assertions.assertEquals(
 			_KEY, orderMetadataJSONObject.getString("subscriptionUpgradeKey"));
 
 		ArgumentCaptor<LocalDate> priceLocalDateArgumentCaptor =
@@ -1134,6 +1138,7 @@ public class SubscriptionUpgradeOrderServiceTest {
 		Assertions.assertEquals(
 			Set.of(
 				"salesforceContractId", "salesforceProjectId",
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode",
 				"subscriptionUpgradeEndDate", "subscriptionUpgradeKey",
 				"subscriptionUpgradeStartDate"),
 			orderMetadataJSONObject.keySet());
