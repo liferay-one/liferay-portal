@@ -2323,6 +2323,61 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 	}
 
 	@Test
+	public void testReceiveSkipsAIHubTierOfRealignmentLine() throws Exception {
+		_setUpAIHubOrder();
+
+		JSONObject recordJSONObject = _createAIHubRecordJSONObject(
+			new JSONArray());
+
+		recordJSONObject.put(
+			"opportunityLineItems",
+			new JSONArray(
+			).put(
+				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
+					"USD", null, "LINE-1", "01tVO00000TVrljYAD",
+					"PLAN ACTIVATE", "Subscription", -1, null)
+			).put(
+				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
+					"USD", null, "LINE-2", "01tVO00000UlE1RYAV", "PLAN STUDIO",
+					"Subscription", 1, null)
+			));
+
+		JSONObject opportunityJSONObject = recordJSONObject.getJSONObject(
+			"opportunity");
+
+		opportunityJSONObject.put(
+			"SBQQ__AmendedContract__r.SBQQ__Opportunity__c",
+			_PARENT_OPPORTUNITY_ID);
+
+		_receiveOpportunityMessage(recordJSONObject);
+
+		ArgumentCaptor<List<SalesforceOpportunityLineItem>>
+			salesforceOpportunityLineItemsArgumentCaptor =
+				ArgumentCaptor.forClass(List.class);
+
+		Mockito.verify(
+			_commerceOrderService
+		).updateAIHubOrderMetadata(
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq(_NEW_ORDER_ID),
+			Mockito.any(),
+			salesforceOpportunityLineItemsArgumentCaptor.capture(),
+			Mockito.isNull(), Mockito.anyList()
+		);
+
+		List<SalesforceOpportunityLineItem> salesforceOpportunityLineItems =
+			salesforceOpportunityLineItemsArgumentCaptor.getValue();
+
+		Assertions.assertEquals(1, salesforceOpportunityLineItems.size());
+
+		SalesforceOpportunityLineItem salesforceOpportunityLineItem =
+			salesforceOpportunityLineItems.get(0);
+
+		Assertions.assertEquals(
+			"01tVO00000UlE1RYAV",
+			salesforceOpportunityLineItem.getProduct2Id());
+	}
+
+	@Test
 	public void testReceiveSkipsLineItemWithoutMatchingSku() throws Exception {
 		Mockito.when(
 			_commerceSkuService.fetchSku(Mockito.anyString())
