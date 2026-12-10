@@ -4720,6 +4720,68 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderSetsTheSalesforceOrderType() throws Exception {
+		_setUpCommerceChannelService();
+
+		Account account = new Account();
+
+		account.setExternalReferenceCode("SF-ACCOUNT-1");
+		account.setId(_ACCOUNT_ID);
+
+		SalesforceOpportunity salesforceOpportunity = new SalesforceOpportunity(
+			new JSONObject(
+			).put(
+				"Id", "006-PURCHASING"
+			));
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> _commerceOrderService.upsertOrder(
+				account, "USD", "a0P-1", "a1tTEST", salesforceOpportunity,
+				List.of(), null));
+
+		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
+			Order.class);
+
+		Mockito.verify(
+			orderResource
+		).postOrder(
+			orderArgumentCaptor.capture()
+		);
+
+		Order order = orderArgumentCaptor.getValue();
+
+		Assertions.assertEquals(
+			"SALESFORCE", order.getOrderTypeExternalReferenceCode());
+
+		orderResource = _mockOrderResource(
+			() -> {
+				Mockito.doReturn(
+					_createOrder(
+						CommerceOrderConstants.ORDER_STATUS_COMPLETED, "ADDONS",
+						CommerceOrderConstants.ORDER_PAYMENT_STATUS_COMPLETED)
+				).when(
+					_commerceOrderService
+				).fetchOrderByExternalReferenceCode(
+					"a0P-1"
+				);
+
+				_commerceOrderService.upsertOrder(
+					account, "USD", "a0P-1", "a1tTEST", salesforceOpportunity,
+					List.of(), null);
+			});
+
+		Mockito.verify(
+			orderResource
+		).patchOrder(
+			ArgumentMatchers.eq(_ORDER_ID), orderArgumentCaptor.capture()
+		);
+
+		order = orderArgumentCaptor.getValue();
+
+		Assertions.assertNull(order.getOrderTypeExternalReferenceCode());
+	}
+
+	@Test
 	public void testUpsertProjectEntitlementOrderSetsTheProjectName()
 		throws Exception {
 
@@ -4787,6 +4849,60 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertEquals(
 			"006-PURCHASING", customFields.get("salesforceOpportunityId"));
+	}
+
+	@Test
+	public void testUpsertProjectEntitlementOrderSetsTheSalesforceOrderType()
+		throws Exception {
+
+		_whenFetchProject(_ACCOUNT_ID);
+
+		Order sourceOrder = _createOrder(
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED, "CMP",
+			CommerceOrderConstants.ORDER_PAYMENT_STATUS_COMPLETED);
+
+		OrderResource orderResource = _upsertProjectEntitlementOrder(
+			sourceOrder);
+
+		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
+			Order.class);
+
+		Mockito.verify(
+			orderResource
+		).postOrder(
+			orderArgumentCaptor.capture()
+		);
+
+		Order order = orderArgumentCaptor.getValue();
+
+		Assertions.assertEquals(
+			"SALESFORCE", order.getOrderTypeExternalReferenceCode());
+
+		orderResource = _mockOrderResource(
+			() -> {
+				Mockito.doReturn(
+					_createOrder(
+						CommerceOrderConstants.ORDER_STATUS_COMPLETED, "ADDONS",
+						CommerceOrderConstants.ORDER_PAYMENT_STATUS_COMPLETED)
+				).when(
+					_commerceOrderService
+				).fetchOrderByExternalReferenceCode(
+					"a0P-1"
+				);
+
+				_commerceOrderService.upsertProjectEntitlementOrder(
+					"a0P-1", "a1tTEST", sourceOrder);
+			});
+
+		Mockito.verify(
+			orderResource
+		).patchOrder(
+			ArgumentMatchers.eq(_ORDER_ID), orderArgumentCaptor.capture()
+		);
+
+		order = orderArgumentCaptor.getValue();
+
+		Assertions.assertNull(order.getOrderTypeExternalReferenceCode());
 	}
 
 	private OrderResource _calculateTax(Order order) throws Exception {
