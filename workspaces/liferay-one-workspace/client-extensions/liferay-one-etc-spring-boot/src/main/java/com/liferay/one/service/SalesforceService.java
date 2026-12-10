@@ -208,6 +208,22 @@ public class SalesforceService extends BaseService {
 			orderType = "Renewal Upgrade";
 		}
 
+		BigDecimal credit = BigDecimal.ZERO;
+		String currentSkuExternalReferenceCode = null;
+
+		if (Objects.equals(orderType, "Renewal Upgrade")) {
+			JSONObject orderMetadataJSONObject =
+				CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+			currentSkuExternalReferenceCode = orderMetadataJSONObject.optString(
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode");
+
+			if (Validator.isNotNull(currentSkuExternalReferenceCode)) {
+				credit = orderMetadataJSONObject.optBigDecimal(
+					"subscriptionUpgradeCredit", BigDecimal.ZERO);
+			}
+		}
+
 		for (OrderItem orderItem : order.getOrderItems()) {
 			JSONObject jsonObject = new JSONObject();
 
@@ -256,6 +272,12 @@ public class SalesforceService extends BaseService {
 				);
 			}
 
+			BigDecimal unitPrice = orderItem.getUnitPrice();
+
+			if (credit.signum() != 0) {
+				unitPrice = unitPrice.subtract(credit);
+			}
+
 			jsonArray.put(
 				jsonObject.put(
 					"orderType", orderType
@@ -264,20 +286,9 @@ public class SalesforceService extends BaseService {
 				).put(
 					"quantity", orderItem.getQuantity()
 				).put(
-					"unitPrice", orderItem.getUnitPrice()
+					"unitPrice", unitPrice
 				));
 		}
-
-		if (!Objects.equals(orderType, "Renewal Upgrade")) {
-			return jsonArray;
-		}
-
-		JSONObject orderMetadataJSONObject =
-			CommerceOrderUtil.getOrderMetadataJSONObject(order);
-
-		String currentSkuExternalReferenceCode =
-			orderMetadataJSONObject.optString(
-				"subscriptionUpgradeCurrentSkuExternalReferenceCode");
 
 		if (Validator.isNull(currentSkuExternalReferenceCode)) {
 			return jsonArray;
@@ -297,7 +308,7 @@ public class SalesforceService extends BaseService {
 				"startDate",
 				startLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
 			).put(
-				"unitPrice", BigDecimal.ZERO
+				"unitPrice", credit
 			));
 	}
 
