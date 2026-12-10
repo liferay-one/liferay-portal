@@ -213,8 +213,9 @@ public class SalesforceServiceTest {
 		order.setCustomFields(
 			() -> Map.of(
 				"order-metadata",
-				"{\"subscriptionUpgradeCurrentSkuExternalReferenceCode\": " +
-					"\"SKU_ACTIVATE\"}"));
+				"{\"subscriptionUpgradeCredit\": -5, " +
+					"\"subscriptionUpgradeCurrentSkuExternalReferenceCode\": " +
+						"\"SKU_ACTIVATE\"}"));
 		order.setOrderItems(
 			() -> new OrderItem[] {_createOrderItem(1, "SKU_STUDIO")});
 		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB");
@@ -231,7 +232,12 @@ public class SalesforceServiceTest {
 			"SKU_STUDIO", jsonObject.getString("productId"));
 		Assertions.assertEquals(1, jsonObject.getInt("quantity"));
 		Assertions.assertEquals(
-			0, BigDecimal.TEN.compareTo(jsonObject.getBigDecimal("unitPrice")));
+			0,
+			new BigDecimal(
+				"15"
+			).compareTo(
+				jsonObject.getBigDecimal("unitPrice")
+			));
 
 		jsonObject = jsonArray.getJSONObject(1);
 
@@ -245,7 +251,11 @@ public class SalesforceServiceTest {
 			"2026-12-03", jsonObject.getString("startDate"));
 		Assertions.assertEquals(
 			0,
-			BigDecimal.ZERO.compareTo(jsonObject.getBigDecimal("unitPrice")));
+			new BigDecimal(
+				"-5"
+			).compareTo(
+				jsonObject.getBigDecimal("unitPrice")
+			));
 	}
 
 	@Test
