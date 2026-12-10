@@ -563,6 +563,9 @@ public class SubscriptionUpgradeOrderService {
 			).put(
 				"salesforceProjectId", project.getExternalReferenceCode()
 			).put(
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode",
+				subscriptionUpgrade.getCurrentSkuExternalReferenceCode()
+			).put(
 				"subscriptionUpgradeEndDate",
 				String.valueOf(_getEndLocalDate(subscriptionUpgrade))
 			).put(

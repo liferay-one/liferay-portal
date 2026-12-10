@@ -28,6 +28,8 @@ import com.liferay.one.util.OverageOrderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.math.BigDecimal;
+
 import java.net.URI;
 
 import java.time.Instant;
@@ -266,7 +268,37 @@ public class SalesforceService extends BaseService {
 				));
 		}
 
-		return jsonArray;
+		if (!Objects.equals(orderType, "Renewal Upgrade")) {
+			return jsonArray;
+		}
+
+		JSONObject orderMetadataJSONObject =
+			CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+		String currentSkuExternalReferenceCode =
+			orderMetadataJSONObject.optString(
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode");
+
+		if (Validator.isNull(currentSkuExternalReferenceCode)) {
+			return jsonArray;
+		}
+
+		return jsonArray.put(
+			new JSONObject(
+			).put(
+				"endDate", endLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+			).put(
+				"orderType", orderType
+			).put(
+				"productId", currentSkuExternalReferenceCode
+			).put(
+				"quantity", BigDecimal.ONE.negate()
+			).put(
+				"startDate",
+				startLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+			).put(
+				"unitPrice", BigDecimal.ZERO
+			));
 	}
 
 	protected JSONObject getProjectJSONObject(
