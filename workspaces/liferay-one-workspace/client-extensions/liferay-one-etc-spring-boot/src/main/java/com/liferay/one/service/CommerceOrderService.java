@@ -1317,6 +1317,12 @@ public class CommerceOrderService extends OneBaseService {
 				order.setOrderTypeExternalReferenceCode(
 					() -> orderTypeExternalReferenceCode);
 			}
+			else if (existingOrder == null) {
+				order.setOrderTypeExternalReferenceCode(
+					() ->
+						CommerceOrderConstants.
+							ORDER_TYPE_EXTERNAL_REFERENCE_CODE_SALESFORCE);
+			}
 		}
 
 		return _upsertOrder(existingOrder, order);
@@ -1371,8 +1377,17 @@ public class CommerceOrderService extends OneBaseService {
 
 		order.setCustomFields(() -> customFields);
 
-		return _upsertOrder(
-			fetchOrderByExternalReferenceCode(externalReferenceCode), order);
+		Order existingOrder = fetchOrderByExternalReferenceCode(
+			externalReferenceCode);
+
+		if (existingOrder == null) {
+			order.setOrderTypeExternalReferenceCode(
+				() ->
+					CommerceOrderConstants.
+						ORDER_TYPE_EXTERNAL_REFERENCE_CODE_SALESFORCE);
+		}
+
+		return _upsertOrder(existingOrder, order);
 	}
 
 	private void _addAIHubRegionWarning(
