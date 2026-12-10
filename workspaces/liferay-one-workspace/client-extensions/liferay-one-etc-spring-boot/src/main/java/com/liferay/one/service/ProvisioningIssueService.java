@@ -288,6 +288,22 @@ public class ProvisioningIssueService {
 				orderId);
 	}
 
+	public void addSubscriptionUpgradeTierChangeErrorIssue(
+		Exception exception, long orderId,
+		String projectExternalReferenceCode) {
+
+		_addSubscriptionUpgradeErrorIssue(
+			exception,
+			StringBundler.concat(
+				"Unable to change the AI Hub tier for subscription upgrade ",
+				"order ", orderId, " of project ", projectExternalReferenceCode,
+				". The order is completed, but the AI Hub of the project ",
+				"still has its old tier. Nothing tries again. Change the tier ",
+				"in AI Hub by hand."),
+			orderId,
+			"Subscription Upgrade Tier Change Error for Order " + orderId);
+	}
+
 	private void _addErrorIssue(
 		Message message, String opportunityId, String payload,
 		Exception exception1) {
