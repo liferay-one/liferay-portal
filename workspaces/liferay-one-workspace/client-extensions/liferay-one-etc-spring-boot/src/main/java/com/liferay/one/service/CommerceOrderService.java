@@ -2933,6 +2933,13 @@ public class CommerceOrderService extends OneBaseService {
 			return;
 		}
 
+		JSONObject orderMetadataJSONObject =
+			CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+		String currentSkuExternalReferenceCode =
+			orderMetadataJSONObject.optString(
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode");
+
 		Map<String, String> lineItemIdsByProductId = new HashMap<>();
 
 		for (int i = 0; i < lineItemsJSONArray.length(); i++) {
@@ -2950,6 +2957,10 @@ public class CommerceOrderService extends OneBaseService {
 						"product ID"));
 
 				return;
+			}
+
+			if (Objects.equals(productId, currentSkuExternalReferenceCode)) {
+				continue;
 			}
 
 			if (lineItemIdsByProductId.put(productId, id) != null) {
