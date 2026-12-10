@@ -2337,6 +2337,76 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testCreateSubscriptionUpgradeOpportunityStampsTheOrderItemWithoutTheCurrentSkuLine()
+		throws Exception {
+
+		Order order = _createAIHubOrder(
+			"{\"salesforceProjectId\": \"a1tTEST\", " +
+				"\"subscriptionUpgradeCurrentSkuExternalReferenceCode\": " +
+					"\"SKU-ACTIVATE\", \"subscriptionUpgradeKey\": " +
+						"\"ai-hub-studio\"}",
+			CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		order.setOrderItems(
+			new OrderItem[] {_createOrderItem(null, 1L, "SKU-STUDIO")});
+
+		_whenFetchCommerceOrder(order);
+
+		Mockito.doReturn(
+			new JSONObject(
+			).put(
+				"data",
+				new JSONObject(
+				).put(
+					"opportunityId", "006TEST"
+				).put(
+					"opportunityLineItems",
+					new JSONArray(
+					).put(
+						new JSONObject(
+						).put(
+							"id", "00k-STUDIO"
+						).put(
+							"productId", "SKU-STUDIO"
+						)
+					).put(
+						new JSONObject(
+						).put(
+							"id", "00k-ACTIVATE"
+						).put(
+							"productId", "SKU-ACTIVATE"
+						)
+					)
+				)
+			)
+		).when(
+			_salesforceService
+		).postSalesforceOpportunityOrThrow(
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.anyString(), ArgumentMatchers.any(Order.class),
+			ArgumentMatchers.any(), ArgumentMatchers.any()
+		);
+
+		_commerceOrderService.createSubscriptionUpgradeOpportunity(
+			LocalDate.of(2027, 9, 30), _ORDER_ID, LocalDate.of(2026, 12, 3));
+
+		ArgumentCaptor<OrderItem[]> orderItemsArgumentCaptor =
+			ArgumentCaptor.forClass(OrderItem[].class);
+
+		Mockito.verify(
+			_commerceOrderItemService
+		).patchOrderItems(
+			ArgumentMatchers.eq(order), orderItemsArgumentCaptor.capture()
+		);
+
+		OrderItem[] orderItems = orderItemsArgumentCaptor.getValue();
+
+		Assertions.assertEquals(1, orderItems.length);
+		Assertions.assertEquals(
+			"00k-STUDIO", orderItems[0].getExternalReferenceCode());
+	}
+
+	@Test
 	public void testDispatchOrderUpdateAssignsCurrencyBasedOnPostalAddress()
 		throws Exception {
 
