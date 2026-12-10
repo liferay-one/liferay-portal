@@ -388,6 +388,83 @@ public class ProvisioningIssueServiceTest {
 	}
 
 	@Test
+	public void testAddSubscriptionUpgradeEntitlementErrorIssue()
+		throws Exception {
+
+		Assertions.assertTrue(
+			_provisioningIssueService.
+				addSubscriptionUpgradeEntitlementErrorIssue(
+					new RuntimeException("boom"), 55, List.of(56L), "PROJECT"));
+
+		ArgumentCaptor<JSONObject> descriptionArgumentCaptor =
+			ArgumentCaptor.forClass(JSONObject.class);
+
+		Mockito.verify(
+			_jiraIssueService
+		).addIssue(
+			Mockito.anyMap(), descriptionArgumentCaptor.capture(),
+			Mockito.eq(_JIRA_ISSUE_PROVISIONING_ID),
+			Mockito.eq(_JIRA_PROJECT_SUPPORT_HC),
+			Mockito.eq("Subscription Upgrade Entitlement Error for Order 55")
+		);
+
+		String descriptionJSON = String.valueOf(
+			descriptionArgumentCaptor.getValue());
+
+		Assertions.assertTrue(
+			descriptionJSON.contains(
+				"Unable to generate the entitlements of order items [56] of " +
+					"subscription upgrade order 55 for project PROJECT"));
+		Assertions.assertTrue(
+			descriptionJSON.contains("the customer has no license"));
+		Assertions.assertTrue(descriptionJSON.contains("boom"));
+	}
+
+	@Test
+	public void testAddSubscriptionUpgradeEntitlementErrorIssueNamesNoOrderItemsWhenNoneAreKnown()
+		throws Exception {
+
+		_provisioningIssueService.addSubscriptionUpgradeEntitlementErrorIssue(
+			new RuntimeException("boom"), 55, List.of(), "PROJECT");
+
+		ArgumentCaptor<JSONObject> descriptionArgumentCaptor =
+			ArgumentCaptor.forClass(JSONObject.class);
+
+		Mockito.verify(
+			_jiraIssueService
+		).addIssue(
+			Mockito.anyMap(), descriptionArgumentCaptor.capture(),
+			Mockito.any(), Mockito.any(), Mockito.any()
+		);
+
+		String descriptionJSON = String.valueOf(
+			descriptionArgumentCaptor.getValue());
+
+		Assertions.assertTrue(
+			descriptionJSON.contains(
+				"Unable to generate the entitlements of subscription upgrade " +
+					"order 55 for project PROJECT"));
+	}
+
+	@Test
+	public void testAddSubscriptionUpgradeEntitlementErrorIssueReturnsFalseWhenJiraFails()
+		throws Exception {
+
+		Mockito.when(
+			_jiraIssueService.addIssue(
+				Mockito.anyMap(), Mockito.any(), Mockito.any(), Mockito.any(),
+				Mockito.any())
+		).thenThrow(
+			new RuntimeException("boom")
+		);
+
+		Assertions.assertFalse(
+			_provisioningIssueService.
+				addSubscriptionUpgradeEntitlementErrorIssue(
+					null, 55, List.of(56L), "PROJECT"));
+	}
+
+	@Test
 	public void testAddSubscriptionUpgradeOpportunityErrorIssue()
 		throws Exception {
 

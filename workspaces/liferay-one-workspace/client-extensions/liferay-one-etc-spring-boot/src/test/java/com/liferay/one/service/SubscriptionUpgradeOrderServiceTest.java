@@ -6,18 +6,24 @@
 package com.liferay.one.service;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.headless.commerce.admin.order.client.custom.field.CustomField;
+import com.liferay.headless.commerce.admin.order.client.custom.field.CustomValue;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.BillingAddress;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.constants.CommerceOrderConstants;
+import com.liferay.one.constants.CommerceOrderItemConstants;
 import com.liferay.one.exception.SalesforceOpportunityException;
 import com.liferay.one.exception.SubscriptionUpgradeException;
 import com.liferay.one.model.Contract;
+import com.liferay.one.model.Entitlement;
+import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.SubscriptionUpgrade;
 import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.subscription.upgrade.SubscriptionUpgradeCheckerTestUtil;
 import com.liferay.one.util.KeyedLock;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 
 import java.math.BigDecimal;
@@ -25,6 +31,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -65,6 +72,12 @@ public class SubscriptionUpgradeOrderServiceTest {
 			_subscriptionUpgradeOrderService, "_contractService",
 			_contractService);
 		ReflectionTestUtils.setField(
+			_subscriptionUpgradeOrderService, "_entitlementDefinitionService",
+			_entitlementDefinitionService);
+		ReflectionTestUtils.setField(
+			_subscriptionUpgradeOrderService, "_entitlementService",
+			_entitlementService);
+		ReflectionTestUtils.setField(
 			_subscriptionUpgradeOrderService, "_keyedLock", new KeyedLock());
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeOrderService, "_projectService",
@@ -78,6 +91,8 @@ public class SubscriptionUpgradeOrderServiceTest {
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeOrderService, "_userAccountService",
 			_userAccountService);
+
+		_whenGetEntitlementDefinitions(_ENTITLEMENT_DEFINITION_ID);
 
 		_order = _createOrder(
 			9, CommerceOrderConstants.ORDER_STATUS_PENDING, "CMP", 1,
@@ -1139,6 +1154,378 @@ public class SubscriptionUpgradeOrderServiceTest {
 			orderMetadataJSONObject.keySet());
 	}
 
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderChecksTheItemsAfterAGenerationThatFails()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+
+		Entitlement entitlement = _createEntitlement(
+			_ENTITLEMENT_DEFINITION_ID);
+
+		Mockito.when(
+			_entitlementService.getOrderItemEntitlements(
+				List.of(_ORDER_ITEM_ID))
+		).thenReturn(
+			List.of()
+		).thenReturn(
+			List.of(entitlement)
+		);
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderDoesNothingWhenEveryOrderItemHasAnEntitlement()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+
+		Entitlement entitlement = _createEntitlement(
+			_ENTITLEMENT_DEFINITION_ID);
+
+		_whenGetOrderItemEntitlements(List.of(entitlement));
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verify(
+			_entitlementService, Mockito.never()
+		).generateOrderEntitlements(
+			ArgumentMatchers.anyLong()
+		);
+
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderGeneratesTheEntitlementsAgain()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+
+		Entitlement entitlement = _createEntitlement(
+			_ENTITLEMENT_DEFINITION_ID);
+
+		Mockito.when(
+			_entitlementService.getOrderItemEntitlements(
+				List.of(_ORDER_ITEM_ID))
+		).thenReturn(
+			List.of()
+		).thenReturn(
+			List.of(entitlement)
+		);
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verify(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderGeneratesTheEntitlementsAgainWhenOneDefinitionHasNoEntitlement()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+		_whenGetEntitlementDefinitions(_ENTITLEMENT_DEFINITION_ID, 58);
+
+		Entitlement entitlement1 = _createEntitlement(
+			_ENTITLEMENT_DEFINITION_ID);
+		Entitlement entitlement2 = _createEntitlement(58);
+
+		Mockito.when(
+			_entitlementService.getOrderItemEntitlements(
+				List.of(_ORDER_ITEM_ID))
+		).thenReturn(
+			List.of(entitlement1)
+		).thenReturn(
+			List.of(entitlement1, entitlement2)
+		);
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verify(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderIgnoresACanceledOrderItem()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		OrderItem orderItem = new OrderItem();
+
+		CustomValue customValue = new CustomValue();
+
+		customValue.setData(CommerceOrderItemConstants.STATUS_CANCELED);
+
+		CustomField customField = new CustomField();
+
+		customField.setCustomValue(customValue);
+		customField.setName("customStatus");
+
+		orderItem.setCustomFields(new CustomField[] {customField});
+
+		orderItem.setId(_ORDER_ITEM_ID);
+
+		_whenGetCommerceOrderItems(new OrderItem[] {orderItem});
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verifyNoInteractions(_entitlementService);
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderIgnoresAnAIHubUpgradeOrder()
+		throws Exception {
+
+		_order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				"{\"salesforceProjectId\": \"PROJECT\", " +
+					"\"subscriptionUpgradeKey\": \"ai-hub-studio\"}"));
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verifyNoInteractions(_commerceOrderItemService);
+		Mockito.verifyNoInteractions(_entitlementService);
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderIgnoresAnOrderThatIsNotTheOrderOfTheOpportunity()
+		throws Exception {
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verifyNoInteractions(_commerceOrderItemService);
+		Mockito.verifyNoInteractions(_entitlementService);
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderOpensAnIssueAgainWhenTheIssueWasNotAdded()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+		_whenGetOrderItemEntitlements(List.of());
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verify(
+			_provisioningIssueService, Mockito.times(2)
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			null, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderOpensAnIssueOnceAndChecksAReportedOrderOnce()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+		_whenGetOrderItemEntitlements(List.of());
+
+		Mockito.when(
+			_provisioningIssueService.
+				addSubscriptionUpgradeEntitlementErrorIssue(
+					null, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+					_PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			true
+		);
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verify(
+			_entitlementService, Mockito.times(2)
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			null, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderOpensAnIssueWhenTheEntitlementsCannotBeRead()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		RuntimeException runtimeException = new RuntimeException(
+			String.valueOf(UUID.randomUUID()));
+
+		Mockito.when(
+			_commerceOrderItemService.getCommerceOrderItems(_ORDER_ID)
+		).thenThrow(
+			runtimeException
+		);
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			runtimeException, _ORDER_ID, List.of(),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderOpensAnIssueWhenTheGenerationFails()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+		_whenGetOrderItemEntitlements(List.of());
+
+		RuntimeException runtimeException = new RuntimeException(
+			String.valueOf(UUID.randomUUID()));
+
+		Mockito.doThrow(
+			runtimeException
+		).when(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			runtimeException, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderOpensAnIssueWhenTheSkuHasNoActiveEntitlementDefinition()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+		_whenGetEntitlementDefinitions();
+		_whenGetOrderItemEntitlements(List.of());
+
+		_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+			_order);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			null, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testProvisionSubscriptionUpgradeOrderOpensNoIssueWhenInterrupted()
+		throws Exception {
+
+		_setSalesforceOpportunityId();
+
+		_whenGetCommerceOrderItems(_order.getOrderItems());
+		_whenGetOrderItemEntitlements(List.of());
+
+		Thread thread = Thread.currentThread();
+
+		thread.interrupt();
+
+		try {
+			_subscriptionUpgradeOrderService.provisionSubscriptionUpgradeOrder(
+				_order);
+
+			Assertions.assertTrue(thread.isInterrupted());
+		}
+		finally {
+			Thread.interrupted();
+		}
+
+		Mockito.verify(
+			_entitlementService, Mockito.never()
+		).generateOrderEntitlements(
+			ArgumentMatchers.anyLong()
+		);
+
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	private Entitlement _createEntitlement(long entitlementDefinitionId) {
+		Entitlement entitlement = Mockito.mock(Entitlement.class);
+
+		Mockito.when(
+			entitlement.getEntitlementDefinitionId()
+		).thenReturn(
+			entitlementDefinitionId
+		);
+
+		Mockito.when(
+			entitlement.getCommerceOrderItemId()
+		).thenReturn(
+			_ORDER_ITEM_ID
+		);
+
+		return entitlement;
+	}
+
 	private Order _createOrder(
 		long accountId, int orderStatus, String orderTypeExternalReferenceCode,
 		int quantity, String skuExternalReferenceCode) {
@@ -1221,6 +1608,17 @@ public class SubscriptionUpgradeOrderServiceTest {
 		return orderMetadataJSONObject.getString("subscriptionUpgradeError");
 	}
 
+	private void _setSalesforceOpportunityId() {
+		_order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				StringBundler.concat(
+					"{\"salesforceOpportunityId\": \"OPPORTUNITY\", ",
+					"\"salesforceProjectId\": \"PROJECT\", ",
+					"\"subscriptionUpgradeKey\": \"liferay-platform-cmp\"}")));
+		_order.setExternalReferenceCode(() -> "OPPORTUNITY");
+	}
+
 	private void _verifyCanceled(String message) throws Exception {
 		String subscriptionUpgradeError = _getSubscriptionUpgradeError();
 
@@ -1241,9 +1639,59 @@ public class SubscriptionUpgradeOrderServiceTest {
 		);
 	}
 
+	private void _whenGetCommerceOrderItems(OrderItem[] orderItems)
+		throws Exception {
+
+		Mockito.when(
+			_commerceOrderItemService.getCommerceOrderItems(_ORDER_ID)
+		).thenReturn(
+			List.of(orderItems)
+		);
+	}
+
+	private void _whenGetEntitlementDefinitions(
+			long... entitlementDefinitionIds)
+		throws Exception {
+
+		List<EntitlementDefinition> entitlementDefinitions = new ArrayList<>();
+
+		for (long entitlementDefinitionId : entitlementDefinitionIds) {
+			EntitlementDefinition entitlementDefinition = Mockito.mock(
+				EntitlementDefinition.class);
+
+			Mockito.when(
+				entitlementDefinition.getEntitlementDefinitionId()
+			).thenReturn(
+				entitlementDefinitionId
+			);
+
+			entitlementDefinitions.add(entitlementDefinition);
+		}
+
+		Mockito.when(
+			_entitlementDefinitionService.getEntitlementDefinitions(
+				ArgumentMatchers.anyMap(), ArgumentMatchers.any())
+		).thenReturn(
+			entitlementDefinitions
+		);
+	}
+
+	private void _whenGetOrderItemEntitlements(List<Entitlement> entitlements)
+		throws Exception {
+
+		Mockito.when(
+			_entitlementService.getOrderItemEntitlements(
+				List.of(_ORDER_ITEM_ID))
+		).thenReturn(
+			entitlements
+		);
+	}
+
 	private static final long _CONTRACT_ID = 8;
 
 	private static final LocalDate _END_LOCAL_DATE = LocalDate.of(2027, 9, 30);
+
+	private static final long _ENTITLEMENT_DEFINITION_ID = 57;
 
 	private static final String _KEY = "liferay-platform-cmp";
 
@@ -1259,6 +1707,10 @@ public class SubscriptionUpgradeOrderServiceTest {
 		CommerceOrderService.class);
 	private final ContractService _contractService = Mockito.mock(
 		ContractService.class);
+	private final EntitlementDefinitionService _entitlementDefinitionService =
+		Mockito.mock(EntitlementDefinitionService.class);
+	private final EntitlementService _entitlementService = Mockito.mock(
+		EntitlementService.class);
 	private Order _order;
 	private final Project _project = new Project(
 		new JSONObject(

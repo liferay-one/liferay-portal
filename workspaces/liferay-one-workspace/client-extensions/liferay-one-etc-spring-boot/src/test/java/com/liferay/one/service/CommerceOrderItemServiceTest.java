@@ -214,6 +214,72 @@ public class CommerceOrderItemServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderItemsGivesTheOrderContractToAnUnmatchedSubscriptionUpgradeItem()
+		throws Exception {
+
+		Order order = _createOrder(_createOrderItem(11L, _ERC_A, null, null));
+
+		order.setCustomFields(
+			Map.of(
+				"contractId", "77", "order-metadata",
+				_SUBSCRIPTION_UPGRADE_ORDER_METADATA));
+
+		Mockito.when(
+			_orderResource.patchOrder(
+				ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.any())
+		).thenReturn(
+			order
+		);
+
+		_upsertOrderItems(
+			List.of(_createContract(5002L, "2027-10-29T00:00:00Z")), order,
+			_createLineItemJSON(_ERC_A, 1, "2027-10-31"));
+
+		Order patchedOrder = _getPatchedOrder();
+
+		Assertions.assertNull(patchedOrder.getCustomFields());
+
+		OrderItem[] patchedOrderItems = patchedOrder.getOrderItems();
+
+		Assertions.assertEquals(
+			"77", _getCustomFieldData(patchedOrderItems[0], "contractId"));
+	}
+
+	@Test
+	public void testUpsertOrderItemsGivesTheOrderContractToNoItemOfAProjectEntitlementOrderOfASubscriptionUpgrade()
+		throws Exception {
+
+		Order order = _createOrder(_createOrderItem(11L, _ERC_A, null, null));
+
+		order.setCustomFields(
+			Map.of(
+				"contractId", "77", "order-metadata",
+				_SUBSCRIPTION_UPGRADE_ORDER_METADATA));
+		order.setExternalReferenceCode("PROJECT_ENTITLEMENT");
+
+		Mockito.when(
+			_orderResource.patchOrder(
+				ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.any())
+		).thenReturn(
+			order
+		);
+
+		_upsertOrderItems(
+			List.of(_createContract(5002L, "2027-10-29T00:00:00Z")), order,
+			_createLineItemJSON(_ERC_A, 1, "2027-10-31"));
+
+		Order patchedOrder = _getPatchedOrder();
+
+		Assertions.assertEquals(
+			Map.of("contractId", 0L), patchedOrder.getCustomFields());
+
+		OrderItem[] patchedOrderItems = patchedOrder.getOrderItems();
+
+		Assertions.assertEquals(
+			"0", _getCustomFieldData(patchedOrderItems[0], "contractId"));
+	}
+
+	@Test
 	public void testUpsertOrderItemsKeepsCanceledStatus() throws Exception {
 		OrderItem existingOrderItem = _createOrderItem(
 			11L, _ERC_A, "customStatus",
@@ -285,6 +351,33 @@ public class CommerceOrderItemServiceTest {
 
 		Assertions.assertFalse(
 			_hasCustomField(patchedOrderItems[0], "contractId"));
+	}
+
+	@Test
+	public void testUpsertOrderItemsKeepsTheContractOfAnUnmatchedSubscriptionUpgradeItem()
+		throws Exception {
+
+		Order order = _createOrder(
+			_createOrderItem(11L, _ERC_A, "contractId", "5001"));
+
+		order.setCustomFields(
+			Map.of("order-metadata", _SUBSCRIPTION_UPGRADE_ORDER_METADATA));
+
+		Mockito.when(
+			_orderResource.patchOrder(
+				ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.any())
+		).thenReturn(
+			order
+		);
+
+		_upsertOrderItems(
+			List.of(_createContract(5002L, "2027-10-29T00:00:00Z")), order,
+			_createLineItemJSON(_ERC_A, 1, "2027-10-31"));
+
+		OrderItem[] patchedOrderItems = _getPatchedOrderItems();
+
+		Assertions.assertEquals(
+			"5001", _getCustomFieldData(patchedOrderItems[0], "contractId"));
 	}
 
 	@Test
@@ -568,6 +661,30 @@ public class CommerceOrderItemServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderItemsReadsAnOrderWithInvalidOrderMetadataAsNoSubscriptionUpgrade()
+		throws Exception {
+
+		Order order = _createOrder(_createOrderItem(11L, _ERC_A, null, null));
+
+		order.setCustomFields(Map.of("order-metadata", "not json"));
+
+		Mockito.when(
+			_orderResource.patchOrder(
+				ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.any())
+		).thenReturn(
+			order
+		);
+
+		_upsertOrderItems(order, _createLineItemJSON(_ERC_A, 1, "2027-10-31"));
+
+		OrderItem[] patchedOrderItems = _getPatchedOrderItems();
+
+		Assertions.assertEquals(1, patchedOrderItems.length);
+		Assertions.assertEquals(
+			"0", _getCustomFieldData(patchedOrderItems[0], "contractId"));
+	}
+
+	@Test
 	public void testUpsertOrderItemsRefreshesOrderItems() throws Exception {
 		Order order = _createOrder(
 			_createOrderItem(11L, _ERC_A, null, null),
@@ -720,6 +837,7 @@ public class CommerceOrderItemServiceTest {
 	private Order _createOrder(OrderItem... orderItems) {
 		Order order = new Order();
 
+		order.setExternalReferenceCode(_OPPORTUNITY_ID);
 		order.setId(_ORDER_ID);
 		order.setOrderItems(orderItems);
 
@@ -925,7 +1043,13 @@ public class CommerceOrderItemServiceTest {
 				"Sizing\",\"skuOptionValueNames\":[\"Up to 3 Production " +
 					"Pods\"],\"value\":[\"01tvo00000qyrkvyad\"]}]";
 
+	private static final String _OPPORTUNITY_ID = "006LPD109216TEST0A";
+
 	private static final long _ORDER_ID = 1001L;
+
+	private static final String _SUBSCRIPTION_UPGRADE_ORDER_METADATA =
+		"{\"salesforceOpportunityId\": \"006LPD109216TEST0A\", " +
+			"\"subscriptionUpgradeKey\": \"liferay-platform-cmp\"}";
 
 	private CommerceOrderItemService _commerceOrderItemService;
 	private OrderResource _orderResource;

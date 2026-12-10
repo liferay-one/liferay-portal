@@ -2824,6 +2824,38 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testDispatchOrderUpdateProvisionsCompletedSubscriptionUpgradeOrder()
+		throws Exception {
+
+		Order order = _createAIHubOrder(
+			"{\"salesforceProjectId\": \"a1tTEST\", " +
+				"\"subscriptionUpgradeKey\": \"liferay-platform-cmp\"}",
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		_whenFetchCommerceOrder(order);
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		Mockito.verify(
+			_subscriptionUpgradeOrderService
+		).provisionSubscriptionUpgradeOrder(
+			order
+		);
+
+		Mockito.verify(
+			_subscriptionUpgradeOrderService, Mockito.never()
+		).processSubscriptionUpgradeOrder(
+			ArgumentMatchers.any(Order.class)
+		);
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).completeSettledOrder(
+			ArgumentMatchers.any(Order.class)
+		);
+	}
+
+	@Test
 	public void testDispatchOrderUpdateProvisionsSEOStudioOrder()
 		throws Exception {
 
