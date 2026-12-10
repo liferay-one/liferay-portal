@@ -88,7 +88,21 @@ public class ProvisioningOrderService {
 						realignmentSalesforceOpportunityLineItem.
 							getServiceDateInstant();
 
+					boolean aiHubUpgrade = false;
+
 					if (Objects.equals(
+							order.getOrderTypeExternalReferenceCode(),
+							"AI_HUB") &&
+						Objects.equals(
+							realignmentSalesforceOpportunityLineItem.
+								getProductType(),
+							"Renewal Upgrade")) {
+
+						aiHubUpgrade = true;
+					}
+
+					if (!aiHubUpgrade &&
+						Objects.equals(
 							CommerceOrderItemUtil.getEndDateInstant(
 								parentOrderItem),
 							endDateInstant) &&
@@ -102,7 +116,9 @@ public class ProvisioningOrderService {
 
 					Instant effectiveEndDateInstant = endDateInstant;
 
-					if (effectiveEndDateInstant == null) {
+					if ((effectiveEndDateInstant == null) ||
+						(aiHubUpgrade && (startDateInstant != null))) {
+
 						effectiveEndDateInstant = startDateInstant;
 					}
 
