@@ -130,6 +130,10 @@ public class AccountOrganizationSynchronizer {
 		String accountExternalKey, Set<String> organizationExternalKeys,
 		Date startDate) {
 
+		if (!_accountTeamRoleAssignmentConverter.isSyncEnabled()) {
+			return;
+		}
+
 		List<JiraAssetObject> jiraAssetObjects =
 			_jiraAssetService.getJiraAssetObjects(
 				_accountTeamRoleAssignmentConverter,
@@ -218,6 +222,10 @@ public class AccountOrganizationSynchronizer {
 		boolean deleted,
 		BiPredicate<JiraAssetObject, JiraAssetObject>
 			shouldSkipUpdateBiPredicate) {
+
+		if (!_accountTeamRoleAssignmentConverter.isSyncEnabled()) {
+			return;
+		}
 
 		if (_log.isInfoEnabled()) {
 			_log.info(
