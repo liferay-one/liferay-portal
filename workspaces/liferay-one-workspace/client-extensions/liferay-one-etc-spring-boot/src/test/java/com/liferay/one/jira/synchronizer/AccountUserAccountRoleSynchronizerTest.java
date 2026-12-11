@@ -63,6 +63,13 @@ public class AccountUserAccountRoleSynchronizerTest {
 
 		_jiraAssetService = Mockito.mock(JiraAssetService.class);
 
+		Mockito.when(
+			_jiraAssetService.fetchReferenceObjectId(
+				Mockito.any(), Mockito.any(), Mockito.any())
+		).thenReturn(
+			"1"
+		);
+
 		_accountContactRoleAssignmentConverter = Mockito.mock(
 			AccountContactRoleAssignmentConverter.class);
 
@@ -94,9 +101,19 @@ public class AccountUserAccountRoleSynchronizerTest {
 			"_accountContactRoleAssignmentConverter",
 			_accountContactRoleAssignmentConverter);
 
+		AccountConverter accountConverter = Mockito.mock(
+			AccountConverter.class);
+
+		Mockito.when(
+			accountConverter.getObjectTypeName()
+		).thenReturn(
+			"Account"
+		);
+
 		ReflectionTestUtils.setField(
 			_accountUserAccountRoleSynchronizer, "_accountConverter",
-			Mockito.mock(AccountConverter.class));
+			accountConverter);
+
 		ReflectionTestUtils.setField(
 			_accountUserAccountRoleSynchronizer, "_contactConverter",
 			Mockito.mock(ContactConverter.class));
@@ -183,22 +200,25 @@ public class AccountUserAccountRoleSynchronizerTest {
 		throws Exception {
 
 		Mockito.when(
-			_jiraAssetService.getReferenceObjectId(
-				Mockito.isA(AccountConverter.class), Mockito.any())
+			_jiraAssetService.fetchReferenceObjectId(
+				Mockito.isA(AccountConverter.class), Mockito.any(),
+				Mockito.any())
 		).thenReturn(
 			"3"
 		);
 
 		Mockito.when(
-			_jiraAssetService.getReferenceObjectId(
-				Mockito.isA(ContactConverter.class), Mockito.any())
+			_jiraAssetService.fetchReferenceObjectId(
+				Mockito.isA(ContactConverter.class), Mockito.any(),
+				Mockito.any())
 		).thenReturn(
 			"2"
 		);
 
 		Mockito.when(
-			_jiraAssetService.getReferenceObjectId(
-				Mockito.isA(ContactRoleConverter.class), Mockito.any())
+			_jiraAssetService.fetchReferenceObjectId(
+				Mockito.isA(ContactRoleConverter.class), Mockito.any(),
+				Mockito.any())
 		).thenReturn(
 			"1"
 		);
@@ -243,6 +263,19 @@ public class AccountUserAccountRoleSynchronizerTest {
 	}
 
 	@Test
+	public void testSyncAssignRoleSkipsMissingReference() throws Exception {
+		_whenAccountReferenceMissing();
+
+		_accountUserAccountRoleSynchronizer.syncAssignRole(
+			_ROLE_EXTERNAL_KEY, _USER_ACCOUNT_EXTERNAL_KEY,
+			_ACCOUNT_EXTERNAL_KEY);
+
+		_assertSkipsMissingReference(
+			"assign role role-erc for user account user-account-erc on " +
+				"account account-erc");
+	}
+
+	@Test
 	public void testSyncAssignRoleSkipsWhenSyncDisabled() throws Exception {
 		Mockito.when(
 			_accountContactRoleAssignmentConverter.isSyncEnabled()
@@ -279,8 +312,9 @@ public class AccountUserAccountRoleSynchronizerTest {
 
 			Mockito.verify(
 				_jiraAssetService
-			).getReferenceObjectId(
-				_contactRoleConverter, entry.getValue()
+			).fetchReferenceObjectId(
+				Mockito.eq(_contactRoleConverter), Mockito.eq(entry.getValue()),
+				Mockito.any()
 			);
 		}
 	}
@@ -394,6 +428,19 @@ public class AccountUserAccountRoleSynchronizerTest {
 			Mockito.eq(_accountContactRoleAssignmentConverter), Mockito.any(),
 			Mockito.any(), Mockito.isNull()
 		);
+	}
+
+	@Test
+	public void testSyncUnassignRoleSkipsMissingReference() throws Exception {
+		_whenAccountReferenceMissing();
+
+		_accountUserAccountRoleSynchronizer.syncUnassignRole(
+			_ROLE_EXTERNAL_KEY, _USER_ACCOUNT_EXTERNAL_KEY,
+			_ACCOUNT_EXTERNAL_KEY);
+
+		_assertSkipsMissingReference(
+			"unassign role role-erc for user account user-account-erc on " +
+				"account account-erc");
 	}
 
 	@Test
@@ -749,6 +796,27 @@ public class AccountUserAccountRoleSynchronizerTest {
 				existingJiraAssetObject, Mockito.mock(JiraAssetObject.class)));
 	}
 
+	private void _assertSkipsMissingReference(String operation) {
+		Mockito.verify(
+			_jiraAssetService
+		).fetchReferenceObjectId(
+			Mockito.isA(AccountConverter.class), Mockito.any(),
+			Mockito.eq(operation)
+		);
+
+		Mockito.verify(
+			_jiraAssetService, Mockito.never()
+		).fetchReferenceObjectId(
+			Mockito.isA(ContactConverter.class), Mockito.any(), Mockito.any()
+		);
+
+		Mockito.verify(
+			_jiraAssetService, Mockito.never()
+		).upsert(
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+		);
+	}
+
 	private AtomicReference<String> _captureAQL() {
 		AtomicReference<String> aqlAtomicReference = new AtomicReference<>();
 
@@ -831,6 +899,16 @@ public class AccountUserAccountRoleSynchronizerTest {
 		);
 
 		return userAccount;
+	}
+
+	private void _whenAccountReferenceMissing() {
+		Mockito.when(
+			_jiraAssetService.fetchReferenceObjectId(
+				Mockito.isA(AccountConverter.class), Mockito.any(),
+				Mockito.any())
+		).thenReturn(
+			null
+		);
 	}
 
 	private static final String _ACCOUNT_EXTERNAL_KEY = "account-erc";
