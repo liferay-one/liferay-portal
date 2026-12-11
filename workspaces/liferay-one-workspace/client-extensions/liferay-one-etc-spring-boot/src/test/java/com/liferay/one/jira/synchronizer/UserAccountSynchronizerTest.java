@@ -17,6 +17,7 @@ import com.liferay.one.jira.converter.PhoneConverter;
 import com.liferay.one.jira.converter.TeamConverter;
 import com.liferay.one.jira.model.JiraAssetObject;
 import com.liferay.one.jira.service.JiraAssetService;
+import com.liferay.one.jira.util.AQLUtil;
 import com.liferay.one.model.ProjectMembership;
 import com.liferay.one.service.OrganizationService;
 import com.liferay.one.service.ProjectMembershipService;
@@ -29,6 +30,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 import org.json.JSONObject;
 
@@ -38,6 +40,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
@@ -195,7 +198,7 @@ public class UserAccountSynchronizerTest {
 		).when(
 			_jiraAssetService
 		).upsert(
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		Mockito.doAnswer(
@@ -325,6 +328,39 @@ public class UserAccountSynchronizerTest {
 				"Unable to sync organization contact role assignment for role ",
 				"role-erc for user account ", _EXTERNAL_REFERENCE_CODE,
 				" on organization organization-erc"));
+	}
+
+	@Test
+	public void testSyncUserAccountMatchesContactByEmailAddress()
+		throws Exception {
+
+		UserAccount userAccount = _createUserAccount();
+
+		userAccount.setEmailAddress("test@example.com");
+
+		_userAccountSynchronizer.syncUserAccount(userAccount);
+
+		ArgumentCaptor<Consumer<AQLUtil.Builder>> argumentCaptor =
+			ArgumentCaptor.forClass(
+				(Class<Consumer<AQLUtil.Builder>>)(Class<?>)Consumer.class);
+
+		Mockito.verify(
+			_jiraAssetService
+		).upsert(
+			Mockito.eq(_contactConverter), Mockito.eq(_jiraAssetObject),
+			argumentCaptor.capture(), Mockito.isNull()
+		);
+
+		AQLUtil.Builder builder = AQLUtil.builder("base");
+
+		Consumer<AQLUtil.Builder> consumer = argumentCaptor.getValue();
+
+		consumer.accept(builder);
+
+		Assertions.assertEquals(
+			"base AND \"Email Address\" = \"test@example.com\" AND \"Name\" " +
+				"NOT LIKE \"DUPLICATE of\"",
+			builder.build());
 	}
 
 	@Test
@@ -466,7 +502,8 @@ public class UserAccountSynchronizerTest {
 		Mockito.verify(
 			_jiraAssetService
 		).upsert(
-			Mockito.any(), Mockito.eq(_jiraAssetObject)
+			Mockito.any(), Mockito.eq(_jiraAssetObject), Mockito.any(),
+			Mockito.isNull()
 		);
 	}
 
@@ -485,7 +522,8 @@ public class UserAccountSynchronizerTest {
 		Mockito.verify(
 			_jiraAssetService
 		).upsert(
-			Mockito.any(), Mockito.eq(_jiraAssetObject)
+			Mockito.any(), Mockito.eq(_jiraAssetObject), Mockito.any(),
+			Mockito.isNull()
 		);
 	}
 

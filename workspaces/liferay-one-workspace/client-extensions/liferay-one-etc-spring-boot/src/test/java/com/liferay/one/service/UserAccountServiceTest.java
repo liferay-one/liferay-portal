@@ -11,6 +11,10 @@ import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.headless.admin.user.client.problem.Problem;
 import com.liferay.headless.admin.user.client.resource.v1_0.UserAccountResource;
 import com.liferay.one.constants.RoleConstants;
+import com.liferay.one.exception.OktaUnavailableException;
+import com.liferay.one.okta.model.OktaUser;
+import com.liferay.one.okta.service.OktaService;
+import com.liferay.one.util.UserAccountUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 
 import org.junit.jupiter.api.AfterEach;
@@ -18,6 +22,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -54,6 +59,8 @@ public class UserAccountServiceTest {
 			Mockito.mock(LiferayOAuth2AccessTokenManager.class));
 		ReflectionTestUtils.setField(
 			_userAccountService, "lxcDXPMainDomain", "localhost:8080");
+		ReflectionTestUtils.setField(
+			_userAccountService, "_oktaService", _oktaService);
 	}
 
 	@AfterEach
@@ -61,6 +68,74 @@ public class UserAccountServiceTest {
 		RequestContextHolder.resetRequestAttributes();
 
 		_userAccountResourceMockedStatic.close();
+	}
+
+	@Test
+	public void testAddUserAccountKeepsGeneratedERCWhenOktaFails()
+		throws Exception {
+
+		Mockito.when(
+			_oktaService.fetchContactByEmailAddress(_EMAIL_ADDRESS)
+		).thenThrow(
+			new OktaUnavailableException("Okta is unavailable")
+		);
+
+		UserAccount userAccount = _addUserAccount();
+
+		Assertions.assertNull(userAccount.getExternalReferenceCode());
+		Assertions.assertNull(UserAccountUtil.getUuid(userAccount));
+	}
+
+	@Test
+	public void testAddUserAccountKeepsGeneratedERCWhenOktaHasNoContact()
+		throws Exception {
+
+		UserAccount userAccount = _addUserAccount();
+
+		Assertions.assertNull(userAccount.getExternalReferenceCode());
+		Assertions.assertNull(UserAccountUtil.getUuid(userAccount));
+	}
+
+	@Test
+	public void testAddUserAccountKeepsGeneratedERCWhenUUIDIsInUse()
+		throws Exception {
+
+		_whenOktaContact();
+
+		Mockito.when(
+			_userAccountResource.getUserAccountByExternalReferenceCode(
+				_OKTA_UUID)
+		).thenReturn(
+			_createUserAccount(_USER_ID)
+		);
+
+		UserAccount userAccount = _addUserAccount();
+
+		Assertions.assertNull(userAccount.getExternalReferenceCode());
+		Assertions.assertNull(UserAccountUtil.getUuid(userAccount));
+	}
+
+	@Test
+	public void testAddUserAccountUsesOktaUUIDAsERC() throws Exception {
+		_whenOktaContact();
+
+		Problem problem = new Problem();
+
+		problem.setStatus("NOT_FOUND");
+
+		Mockito.when(
+			_userAccountResource.getUserAccountByExternalReferenceCode(
+				_OKTA_UUID)
+		).thenThrow(
+			new Problem.ProblemException(problem)
+		);
+
+		UserAccount userAccount = _addUserAccount();
+
+		Assertions.assertEquals(
+			_OKTA_UUID, userAccount.getExternalReferenceCode());
+		Assertions.assertEquals(
+			_OKTA_UUID, UserAccountUtil.getUuid(userAccount));
 	}
 
 	@Test
@@ -165,6 +240,21 @@ public class UserAccountServiceTest {
 		Assertions.assertEquals(_USER_ID, userAccount.getId());
 	}
 
+	private UserAccount _addUserAccount() throws Exception {
+		_userAccountService.addUserAccount(_EMAIL_ADDRESS, "Test", "Test");
+
+		ArgumentCaptor<UserAccount> argumentCaptor = ArgumentCaptor.forClass(
+			UserAccount.class);
+
+		Mockito.verify(
+			_userAccountResource
+		).postUserAccount(
+			Mockito.isNull(), Mockito.isNull(), argumentCaptor.capture()
+		);
+
+		return argumentCaptor.getValue();
+	}
+
 	private UserAccount _createUserAccount(long id, String... roleNames) {
 		UserAccount userAccount = new UserAccount();
 
@@ -206,11 +296,32 @@ public class UserAccountServiceTest {
 		);
 	}
 
+	private void _whenOktaContact() throws Exception {
+		OktaUser oktaUser = Mockito.mock(OktaUser.class);
+
+		Mockito.when(
+			oktaUser.getUuid()
+		).thenReturn(
+			_OKTA_UUID
+		);
+
+		Mockito.when(
+			_oktaService.fetchContactByEmailAddress(_EMAIL_ADDRESS)
+		).thenReturn(
+			oktaUser
+		);
+	}
+
 	private static final long _DO_AS_USER_ID = 200L;
+
+	private static final String _EMAIL_ADDRESS = "test@example.com";
+
+	private static final String _OKTA_UUID = "okta-uuid";
 
 	private static final long _USER_ID = 100L;
 
 	private final Jwt _jwt = Mockito.mock(Jwt.class);
+	private final OktaService _oktaService = Mockito.mock(OktaService.class);
 	private final UserAccountResource _userAccountResource = Mockito.mock(
 		UserAccountResource.class);
 	private final MockedStatic<UserAccountResource>
