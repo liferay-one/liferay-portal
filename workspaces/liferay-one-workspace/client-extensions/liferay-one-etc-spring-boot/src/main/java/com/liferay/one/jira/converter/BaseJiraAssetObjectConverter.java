@@ -81,6 +81,10 @@ public abstract class BaseJiraAssetObjectConverter {
 
 	public abstract String getObjectTypeName();
 
+	public boolean isSoftDeletable() {
+		return false;
+	}
+
 	/**
 	 * Returns <code>true</code> if the service may write asset objects of
 	 * this type and the lists of references to them. A type that the service

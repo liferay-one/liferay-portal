@@ -96,6 +96,15 @@ public class AQLUtil {
 			return this;
 		}
 
+		public Builder andNotLike(String value, String... fieldNames) {
+			_sb.append(" AND ");
+			_sb.append(_field(fieldNames));
+			_sb.append(" NOT LIKE ");
+			_sb.append(_quote(value));
+
+			return this;
+		}
+
 		public String build() {
 			return _sb.toString();
 		}

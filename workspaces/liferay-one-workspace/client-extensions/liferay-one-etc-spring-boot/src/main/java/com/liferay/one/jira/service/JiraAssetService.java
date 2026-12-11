@@ -716,6 +716,10 @@ public class JiraAssetService {
 			return null;
 		}
 
+		if (!converter.isSoftDeletable()) {
+			return jiraAssetObjects.get(0);
+		}
+
 		for (JiraAssetObject jiraAssetObject : jiraAssetObjects) {
 			if (!GetterUtil.getBoolean(
 					jiraAssetObject.getAttributeValue(
