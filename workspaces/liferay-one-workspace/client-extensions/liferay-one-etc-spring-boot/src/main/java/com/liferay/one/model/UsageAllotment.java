@@ -18,17 +18,6 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * The quantity of one metric a project is entitled to, rolled up from the
- * entitlements that share the metric's usage definition. Each entitlement
- * contributes according to the <code>consumption-role</code> option of the
- * SKU that granted it: an allotment adds its quantity, an add-on bucket counts
- * buckets and is multiplied by the usage definition's bucket size, and an
- * overage bucket is ignored because it bills past consumption rather than
- * granting future consumption. An entitlement whose SKU carries no role
- * contributes nothing and its SKU is reported instead, since the role cannot be
- * guessed without risking a wrong entitled quantity. An entitlement with no SKU
- * at all is an allotment. Overage pricing is read from the allotments alone.
- *
  * @author Drew Brokke
  */
 public class UsageAllotment {
@@ -74,8 +63,10 @@ public class UsageAllotment {
 
 				allotment = true;
 
-				if (entitlement.getOveragePricing() != null) {
-					overagePricings.add(entitlement.getOveragePricing());
+				OveragePricing overagePricing = _getOveragePricing(entitlement);
+
+				if (overagePricing != null) {
+					overagePricings.add(overagePricing);
 				}
 			}
 
@@ -202,6 +193,23 @@ public class UsageAllotment {
 
 		return consumptionRolesBySkuExternalReferenceCode.get(
 			skuExternalReferenceCode);
+	}
+
+	private OveragePricing _getOveragePricing(Entitlement entitlement) {
+		OveragePricing overagePricing = entitlement.getOveragePricing();
+
+		if (overagePricing != null) {
+			return overagePricing;
+		}
+
+		EntitlementDefinition entitlementDefinition =
+			entitlement.getEntitlementDefinition();
+
+		if (entitlementDefinition != null) {
+			return entitlementDefinition.getOveragePricing();
+		}
+
+		return null;
 	}
 
 	private String _getSkuExternalReferenceCode(Entitlement entitlement) {
