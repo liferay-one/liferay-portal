@@ -128,14 +128,15 @@ public class CommerceOrderService extends OneBaseService {
 
 		order.setChannelId(channel::getId);
 
-		long currencyId = _commerceAccountCurrencyService.getAccountCurrencyId(
-			account.getExternalReferenceCode());
+		String currencyCode =
+			_commerceAccountCurrencyService.getAccountCurrencyCode(
+				account.getExternalReferenceCode());
 
-		if (currencyId > 0) {
-			order.setCurrencyId(() -> currencyId);
+		if (Validator.isNull(currencyCode)) {
+			order.setCurrencyCode(() -> _CURRENCY_CODE_DEFAULT);
 		}
 		else {
-			order.setCurrencyCode(() -> _CURRENCY_CODE_DEFAULT);
+			order.setCurrencyCode(() -> currencyCode);
 		}
 
 		order.setCustomFields(
