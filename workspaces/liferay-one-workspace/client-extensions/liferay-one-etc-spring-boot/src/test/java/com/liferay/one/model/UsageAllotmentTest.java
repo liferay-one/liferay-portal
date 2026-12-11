@@ -77,6 +77,24 @@ public class UsageAllotmentTest {
 	}
 
 	@Test
+	public void testFallsBackToEntitlementDefinitionOveragePricing() {
+		UsageAllotment usageAllotment = _createUsageAllotment(
+			Arrays.asList(
+				_createDefinitionPricedEntitlement(
+					1000000D, _RATE, _SKU_ALLOTMENT, _SKU_OVERAGE),
+				_createEntitlement("fixed", 1D, _SKU_ADD_ON)),
+			_OVERAGE_BUCKET_SIZE);
+
+		OveragePricing overagePricing = usageAllotment.getOveragePricing();
+
+		Assertions.assertEquals(_RATE, overagePricing.getRate());
+		Assertions.assertEquals(
+			_SKU_OVERAGE, overagePricing.getSkuExternalReferenceCode());
+
+		Assertions.assertFalse(usageAllotment.hasConflictingOveragePricing());
+	}
+
+	@Test
 	public void testIgnoresOverageBuckets() {
 		UsageAllotment usageAllotment = _createUsageAllotment(
 			Arrays.asList(
@@ -171,6 +189,27 @@ public class UsageAllotmentTest {
 	}
 
 	@Test
+	public void testPrefersEntitlementOveragePricingOverItsDefinition() {
+		JSONObject jsonObject = _createDefinitionPricedEntitlementJSONObject(
+			1000000D, 25D, _SKU_ALLOTMENT, _SKU_OVERAGE_DEFINITION);
+
+		jsonObject.put(
+			"overageRate", _RATE
+		).put(
+			"overageSkuExternalReferenceCode", _SKU_OVERAGE
+		);
+
+		UsageAllotment usageAllotment = _createUsageAllotment(
+			Arrays.asList(new Entitlement(jsonObject)), _OVERAGE_BUCKET_SIZE);
+
+		OveragePricing overagePricing = usageAllotment.getOveragePricing();
+
+		Assertions.assertEquals(_RATE, overagePricing.getRate());
+		Assertions.assertEquals(
+			_SKU_OVERAGE, overagePricing.getSkuExternalReferenceCode());
+	}
+
+	@Test
 	public void testResolvesOveragePricingFromAllotmentsOnly() {
 		UsageAllotment usageAllotment = _createUsageAllotment(
 			Arrays.asList(
@@ -226,6 +265,35 @@ public class UsageAllotmentTest {
 			_OVERAGE_BUCKET_SIZE);
 
 		Assertions.assertTrue(usageAllotment.isUnlimited());
+	}
+
+	private Entitlement _createDefinitionPricedEntitlement(
+		Double quantity, Double overageRate, String skuExternalReferenceCode,
+		String overageSkuExternalReferenceCode) {
+
+		return new Entitlement(
+			_createDefinitionPricedEntitlementJSONObject(
+				quantity, overageRate, skuExternalReferenceCode,
+				overageSkuExternalReferenceCode));
+	}
+
+	private JSONObject _createDefinitionPricedEntitlementJSONObject(
+		Double quantity, Double overageRate, String skuExternalReferenceCode,
+		String overageSkuExternalReferenceCode) {
+
+		JSONObject jsonObject = _createEntitlementJSONObject(
+			"fixed", quantity, skuExternalReferenceCode);
+
+		JSONObject entitlementDefinitionJSONObject = jsonObject.getJSONObject(
+			"entitlementDefinitionToEntitlement");
+
+		entitlementDefinitionJSONObject.put(
+			"overageRate", overageRate
+		).put(
+			"overageSkuExternalReferenceCode", overageSkuExternalReferenceCode
+		);
+
+		return jsonObject;
 	}
 
 	private Entitlement _createEntitlement(
@@ -325,6 +393,9 @@ public class UsageAllotmentTest {
 
 	private static final String _SKU_OVERAGE =
 		"PRDCT-DATA-PLATFORM-EVENTS-OVERAGE-BUCKET";
+
+	private static final String _SKU_OVERAGE_DEFINITION =
+		"PRDCT-DATA-PLATFORM-EVENTS-OVERAGE-BUCKET-DEFINITION";
 
 	private static final String _SKU_UNKNOWN = "PRDCT-DATA-PLATFORM-BONUS";
 
