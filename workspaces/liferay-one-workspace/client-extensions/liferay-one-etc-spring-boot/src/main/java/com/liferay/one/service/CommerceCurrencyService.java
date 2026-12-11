@@ -35,6 +35,12 @@ public class CommerceCurrencyService extends OneBaseService {
 		).fetchFirstItem();
 	}
 
+	public Currency getCurrency(long currencyId) throws Exception {
+		CurrencyResource currencyResource = _buildCurrencyResource();
+
+		return currencyResource.getCurrency(currencyId);
+	}
+
 	private CurrencyResource _buildCurrencyResource() {
 		return CurrencyResource.builder(
 		).endpoint(

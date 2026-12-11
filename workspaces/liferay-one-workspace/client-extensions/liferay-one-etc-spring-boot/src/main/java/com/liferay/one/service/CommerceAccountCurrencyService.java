@@ -125,7 +125,7 @@ public class CommerceAccountCurrencyService extends OneBaseService {
 			account.getExternalReferenceCode(), currencyIsoCode);
 	}
 
-	public long getAccountCurrencyId(String accountExternalReferenceCode)
+	public String getAccountCurrencyCode(String accountExternalReferenceCode)
 		throws Exception {
 
 		JSONObject accountChannelCurrencyJSONObject =
@@ -133,10 +133,13 @@ public class CommerceAccountCurrencyService extends OneBaseService {
 				accountExternalReferenceCode);
 
 		if (accountChannelCurrencyJSONObject == null) {
-			return 0;
+			return null;
 		}
 
-		return accountChannelCurrencyJSONObject.getLong("classPK");
+		Currency currency = _commerceCurrencyService.getCurrency(
+			accountChannelCurrencyJSONObject.getLong("classPK"));
+
+		return currency.getCode();
 	}
 
 	public String getCurrencyForCountry(String countryName) {
