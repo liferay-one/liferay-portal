@@ -241,7 +241,9 @@ public class OverageOrderGenerator {
 			return false;
 		}
 
-		if (usageReport.getOverageSkuQuantity() == null) {
+		Double overageSkuQuantity = usageReport.getOverageSkuQuantity();
+
+		if ((overageSkuQuantity == null) || (overageSkuQuantity <= 0)) {
 			_log.error(
 				StringBundler.concat(
 					"Unable to create an overage order item for usage report ",
