@@ -1283,9 +1283,14 @@ public class CommerceOrderService extends OneBaseService {
 
 		order.setCurrencyCode(() -> currencyCode);
 
+		Order existingOrder = fetchOrderByExternalReferenceCode(
+			externalReferenceCode);
+
 		BigDecimal total = _getTotal(salesforceOpportunityLineItems);
 
-		if (total != null) {
+		if ((total != null) &&
+			!CommerceOrderUtil.isSubscriptionUpgradeOrder(existingOrder)) {
+
 			order.setTotal(() -> total);
 		}
 
@@ -1306,9 +1311,6 @@ public class CommerceOrderService extends OneBaseService {
 			salesforceProject);
 
 		order.setCustomFields(() -> customFields);
-
-		Order existingOrder = fetchOrderByExternalReferenceCode(
-			externalReferenceCode);
 
 		if (!OverageOrderUtil.isOverageOrder(existingOrder)) {
 			String orderTypeExternalReferenceCode =

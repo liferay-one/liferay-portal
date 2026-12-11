@@ -33,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.apache.commons.logging.Log;
@@ -160,6 +161,9 @@ public class CommerceOrderItemService extends OneBaseService {
 				salesforceOpportunityLineItem.getId());
 		}
 
+		boolean subscriptionUpgrade =
+			CommerceOrderUtil.isSubscriptionUpgradeOrder(order);
+
 		for (OrderItem orderItem : order.getOrderItems()) {
 			if ((orderContractId > 0) &&
 				(CommerceOrderItemUtil.getContractId(orderItem) <= 0) &&
@@ -183,7 +187,7 @@ public class CommerceOrderItemService extends OneBaseService {
 				salesforceOpportunityLineItem.getId(),
 				_toOrderItem(
 					contracts, order, salesforceOpportunityLineItem, stageName,
-					unlinkUnmatched));
+					subscriptionUpgrade, unlinkUnmatched));
 		}
 
 		Map<String, Object> orderCustomFields = null;
@@ -229,6 +233,38 @@ public class CommerceOrderItemService extends OneBaseService {
 			"nestedFields", "orderItems,orderItems.customFields",
 			"orderItems.pageSize", "-1"
 		).build();
+	}
+
+	private OrderItem _fetchSubscriptionUpgradeOrderItem(
+		Order order,
+		SalesforceOpportunityLineItem salesforceOpportunityLineItem) {
+
+		OrderItem orderItem = CommerceOrderItemUtil.fetchOrderItem(
+			salesforceOpportunityLineItem.getId(), order);
+
+		if (orderItem != null) {
+			if (orderItem.getUnitPrice() == null) {
+				return null;
+			}
+
+			return orderItem;
+		}
+
+		if (order.getOrderItems() == null) {
+			return null;
+		}
+
+		for (OrderItem skuOrderItem : order.getOrderItems()) {
+			if (Objects.equals(
+					skuOrderItem.getSkuExternalReferenceCode(),
+					salesforceOpportunityLineItem.getProduct2Id()) &&
+				(skuOrderItem.getUnitPrice() != null)) {
+
+				return skuOrderItem;
+			}
+		}
+
+		return null;
 	}
 
 	private Map<String, Object> _getCustomFieldValues(
@@ -392,7 +428,8 @@ public class CommerceOrderItemService extends OneBaseService {
 	private OrderItem _toOrderItem(
 		List<Contract> contracts, Order order,
 		SalesforceOpportunityLineItem salesforceOpportunityLineItem,
-		String stageName, boolean unlinkUnmatched) {
+		String stageName, boolean subscriptionUpgrade,
+		boolean unlinkUnmatched) {
 
 		OrderItem orderItem = new OrderItem();
 
@@ -417,18 +454,39 @@ public class CommerceOrderItemService extends OneBaseService {
 			orderItem.setQuantity(() -> quantity);
 		}
 
-		if (salesforceOpportunityLineItem.getUnitPrice() != null) {
-			BigDecimal unitPrice = BigDecimal.valueOf(
-				salesforceOpportunityLineItem.getUnitPrice());
+		OrderItem subscriptionUpgradeOrderItem = null;
+
+		if (subscriptionUpgrade) {
+			subscriptionUpgradeOrderItem = _fetchSubscriptionUpgradeOrderItem(
+				order, salesforceOpportunityLineItem);
+		}
+
+		if (subscriptionUpgradeOrderItem != null) {
+			BigDecimal unitPrice = subscriptionUpgradeOrderItem.getUnitPrice();
+
+			Double quantity = salesforceOpportunityLineItem.getQuantity();
+
+			BigDecimal finalPrice = unitPrice.multiply(
+				BigDecimal.valueOf((quantity == null) ? 1 : quantity));
+
+			orderItem.setFinalPrice(() -> finalPrice);
 
 			orderItem.setUnitPrice(() -> unitPrice);
 		}
+		else {
+			if (salesforceOpportunityLineItem.getUnitPrice() != null) {
+				BigDecimal unitPrice = BigDecimal.valueOf(
+					salesforceOpportunityLineItem.getUnitPrice());
 
-		if (salesforceOpportunityLineItem.getTotalPrice() != null) {
-			BigDecimal finalPrice = BigDecimal.valueOf(
-				salesforceOpportunityLineItem.getTotalPrice());
+				orderItem.setUnitPrice(() -> unitPrice);
+			}
 
-			orderItem.setFinalPrice(() -> finalPrice);
+			if (salesforceOpportunityLineItem.getTotalPrice() != null) {
+				BigDecimal finalPrice = BigDecimal.valueOf(
+					salesforceOpportunityLineItem.getTotalPrice());
+
+				orderItem.setFinalPrice(() -> finalPrice);
+			}
 		}
 
 		Map<String, Object> customFieldValues = _getCustomFieldValues(
