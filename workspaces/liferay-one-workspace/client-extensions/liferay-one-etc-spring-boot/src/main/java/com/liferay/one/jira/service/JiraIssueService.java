@@ -5,9 +5,11 @@
 
 package com.liferay.one.jira.service;
 
+import com.liferay.one.jira.constants.AccountConstants;
 import com.liferay.one.jira.constants.IssueConstants;
-import com.liferay.one.jira.converter.JiraOrganizationConverter;
+import com.liferay.one.jira.converter.AccountConverter;
 import com.liferay.one.jira.exception.OrganizationNotFoundException;
+import com.liferay.one.jira.model.JiraAssetObject;
 import com.liferay.one.jira.model.JiraOrganization;
 import com.liferay.one.jira.model.JiraSupportIssue;
 import com.liferay.petra.string.StringBundler;
@@ -270,7 +272,7 @@ public class JiraIssueService extends BaseJiraService {
 	}
 
 	private JiraOrganization _getJiraOrganization(JSONObject jsonObject)
-		throws OrganizationNotFoundException {
+		throws Exception {
 
 		if (jsonObject == null) {
 			throw new OrganizationNotFoundException();
@@ -286,7 +288,7 @@ public class JiraIssueService extends BaseJiraService {
 		try {
 			JSONObject organizationJSONObject = jsonArray.getJSONObject(0);
 
-			return _organizationConverter.toJiraOrganization(
+			return _toJiraOrganization(
 				_jiraAssetPersistence.getObject(
 					organizationJSONObject.getString("objectId")));
 		}
@@ -330,6 +332,18 @@ public class JiraIssueService extends BaseJiraService {
 		return null;
 	}
 
+	private JiraOrganization _toJiraOrganization(
+		JSONObject assetObjectJSONObject) {
+
+		JiraAssetObject jiraAssetObject = _accountConverter.toJiraAssetObject(
+			assetObjectJSONObject);
+
+		return new JiraOrganization(
+			jiraAssetObject.getAttributeValue(
+				AccountConstants.ATTRIBUTE_NAME_EXTERNAL_KEY),
+			jiraAssetObject.getObjectId(), jiraAssetObject.getObjectName());
+	}
+
 	private static final int _MAX_RESULTS = 100;
 
 	private static final String _URL_REST_API_3 = "/rest/api/3";
@@ -338,6 +352,9 @@ public class JiraIssueService extends BaseJiraService {
 
 	private static final Pattern _issueKeyPattern = Pattern.compile(
 		"[A-Z][A-Z0-9_]*-[0-9]+");
+
+	@Autowired
+	private AccountConverter _accountConverter;
 
 	@Autowired
 	private JiraAssetPersistence _jiraAssetPersistence;
@@ -362,8 +379,5 @@ public class JiraIssueService extends BaseJiraService {
 
 	@Value("${liferay.one.jira.url}")
 	private String _jiraURL;
-
-	@Autowired
-	private JiraOrganizationConverter _organizationConverter;
 
 }
