@@ -13,6 +13,8 @@ import com.liferay.headless.admin.user.client.pagination.Pagination;
 import com.liferay.headless.admin.user.client.problem.Problem;
 import com.liferay.headless.admin.user.client.resource.v1_0.UserAccountResource;
 import com.liferay.one.constants.RoleConstants;
+import com.liferay.one.okta.model.OktaUser;
+import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.util.UserAccountUtil;
 import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
@@ -33,6 +35,8 @@ import java.util.Objects;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -56,6 +60,13 @@ public class UserAccountService extends OneBaseService {
 		UserAccount userAccount = new UserAccount();
 
 		userAccount.setEmailAddress(() -> emailAddress);
+
+		String uuid = _fetchOktaUuid(emailAddress);
+
+		if (Validator.isNotNull(uuid)) {
+			userAccount.setCustomFields(() -> _getUuidCustomFields(uuid));
+			userAccount.setExternalReferenceCode(() -> uuid);
+		}
 
 		if (Validator.isNotNull(familyName)) {
 			userAccount.setFamilyName(() -> familyName);
@@ -345,16 +356,7 @@ public class UserAccountService extends OneBaseService {
 		UserAccount userAccount = new UserAccount();
 
 		if (Validator.isNotNull(uuid)) {
-			CustomValue customValue = new CustomValue();
-
-			customValue.setData(() -> uuid);
-
-			CustomField customField = new CustomField();
-
-			customField.setCustomValue(() -> customValue);
-			customField.setName(() -> "uuid_");
-
-			userAccount.setCustomFields(() -> new CustomField[] {customField});
+			userAccount.setCustomFields(() -> _getUuidCustomFields(uuid));
 		}
 
 		userAccount.setFamilyName(() -> familyName);
@@ -393,6 +395,40 @@ public class UserAccountService extends OneBaseService {
 		).parameters(
 			parameters
 		).build();
+	}
+
+	private String _fetchOktaUuid(String emailAddress) {
+		try {
+			OktaUser oktaUser = _oktaService.fetchContactByEmailAddress(
+				emailAddress);
+
+			if ((oktaUser == null) || Validator.isNull(oktaUser.getUuid())) {
+				return null;
+			}
+
+			UserAccount userAccount = fetchUserAccountByExternalReferenceCode(
+				oktaUser.getUuid());
+
+			if (userAccount != null) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						StringBundler.concat(
+							"Unable to use the Okta UUID ", oktaUser.getUuid(),
+							" for user ", emailAddress, " because user ",
+							userAccount.getId(), " already has it"));
+				}
+
+				return null;
+			}
+
+			return oktaUser.getUuid();
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to read the Okta contact " + emailAddress, exception);
+
+			return null;
+		}
 	}
 
 	private List<UserAccount> _getAccountUserAccounts(
@@ -465,6 +501,19 @@ public class UserAccountService extends OneBaseService {
 		return userAccounts;
 	}
 
+	private CustomField[] _getUuidCustomFields(String uuid) {
+		CustomValue customValue = new CustomValue();
+
+		customValue.setData(() -> uuid);
+
+		CustomField customField = new CustomField();
+
+		customField.setCustomValue(() -> customValue);
+		customField.setName(() -> "uuid_");
+
+		return new CustomField[] {customField};
+	}
+
 	private static final String _ATTRIBUTE_MY_USER_ACCOUNT =
 		UserAccountService.class.getName() + ".myUserAccount";
 
@@ -473,5 +522,9 @@ public class UserAccountService extends OneBaseService {
 	private static final int _PAGE_SIZE = 500;
 
 	private static final Log _log = LogFactory.getLog(UserAccountService.class);
+
+	@Autowired
+	@Lazy
+	private OktaService _oktaService;
 
 }

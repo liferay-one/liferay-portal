@@ -46,6 +46,11 @@ public class AccountContactRoleAssignmentConverter
 	}
 
 	@Override
+	public boolean isSoftDeletable() {
+		return true;
+	}
+
+	@Override
 	public boolean isSyncEnabled() {
 		return _syncEnabled;
 	}
