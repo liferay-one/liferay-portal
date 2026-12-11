@@ -129,6 +129,39 @@ public class UsageAllotmentTest {
 	}
 
 	@Test
+	public void testListsAllotmentEntitlementExternalReferenceCodes() {
+		JSONObject addOnEntitlementJSONObject = _createEntitlementJSONObject(
+			"fixed", 1D, _SKU_ADD_ON);
+
+		addOnEntitlementJSONObject.put("externalReferenceCode", "C_ENT_ADD_ON");
+
+		JSONObject allotmentEntitlementJSONObject1 =
+			_createEntitlementJSONObject("fixed", 1000000D, _SKU_ALLOTMENT);
+
+		allotmentEntitlementJSONObject1.put(
+			"externalReferenceCode", "C_ENT_ALLOTMENT_1");
+
+		JSONObject allotmentEntitlementJSONObject2 =
+			_createEntitlementJSONObject("fixed", 500000D, _SKU_ALLOTMENT);
+
+		allotmentEntitlementJSONObject2.put(
+			"externalReferenceCode", "C_ENT_ALLOTMENT_2");
+
+		UsageAllotment usageAllotment = _createUsageAllotment(
+			Arrays.asList(
+				new Entitlement(addOnEntitlementJSONObject),
+				new Entitlement(allotmentEntitlementJSONObject1),
+				new Entitlement(allotmentEntitlementJSONObject2)),
+			_OVERAGE_BUCKET_SIZE);
+
+		Assertions.assertEquals(
+			List.of("C_ENT_ALLOTMENT_1", "C_ENT_ALLOTMENT_2"),
+			List.copyOf(
+				usageAllotment.
+					getAllotmentEntitlementExternalReferenceCodes()));
+	}
+
+	@Test
 	public void testMissingRoleIsReported() {
 		UsageAllotment usageAllotment = _createUsageAllotment(
 			Arrays.asList(
