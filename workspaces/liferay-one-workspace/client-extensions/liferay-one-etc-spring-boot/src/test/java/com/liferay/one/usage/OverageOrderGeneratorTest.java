@@ -289,6 +289,52 @@ public class OverageOrderGeneratorTest {
 	}
 
 	@Test
+	public void testGenerateOverageOrdersSkipsUsageReportWithZeroOverageSkuQuantity()
+		throws Exception {
+
+		_setUpUsageReports(
+			_createUsageReport(0, 1, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS),
+			new UsageReport(
+				new JSONObject(
+				).put(
+					"dateFrom", "2026-08-01T00:00:00Z"
+				).put(
+					"id", 2
+				).put(
+					"overageQuantity", 400000
+				).put(
+					"overageSkuQuantity", 0
+				).put(
+					"productExternalReferenceCode",
+					_PRODUCT_EXTERNAL_REFERENCE_CODE
+				).put(
+					"r_projectToUsageReport_c_projectERC",
+					_PROJECT_EXTERNAL_REFERENCE_CODE
+				).put(
+					"r_projectToUsageReport_c_projectId", _PROJECT_ID
+				).put(
+					"skuExternalReferenceCode",
+					_SKU_EXTERNAL_REFERENCE_CODE_STORAGE
+				)));
+
+		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
+
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
+
+		Mockito.verify(
+			_usageReportService
+		).patchCommerceOrderId(
+			_ORDER_ID, 1
+		);
+
+		Mockito.verify(
+			_usageReportService, Mockito.times(1)
+		).patchCommerceOrderId(
+			Mockito.anyLong(), Mockito.anyLong()
+		);
+	}
+
+	@Test
 	public void testGenerateOverageOrdersSkipsUsageReportWithoutOverageSkuQuantity()
 		throws Exception {
 
