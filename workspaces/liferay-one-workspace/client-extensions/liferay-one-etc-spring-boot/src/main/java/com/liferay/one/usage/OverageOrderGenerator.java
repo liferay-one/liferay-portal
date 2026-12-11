@@ -53,10 +53,21 @@ public class OverageOrderGenerator {
 				UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
 				"' and dateFrom lt ", endInstant));
 
+		int skippedCount = 0;
 		Map<String, List<UsageReport>> usageReportsMap = new LinkedHashMap<>();
 
 		for (UsageReport usageReport : usageReports) {
+			Double overageQuantity = usageReport.getOverageQuantity();
+
+			if ((usageReport.getCommerceOrderId() != 0) ||
+				(overageQuantity == null) || (overageQuantity <= 0)) {
+
+				continue;
+			}
+
 			if (!_isOrderable(usageReport)) {
+				skippedCount++;
+
 				continue;
 			}
 
@@ -98,7 +109,9 @@ public class OverageOrderGenerator {
 			_log.info(
 				StringBundler.concat(
 					"Generated ", generatedCount, " of ",
-					usageReportsMap.size(), " overage orders for ", yearMonth));
+					usageReportsMap.size(), " overage orders for ", yearMonth,
+					". Skipped ", skippedCount,
+					" usage reports with overage and no order."));
 		}
 	}
 
@@ -211,10 +224,6 @@ public class OverageOrderGenerator {
 	}
 
 	private boolean _isOrderable(UsageReport usageReport) {
-		if (usageReport.getCommerceOrderId() != 0) {
-			return false;
-		}
-
 		if (usageReport.getDateFromInstant() == null) {
 			_log.error(
 				StringBundler.concat(
@@ -222,12 +231,6 @@ public class OverageOrderGenerator {
 					usageReport.getExternalReferenceCode(),
 					" because it has no start date"));
 
-			return false;
-		}
-
-		Double overageQuantity = usageReport.getOverageQuantity();
-
-		if ((overageQuantity == null) || (overageQuantity <= 0)) {
 			return false;
 		}
 

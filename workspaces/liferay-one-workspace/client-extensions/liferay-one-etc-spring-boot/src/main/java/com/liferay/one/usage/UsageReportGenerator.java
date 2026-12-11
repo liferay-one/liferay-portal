@@ -533,8 +533,12 @@ public class UsageReportGenerator {
 					"Unable to price the ",
 					usageDefinitionExternalReferenceCode,
 					" overage of project ", projectExternalReferenceCode,
-					" because its allotments carry conflicting overage ",
-					"pricing"));
+					" because its allotments ",
+					StringUtil.merge(
+						usageAllotment.
+							getAllotmentEntitlementExternalReferenceCodes(),
+						", "),
+					" carry conflicting overage pricing"));
 		}
 		else {
 			_log.error(
@@ -542,7 +546,12 @@ public class UsageReportGenerator {
 					"Unable to price the ",
 					usageDefinitionExternalReferenceCode,
 					" overage of project ", projectExternalReferenceCode,
-					" because its allotments carry no overage SKU"));
+					" because its allotments ",
+					StringUtil.merge(
+						usageAllotment.
+							getAllotmentEntitlementExternalReferenceCodes(),
+						", "),
+					" carry no overage SKU"));
 		}
 
 		return null;

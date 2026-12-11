@@ -30,6 +30,7 @@ public final class Entitlement {
 		_entitlementDefinitionId = jsonObject.optLong(
 			"r_entitlementDefinitionToEntitlement_c_entitlementDefinitionId");
 		_entitlementId = jsonObject.getLong("id");
+		_externalReferenceCode = jsonObject.optString("externalReferenceCode");
 		_generatesActivationKey = jsonObject.optBoolean(
 			"generatesActivationKey");
 		_grantType = jsonObject.optString("grantType");
@@ -120,6 +121,10 @@ public final class Entitlement {
 
 	public long getEntitlementId() {
 		return _entitlementId;
+	}
+
+	public String getExternalReferenceCode() {
+		return _externalReferenceCode;
 	}
 
 	public String getGrantType() {
@@ -261,6 +266,7 @@ public final class Entitlement {
 	private final EntitlementDefinition _entitlementDefinition;
 	private final long _entitlementDefinitionId;
 	private final long _entitlementId;
+	private final String _externalReferenceCode;
 	private final boolean _generatesActivationKey;
 	private final String _grantType;
 	private final int _licenseKeyDurationDays;
