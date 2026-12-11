@@ -83,6 +83,12 @@ public class AccountUserAccountRoleSynchronizerTest {
 			Mockito.mock(JiraAssetObject.class)
 		);
 
+		Mockito.when(
+			_accountContactRoleAssignmentConverter.isSyncEnabled()
+		).thenReturn(
+			true
+		);
+
 		ReflectionTestUtils.setField(
 			_accountUserAccountRoleSynchronizer,
 			"_accountContactRoleAssignmentConverter",
@@ -234,6 +240,21 @@ public class AccountUserAccountRoleSynchronizerTest {
 			_ACCOUNT_EXTERNAL_KEY, startDate);
 
 		_assertSkipsAssignmentsUpdatedSinceStartDate(startDate);
+	}
+
+	@Test
+	public void testSyncAssignRoleSkipsWhenSyncDisabled() throws Exception {
+		Mockito.when(
+			_accountContactRoleAssignmentConverter.isSyncEnabled()
+		).thenReturn(
+			false
+		);
+
+		_accountUserAccountRoleSynchronizer.syncAssignRole(
+			_ROLE_EXTERNAL_KEY, _USER_ACCOUNT_EXTERNAL_KEY,
+			_ACCOUNT_EXTERNAL_KEY);
+
+		Mockito.verifyNoInteractions(_jiraAssetService);
 	}
 
 	@Test
@@ -576,6 +597,21 @@ public class AccountUserAccountRoleSynchronizerTest {
 		Assertions.assertTrue(
 			biPredicate.test(
 				existingJiraAssetObject, Mockito.mock(JiraAssetObject.class)));
+	}
+
+	@Test
+	public void testSyncUnassignStaleRolesSkipsWhenSyncDisabled() {
+		Mockito.when(
+			_accountContactRoleAssignmentConverter.isSyncEnabled()
+		).thenReturn(
+			false
+		);
+
+		_accountUserAccountRoleSynchronizer.syncUnassignStaleRoles(
+			_ACCOUNT_EXTERNAL_KEY,
+			_getRoleExternalKeysByUserAccountExternalKey(), new Date());
+
+		Mockito.verifyNoInteractions(_jiraAssetService, _userAccountService);
 	}
 
 	@Test
