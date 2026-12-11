@@ -800,17 +800,15 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	}
 
 	private String _generateAppLicenseXML(
-			String accountName, Date expirationDate, String licenseStatus,
-			String productId, String productName, Date startDate)
+			Date expirationDate, String licenseStatus, String productId,
+			String productName, Date startDate)
 		throws Exception {
 
 		Map<String, String> properties = _licenseKeyGenerator.getProperties(
-			StringPool.BLANK, StringPool.BLANK,
-			LicenseConstants.TYPE_ENTERPRISE,
-			LicenseVersion.getAppLicenseVersion(), productName, productId,
-			_APP_PRODUCT_VERSION, accountName, 0, 0, StringPool.BLANK,
-			productName + " DXP Installation", StringPool.BLANK, startDate,
-			expirationDate, licenseStatus);
+			StringPool.BLANK, LicenseVersion.getAppLicenseVersion(),
+			productName, productId, _APP_PRODUCT_VERSION, false, 0, 0,
+			StringPool.BLANK, productName + " DXP Installation",
+			StringPool.BLANK, startDate, expirationDate, licenseStatus);
 
 		return _licenseKeyExporter.toXMLVersion7(
 			_licenseKeyGenerator.encrypt(properties), properties);
@@ -819,17 +817,16 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	private String _generateDXPLicenseXML(
 			String accountName, String environmentType, Date expirationDate,
 			String installationId, String licenseStatus, int maxClusterNodes,
-			String owner, String productVersion, String sizing, Date startDate)
+			String productVersion, String sizing, Date startDate)
 		throws Exception {
 
 		String productName = _productNames.get(environmentType);
 
 		Map<String, String> properties = _licenseKeyGenerator.getProperties(
-			accountName, productName, LicenseConstants.TYPE_PRODUCTION,
-			LicenseVersion.getInstallationLicenseVersion(), productName,
-			LicenseConstants.PRODUCT_ID_PORTAL, productVersion, owner,
-			maxClusterNodes, 0, sizing, "DXP Self-Hosted", installationId,
-			startDate, expirationDate, licenseStatus);
+			accountName, LicenseVersion.getInstallationLicenseVersion(),
+			productName, LicenseConstants.PRODUCT_ID_PORTAL, productVersion,
+			false, maxClusterNodes, 0, sizing, "DXP Self-Hosted",
+			installationId, startDate, expirationDate, licenseStatus);
 
 		return _licenseKeyExporter.toXMLVersion7(
 			_licenseKeyGenerator.encrypt(properties), properties);
@@ -1070,7 +1067,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 			licenseXMLs.add(
 				_generateAppLicenseXML(
-					projectName, expirationDate,
+					expirationDate,
 					_getLicenseStatus(
 						addOnEntitlements.get(productId), environment),
 					productId, addOnJSONObject.getString("productName"),
@@ -1090,7 +1087,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			_generateDXPLicenseXML(
 				projectName, environment.getType(), expirationDate,
 				installationId, _getLicenseStatus(dxpEntitlement, environment),
-				maxClusterNodes, environment.getExternalReferenceCode(),
+				maxClusterNodes,
 				ProductVersion.extractQuarterlyRelease(dxpVersion),
 				_getSizing(dxpLicenseEntitlements, environment.getType()),
 				startDate));
