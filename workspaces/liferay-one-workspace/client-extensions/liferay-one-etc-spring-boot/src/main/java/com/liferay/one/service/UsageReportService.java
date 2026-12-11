@@ -40,7 +40,7 @@ public class UsageReportService extends OneBaseService {
 
 	/**
 	 * Adds a usage report for consumption beyond the entitled quantity.
-	 * The SKU and bucket count stay empty when there is no overage SKU. The
+	 * The SKU stays empty when there is no overage SKU. The
 	 * amount also stays empty when the overage SKU has no rate, so that the
 	 * overage is priced downstream. The product is the one whose SKU granted the allotment the
 	 * report measures against, recorded so downstream consumers need not
@@ -65,13 +65,11 @@ public class UsageReportService extends OneBaseService {
 		}
 
 		Double overageAmount = null;
-		Long overageSkuQuantity = null;
+		Long overageSkuQuantity = usageDefinition.getOverageBucketQuantity(
+			overageQuantity);
 		String skuExternalReferenceCode = null;
 
 		if (overagePricing != null) {
-			overageSkuQuantity = usageDefinition.getOverageBucketQuantity(
-				overageQuantity);
-
 			overageAmount = overagePricing.getAmount(overageSkuQuantity);
 
 			skuExternalReferenceCode =
