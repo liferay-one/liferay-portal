@@ -91,6 +91,10 @@ public class OrganizationUserAccountRoleSynchronizer {
 				shouldSkipUpdateBiPredicate)
 		throws Exception {
 
+		if (!_teamContactRoleAssignmentConverter.isSyncEnabled()) {
+			return;
+		}
+
 		_keyedLock.withLock(
 			userAccountExternalKey,
 			() -> _syncAssignmentWithinLock(
