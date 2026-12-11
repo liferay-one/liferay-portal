@@ -758,9 +758,9 @@ public class DXPEnvironmentsRestControllerTest {
 		String portalLicenseXML = _getPortalLicenseXML(licenseXML);
 
 		Assertions.assertTrue(
-			portalLicenseXML.contains(
-				"<license-type>" + LicenseConstants.TYPE_PRODUCTION +
-					"</license-type>"));
+			portalLicenseXML.contains("<free-tier>false</free-tier>"));
+		Assertions.assertFalse(portalLicenseXML.contains("<license-type>"));
+		Assertions.assertFalse(portalLicenseXML.contains("<owner>"));
 		Assertions.assertTrue(
 			portalLicenseXML.contains(
 				"<max-cluster-nodes>1</max-cluster-nodes>"));
@@ -882,8 +882,7 @@ public class DXPEnvironmentsRestControllerTest {
 				),
 				StandardCharsets.UTF_8));
 
-		Assertions.assertTrue(
-			licenseXML.contains("<license-name>DXP Backup</license-name>"));
+		Assertions.assertFalse(licenseXML.contains("<license-name>"));
 		Assertions.assertTrue(
 			licenseXML.contains("<product-name>DXP Backup</product-name>"));
 	}
@@ -1708,10 +1707,9 @@ public class DXPEnvironmentsRestControllerTest {
 		return KeyGenerator.encrypt(
 			KeyGenerator.getProperties(
 				_PROJECT_NAME, "DXP Self-Hosted",
-				_getLicenseDate(licenseXML, "expiration-date"), installationId,
-				"Sizing 3", "DXP Production", LicenseConstants.TYPE_PRODUCTION,
-				"7", 1, 0, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
-				"DXP Production", LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1",
+				_getLicenseDate(licenseXML, "expiration-date"), false,
+				installationId, "Sizing 3", "7", 1, 0, "DXP Production",
+				LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1",
 				_getLicenseDate(licenseXML, "start-date"), status));
 	}
 

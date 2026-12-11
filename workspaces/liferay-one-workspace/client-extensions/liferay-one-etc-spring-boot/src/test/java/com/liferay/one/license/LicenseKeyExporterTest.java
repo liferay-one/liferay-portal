@@ -260,8 +260,7 @@ public class LicenseKeyExporterTest {
 			_licenseKeyExporter.toXMLVersion7(
 				"TESTKEY",
 				licenseKeyGenerator.getProperties(
-					"", "", LicenseConstants.TYPE_ENTERPRISE, 3,
-					"Liferay Commerce", "APP-ENTRY-UUID", "1", "Acme Corp", 0,
+					"", 3, "Liferay Commerce", "APP-ENTRY-UUID", "1", false, 0,
 					0, "", "Liferay Commerce DXP Installation", "",
 					new Date(1000000000000L), new Date(2000000000000L),
 					"active")));
@@ -274,7 +273,6 @@ public class LicenseKeyExporterTest {
 			"active", licenseJSONObject.getString("status"));
 		Assertions.assertFalse(licenseJSONObject.has("account-name"));
 		Assertions.assertFalse(licenseJSONObject.has("installation-id"));
-		Assertions.assertFalse(licenseJSONObject.has("license-name"));
 		Assertions.assertFalse(licenseJSONObject.has("max-cluster-nodes"));
 	}
 
@@ -286,26 +284,26 @@ public class LicenseKeyExporterTest {
 			_licenseKeyExporter.toXMLVersion7(
 				"TESTKEY",
 				licenseKeyGenerator.getProperties(
-					"Acme Corp", "DXP Production",
-					LicenseConstants.TYPE_PRODUCTION, 7, "DXP Production",
-					LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", "Acme Corp",
-					3, 0, "Sizing 4", "", "INSTALLATION-ID",
-					new Date(1000000000000L), new Date(2000000000000L), null)));
+					"Acme Corp", 7, "DXP Production",
+					LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", false, 3, 0,
+					"Sizing 4", "", "INSTALLATION-ID", new Date(1000000000000L),
+					new Date(2000000000000L), null)));
 
 		JSONObject licenseJSONObject = jsonObject.getJSONObject("license");
 
 		Assertions.assertEquals(
 			"INSTALLATION-ID", licenseJSONObject.getString("installation-id"));
-		Assertions.assertEquals(
-			LicenseConstants.TYPE_PRODUCTION,
-			licenseJSONObject.getString("license-type"));
+		Assertions.assertFalse(licenseJSONObject.getBoolean("free-tier"));
 		Assertions.assertEquals(7, licenseJSONObject.getInt("license-version"));
 		Assertions.assertEquals(
 			3, licenseJSONObject.getInt("max-cluster-nodes"));
 		Assertions.assertFalse(licenseJSONObject.has("host-names"));
 		Assertions.assertFalse(licenseJSONObject.has("ip-addresses"));
+		Assertions.assertFalse(licenseJSONObject.has("license-name"));
+		Assertions.assertFalse(licenseJSONObject.has("license-type"));
 		Assertions.assertFalse(licenseJSONObject.has("mac-addresses"));
 		Assertions.assertFalse(licenseJSONObject.has("max-servers"));
+		Assertions.assertFalse(licenseJSONObject.has("owner"));
 		Assertions.assertFalse(licenseJSONObject.has("status"));
 	}
 
@@ -335,12 +333,10 @@ public class LicenseKeyExporterTest {
 			_licenseKeyExporter.toXMLVersion7(
 				"TESTKEY",
 				licenseKeyGenerator.getProperties(
-					"Acme Corp", "DXP Production",
-					LicenseConstants.TYPE_PRODUCTION, 7, "DXP Production",
-					LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", "Acme Corp",
-					3, 0, "Sizing 4", "", "INSTALLATION-ID",
-					new Date(1000000000000L), new Date(2000000000000L),
-					"deactivated")));
+					"Acme Corp", 7, "DXP Production",
+					LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", false, 3, 0,
+					"Sizing 4", "", "INSTALLATION-ID", new Date(1000000000000L),
+					new Date(2000000000000L), "deactivated")));
 
 		JSONObject licenseJSONObject = jsonObject.getJSONObject("license");
 
