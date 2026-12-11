@@ -117,6 +117,32 @@ public class OrganizationUserAccountRoleSynchronizer {
 					organizationExternalKey));
 		}
 
+		String assignmentDescription = StringBundler.concat(
+			deleted ? "unassign" : "assign", " role ", roleExternalKey,
+			" for user account ", userAccountExternalKey, " on organization ",
+			organizationExternalKey);
+
+		String contactRoleObjectId = _jiraAssetService.fetchReferenceObjectId(
+			_contactRoleConverter, roleExternalKey, assignmentDescription);
+
+		if (contactRoleObjectId == null) {
+			return;
+		}
+
+		String contactObjectId = _jiraAssetService.fetchReferenceObjectId(
+			_contactConverter, userAccountExternalKey, assignmentDescription);
+
+		if (contactObjectId == null) {
+			return;
+		}
+
+		String teamObjectId = _jiraAssetService.fetchReferenceObjectId(
+			_teamConverter, organizationExternalKey, assignmentDescription);
+
+		if (teamObjectId == null) {
+			return;
+		}
+
 		JiraAssetObject jiraAssetObject =
 			_teamContactRoleAssignmentConverter.toAssetObject(
 				roleExternalKey, userAccountExternalKey,
@@ -124,16 +150,13 @@ public class OrganizationUserAccountRoleSynchronizer {
 
 		jiraAssetObject.setAttributeValue(
 			TeamContactRoleAssignmentConstants.ATTRIBUTE_NAME_CONTACT_ROLE,
-			_jiraAssetService.getReferenceObjectId(
-				_contactRoleConverter, roleExternalKey));
+			contactRoleObjectId);
 		jiraAssetObject.setAttributeValue(
 			TeamContactRoleAssignmentConstants.ATTRIBUTE_NAME_CONTACT,
-			_jiraAssetService.getReferenceObjectId(
-				_contactConverter, userAccountExternalKey));
+			contactObjectId);
 		jiraAssetObject.setAttributeValue(
 			TeamContactRoleAssignmentConstants.ATTRIBUTE_NAME_TEAM,
-			_jiraAssetService.getReferenceObjectId(
-				_teamConverter, organizationExternalKey));
+			teamObjectId);
 
 		_jiraAssetService.upsert(
 			_teamContactRoleAssignmentConverter, jiraAssetObject,

@@ -85,6 +85,23 @@ public class JiraAssetService {
 		return externalKeyToObjectIdMap.get(externalKey);
 	}
 
+	public String fetchReferenceObjectId(
+		BaseJiraAssetObjectConverter converter, String externalKey,
+		String operation) {
+
+		String objectId = fetchReferenceObjectId(converter, externalKey);
+
+		if ((objectId == null) && _log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"Unable to ", operation, " because no \"",
+					converter.getObjectTypeName(),
+					"\" asset object exists for external key ", externalKey));
+		}
+
+		return objectId;
+	}
+
 	/**
 	 * Resolves a collection of entities to the IDs of their existing asset
 	 * objects. Entities whose external key is <code>null</code> or does not
