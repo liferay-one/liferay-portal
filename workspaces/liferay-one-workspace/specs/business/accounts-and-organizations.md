@@ -99,7 +99,7 @@ Terms used in this file:
 | REQ-ACCOUNTS-063 | A global administrator can align the members of an organization with its linked Okta group. An organization with no Okta group gives a not found answer. | P0 | LPD-89425 | `REST-POST-ORGANIZATIONS-ORGANIZATIONID-SYNC-FROM-OKTA`, `FLOW-ORGANIZATION-SYNC` |
 | REQ-ACCOUNTS-064 | The Okta group alignment adds each group member that has a Liferay user, and removes each organization member that is not in the group. It compares email addresses with no regard to case. It skips a group member with no Liferay user. It also skips a group member that is deactivated in Okta, so it removes that member from the organization. A user that the alignment adds is not activated in Okta, because Okta owns the membership of a linked organization. | P0 | LPD-89425, LPD-111430 | `REST-POST-ORGANIZATIONS-ORGANIZATIONID-SYNC-FROM-OKTA`, `SVC-ORGANIZATIONSERVICE`, `SVC-USERASSIGNMENTSERVICE` |
 | REQ-ACCOUNTS-065 | When a user leaves an organization, the system also removes the organization role assignments of the user in JSM. | P1 | LPD-89437 | `SVC-USERASSIGNMENTSERVICE`, `SVC-ORGANIZATIONSERVICE`, `SYNC-ORGANIZATIONUSERACCOUNTROLESYNCHRONIZER` |
-| REQ-ACCOUNTS-066 | An organization role change updates the role assignment in JSM. A JSM failure is logged and does not undo the role change. | P1 | LPD-89437 | `SVC-ROLESERVICE`, `SVC-USERASSIGNMENTSERVICE`, `SYNC-ORGANIZATIONUSERACCOUNTROLESYNCHRONIZER`, `CONV-JIRAORGANIZATIONCONVERTER` |
+| REQ-ACCOUNTS-066 | An organization role change updates the role assignment in JSM. A JSM failure is logged and does not undo the role change. | P1 | LPD-89437 | `SVC-ROLESERVICE`, `SVC-USERASSIGNMENTSERVICE`, `SYNC-ORGANIZATIONUSERACCOUNTROLESYNCHRONIZER` |
 
 ## Users and Contacts
 
