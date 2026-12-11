@@ -103,7 +103,9 @@ public class UsageReportServiceTest {
 	}
 
 	@Test
-	public void testLeavesBillingEmptyWithoutOveragePricing() throws Exception {
+	public void testLeavesOverageAmountAndSkuEmptyWithoutOveragePricing()
+		throws Exception {
+
 		_usageReportService.addUsageReport(
 			1400000, _CONTRACT_EXTERNAL_REFERENCE_CODE, _DATE_FROM_INSTANT,
 			_DATE_TO_INSTANT, 1000000, _EXTERNAL_REFERENCE_CODE, null,
@@ -116,7 +118,7 @@ public class UsageReportServiceTest {
 			_ACCOUNT_EXTERNAL_REFERENCE_CODE, 1400000,
 			_CONTRACT_EXTERNAL_REFERENCE_CODE, _DATE_FROM_INSTANT,
 			_DATE_TO_INSTANT, 1000000, _EXTERNAL_REFERENCE_CODE, null, 400000,
-			null, _PRODUCT_EXTERNAL_REFERENCE_CODE, _PRODUCT_NAME, _PROJECT_ID,
+			2L, _PRODUCT_EXTERNAL_REFERENCE_CODE, _PRODUCT_NAME, _PROJECT_ID,
 			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW, null,
 			_USAGE_DEFINITION_ID
 		);
