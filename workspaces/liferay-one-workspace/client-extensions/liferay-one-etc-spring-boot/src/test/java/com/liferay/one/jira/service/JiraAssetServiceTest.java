@@ -897,6 +897,47 @@ public class JiraAssetServiceTest {
 	}
 
 	@Test
+	public void testUpsertReusesFirstMatchingObjectWhenNotSoftDeletable()
+		throws Exception {
+
+		_mockAQL();
+
+		JiraAssetObject otherJiraAssetObject = Mockito.mock(
+			JiraAssetObject.class);
+
+		Mockito.when(
+			otherJiraAssetObject.getObjectId()
+		).thenReturn(
+			"other-object-id"
+		);
+
+		JiraAssetObject jiraAssetObject = _mockUpsertJiraAssetObject();
+
+		_whenSearchObjects(_EXTERNAL_KEY_AQL);
+		_whenSearchObjects(
+			_MATCH_AQL, _existingJiraAssetObject, otherJiraAssetObject);
+
+		_jiraAssetService.upsert(
+			_converter, jiraAssetObject, _MATCH_CONSUMER, null);
+
+		Mockito.verify(
+			_converter, Mockito.never()
+		).getDeletedAttributeName();
+
+		Mockito.verify(
+			_jiraAssetPersistence
+		).updateObject(
+			_OBJECT_ID, jiraAssetObject
+		);
+
+		Mockito.verify(
+			_jiraAssetPersistence, Mockito.never()
+		).createObject(
+			Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
 	public void testUpsertReusesMatchingObject() throws Exception {
 		_mockAQL();
 
@@ -931,6 +972,12 @@ public class JiraAssetServiceTest {
 			_converter.getDeletedAttributeName()
 		).thenReturn(
 			"Deleted"
+		);
+
+		Mockito.when(
+			_converter.isSoftDeletable()
+		).thenReturn(
+			true
 		);
 
 		JiraAssetObject deletedJiraAssetObject = Mockito.mock(

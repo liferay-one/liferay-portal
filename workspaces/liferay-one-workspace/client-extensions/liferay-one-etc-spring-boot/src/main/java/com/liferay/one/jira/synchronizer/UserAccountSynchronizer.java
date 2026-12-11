@@ -109,7 +109,7 @@ public class UserAccountSynchronizer {
 
 		_keyedLock.withLock(
 			userAccount.getExternalReferenceCode(),
-			() -> _jiraAssetService.upsert(_contactConverter, jiraAssetObject));
+			() -> _upsert(jiraAssetObject, userAccount));
 	}
 
 	public void syncUserAccountOrganizations(UserAccount userAccount) {
@@ -133,7 +133,7 @@ public class UserAccountSynchronizer {
 
 		_keyedLock.withLock(
 			userAccount.getExternalReferenceCode(),
-			() -> _jiraAssetService.upsert(_contactConverter, jiraAssetObject));
+			() -> _upsert(jiraAssetObject, userAccount));
 	}
 
 	public void syncUserAccountRoles(UserAccount userAccount) {
@@ -157,7 +157,7 @@ public class UserAccountSynchronizer {
 
 		_keyedLock.withLock(
 			userAccount.getExternalReferenceCode(),
-			() -> _jiraAssetService.upsert(_contactConverter, jiraAssetObject));
+			() -> _upsert(jiraAssetObject, userAccount));
 	}
 
 	private UserAccountSyncModel _createUserAccountSyncModel(
@@ -276,11 +276,27 @@ public class UserAccountSynchronizer {
 				_phoneConverter, userAccountSyncModel.getTelephones(),
 				Phone::getPhoneNumber, _phoneConverter::toAssetObject));
 
-		_jiraAssetService.upsert(_contactConverter, jiraAssetObject);
+		_upsert(jiraAssetObject, userAccount);
 
 		_syncContactRoleAssignments(userAccountSyncModel, startDate);
 		_syncOrganizationRoleAssignments(userAccountSyncModel, startDate);
 	}
+
+	private void _upsert(
+		JiraAssetObject jiraAssetObject, UserAccount userAccount) {
+
+		_jiraAssetService.upsert(
+			_contactConverter, jiraAssetObject,
+			aqlBuilder -> aqlBuilder.andEquals(
+				userAccount.getEmailAddress(),
+				ContactConstants.ATTRIBUTE_NAME_EMAIL_ADDRESS
+			).andNotLike(
+				_NAME_PREFIX_DUPLICATE, ContactConstants.ATTRIBUTE_NAME_NAME
+			),
+			null);
+	}
+
+	private static final String _NAME_PREFIX_DUPLICATE = "DUPLICATE of";
 
 	private static final Log _log = LogFactory.getLog(
 		UserAccountSynchronizer.class);
