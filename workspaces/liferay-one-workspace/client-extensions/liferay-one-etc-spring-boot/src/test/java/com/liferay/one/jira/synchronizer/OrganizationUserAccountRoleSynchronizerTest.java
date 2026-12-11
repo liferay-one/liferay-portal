@@ -51,6 +51,12 @@ public class OrganizationUserAccountRoleSynchronizerTest {
 			Mockito.mock(JiraAssetObject.class)
 		);
 
+		Mockito.when(
+			_teamContactRoleAssignmentConverter.isSyncEnabled()
+		).thenReturn(
+			true
+		);
+
 		ReflectionTestUtils.setField(
 			_organizationUserAccountRoleSynchronizer, "_jiraAssetService",
 			_jiraAssetService);
@@ -153,6 +159,20 @@ public class OrganizationUserAccountRoleSynchronizerTest {
 		Assertions.assertTrue(
 			biPredicate.test(
 				existingJiraAssetObject, Mockito.mock(JiraAssetObject.class)));
+	}
+
+	@Test
+	public void testSyncAssignRoleSkipsWhenSyncDisabled() throws Exception {
+		Mockito.when(
+			_teamContactRoleAssignmentConverter.isSyncEnabled()
+		).thenReturn(
+			false
+		);
+
+		_organizationUserAccountRoleSynchronizer.syncAssignRole(
+			"role-erc", "user-account-erc", "organization-erc");
+
+		Mockito.verifyNoInteractions(_jiraAssetService);
 	}
 
 	@Test

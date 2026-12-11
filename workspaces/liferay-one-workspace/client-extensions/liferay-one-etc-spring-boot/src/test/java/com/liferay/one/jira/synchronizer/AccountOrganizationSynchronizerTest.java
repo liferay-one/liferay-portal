@@ -65,6 +65,12 @@ public class AccountOrganizationSynchronizerTest {
 			Mockito.mock(JiraAssetObject.class)
 		);
 
+		Mockito.when(
+			_accountTeamRoleAssignmentConverter.isSyncEnabled()
+		).thenReturn(
+			true
+		);
+
 		_accountService = Mockito.mock(AccountService.class);
 		_organizationService = Mockito.mock(OrganizationService.class);
 
@@ -154,6 +160,22 @@ public class AccountOrganizationSynchronizerTest {
 			_ORGANIZATION_EXTERNAL_KEY, _ACCOUNT_EXTERNAL_KEY, startDate);
 
 		_assertSkipsAssignmentsUpdatedSinceStartDate(startDate);
+	}
+
+	@Test
+	public void testSyncAssignOrganizationSkipsWhenSyncDisabled()
+		throws Exception {
+
+		Mockito.when(
+			_accountTeamRoleAssignmentConverter.isSyncEnabled()
+		).thenReturn(
+			false
+		);
+
+		_accountOrganizationSynchronizer.syncAssignOrganization(
+			_ORGANIZATION_EXTERNAL_KEY, _ACCOUNT_EXTERNAL_KEY);
+
+		Mockito.verifyNoInteractions(_jiraAssetService);
 	}
 
 	@Test
@@ -389,6 +411,20 @@ public class AccountOrganizationSynchronizerTest {
 		Assertions.assertTrue(
 			biPredicate.test(
 				existingJiraAssetObject, Mockito.mock(JiraAssetObject.class)));
+	}
+
+	@Test
+	public void testSyncUnassignStaleOrganizationsSkipsWhenSyncDisabled() {
+		Mockito.when(
+			_accountTeamRoleAssignmentConverter.isSyncEnabled()
+		).thenReturn(
+			false
+		);
+
+		_accountOrganizationSynchronizer.syncUnassignStaleOrganizations(
+			_ACCOUNT_EXTERNAL_KEY, _getOrganizationExternalKeys(), new Date());
+
+		Mockito.verifyNoInteractions(_accountService, _jiraAssetService);
 	}
 
 	@Test
