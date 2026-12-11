@@ -511,6 +511,30 @@ public class JiraAssetServiceTest {
 	}
 
 	@Test
+	public void testLogSyncStates(CapturedOutput capturedOutput) {
+		BaseJiraAssetObjectConverter contactConverter = Mockito.mock(
+			BaseJiraAssetObjectConverter.class);
+
+		Mockito.when(
+			contactConverter.getObjectTypeName()
+		).thenReturn(
+			"Contact"
+		);
+
+		ReflectionTestUtils.setField(
+			_jiraAssetService, "_baseJiraAssetObjectConverters",
+			Arrays.asList(contactConverter, _converter));
+
+		_jiraAssetService.logSyncStates();
+
+		String output = capturedOutput.getOut();
+
+		Assertions.assertTrue(output.contains("JSM sync DISABLED for Contact"));
+		Assertions.assertTrue(
+			output.contains("JSM sync ENABLED for Test Object"));
+	}
+
+	@Test
 	public void testSoftDeleteByAttributeContinuesWhenSoftDeleteFails() {
 		_mockSoftDeleteAttributes();
 
