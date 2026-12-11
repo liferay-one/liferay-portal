@@ -27,17 +27,21 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
 
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * @author Drew Brokke
  */
 @DisplayName("[SVC-JIRAASSETSERVICE] JiraAssetService")
+@ExtendWith(OutputCaptureExtension.class)
 public class JiraAssetServiceTest {
 
 	@BeforeEach
@@ -141,6 +145,24 @@ public class JiraAssetServiceTest {
 			() -> _jiraAssetService.upsert(_converter, jiraAssetObject),
 			() -> _jiraAssetService.delete(_converter, _EXTERNAL_KEY), "update",
 			"delete");
+	}
+
+	@Test
+	public void testFetchReferenceObjectIdWarnsOnMissingReference(
+		CapturedOutput capturedOutput) {
+
+		Assertions.assertNull(
+			_jiraAssetService.fetchReferenceObjectId(
+				_converter, _EXTERNAL_KEY, "assign the test object"));
+
+		String output = capturedOutput.getOut();
+
+		Assertions.assertTrue(
+			output.contains(
+				"Unable to assign the test object because no \"Test Object\" " +
+					"asset object exists for external key " + _EXTERNAL_KEY),
+			output);
+		Assertions.assertFalse(output.contains("Exception"), output);
 	}
 
 	@Test
