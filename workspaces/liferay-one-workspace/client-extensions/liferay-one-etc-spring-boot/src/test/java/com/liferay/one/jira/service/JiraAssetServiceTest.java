@@ -27,17 +27,21 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
 
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * @author Drew Brokke
  */
 @DisplayName("[SVC-JIRAASSETSERVICE] JiraAssetService")
+@ExtendWith(OutputCaptureExtension.class)
 public class JiraAssetServiceTest {
 
 	@BeforeEach
@@ -141,6 +145,24 @@ public class JiraAssetServiceTest {
 			() -> _jiraAssetService.upsert(_converter, jiraAssetObject),
 			() -> _jiraAssetService.delete(_converter, _EXTERNAL_KEY), "update",
 			"delete");
+	}
+
+	@Test
+	public void testFetchReferenceObjectIdWarnsOnMissingReference(
+		CapturedOutput capturedOutput) {
+
+		Assertions.assertNull(
+			_jiraAssetService.fetchReferenceObjectId(
+				_converter, _EXTERNAL_KEY, "assign the test object"));
+
+		String output = capturedOutput.getOut();
+
+		Assertions.assertTrue(
+			output.contains(
+				"Unable to assign the test object because no \"Test Object\" " +
+					"asset object exists for external key " + _EXTERNAL_KEY),
+			output);
+		Assertions.assertFalse(output.contains("Exception"), output);
 	}
 
 	@Test
@@ -486,6 +508,30 @@ public class JiraAssetServiceTest {
 				_converter, date,
 				_mockJiraAssetObjectUpdatedAt(
 					new Date(date.getTime() + 60000))));
+	}
+
+	@Test
+	public void testLogSyncStates(CapturedOutput capturedOutput) {
+		BaseJiraAssetObjectConverter contactConverter = Mockito.mock(
+			BaseJiraAssetObjectConverter.class);
+
+		Mockito.when(
+			contactConverter.getObjectTypeName()
+		).thenReturn(
+			"Contact"
+		);
+
+		ReflectionTestUtils.setField(
+			_jiraAssetService, "_baseJiraAssetObjectConverters",
+			Arrays.asList(contactConverter, _converter));
+
+		_jiraAssetService.logSyncStates();
+
+		String output = capturedOutput.getOut();
+
+		Assertions.assertTrue(output.contains("JSM sync DISABLED for Contact"));
+		Assertions.assertTrue(
+			output.contains("JSM sync ENABLED for Test Object"));
 	}
 
 	@Test

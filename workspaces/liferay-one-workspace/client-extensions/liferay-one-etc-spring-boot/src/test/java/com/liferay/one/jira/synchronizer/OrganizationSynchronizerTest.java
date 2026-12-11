@@ -22,19 +22,24 @@ import com.liferay.one.util.KeyedLock;
 import java.util.Collections;
 import java.util.Date;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * @author Drew Brokke
  */
 @DisplayName("[SYNC-ORGANIZATIONSYNCHRONIZER] OrganizationSynchronizer")
+@ExtendWith(OutputCaptureExtension.class)
 public class OrganizationSynchronizerTest {
 
 	@BeforeEach
@@ -223,6 +228,45 @@ public class OrganizationSynchronizerTest {
 			Mockito.eq(_EXTERNAL_REFERENCE_CODE), Mockito.eq("account-erc"),
 			Mockito.any(Date.class)
 		);
+	}
+
+	@Test
+	public void testSyncOrganizationLogsAssignmentFailure(
+			CapturedOutput capturedOutput)
+		throws Exception {
+
+		Mockito.doThrow(
+			new IllegalStateException("Unable to reach JSM")
+		).when(
+			_accountOrganizationSynchronizer
+		).syncAssignOrganization(
+			Mockito.any(), Mockito.any(), Mockito.any()
+		);
+
+		AccountBrief accountBrief = new AccountBrief();
+
+		accountBrief.setExternalReferenceCode("account-erc");
+
+		Organization organization = _createOrganization();
+
+		organization.setAccountBriefs(new AccountBrief[] {accountBrief});
+
+		_organizationSynchronizer.syncOrganization(organization);
+
+		String output = capturedOutput.getOut();
+
+		Assertions.assertTrue(output.contains("ERROR"), output);
+		Assertions.assertTrue(
+			output.contains(
+				"Unable to sync account organization assignment for " +
+					"organization " + _EXTERNAL_REFERENCE_CODE +
+						" and account account-erc"),
+			output);
+		Assertions.assertTrue(
+			output.contains(
+				IllegalStateException.class.getName() +
+					": Unable to reach JSM"),
+			output);
 	}
 
 	@Test

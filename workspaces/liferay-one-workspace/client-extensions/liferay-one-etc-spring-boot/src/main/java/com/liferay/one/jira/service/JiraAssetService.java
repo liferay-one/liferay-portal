@@ -38,6 +38,8 @@ import org.apache.commons.logging.LogFactory;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
@@ -83,6 +85,23 @@ public class JiraAssetService {
 				converter, Collections.singletonList(externalKey));
 
 		return externalKeyToObjectIdMap.get(externalKey);
+	}
+
+	public String fetchReferenceObjectId(
+		BaseJiraAssetObjectConverter converter, String externalKey,
+		String operation) {
+
+		String objectId = fetchReferenceObjectId(converter, externalKey);
+
+		if ((objectId == null) && _log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"Unable to ", operation, " because no \"",
+					converter.getObjectTypeName(),
+					"\" asset object exists for external key ", externalKey));
+		}
+
+		return objectId;
 	}
 
 	/**
@@ -331,6 +350,28 @@ public class JiraAssetService {
 		return false;
 	}
 
+	@EventListener(ApplicationReadyEvent.class)
+	public void logSyncStates() {
+		if (!_log.isInfoEnabled()) {
+			return;
+		}
+
+		for (BaseJiraAssetObjectConverter baseJiraAssetObjectConverter :
+				_baseJiraAssetObjectConverters) {
+
+			String syncState = "DISABLED";
+
+			if (baseJiraAssetObjectConverter.isSyncEnabled()) {
+				syncState = "ENABLED";
+			}
+
+			_log.info(
+				StringBundler.concat(
+					"JSM sync ", syncState, " for ",
+					baseJiraAssetObjectConverter.getObjectTypeName()));
+		}
+	}
+
 	/**
 	 * Soft deletes an existing asset object by setting its deleted attribute
 	 * to <code>true</code> instead of removing it. Unlike an upsert, no
@@ -387,8 +428,8 @@ public class JiraAssetService {
 		}
 
 		if (!converter.isSyncEnabled()) {
-			if (_log.isInfoEnabled()) {
-				_log.info(
+			if (_log.isDebugEnabled()) {
+				_log.debug(
 					StringBundler.concat(
 						"Skipping soft delete of ",
 						converter.getObjectTypeName(), " asset objects with \"",
@@ -695,8 +736,8 @@ public class JiraAssetService {
 			return false;
 		}
 
-		if (_log.isInfoEnabled()) {
-			_log.info(
+		if (_log.isDebugEnabled()) {
+			_log.debug(
 				StringBundler.concat(
 					"Skipping ", operation, " of ",
 					converter.getObjectTypeName(),
@@ -871,6 +912,9 @@ public class JiraAssetService {
 	private static final int _CHUNK_SIZE = 50;
 
 	private static final Log _log = LogFactory.getLog(JiraAssetService.class);
+
+	@Autowired
+	private List<BaseJiraAssetObjectConverter> _baseJiraAssetObjectConverters;
 
 	@Autowired
 	private JiraAssetPersistence _jiraAssetPersistence;
