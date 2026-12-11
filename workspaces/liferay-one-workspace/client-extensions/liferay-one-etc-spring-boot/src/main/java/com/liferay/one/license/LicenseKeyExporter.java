@@ -281,8 +281,6 @@ public class LicenseKeyExporter {
 				properties.get("accountEntryName"));
 		}
 
-		_addElement(rootElement, "owner", properties.get("owner"));
-
 		_addElement(rootElement, "description", properties.get("description"));
 
 		_addElement(
@@ -295,13 +293,7 @@ public class LicenseKeyExporter {
 		_addElement(
 			rootElement, "product-version", properties.get("productVersion"));
 
-		if (Validator.isNull(productId)) {
-			_addElement(
-				rootElement, "license-name",
-				properties.get("licenseEntryName"));
-		}
-
-		_addElement(rootElement, "license-type", properties.get("type"));
+		_addElement(rootElement, "free-tier", properties.get("freeTier"));
 
 		_addElement(rootElement, "license-version", properties.get("version"));
 
