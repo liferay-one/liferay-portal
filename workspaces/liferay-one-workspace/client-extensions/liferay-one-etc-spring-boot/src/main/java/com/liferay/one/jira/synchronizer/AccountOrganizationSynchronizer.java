@@ -228,11 +228,18 @@ public class AccountOrganizationSynchronizer {
 		}
 
 		if (_log.isInfoEnabled()) {
-			_log.info(
-				StringBundler.concat(
-					deleted ? "Unassigning" : "Assigning", " account ",
-					accountExternalKey, deleted ? " from" : " to",
-					" organization ", organizationExternalKey));
+			if (deleted) {
+				_log.info(
+					StringBundler.concat(
+						"Unassigning account ", accountExternalKey,
+						" from organization ", organizationExternalKey));
+			}
+			else {
+				_log.info(
+					StringBundler.concat(
+						"Assigning account ", accountExternalKey,
+						" to organization ", organizationExternalKey));
+			}
 		}
 
 		JiraAssetObject jiraAssetObject =
@@ -245,14 +252,36 @@ public class AccountOrganizationSynchronizer {
 			AccountTeamRoleAssignmentConstants.ATTRIBUTE_NAME_TEAM_ROLE,
 			_teamRoleSynchronizer.getFirstLineSupportTeamRoleObjectId());
 
+		String assignmentDescription = StringBundler.concat(
+			"assign account ", accountExternalKey, " to organization ",
+			organizationExternalKey);
+
+		if (deleted) {
+			assignmentDescription = StringBundler.concat(
+				"unassign account ", accountExternalKey, " from organization ",
+				organizationExternalKey);
+		}
+
+		String teamObjectId = _jiraAssetService.fetchReferenceObjectId(
+			_teamConverter, organizationExternalKey, assignmentDescription);
+
+		if (teamObjectId == null) {
+			return;
+		}
+
+		String accountObjectId = _jiraAssetService.fetchReferenceObjectId(
+			_accountConverter, accountExternalKey, assignmentDescription);
+
+		if (accountObjectId == null) {
+			return;
+		}
+
 		jiraAssetObject.setAttributeValue(
 			AccountTeamRoleAssignmentConstants.ATTRIBUTE_NAME_TEAM,
-			_jiraAssetService.getReferenceObjectId(
-				_teamConverter, organizationExternalKey));
+			teamObjectId);
 		jiraAssetObject.setAttributeValue(
 			AccountTeamRoleAssignmentConstants.ATTRIBUTE_NAME_ACCOUNT,
-			_jiraAssetService.getReferenceObjectId(
-				_accountConverter, accountExternalKey));
+			accountObjectId);
 
 		_jiraAssetService.upsert(
 			_accountTeamRoleAssignmentConverter, jiraAssetObject,

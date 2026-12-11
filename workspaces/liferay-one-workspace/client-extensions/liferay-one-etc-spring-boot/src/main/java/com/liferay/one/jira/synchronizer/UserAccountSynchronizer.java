@@ -199,7 +199,11 @@ public class UserAccountSynchronizer {
 					_log.error(
 						StringBundler.concat(
 							"Unable to sync account contact role assignment ",
-							"for role ", roleBrief.getExternalReferenceCode()),
+							"for role ", roleBrief.getExternalReferenceCode(),
+							" for user account ",
+							userAccountSyncModel.getExternalReferenceCode(),
+							" on account ",
+							accountBrief.getExternalReferenceCode()),
 						exception);
 				}
 			}
@@ -236,7 +240,11 @@ public class UserAccountSynchronizer {
 						StringBundler.concat(
 							"Unable to sync organization contact role ",
 							"assignment for role ",
-							roleBrief.getExternalReferenceCode()),
+							roleBrief.getExternalReferenceCode(),
+							" for user account ",
+							userAccountSyncModel.getExternalReferenceCode(),
+							" on organization ",
+							organizationBrief.getExternalReferenceCode()),
 						exception);
 				}
 			}
