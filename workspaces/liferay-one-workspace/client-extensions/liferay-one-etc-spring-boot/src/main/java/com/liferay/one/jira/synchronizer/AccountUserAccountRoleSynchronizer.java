@@ -145,6 +145,10 @@ public class AccountUserAccountRoleSynchronizer {
 		Map<String, Set<String>> roleExternalKeysByUserAccountExternalKey,
 		Date startDate) {
 
+		if (!_accountContactRoleAssignmentConverter.isSyncEnabled()) {
+			return;
+		}
+
 		Set<String> names = new LinkedHashSet<>();
 
 		for (Map.Entry<String, Set<String>> entry :
@@ -308,6 +312,10 @@ public class AccountUserAccountRoleSynchronizer {
 			BiPredicate<JiraAssetObject, JiraAssetObject>
 				shouldSkipUpdateBiPredicate)
 		throws Exception {
+
+		if (!_accountContactRoleAssignmentConverter.isSyncEnabled()) {
+			return;
+		}
 
 		_keyedLock.withLock(
 			userAccountExternalKey,
