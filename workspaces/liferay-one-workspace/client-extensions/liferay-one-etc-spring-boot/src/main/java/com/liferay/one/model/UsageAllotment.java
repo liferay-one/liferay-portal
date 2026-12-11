@@ -33,6 +33,8 @@ public class UsageAllotment {
 
 		long addOnBucketCount = 0;
 		boolean allotment = false;
+		Set<String> allotmentEntitlementExternalReferenceCodes =
+			new LinkedHashSet<>();
 		double baseQuantity = 0;
 		Set<OveragePricing> overagePricings = new LinkedHashSet<>();
 		Set<String> skuExternalReferenceCodesWithoutConsumptionRole =
@@ -62,6 +64,9 @@ public class UsageAllotment {
 					SkuOptionConstants.VALUE_CONSUMPTION_ROLE_ALLOTMENT)) {
 
 				allotment = true;
+
+				allotmentEntitlementExternalReferenceCodes.add(
+					entitlement.getExternalReferenceCode());
 
 				OveragePricing overagePricing = _getOveragePricing(entitlement);
 
@@ -106,6 +111,9 @@ public class UsageAllotment {
 
 		_addOnBucketCount = addOnBucketCount;
 		_allotment = allotment;
+		_allotmentEntitlementExternalReferenceCodes =
+			Collections.unmodifiableSet(
+				allotmentEntitlementExternalReferenceCodes);
 		_baseQuantity = baseQuantity;
 		_conflictingOveragePricing = overagePricings.size() > 1;
 		_skuExternalReferenceCodesWithoutConsumptionRole =
@@ -129,6 +137,10 @@ public class UsageAllotment {
 
 	public double getAddOnQuantity() {
 		return _addOnBucketCount * _overageBucketSize;
+	}
+
+	public Set<String> getAllotmentEntitlementExternalReferenceCodes() {
+		return _allotmentEntitlementExternalReferenceCodes;
 	}
 
 	public double getBaseQuantity() {
@@ -229,6 +241,7 @@ public class UsageAllotment {
 
 	private final long _addOnBucketCount;
 	private final boolean _allotment;
+	private final Set<String> _allotmentEntitlementExternalReferenceCodes;
 	private final double _baseQuantity;
 	private final boolean _conflictingOveragePricing;
 	private final long _overageBucketSize;
