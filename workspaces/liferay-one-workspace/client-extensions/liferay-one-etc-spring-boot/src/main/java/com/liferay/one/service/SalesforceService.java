@@ -299,7 +299,7 @@ public class SalesforceService extends BaseService {
 			).put(
 				"endDate", endLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
 			).put(
-				"orderType", orderType
+				"orderType", "New"
 			).put(
 				"productId", currentSkuExternalReferenceCode
 			).put(
