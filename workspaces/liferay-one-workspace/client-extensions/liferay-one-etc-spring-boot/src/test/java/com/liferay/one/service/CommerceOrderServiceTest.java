@@ -488,6 +488,69 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testAddOverageOrderSetsTheAccountCurrencyCode()
+		throws Exception {
+
+		_setUpCommerceChannelService();
+
+		Mockito.doReturn(
+			null
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		Mockito.doReturn(
+			"EUR"
+		).when(
+			_commerceAccountCurrencyService
+		).getAccountCurrencyCode(
+			_ACCOUNT_EXTERNAL_REFERENCE_CODE
+		);
+
+		Account account = new Account();
+
+		account.setExternalReferenceCode(_ACCOUNT_EXTERNAL_REFERENCE_CODE);
+		account.setId(_ACCOUNT_ID);
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> _commerceOrderService.addOverageOrder(
+				account, null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+				new Project(
+					new JSONObject(
+					).put(
+						"externalReferenceCode", "PRJCT-001"
+					)),
+				List.of(
+					new UsageReport(
+						new JSONObject(
+						).put(
+							"dateFrom", "2026-02-01T00:00:00Z"
+						).put(
+							"dateTo", "2026-02-28T23:59:59Z"
+						).put(
+							"id", 7
+						).put(
+							"overageSkuQuantity", 1
+						)))));
+
+		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
+			Order.class);
+
+		Mockito.verify(
+			orderResource
+		).postOrder(
+			orderArgumentCaptor.capture()
+		);
+
+		Order order = orderArgumentCaptor.getValue();
+
+		Assertions.assertEquals("EUR", order.getCurrencyCode());
+		Assertions.assertNull(order.getCurrencyId());
+	}
+
+	@Test
 	public void testCalculateTaxPatchesOrderAndOrderItems() throws Exception {
 		OrderItem firstOrderItem = _createOrderItem("ITEM-1", 11L, "SKU-1");
 
