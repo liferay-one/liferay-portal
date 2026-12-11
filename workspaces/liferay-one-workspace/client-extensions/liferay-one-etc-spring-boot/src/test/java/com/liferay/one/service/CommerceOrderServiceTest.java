@@ -5184,6 +5184,25 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderKeepsTheTotalOfASubscriptionUpgradeOrder()
+		throws Exception {
+
+		Order existingOrder = _createSubscriptionUpgradeOrder(
+			new JSONObject(
+			).put(
+				"salesforceOpportunityId", "a0P-1"
+			));
+
+		existingOrder.setExternalReferenceCode("a0P-1");
+
+		Order order = _upsertOrder(
+			existingOrder,
+			_createSalesforceOpportunityLineItem("PRDCT-LDP", 13463.01));
+
+		Assertions.assertNull(order.getTotal());
+	}
+
+	@Test
 	public void testUpsertOrderSetsTheOrderTypeOfAnExistingOrder()
 		throws Exception {
 
@@ -5295,6 +5314,19 @@ public class CommerceOrderServiceTest {
 		order = orderArgumentCaptor.getValue();
 
 		Assertions.assertNull(order.getOrderTypeExternalReferenceCode());
+	}
+
+	@Test
+	public void testUpsertOrderSetsTheTotalOfAnExistingOrder()
+		throws Exception {
+
+		Order order = _upsertOrder(
+			_createOrder(
+				CommerceOrderConstants.ORDER_STATUS_PROCESSING, "SALESFORCE",
+				_PAYMENT_STATUS_PENDING),
+			_createSalesforceOpportunityLineItem("PRDCT-LDP", 13463.01));
+
+		Assertions.assertEquals(BigDecimal.valueOf(13463.01), order.getTotal());
 	}
 
 	@Test
@@ -5721,6 +5753,18 @@ public class CommerceOrderServiceTest {
 			));
 	}
 
+	private SalesforceOpportunityLineItem _createSalesforceOpportunityLineItem(
+		String product2Id, double totalPrice) {
+
+		return new SalesforceOpportunityLineItem(
+			new JSONObject(
+			).put(
+				"Product2Id", product2Id
+			).put(
+				"TotalPrice", totalPrice
+			));
+	}
+
 	private Order _createSubscriptionUpgradeOrder(
 		JSONObject orderMetadataJSONObject) {
 
@@ -5982,6 +6026,15 @@ public class CommerceOrderServiceTest {
 	}
 
 	private Order _upsertOrder(Order existingOrder) throws Exception {
+		return _upsertOrder(
+			existingOrder, _createSalesforceOpportunityLineItem("PRDCT-LDP"));
+	}
+
+	private Order _upsertOrder(
+			Order existingOrder,
+			SalesforceOpportunityLineItem salesforceOpportunityLineItem)
+		throws Exception {
+
 		_setUpCommerceChannelService();
 
 		Mockito.when(
@@ -6018,8 +6071,7 @@ public class CommerceOrderServiceTest {
 						).put(
 							"Id", "006-OVERAGE"
 						)),
-					List.of(_createSalesforceOpportunityLineItem("PRDCT-LDP")),
-					null);
+					List.of(salesforceOpportunityLineItem), null);
 			});
 
 		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(

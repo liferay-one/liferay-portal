@@ -229,6 +229,8 @@ public class SalesforceServiceTest {
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assertions.assertEquals(
+			"Renewal Upgrade", jsonObject.getString("orderType"));
+		Assertions.assertEquals(
 			"SKU_STUDIO", jsonObject.getString("productId"));
 		Assertions.assertEquals(1, jsonObject.getInt("quantity"));
 		Assertions.assertEquals(
@@ -242,8 +244,7 @@ public class SalesforceServiceTest {
 		jsonObject = jsonArray.getJSONObject(1);
 
 		Assertions.assertEquals("2027-10-31", jsonObject.getString("endDate"));
-		Assertions.assertEquals(
-			"Renewal Upgrade", jsonObject.getString("orderType"));
+		Assertions.assertEquals("New", jsonObject.getString("orderType"));
 		Assertions.assertEquals(
 			"SKU_ACTIVATE", jsonObject.getString("productId"));
 		Assertions.assertEquals(-1, jsonObject.getInt("quantity"));

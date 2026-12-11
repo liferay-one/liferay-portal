@@ -65,7 +65,7 @@ public class ProvisioningOrderServiceTest {
 	}
 
 	@Test
-	public void testTrimRealignedOrderItemsEndsAnUpgradedOrderItemOfAnotherOrderTypeOnTheEndDate()
+	public void testTrimRealignedOrderItemsEndsAnAIHubOrderItemWithoutASubscriptionUpgradeOrderOnTheEndDate()
 		throws Exception {
 
 		OrderItem orderItem = SalesforceModelTestUtil.createOrderItem(
@@ -74,13 +74,42 @@ public class ProvisioningOrderServiceTest {
 
 		Order order = _stubFamilyOrder(orderItem);
 
+		order.setOrderTypeExternalReferenceCode("AI_HUB");
+
+		_provisioningOrderService.trimRealignedOrderItems(
+			_ACCOUNT_ID, _OPPORTUNITY_ID, _PARENT_OPPORTUNITY_ID,
+			List.of(
+				new SalesforceOpportunityLineItem(
+					SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
+						"USD", "2027-03-31", "LINE-1", _PRODUCT_2_ID,
+						"PLAN ACTIVATE", "Renewal Upgrade", -1, "2026-12-07"))),
+			new ArrayList<>());
+
+		Mockito.verify(
+			_commerceOrderItemService
+		).patchOrderItemCustomFields(
+			Map.of(5001L, Map.of("effectiveEndDate", "2027-04-01T00:00:00Z")),
+			order
+		);
+	}
+
+	@Test
+	public void testTrimRealignedOrderItemsEndsAnUpgradedOrderItemOfAnotherOrderTypeOnTheEndDate()
+		throws Exception {
+
+		OrderItem orderItem = SalesforceModelTestUtil.createOrderItem(
+			"Approved", null, "2027-11-01T00:00:00Z", "ORDER-ITEM-1", 5001L,
+			_PRODUCT_2_ID, "2026-11-01T00:00:00Z");
+
+		Order order = _stubSubscriptionUpgradeOrders(orderItem);
+
 		_provisioningOrderService.trimRealignedOrderItems(
 			_ACCOUNT_ID, _OPPORTUNITY_ID, _PARENT_OPPORTUNITY_ID,
 			List.of(
 				new SalesforceOpportunityLineItem(
 					SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
 						"USD", "2027-03-31", "LINE-1", _PRODUCT_2_ID, "DXP",
-						"Renewal Upgrade", -1, "2026-12-07"))),
+						"New", -1, "2026-12-07"))),
 			new ArrayList<>());
 
 		Mockito.verify(
@@ -99,7 +128,7 @@ public class ProvisioningOrderServiceTest {
 			"Approved", null, "2027-11-01T00:00:00Z", "ORDER-ITEM-1", 5001L,
 			_PRODUCT_2_ID, "2026-12-07T00:00:00Z");
 
-		Order order = _stubFamilyOrder(orderItem);
+		Order order = _stubSubscriptionUpgradeOrders(orderItem);
 
 		order.setOrderTypeExternalReferenceCode("AI_HUB");
 
@@ -109,7 +138,7 @@ public class ProvisioningOrderServiceTest {
 				new SalesforceOpportunityLineItem(
 					SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
 						"USD", "2027-10-31", "LINE-1", _PRODUCT_2_ID,
-						"PLAN ACTIVATE", "Renewal Upgrade", -1, "2026-12-07"))),
+						"PLAN ACTIVATE", "New", -1, "2026-12-07"))),
 			new ArrayList<>());
 
 		Mockito.verify(
@@ -128,7 +157,7 @@ public class ProvisioningOrderServiceTest {
 			"Approved", null, "2027-11-01T00:00:00Z", "ORDER-ITEM-1", 5001L,
 			_PRODUCT_2_ID, "2026-11-01T00:00:00Z");
 
-		Order order = _stubFamilyOrder(orderItem);
+		Order order = _stubSubscriptionUpgradeOrders(orderItem);
 
 		order.setOrderTypeExternalReferenceCode("AI_HUB");
 
@@ -138,7 +167,7 @@ public class ProvisioningOrderServiceTest {
 				new SalesforceOpportunityLineItem(
 					SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
 						"USD", "2027-10-31", "LINE-1", _PRODUCT_2_ID,
-						"PLAN ACTIVATE", "Renewal Upgrade", -1, "2026-12-07"))),
+						"PLAN ACTIVATE", "New", -1, "2026-12-07"))),
 			new ArrayList<>());
 
 		Mockito.verify(
@@ -157,7 +186,7 @@ public class ProvisioningOrderServiceTest {
 			"Approved", null, "2027-11-01T00:00:00Z", "ORDER-ITEM-1", 5001L,
 			_PRODUCT_2_ID, "2026-11-01T00:00:00Z");
 
-		Order order = _stubFamilyOrder(orderItem);
+		Order order = _stubSubscriptionUpgradeOrders(orderItem);
 
 		order.setOrderTypeExternalReferenceCode("AI_HUB");
 
@@ -167,7 +196,7 @@ public class ProvisioningOrderServiceTest {
 				new SalesforceOpportunityLineItem(
 					SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
 						"USD", "2027-03-31", "LINE-1", _PRODUCT_2_ID,
-						"PLAN ACTIVATE", "Renewal Upgrade", -1, null))),
+						"PLAN ACTIVATE", "New", -1, null))),
 			new ArrayList<>());
 
 		Mockito.verify(
@@ -1469,6 +1498,33 @@ public class ProvisioningOrderServiceTest {
 		_stubLicenseKeyCounts(
 			_createEntitlement(commerceOrderItemId, entitlementId),
 			licenseKeyCount);
+	}
+
+	private Order _stubSubscriptionUpgradeOrders(OrderItem orderItem)
+		throws Exception {
+
+		Order order = _stubFamilyOrder(orderItem);
+
+		Order subscriptionUpgradeOrder = new Order();
+
+		subscriptionUpgradeOrder.setCustomFields(
+			Map.of(
+				"order-metadata",
+				new JSONObject(
+				).put(
+					"salesforceOpportunityId", _OPPORTUNITY_ID
+				).put(
+					"subscriptionUpgradeKey", "ai-hub-studio"
+				).toString()));
+		subscriptionUpgradeOrder.setExternalReferenceCode(_OPPORTUNITY_ID);
+
+		Mockito.when(
+			_commerceOrderService.getAccountOrders(_ACCOUNT_ID)
+		).thenReturn(
+			List.of(order, subscriptionUpgradeOrder)
+		);
+
+		return order;
 	}
 
 	private void _verifyNoOrderItemPatch() throws Exception {
