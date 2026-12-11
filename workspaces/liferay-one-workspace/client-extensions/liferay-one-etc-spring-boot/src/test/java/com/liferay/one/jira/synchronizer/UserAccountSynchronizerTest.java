@@ -22,6 +22,7 @@ import com.liferay.one.service.OrganizationService;
 import com.liferay.one.service.ProjectMembershipService;
 import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.string.StringBundler;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -31,19 +32,24 @@ import java.util.Objects;
 
 import org.json.JSONObject;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * @author Drew Brokke
  */
 @DisplayName("[SYNC-USERACCOUNTSYNCHRONIZER] UserAccountSynchronizer")
+@ExtendWith(OutputCaptureExtension.class)
 public class UserAccountSynchronizerTest {
 
 	@BeforeEach
@@ -276,6 +282,52 @@ public class UserAccountSynchronizerTest {
 	}
 
 	@Test
+	public void testSyncUserAccountLogsAccountRoleAssignmentFailure(
+			CapturedOutput capturedOutput)
+		throws Exception {
+
+		Mockito.doThrow(
+			new IllegalStateException("Unable to reach JSM")
+		).when(
+			_accountUserAccountRoleSynchronizer
+		).syncAssignRole(
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+		);
+
+		_userAccountSynchronizer.syncUserAccount(_createUserAccountWithRoles());
+
+		_assertLogsError(
+			capturedOutput,
+			StringBundler.concat(
+				"Unable to sync account contact role assignment for role ",
+				"role-erc for user account ", _EXTERNAL_REFERENCE_CODE,
+				" on account ", _ACCOUNT_EXTERNAL_REFERENCE_CODE));
+	}
+
+	@Test
+	public void testSyncUserAccountLogsOrganizationRoleAssignmentFailure(
+			CapturedOutput capturedOutput)
+		throws Exception {
+
+		Mockito.doThrow(
+			new IllegalStateException("Unable to reach JSM")
+		).when(
+			_organizationUserAccountRoleSynchronizer
+		).syncAssignRole(
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+		);
+
+		_userAccountSynchronizer.syncUserAccount(_createUserAccountWithRoles());
+
+		_assertLogsError(
+			capturedOutput,
+			StringBundler.concat(
+				"Unable to sync organization contact role assignment for role ",
+				"role-erc for user account ", _EXTERNAL_REFERENCE_CODE,
+				" on organization organization-erc"));
+	}
+
+	@Test
 	public void testSyncUserAccountOrganizationsSkipsOktaGroupOrganizations()
 		throws Exception {
 
@@ -374,6 +426,20 @@ public class UserAccountSynchronizerTest {
 		_userAccountSynchronizer.syncUserAccount(_createUserAccount());
 
 		_verifyFetchesAccountAndProjectReferences();
+	}
+
+	private void _assertLogsError(
+		CapturedOutput capturedOutput, String message) {
+
+		String output = capturedOutput.getOut();
+
+		Assertions.assertTrue(output.contains("ERROR"), output);
+		Assertions.assertTrue(output.contains(message), output);
+		Assertions.assertTrue(
+			output.contains(
+				IllegalStateException.class.getName() +
+					": Unable to reach JSM"),
+			output);
 	}
 
 	private void _assertSkipsAttribute(String attributeName) throws Exception {
