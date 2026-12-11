@@ -57,22 +57,25 @@ public class LicenseKeyGeneratorTest {
 	@Test
 	public void testGetPropertiesBindsAVersion7ProductionLicenseToTheInstallation() {
 		Map<String, String> properties = _licenseKeyGenerator.getProperties(
-			"Acme Corp", "DXP Production", LicenseConstants.TYPE_PRODUCTION, 7,
-			"DXP Production", LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1",
-			"Acme Corp", 3, 0, "Sizing 4", "Test license",
-			"BB86A2E5-5E43-37C8-9B3F-0A4D2D9DF3C1", new Date(1000000000000L),
-			new Date(2000000000000L), "active");
+			"Acme Corp", 7, "DXP Production",
+			LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", false, 3, 0,
+			"Sizing 4", "Test license", "BB86A2E5-5E43-37C8-9B3F-0A4D2D9DF3C1",
+			new Date(1000000000000L), new Date(2000000000000L), "active");
 
 		Assertions.assertEquals(
 			"BB86A2E5-5E43-37C8-9B3F-0A4D2D9DF3C1",
 			properties.get("installationId"));
+		Assertions.assertEquals("false", properties.get("freeTier"));
 		Assertions.assertEquals("3", properties.get("maxClusterNodes"));
 		Assertions.assertEquals("active", properties.get("status"));
 		Assertions.assertFalse(properties.containsKey("hostNames"));
 		Assertions.assertFalse(properties.containsKey("ipAddresses"));
+		Assertions.assertFalse(properties.containsKey("licenseEntryName"));
 		Assertions.assertFalse(properties.containsKey("macAddresses"));
 		Assertions.assertFalse(properties.containsKey("maxServers"));
+		Assertions.assertFalse(properties.containsKey("owner"));
 		Assertions.assertFalse(properties.containsKey("serverIds"));
+		Assertions.assertFalse(properties.containsKey("type"));
 	}
 
 	@Test
