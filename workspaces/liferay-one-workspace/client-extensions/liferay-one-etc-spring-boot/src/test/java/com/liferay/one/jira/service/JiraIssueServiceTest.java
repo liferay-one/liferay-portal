@@ -5,7 +5,9 @@
 
 package com.liferay.one.jira.service;
 
-import com.liferay.one.jira.converter.JiraOrganizationConverter;
+import com.liferay.one.jira.constants.AccountConstants;
+import com.liferay.one.jira.converter.AccountConverter;
+import com.liferay.one.jira.converter.JiraAssetObjectConverterTestUtil;
 import com.liferay.one.jira.exception.OrganizationNotFoundException;
 import com.liferay.one.jira.model.JiraOrganization;
 import com.liferay.one.jira.model.JiraSupportIssue;
@@ -40,6 +42,9 @@ public class JiraIssueServiceTest {
 	@BeforeEach
 	public void setUp() {
 		ReflectionTestUtils.setField(
+			_testJiraIssueService, "_accountConverter",
+			JiraAssetObjectConverterTestUtil.prepare(new AccountConverter()));
+		ReflectionTestUtils.setField(
 			_testJiraIssueService, "_jiraAssetPersistence",
 			_jiraAssetPersistence);
 		ReflectionTestUtils.setField(
@@ -60,9 +65,6 @@ public class JiraIssueServiceTest {
 			"https://hc.example.com");
 		ReflectionTestUtils.setField(
 			_testJiraIssueService, "_jiraURL", "https://jira.example.com");
-		ReflectionTestUtils.setField(
-			_testJiraIssueService, "_organizationConverter",
-			_jiraOrganizationConverter);
 	}
 
 	@Test
@@ -152,54 +154,82 @@ public class JiraIssueServiceTest {
 
 	@Test
 	public void testGetJiraSupportIssue() throws Exception {
-		JiraOrganization jiraOrganization = Mockito.mock(
-			JiraOrganization.class);
-
-		JSONObject organizationJSONObject = new JSONObject();
-
 		Mockito.when(
 			_jiraAssetPersistence.getObject("77")
 		).thenReturn(
-			organizationJSONObject
-		);
-
-		Mockito.when(
-			_jiraOrganizationConverter.toJiraOrganization(
-				organizationJSONObject)
-		).thenReturn(
-			jiraOrganization
-		);
-
-		_testJiraIssueService.getResponses.add(
-			_createIssueJSONObject(
-				"LRHC-1"
+			new JSONObject(
 			).put(
-				"fields",
-				new JSONObject(
+				"attributes",
+				new JSONArray(
 				).put(
-					"customfield_100",
-					new JSONArray(
+					new JSONObject(
 					).put(
-						new JSONObject(
+						"objectAttributeValues",
+						new JSONArray(
 						).put(
-							"objectId", "77"
+							new JSONObject(
+							).put(
+								"value", "ACCOUNT_ERC"
+							)
 						)
+					).put(
+						"objectTypeAttributeId",
+						AccountConstants.ATTRIBUTE_NAME_EXTERNAL_KEY
 					)
 				)
-			).toString());
+			).put(
+				"id", "42"
+			).put(
+				"name", "Acme"
+			)
+		);
+
+		_addIssueWithOrganizationResponse();
 
 		JiraSupportIssue jiraSupportIssue =
 			_testJiraIssueService.getJiraSupportIssue("LRHC-1");
 
 		Assertions.assertEquals("LRHC-1", jiraSupportIssue.getKey());
-		Assertions.assertSame(
-			jiraOrganization, jiraSupportIssue.getJiraOrganization());
+
+		JiraOrganization jiraOrganization =
+			jiraSupportIssue.getJiraOrganization();
+
+		Assertions.assertEquals(
+			"ACCOUNT_ERC", jiraOrganization.getExternalKey());
+		Assertions.assertEquals("42", jiraOrganization.getId());
+		Assertions.assertEquals("Acme", jiraOrganization.getName());
 
 		Assertions.assertEquals(
 			"/rest/api/3/issue/LRHC-1",
 			_testJiraIssueService.uris.get(
 				0
 			).getPath());
+	}
+
+	@Test
+	public void testGetJiraSupportIssueHasBlankExternalKeyWithoutAttributes()
+		throws Exception {
+
+		Mockito.when(
+			_jiraAssetPersistence.getObject("77")
+		).thenReturn(
+			new JSONObject(
+			).put(
+				"id", "42"
+			).put(
+				"name", "Acme"
+			)
+		);
+
+		_addIssueWithOrganizationResponse();
+
+		JiraSupportIssue jiraSupportIssue =
+			_testJiraIssueService.getJiraSupportIssue("LRHC-1");
+
+		JiraOrganization jiraOrganization =
+			jiraSupportIssue.getJiraOrganization();
+
+		Assertions.assertEquals("", jiraOrganization.getExternalKey());
 	}
 
 	@Test
@@ -396,6 +426,26 @@ public class JiraIssueServiceTest {
 			_getQueryParam(_testJiraIssueService.uris.get(0), "maxResults"));
 	}
 
+	private void _addIssueWithOrganizationResponse() {
+		_testJiraIssueService.getResponses.add(
+			_createIssueJSONObject(
+				"LRHC-1"
+			).put(
+				"fields",
+				new JSONObject(
+				).put(
+					"customfield_100",
+					new JSONArray(
+					).put(
+						new JSONObject(
+						).put(
+							"objectId", "77"
+						)
+					)
+				)
+			).toString());
+	}
+
 	private JSONObject _createIssueJSONObject(String key) {
 		return new JSONObject(
 		).put(
@@ -438,8 +488,6 @@ public class JiraIssueServiceTest {
 
 	private final JiraAssetPersistence _jiraAssetPersistence = Mockito.mock(
 		JiraAssetPersistence.class);
-	private final JiraOrganizationConverter _jiraOrganizationConverter =
-		Mockito.mock(JiraOrganizationConverter.class);
 	private final TestJiraIssueService _testJiraIssueService =
 		new TestJiraIssueService();
 
