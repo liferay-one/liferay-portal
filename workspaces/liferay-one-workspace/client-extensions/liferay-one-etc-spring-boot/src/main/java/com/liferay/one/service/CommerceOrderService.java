@@ -528,6 +528,10 @@ public class CommerceOrderService extends OneBaseService {
 				_subscriptionUpgradeOrderService.
 					processSubscriptionUpgradeOrder(order);
 			}
+			else if (CommerceOrderUtil.isCompleted(order)) {
+				_subscriptionUpgradeOrderService.
+					provisionSubscriptionUpgradeOrder(order);
+			}
 
 			return;
 		}

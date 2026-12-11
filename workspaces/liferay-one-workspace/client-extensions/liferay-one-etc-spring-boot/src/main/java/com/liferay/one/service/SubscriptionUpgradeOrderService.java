@@ -14,9 +14,12 @@ import com.liferay.one.constants.ProductSpecificationConstants;
 import com.liferay.one.exception.SubscriptionUpgradeException;
 import com.liferay.one.model.Contract;
 import com.liferay.one.model.Entitlement;
+import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.SubscriptionUpgrade;
 import com.liferay.one.model.SubscriptionUpgradePrice;
+import com.liferay.one.subscription.upgrade.CMPSubscriptionUpgradeChecker;
+import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.string.StringBundler;
@@ -29,9 +32,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,6 +49,7 @@ import org.apache.commons.logging.LogFactory;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
@@ -134,6 +143,92 @@ public class SubscriptionUpgradeOrderService {
 			_createSubscriptionUpgradeOpportunity(
 				_getEndLocalDate(subscriptionUpgrade), orderId,
 				projectExternalReferenceCode, startLocalDate);
+		}
+	}
+
+	public void provisionSubscriptionUpgradeOrder(Order order) {
+		JSONObject orderMetadataJSONObject =
+			CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+		if (!Objects.equals(
+				orderMetadataJSONObject.optString("subscriptionUpgradeKey"),
+				CMPSubscriptionUpgradeChecker.KEY) ||
+			!CommerceOrderUtil.isSubscriptionUpgradeOrder(order)) {
+
+			return;
+		}
+
+		long orderId = order.getId();
+
+		int attempts = _ENTITLEMENT_GENERATION_ATTEMPTS;
+
+		if (_reportedOrderIds.contains(orderId)) {
+			attempts = 1;
+		}
+
+		Exception exception1 = null;
+		List<Long> orderItemIds = new ArrayList<>();
+
+		for (int i = 0; i < attempts; i++) {
+			exception1 = null;
+
+			if (i > 0) {
+				try {
+					Thread.sleep(_entitlementGenerationRetryDelayMillis);
+				}
+				catch (InterruptedException interruptedException) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(interruptedException);
+					}
+
+					Thread thread = Thread.currentThread();
+
+					thread.interrupt();
+
+					return;
+				}
+
+				try {
+					_entitlementService.generateOrderEntitlements(orderId);
+				}
+				catch (Exception exception2) {
+					exception1 = exception2;
+				}
+			}
+
+			try {
+				orderItemIds.clear();
+
+				orderItemIds.addAll(
+					_getOrderItemIdsWithoutEntitlement(orderId));
+
+				if (orderItemIds.isEmpty()) {
+					_reportedOrderIds.remove(orderId);
+
+					return;
+				}
+			}
+			catch (Exception exception2) {
+				exception1 = exception2;
+			}
+		}
+
+		_log.error(
+			StringBundler.concat(
+				"Unable to generate the entitlements of order items ",
+				orderItemIds, " of subscription upgrade order ", orderId),
+			exception1);
+
+		if (!_reportedOrderIds.add(orderId)) {
+			return;
+		}
+
+		if (!_provisioningIssueService.
+				addSubscriptionUpgradeEntitlementErrorIssue(
+					exception1, orderId, orderItemIds,
+					orderMetadataJSONObject.optString("salesforceProjectId"))) {
+
+			_reportedOrderIds.remove(orderId);
 		}
 	}
 
@@ -265,6 +360,79 @@ public class SubscriptionUpgradeOrderService {
 
 		return LocalDate.ofInstant(
 			subscriptionUpgrade.getContractEndDateInstant(), ZoneOffset.UTC);
+	}
+
+	private List<Long> _getOrderItemIdsWithoutEntitlement(long orderId)
+		throws Exception {
+
+		List<OrderItem> orderItems = new ArrayList<>();
+
+		for (OrderItem orderItem :
+				_commerceOrderItemService.getCommerceOrderItems(orderId)) {
+
+			if (CommerceOrderItemUtil.isCanceled(orderItem)) {
+				continue;
+			}
+
+			orderItems.add(orderItem);
+		}
+
+		if (orderItems.isEmpty()) {
+			return new ArrayList<>();
+		}
+
+		List<Long> orderItemIds = new ArrayList<>();
+
+		for (OrderItem orderItem : orderItems) {
+			orderItemIds.add(orderItem.getId());
+		}
+
+		Map<Long, Set<Long>> entitlementDefinitionIdsMap = new HashMap<>();
+
+		for (Entitlement entitlement :
+				_entitlementService.getOrderItemEntitlements(orderItemIds)) {
+
+			Set<Long> entitlementDefinitionIds =
+				entitlementDefinitionIdsMap.computeIfAbsent(
+					entitlement.getCommerceOrderItemId(),
+					commerceOrderItemId -> new HashSet<>());
+
+			entitlementDefinitionIds.add(
+				entitlement.getEntitlementDefinitionId());
+		}
+
+		List<Long> orderItemIdsWithoutEntitlement = new ArrayList<>();
+
+		for (OrderItem orderItem : orderItems) {
+			List<EntitlementDefinition> entitlementDefinitions =
+				_entitlementDefinitionService.getEntitlementDefinitions(
+					CommerceOrderItemUtil.getProductOptions(orderItem),
+					orderItem.getSkuExternalReferenceCode());
+
+			Set<Long> entitlementDefinitionIds =
+				entitlementDefinitionIdsMap.getOrDefault(
+					orderItem.getId(), Set.of());
+
+			if (entitlementDefinitions.isEmpty()) {
+				orderItemIdsWithoutEntitlement.add(orderItem.getId());
+
+				continue;
+			}
+
+			for (EntitlementDefinition entitlementDefinition :
+					entitlementDefinitions) {
+
+				if (!entitlementDefinitionIds.contains(
+						entitlementDefinition.getEntitlementDefinitionId())) {
+
+					orderItemIdsWithoutEntitlement.add(orderItem.getId());
+
+					break;
+				}
+			}
+		}
+
+		return orderItemIdsWithoutEntitlement;
 	}
 
 	private Project _getProject(
@@ -612,6 +780,8 @@ public class SubscriptionUpgradeOrderService {
 		}
 	}
 
+	private static final int _ENTITLEMENT_GENERATION_ATTEMPTS = 3;
+
 	private static final Log _log = LogFactory.getLog(
 		SubscriptionUpgradeOrderService.class);
 
@@ -633,6 +803,17 @@ public class SubscriptionUpgradeOrderService {
 	private ContractService _contractService;
 
 	@Autowired
+	private EntitlementDefinitionService _entitlementDefinitionService;
+
+	@Value(
+		"${liferay.one.subscription.upgrade.entitlement.generation.retry.delay.millis}"
+	)
+	private long _entitlementGenerationRetryDelayMillis;
+
+	@Autowired
+	private EntitlementService _entitlementService;
+
+	@Autowired
 	private KeyedLock _keyedLock;
 
 	@Autowired
@@ -640,6 +821,8 @@ public class SubscriptionUpgradeOrderService {
 
 	@Autowired
 	private ProvisioningIssueService _provisioningIssueService;
+
+	private final Set<Long> _reportedOrderIds = ConcurrentHashMap.newKeySet();
 
 	@Autowired
 	private SubscriptionUpgradeService _subscriptionUpgradeService;

@@ -17,6 +17,9 @@ import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -123,5 +126,36 @@ public class CommerceOrderUtil {
 
 		return false;
 	}
+
+	public static boolean isSubscriptionUpgradeOrder(Order order) {
+		if (order == null) {
+			return false;
+		}
+
+		try {
+			JSONObject orderMetadataJSONObject = getOrderMetadataJSONObject(
+				order);
+
+			if (orderMetadataJSONObject.has("subscriptionUpgradeKey") &&
+				Objects.equals(
+					order.getExternalReferenceCode(),
+					orderMetadataJSONObject.optString(
+						"salesforceOpportunityId"))) {
+
+				return true;
+			}
+
+			return false;
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to read the order metadata of order " + order.getId(),
+				exception);
+
+			return false;
+		}
+	}
+
+	private static final Log _log = LogFactory.getLog(CommerceOrderUtil.class);
 
 }

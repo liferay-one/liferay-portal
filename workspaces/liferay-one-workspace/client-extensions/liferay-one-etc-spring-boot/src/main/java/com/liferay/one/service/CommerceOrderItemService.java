@@ -33,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.apache.commons.logging.Log;
@@ -160,6 +161,9 @@ public class CommerceOrderItemService extends OneBaseService {
 				salesforceOpportunityLineItem.getId());
 		}
 
+		boolean subscriptionUpgrade =
+			CommerceOrderUtil.isSubscriptionUpgradeOrder(order);
+
 		for (OrderItem orderItem : order.getOrderItems()) {
 			if ((orderContractId > 0) &&
 				(CommerceOrderItemUtil.getContractId(orderItem) <= 0) &&
@@ -183,12 +187,12 @@ public class CommerceOrderItemService extends OneBaseService {
 				salesforceOpportunityLineItem.getId(),
 				_toOrderItem(
 					contracts, order, salesforceOpportunityLineItem, stageName,
-					unlinkUnmatched));
+					subscriptionUpgrade, unlinkUnmatched));
 		}
 
 		Map<String, Object> orderCustomFields = null;
 
-		if (orderContractId > 0) {
+		if ((orderContractId > 0) && !subscriptionUpgrade) {
 			orderCustomFields = Map.of("contractId", 0L);
 		}
 
@@ -392,7 +396,8 @@ public class CommerceOrderItemService extends OneBaseService {
 	private OrderItem _toOrderItem(
 		List<Contract> contracts, Order order,
 		SalesforceOpportunityLineItem salesforceOpportunityLineItem,
-		String stageName, boolean unlinkUnmatched) {
+		String stageName, boolean subscriptionUpgrade,
+		boolean unlinkUnmatched) {
 
 		OrderItem orderItem = new OrderItem();
 
@@ -437,6 +442,21 @@ public class CommerceOrderItemService extends OneBaseService {
 
 		OrderItem existingOrderItem = CommerceOrderItemUtil.fetchOrderItem(
 			salesforceOpportunityLineItem.getId(), order);
+
+		if (subscriptionUpgrade &&
+			Objects.equals(customFieldValues.get("contractId"), 0L)) {
+
+			long contractId = CommerceOrderUtil.getContractId(order);
+
+			if (existingOrderItem != null) {
+				contractId = CommerceOrderItemUtil.getContractId(
+					order, existingOrderItem);
+			}
+
+			if (contractId > 0) {
+				customFieldValues.put("contractId", contractId);
+			}
+		}
 
 		if (existingOrderItem != null) {
 			if (CommerceOrderItemUtil.isCanceled(existingOrderItem)) {

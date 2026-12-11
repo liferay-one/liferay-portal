@@ -236,6 +236,30 @@ public class ProvisioningIssueService {
 		}
 	}
 
+	public boolean addSubscriptionUpgradeEntitlementErrorIssue(
+		Exception exception, long orderId, List<Long> orderItemIds,
+		String projectExternalReferenceCode) {
+
+		String orderItemsMessage = "";
+
+		if (!orderItemIds.isEmpty()) {
+			orderItemsMessage = " of order items " + orderItemIds;
+		}
+
+		return _addSubscriptionUpgradeErrorIssue(
+			exception,
+			StringBundler.concat(
+				"Unable to generate the entitlements", orderItemsMessage,
+				" of subscription upgrade order ", orderId, " for project ",
+				projectExternalReferenceCode,
+				". The order is Completed and the customer has no license. ",
+				"Check that the SKU of each order item has an active ",
+				"entitlement definition. The entitlements are generated again ",
+				"when the order is updated."),
+			orderId,
+			"Subscription Upgrade Entitlement Error for Order " + orderId);
+	}
+
 	public void addSubscriptionUpgradeOpportunityErrorIssue(
 		Exception exception, long orderId,
 		String projectExternalReferenceCode) {
@@ -364,7 +388,7 @@ public class ProvisioningIssueService {
 			_jiraIssueProvisioningId, _jiraProjectSupportHC, summary);
 	}
 
-	private void _addSubscriptionUpgradeErrorIssue(
+	private boolean _addSubscriptionUpgradeErrorIssue(
 		Exception exception1, String message, long orderId, String summary) {
 
 		try {
@@ -383,12 +407,16 @@ public class ProvisioningIssueService {
 			}
 
 			_addProvisioningErrorIssue(contentJSONArray, summary);
+
+			return true;
 		}
 		catch (Exception exception2) {
 			_log.error(
 				"Unable to add the Jira issue for subscription upgrade order " +
 					orderId,
 				exception2);
+
+			return false;
 		}
 	}
 
