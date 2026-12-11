@@ -339,17 +339,37 @@ public class AccountUserAccountRoleSynchronizer {
 					" on account ", accountExternalKey));
 		}
 
+		String assignmentDescription = StringBundler.concat(
+			deleted ? "unassign" : "assign", " role ",
+			_getRoleDescription(contactRoleExternalKey), " for user account ",
+			userAccountExternalKey, " on account ", accountExternalKey);
+
+		String accountObjectId = _jiraAssetService.fetchReferenceObjectId(
+			_accountConverter, accountExternalKey, assignmentDescription);
+
+		if (accountObjectId == null) {
+			return;
+		}
+
+		String contactObjectId = _jiraAssetService.fetchReferenceObjectId(
+			_contactConverter, userAccountExternalKey, assignmentDescription);
+
+		if (contactObjectId == null) {
+			return;
+		}
+
+		String contactRoleObjectId = _jiraAssetService.fetchReferenceObjectId(
+			_contactRoleConverter, contactRoleExternalKey,
+			assignmentDescription);
+
+		if (contactRoleObjectId == null) {
+			return;
+		}
+
 		JiraAssetObject jiraAssetObject =
 			_accountContactRoleAssignmentConverter.toAssetObject(
 				contactRoleExternalKey, userAccountExternalKey,
 				accountExternalKey, deleted, new Date());
-
-		String accountObjectId = _jiraAssetService.getReferenceObjectId(
-			_accountConverter, accountExternalKey);
-		String contactObjectId = _jiraAssetService.getReferenceObjectId(
-			_contactConverter, userAccountExternalKey);
-		String contactRoleObjectId = _jiraAssetService.getReferenceObjectId(
-			_contactRoleConverter, contactRoleExternalKey);
 
 		jiraAssetObject.setAttributeValue(
 			AccountContactRoleAssignmentConstants.ATTRIBUTE_NAME_ACCOUNT,

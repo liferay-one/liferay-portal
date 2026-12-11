@@ -199,7 +199,10 @@ public class OrganizationSynchronizer {
 				_log.error(
 					StringBundler.concat(
 						"Unable to sync account organization assignment for ",
-						"account ", accountBrief.getExternalReferenceCode()),
+						"organization ",
+						organization.getExternalReferenceCode(),
+						" and account ",
+						accountBrief.getExternalReferenceCode()),
 					exception);
 			}
 		}
