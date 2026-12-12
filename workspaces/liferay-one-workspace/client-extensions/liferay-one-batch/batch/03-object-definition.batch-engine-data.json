@@ -6243,6 +6243,24 @@
 					"type": "String"
 				},
 				{
+					"DBType": "String",
+					"businessType": "Text",
+					"externalReferenceCode": "C_PUBLISHER_ASSET_ATTACHMENT_SHA256_CHECKSUM",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "SHA-256 Checksum"
+					},
+					"name": "sha256Checksum",
+					"objectFieldSettings": [
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "String"
+				},
+				{
 					"DBType": "Long",
 					"businessType": "Attachment",
 					"externalReferenceCode": "C_PUBLISHER_ASSET_ATTACHMENT_SOURCE_CODE",
@@ -6272,6 +6290,24 @@
 						}
 					],
 					"required": true,
+					"state": false,
+					"system": false,
+					"type": "Long"
+				},
+				{
+					"DBType": "Long",
+					"businessType": "LongInteger",
+					"externalReferenceCode": "C_PUBLISHER_ASSET_ATTACHMENT_VIRTUAL_ENTRY_ID",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Virtual Entry ID"
+					},
+					"name": "virtualEntryId",
+					"objectFieldSettings": [
+					],
+					"required": false,
 					"state": false,
 					"system": false,
 					"type": "Long"
@@ -6317,6 +6353,20 @@
 							},
 							"objectFieldName": "publisherAssetAttachmentType",
 							"priority": 3
+						},
+						{
+							"label": {
+								"en_US": "SHA-256 Checksum"
+							},
+							"objectFieldName": "sha256Checksum",
+							"priority": 4
+						},
+						{
+							"label": {
+								"en_US": "Virtual Entry ID"
+							},
+							"objectFieldName": "virtualEntryId",
+							"priority": 5
 						}
 					]
 				}

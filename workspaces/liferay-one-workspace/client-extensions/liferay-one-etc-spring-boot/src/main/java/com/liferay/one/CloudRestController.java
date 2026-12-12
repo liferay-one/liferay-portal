@@ -1334,7 +1334,7 @@ public class CloudRestController extends OneBaseRestController {
 				).put(
 					"sha256Checksum",
 					_commerceProductVirtualSettingsService.getSHA256Checksum(
-						productVirtualSettingsFileEntry.getSrc())
+						productVirtualSettingsFileEntry)
 				).put(
 					"terminationStatus", entitlement.getTerminationStatus()
 				).put(

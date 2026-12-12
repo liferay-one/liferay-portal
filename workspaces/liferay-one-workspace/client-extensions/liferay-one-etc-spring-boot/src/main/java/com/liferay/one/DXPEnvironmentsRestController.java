@@ -927,7 +927,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				).put(
 					"sha256Checksum",
 					_commerceProductVirtualSettingsService.getSHA256Checksum(
-						productVirtualSettingsFileEntry.getSrc())
+						productVirtualSettingsFileEntry)
 				).put(
 					"version", productVirtualSettingsFileEntry.getVersion()
 				).put(
