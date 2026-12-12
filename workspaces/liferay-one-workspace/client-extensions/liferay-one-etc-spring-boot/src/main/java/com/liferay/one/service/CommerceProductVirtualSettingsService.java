@@ -10,6 +10,7 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductVirtua
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsFileEntryResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsResource;
+import com.liferay.one.model.PublisherAssetAttachment;
 import com.liferay.one.util.HTTPTimeoutUtil;
 import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
@@ -31,6 +32,12 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import org.json.JSONObject;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -175,11 +182,38 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 				).getItems());
 	}
 
-	@Cacheable("productVirtualSettingsFileEntryChecksum")
-	public String getSHA256Checksum(String src) throws Exception {
+	@Cacheable(
+		key = "#productVirtualSettingsFileEntry.id",
+		value = "productVirtualSettingsFileEntryChecksum"
+	)
+	public String getSHA256Checksum(
+			ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry)
+		throws Exception {
+
+		PublisherAssetAttachment publisherAssetAttachment = null;
+
+		try {
+			publisherAssetAttachment =
+				_publisherAssetAttachmentService.fetchPublisherAssetAttachment(
+					productVirtualSettingsFileEntry.getId());
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to get the publisher asset attachment of virtual " +
+					"entry " + productVirtualSettingsFileEntry.getId(),
+				exception);
+		}
+
+		if ((publisherAssetAttachment != null) &&
+			Validator.isNotNull(publisherAssetAttachment.getSHA256Checksum())) {
+
+			return publisherAssetAttachment.getSHA256Checksum();
+		}
+
 		MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
 
-		HttpResponse<InputStream> httpResponse = getAssetHttpResponse(src);
+		HttpResponse<InputStream> httpResponse = getAssetHttpResponse(
+			productVirtualSettingsFileEntry.getSrc());
 
 		try (InputStream inputStream = httpResponse.body()) {
 			byte[] buffer = new byte[_BUFFER_SIZE];
@@ -197,9 +231,36 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 
 		HexFormat hexFormat = HexFormat.of();
 
-		return hexFormat.formatHex(messageDigest.digest());
+		String sha256Checksum = hexFormat.formatHex(messageDigest.digest());
+
+		if (publisherAssetAttachment == null) {
+			return sha256Checksum;
+		}
+
+		try {
+			_publisherAssetAttachmentService.updatePublisherAssetAttachment(
+				new JSONObject(
+				).put(
+					"sha256Checksum", sha256Checksum
+				),
+				publisherAssetAttachment.getId());
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to update publisher asset attachment " +
+					publisherAssetAttachment.getId(),
+				exception);
+		}
+
+		return sha256Checksum;
 	}
 
 	private static final int _BUFFER_SIZE = 8192;
+
+	private static final Log _log = LogFactory.getLog(
+		CommerceProductVirtualSettingsService.class);
+
+	@Autowired
+	private PublisherAssetAttachmentService _publisherAssetAttachmentService;
 
 }
