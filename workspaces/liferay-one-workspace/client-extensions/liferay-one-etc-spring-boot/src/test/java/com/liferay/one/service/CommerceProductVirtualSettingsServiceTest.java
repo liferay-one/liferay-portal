@@ -11,6 +11,7 @@ import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsFileEntryResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsResource;
+import com.liferay.one.model.PublisherAssetAttachment;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -28,12 +29,15 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 
+import org.json.JSONObject;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -122,6 +126,11 @@ public class CommerceProductVirtualSettingsServiceTest {
 		ReflectionTestUtils.setField(
 			_commerceProductVirtualSettingsService, "lxcDXPMainDomain",
 			"localhost:" + inetSocketAddress.getPort());
+
+		ReflectionTestUtils.setField(
+			_commerceProductVirtualSettingsService,
+			"_publisherAssetAttachmentService",
+			_publisherAssetAttachmentService);
 	}
 
 	@AfterEach
@@ -229,33 +238,147 @@ public class CommerceProductVirtualSettingsServiceTest {
 	}
 
 	@Test
-	public void testGetSHA256Checksum() throws Exception {
+	public void testGetSHA256ChecksumCalculatesWhenTheLookupFails()
+		throws Exception {
+
+		Mockito.when(
+			_publisherAssetAttachmentService.fetchPublisherAssetAttachment(300L)
+		).thenThrow(
+			new RuntimeException()
+		);
+
+		Assertions.assertEquals(
+			_getSHA256Checksum(_assetBytes),
+			_commerceProductVirtualSettingsService.getSHA256Checksum(
+				_createProductVirtualSettingsFileEntry(
+					300L, "/documents/asset", null)));
+	}
+
+	@Test
+	public void testGetSHA256ChecksumCalculatesWithoutAnAttachment()
+		throws Exception {
+
 		_assetBytes = new byte[20000];
 
 		Arrays.fill(_assetBytes, (byte)'a');
 
-		MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
-
-		HexFormat hexFormat = HexFormat.of();
-
 		Assertions.assertEquals(
-			hexFormat.formatHex(messageDigest.digest(_assetBytes)),
+			_getSHA256Checksum(_assetBytes),
 			_commerceProductVirtualSettingsService.getSHA256Checksum(
-				"/documents/asset"));
+				_createProductVirtualSettingsFileEntry(
+					300L, "/documents/asset", null)));
 
 		Assertions.assertEquals(List.of("Bearer test"), _authorizations);
+
+		Mockito.verify(
+			_publisherAssetAttachmentService, Mockito.never()
+		).updatePublisherAssetAttachment(
+			ArgumentMatchers.any(), ArgumentMatchers.anyLong()
+		);
+	}
+
+	@Test
+	public void testGetSHA256ChecksumReturnsTheStoredChecksum()
+		throws Exception {
+
+		Mockito.when(
+			_publisherAssetAttachmentService.fetchPublisherAssetAttachment(300L)
+		).thenReturn(
+			new PublisherAssetAttachment(
+				new JSONObject(
+				).put(
+					"id", 2L
+				).put(
+					"sha256Checksum", "stored"
+				))
+		);
+
+		Assertions.assertEquals(
+			"stored",
+			_commerceProductVirtualSettingsService.getSHA256Checksum(
+				_createProductVirtualSettingsFileEntry(
+					300L, "/documents/asset", null)));
+
+		Assertions.assertTrue(_authorizations.isEmpty());
+
+		Mockito.verify(
+			_publisherAssetAttachmentService, Mockito.never()
+		).updatePublisherAssetAttachment(
+			ArgumentMatchers.any(), ArgumentMatchers.anyLong()
+		);
+	}
+
+	@Test
+	public void testGetSHA256ChecksumStoresTheCalculatedChecksum()
+		throws Exception {
+
+		Mockito.when(
+			_publisherAssetAttachmentService.fetchPublisherAssetAttachment(300L)
+		).thenReturn(
+			new PublisherAssetAttachment(
+				new JSONObject(
+				).put(
+					"id", 2L
+				))
+		);
+
+		String sha256Checksum = _getSHA256Checksum(_assetBytes);
+
+		Assertions.assertEquals(
+			sha256Checksum,
+			_commerceProductVirtualSettingsService.getSHA256Checksum(
+				_createProductVirtualSettingsFileEntry(
+					300L, "/documents/asset", null)));
+
+		JSONObject jsonObject = _verifyUpdatePublisherAssetAttachment(2L);
+
+		Assertions.assertEquals(
+			sha256Checksum, jsonObject.getString("sha256Checksum"));
 	}
 
 	private ProductVirtualSettingsFileEntry
 		_createProductVirtualSettingsFileEntry(long id, String version) {
 
+		return _createProductVirtualSettingsFileEntry(id, null, version);
+	}
+
+	private ProductVirtualSettingsFileEntry
+		_createProductVirtualSettingsFileEntry(
+			long id, String src, String version) {
+
 		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
 			new ProductVirtualSettingsFileEntry();
 
 		productVirtualSettingsFileEntry.setId(id);
+		productVirtualSettingsFileEntry.setSrc(src);
 		productVirtualSettingsFileEntry.setVersion(version);
 
 		return productVirtualSettingsFileEntry;
+	}
+
+	private String _getSHA256Checksum(byte[] bytes) throws Exception {
+		MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+
+		HexFormat hexFormat = HexFormat.of();
+
+		return hexFormat.formatHex(messageDigest.digest(bytes));
+	}
+
+	private JSONObject _verifyUpdatePublisherAssetAttachment(
+			long publisherAssetAttachmentId)
+		throws Exception {
+
+		ArgumentCaptor<JSONObject> jsonObjectArgumentCaptor =
+			ArgumentCaptor.forClass(JSONObject.class);
+
+		Mockito.verify(
+			_publisherAssetAttachmentService
+		).updatePublisherAssetAttachment(
+			jsonObjectArgumentCaptor.capture(),
+			ArgumentMatchers.eq(publisherAssetAttachmentId)
+		);
+
+		return jsonObjectArgumentCaptor.getValue();
 	}
 
 	private void _whenFileEntries(
@@ -327,5 +450,8 @@ public class CommerceProductVirtualSettingsServiceTest {
 			ProductVirtualSettingsResource.class);
 	private MockedStatic<ProductVirtualSettingsResource>
 		_productVirtualSettingsResourceMockedStatic;
+	private final PublisherAssetAttachmentService
+		_publisherAssetAttachmentService = Mockito.mock(
+			PublisherAssetAttachmentService.class);
 
 }

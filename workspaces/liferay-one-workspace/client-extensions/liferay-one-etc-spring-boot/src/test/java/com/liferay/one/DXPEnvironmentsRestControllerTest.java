@@ -1912,7 +1912,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Mockito.when(
 			_commerceProductVirtualSettingsService.getSHA256Checksum(
-				_VIRTUAL_ENTRY_SRC)
+				productVirtualSettingsFileEntry)
 		).thenReturn(
 			"checksum"
 		);
