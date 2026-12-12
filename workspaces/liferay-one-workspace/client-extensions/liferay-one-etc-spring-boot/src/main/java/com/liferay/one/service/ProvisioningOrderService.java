@@ -11,6 +11,7 @@ import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.util.CommerceOrderItemUtil;
+import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -51,6 +52,19 @@ public class ProvisioningOrderService {
 
 		Map<Long, Map<String, Object>> customFieldValuesMap = new HashMap<>();
 
+		boolean subscriptionUpgrade = false;
+
+		for (Order order : orders) {
+			if (Objects.equals(
+					order.getExternalReferenceCode(), opportunityId)) {
+
+				subscriptionUpgrade =
+					CommerceOrderUtil.isSubscriptionUpgradeOrder(order);
+
+				break;
+			}
+		}
+
 		for (SalesforceOpportunityLineItem
 				realignmentSalesforceOpportunityLineItem :
 					realignmentSalesforceOpportunityLineItems) {
@@ -88,7 +102,18 @@ public class ProvisioningOrderService {
 						realignmentSalesforceOpportunityLineItem.
 							getServiceDateInstant();
 
-					if (Objects.equals(
+					boolean aiHubUpgrade = false;
+
+					if (subscriptionUpgrade &&
+						Objects.equals(
+							order.getOrderTypeExternalReferenceCode(),
+							"AI_HUB")) {
+
+						aiHubUpgrade = true;
+					}
+
+					if (!aiHubUpgrade &&
+						Objects.equals(
 							CommerceOrderItemUtil.getEndDateInstant(
 								parentOrderItem),
 							endDateInstant) &&
@@ -102,7 +127,9 @@ public class ProvisioningOrderService {
 
 					Instant effectiveEndDateInstant = endDateInstant;
 
-					if (effectiveEndDateInstant == null) {
+					if ((effectiveEndDateInstant == null) ||
+						(aiHubUpgrade && (startDateInstant != null))) {
+
 						effectiveEndDateInstant = startDateInstant;
 					}
 

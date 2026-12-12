@@ -38,6 +38,8 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.math.BigDecimal;
 
+import java.nio.charset.StandardCharsets;
+
 import java.time.LocalDate;
 
 import java.util.ArrayList;
@@ -65,7 +67,9 @@ import org.mockito.Mockito;
 
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
  * @author Ricardo Mariz
@@ -97,6 +101,8 @@ public class CommerceOrderServiceTest {
 			NotificationTemplateService.class);
 		_postalAddressService = Mockito.mock(PostalAddressService.class);
 		_projectService = Mockito.mock(ProjectService.class);
+		_provisioningIssueService = Mockito.mock(
+			ProvisioningIssueService.class);
 		_salesforceService = Mockito.mock(SalesforceService.class);
 		_subscriptionUpgradeOrderService = Mockito.mock(
 			SubscriptionUpgradeOrderService.class);
@@ -141,6 +147,9 @@ public class CommerceOrderServiceTest {
 			_postalAddressService);
 		ReflectionTestUtils.setField(
 			_commerceOrderService, "_projectService", _projectService);
+		ReflectionTestUtils.setField(
+			_commerceOrderService, "_provisioningIssueService",
+			_provisioningIssueService);
 		ReflectionTestUtils.setField(
 			_commerceOrderService, "_salesforceService", _salesforceService);
 		ReflectionTestUtils.setField(
@@ -615,6 +624,69 @@ public class CommerceOrderServiceTest {
 		).patchOrderItem(
 			ArgumentMatchers.anyLong(), ArgumentMatchers.any(OrderItem.class)
 		);
+	}
+
+	@Test
+	public void testCompleteOrderChangesTierOfSubscriptionUpgradeOrder()
+		throws Exception {
+
+		Mockito.doCallRealMethod(
+		).when(
+			_commerceOrderService
+		).completeOrder(
+			ArgumentMatchers.any(), ArgumentMatchers.anyLong(),
+			ArgumentMatchers.anyInt()
+		);
+
+		Mockito.doNothing(
+		).when(
+			_commerceOrderService
+		).updateOrder(
+			ArgumentMatchers.any(), ArgumentMatchers.anyLong(),
+			ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt()
+		);
+
+		_whenFetchCommerceOrder(
+			_createSubscriptionUpgradeOrder(new JSONObject()));
+
+		Order aiHubOrder = _createAIHubOrder(
+			new JSONObject(
+			).put(
+				"aiHubAccountEntryId", 4321L
+			).put(
+				"aiHubForm", new JSONObject()
+			).put(
+				"salesforceProjectId", "a1tTEST"
+			).toString(),
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		aiHubOrder.setId(900L);
+
+		_whenGetProvisionedAIHubOrders(aiHubOrder);
+
+		Mockito.doReturn(
+			new JSONObject(
+			).put(
+				"tier", JSONObject.NULL
+			)
+		).when(
+			_aiHubService
+		).patchProvisioningTier(
+			"US", "a1tTEST", "studio"
+		);
+
+		_commerceOrderService.completeOrder(
+			null, _ORDER_ID,
+			CommerceOrderConstants.ORDER_PAYMENT_STATUS_COMPLETED);
+
+		Mockito.verify(
+			_aiHubService
+		).patchProvisioningTier(
+			"US", "a1tTEST", "studio"
+		);
+
+		Assertions.assertTrue(
+			_captureAIHubOrderMetadataJSONObject().has("aiHubTierChangeDate"));
 	}
 
 	@Test
@@ -2265,6 +2337,76 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testCreateSubscriptionUpgradeOpportunityStampsTheOrderItemWithoutTheCurrentSkuLine()
+		throws Exception {
+
+		Order order = _createAIHubOrder(
+			"{\"salesforceProjectId\": \"a1tTEST\", " +
+				"\"subscriptionUpgradeCurrentSkuExternalReferenceCode\": " +
+					"\"SKU-ACTIVATE\", \"subscriptionUpgradeKey\": " +
+						"\"ai-hub-studio\"}",
+			CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		order.setOrderItems(
+			new OrderItem[] {_createOrderItem(null, 1L, "SKU-STUDIO")});
+
+		_whenFetchCommerceOrder(order);
+
+		Mockito.doReturn(
+			new JSONObject(
+			).put(
+				"data",
+				new JSONObject(
+				).put(
+					"opportunityId", "006TEST"
+				).put(
+					"opportunityLineItems",
+					new JSONArray(
+					).put(
+						new JSONObject(
+						).put(
+							"id", "00k-STUDIO"
+						).put(
+							"productId", "SKU-STUDIO"
+						)
+					).put(
+						new JSONObject(
+						).put(
+							"id", "00k-ACTIVATE"
+						).put(
+							"productId", "SKU-ACTIVATE"
+						)
+					)
+				)
+			)
+		).when(
+			_salesforceService
+		).postSalesforceOpportunityOrThrow(
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.anyString(), ArgumentMatchers.any(Order.class),
+			ArgumentMatchers.any(), ArgumentMatchers.any()
+		);
+
+		_commerceOrderService.createSubscriptionUpgradeOpportunity(
+			LocalDate.of(2027, 9, 30), _ORDER_ID, LocalDate.of(2026, 12, 3));
+
+		ArgumentCaptor<OrderItem[]> orderItemsArgumentCaptor =
+			ArgumentCaptor.forClass(OrderItem[].class);
+
+		Mockito.verify(
+			_commerceOrderItemService
+		).patchOrderItems(
+			ArgumentMatchers.eq(order), orderItemsArgumentCaptor.capture()
+		);
+
+		OrderItem[] orderItems = orderItemsArgumentCaptor.getValue();
+
+		Assertions.assertEquals(1, orderItems.length);
+		Assertions.assertEquals(
+			"00k-STUDIO", orderItems[0].getExternalReferenceCode());
+	}
+
+	@Test
 	public void testDispatchOrderUpdateAssignsCurrencyBasedOnPostalAddress()
 		throws Exception {
 
@@ -2948,6 +3090,64 @@ public class CommerceOrderServiceTest {
 		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
 
 		_verifyProvisionedSEOStudioOrder("seo@liferay.com", "Test");
+	}
+
+	@Test
+	public void testDispatchOrderUpdateProvisionsSEOStudioOrderWithTierOfUpgradeOrder()
+		throws Exception {
+
+		_whenFetchCommerceOrder(
+			_createSEOStudioOrder(
+				"{\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_PENDING));
+		_whenFetchProject(_ACCOUNT_ID);
+
+		Order aiHubOrder = _createAIHubOrder(
+			new JSONObject(
+			).put(
+				"aiHubAccountEntryId", 4321L
+			).put(
+				"aiHubForm",
+				new JSONObject(
+				).put(
+					"administratorEmailAddress", "admin@liferay.com"
+				).put(
+					"aiHubAccountName", "Test"
+				)
+			).put(
+				"salesforceProjectId", "a1tTEST"
+			).put(
+				"tier", "activate"
+			).toString(),
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		aiHubOrder.setId(900L);
+
+		Order subscriptionUpgradeOrder = _createSubscriptionUpgradeOrder(
+			new JSONObject());
+
+		subscriptionUpgradeOrder.setId(901L);
+
+		_whenGetProvisionedAIHubOrders(aiHubOrder, subscriptionUpgradeOrder);
+
+		_whenProvisionAIHub();
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		ArgumentCaptor<JSONObject> provisionArgumentCaptor =
+			ArgumentCaptor.forClass(JSONObject.class);
+
+		Mockito.verify(
+			_aiHubService
+		).patchProvisioning(
+			ArgumentMatchers.eq("US"), ArgumentMatchers.eq("a1tTEST"),
+			provisionArgumentCaptor.capture()
+		);
+
+		JSONObject provisionJSONObject = provisionArgumentCaptor.getValue();
+
+		Assertions.assertEquals(
+			"studio", provisionJSONObject.getString("tier"));
 	}
 
 	@Test
@@ -3802,6 +4002,62 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testProvisionAIHubChangesTierOfSubscriptionUpgradeOrder()
+		throws Exception {
+
+		Order aiHubOrder = _createAIHubOrder(
+			new JSONObject(
+			).put(
+				"aiHubAccountEntryId", 4321L
+			).put(
+				"aiHubForm", new JSONObject()
+			).put(
+				"aiHubRegion", "EU"
+			).put(
+				"salesforceProjectId", "a1tTEST"
+			).put(
+				"tier", "activate"
+			).toString(),
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		aiHubOrder.setId(900L);
+
+		_whenGetProvisionedAIHubOrders(aiHubOrder);
+
+		Mockito.doReturn(
+			new JSONObject()
+		).when(
+			_aiHubService
+		).patchProvisioningTier(
+			"EU", "a1tTEST", "studio"
+		);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub",
+			_createSubscriptionUpgradeOrder(new JSONObject()));
+
+		JSONObject orderMetadataJSONObject =
+			_captureAIHubOrderMetadataJSONObject();
+
+		Assertions.assertFalse(orderMetadataJSONObject.has("aiHubRegion"));
+		Assertions.assertTrue(
+			orderMetadataJSONObject.has("aiHubTierChangeDate"));
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).provision(
+			ArgumentMatchers.any(), ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_provisioningIssueService, Mockito.never()
+		).addSubscriptionUpgradeTierChangeErrorIssue(
+			ArgumentMatchers.any(), ArgumentMatchers.anyLong(),
+			ArgumentMatchers.any()
+		);
+	}
+
+	@Test
 	public void testProvisionAIHubIgnoresContractOfAnotherProject()
 		throws Exception {
 
@@ -4000,6 +4256,53 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertEquals(
 			4321L, orderMetadataJSONObject.getLong("aiHubAccountEntryId"));
+	}
+
+	@Test
+	public void testProvisionAIHubKeepsTierChangeWhenOrderMetadataIsNotSaved()
+		throws Exception {
+
+		Order aiHubOrder = _createAIHubOrder(
+			new JSONObject(
+			).put(
+				"aiHubAccountEntryId", 4321L
+			).put(
+				"aiHubForm", new JSONObject()
+			).put(
+				"salesforceProjectId", "a1tTEST"
+			).toString(),
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		aiHubOrder.setId(900L);
+
+		_whenGetProvisionedAIHubOrders(aiHubOrder);
+
+		Mockito.doReturn(
+			new JSONObject()
+		).when(
+			_aiHubService
+		).patchProvisioningTier(
+			"US", "a1tTEST", "studio"
+		);
+
+		Mockito.doThrow(
+			new IllegalStateException()
+		).when(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub",
+			_createSubscriptionUpgradeOrder(new JSONObject()));
+
+		Mockito.verify(
+			_provisioningIssueService, Mockito.never()
+		).addSubscriptionUpgradeTierChangeErrorIssue(
+			ArgumentMatchers.any(), ArgumentMatchers.anyLong(),
+			ArgumentMatchers.any()
+		);
 	}
 
 	@Test
@@ -4249,6 +4552,149 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testProvisionAIHubReportsFailedTierChange() throws Exception {
+		_whenGetAIHubOrders();
+
+		WebClientResponseException webClientResponseException =
+			WebClientResponseException.create(
+				500, "Internal Server Error", HttpHeaders.EMPTY, new byte[0],
+				StandardCharsets.UTF_8);
+
+		Mockito.doThrow(
+			webClientResponseException
+		).when(
+			_aiHubService
+		).patchProvisioningTier(
+			"US", "a1tTEST", "studio"
+		);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub",
+			_createSubscriptionUpgradeOrder(new JSONObject()));
+
+		Mockito.verify(
+			_aiHubService
+		).patchProvisioningTier(
+			"US", "a1tTEST", "studio"
+		);
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).patchOrderCustomFields(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeTierChangeErrorIssue(
+			webClientResponseException, _ORDER_ID, "a1tTEST"
+		);
+	}
+
+	@Test
+	public void testProvisionAIHubReportsTierChangeOfAnotherTier()
+		throws Exception {
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub",
+			_createAIHubOrder(
+				new JSONObject(
+				).put(
+					"salesforceProjectId", "a1tTEST"
+				).put(
+					"subscriptionUpgradeKey", "ai-hub-studio"
+				).put(
+					"tier", "activate"
+				).toString(),
+				CommerceOrderConstants.ORDER_STATUS_COMPLETED));
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).patchProvisioningTier(
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeTierChangeErrorIssue(
+			ArgumentMatchers.any(IllegalStateException.class),
+			ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.eq("a1tTEST")
+		);
+	}
+
+	@Test
+	public void testProvisionAIHubReportsTierChangeToAnotherTier()
+		throws Exception {
+
+		Order aiHubOrder = _createAIHubOrder(
+			new JSONObject(
+			).put(
+				"aiHubAccountEntryId", 4321L
+			).put(
+				"aiHubForm", new JSONObject()
+			).put(
+				"salesforceProjectId", "a1tTEST"
+			).toString(),
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		aiHubOrder.setId(900L);
+
+		_whenGetProvisionedAIHubOrders(aiHubOrder);
+
+		Mockito.doReturn(
+			new JSONObject(
+			).put(
+				"tier", "activate"
+			)
+		).when(
+			_aiHubService
+		).patchProvisioningTier(
+			"US", "a1tTEST", "studio"
+		);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub",
+			_createSubscriptionUpgradeOrder(new JSONObject()));
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).patchOrderCustomFields(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeTierChangeErrorIssue(
+			ArgumentMatchers.any(IllegalStateException.class),
+			ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.eq("a1tTEST")
+		);
+	}
+
+	@Test
+	public void testProvisionAIHubReportsTierChangeWithoutAIHub()
+		throws Exception {
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub",
+			_createSubscriptionUpgradeOrder(new JSONObject()));
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).patchProvisioningTier(
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeTierChangeErrorIssue(
+			ArgumentMatchers.any(IllegalStateException.class),
+			ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.eq("a1tTEST")
+		);
+	}
+
+	@Test
 	public void testProvisionAIHubSkipsAIHubEnvironmentInAnotherRegion()
 		throws Exception {
 
@@ -4277,6 +4723,33 @@ public class CommerceOrderServiceTest {
 			_commerceOrderService, Mockito.never()
 		).patchOrderCustomFields(
 			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+	}
+
+	@Test
+	public void testProvisionAIHubSkipsChangedTierOfSubscriptionUpgradeOrder()
+		throws Exception {
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub",
+			_createSubscriptionUpgradeOrder(
+				new JSONObject(
+				).put(
+					"aiHubTierChangeDate", String.valueOf(UUID.randomUUID())
+				)));
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).patchProvisioningTier(
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_provisioningIssueService, Mockito.never()
+		).addSubscriptionUpgradeTierChangeErrorIssue(
+			ArgumentMatchers.any(), ArgumentMatchers.anyLong(),
+			ArgumentMatchers.any()
 		);
 	}
 
@@ -4422,6 +4895,28 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testUpdateAIHubOrderMetadataKeepsTheAIHubTierChangeDate()
+		throws Exception {
+
+		_setUpUpdateAIHubOrderMetadata(
+			"{\"aiHubTierChangeDate\": \"2026-12-09T00:00:00Z\"}");
+
+		_commerceOrderService.updateAIHubOrderMetadata(
+			"Acme AI", "EU", _ORDER_ID,
+			_createAIHubSalesforceOpportunity("PRJCT-AIHUB"),
+			List.of(_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
+			_createAdministratorSalesforceProjectContactRole(),
+			_warningMessages);
+
+		JSONObject orderMetadataJSONObject =
+			_captureAIHubOrderMetadataJSONObject();
+
+		Assertions.assertEquals(
+			"2026-12-09T00:00:00Z",
+			orderMetadataJSONObject.getString("aiHubTierChangeDate"));
+	}
+
+	@Test
 	public void testUpdateAIHubOrderMetadataKeepsTheCheckoutForm()
 		throws Exception {
 
@@ -4449,6 +4944,27 @@ public class CommerceOrderServiceTest {
 			orderMetadataJSONObject.has("salesforceOpportunityId"));
 
 		Assertions.assertTrue(_warningMessages.isEmpty());
+	}
+
+	@Test
+	public void testUpdateAIHubOrderMetadataKeepsTheProjectWhenProjectIsNull()
+		throws Exception {
+
+		_setUpUpdateAIHubOrderMetadata(
+			"{\"salesforceProjectId\": \"a1tTEST\"}");
+
+		_commerceOrderService.updateAIHubOrderMetadata(
+			"Acme AI", "EU", _ORDER_ID, _createAIHubSalesforceOpportunity(null),
+			List.of(_createSalesforceOpportunityLineItem("01tVO00000TVrljYAD")),
+			_createAdministratorSalesforceProjectContactRole(),
+			_warningMessages);
+
+		JSONObject orderMetadataJSONObject =
+			_captureAIHubOrderMetadataJSONObject();
+
+		Assertions.assertEquals(
+			"a1tTEST",
+			orderMetadataJSONObject.getString("salesforceProjectId"));
 	}
 
 	@Test
@@ -4668,6 +5184,25 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderKeepsTheTotalOfASubscriptionUpgradeOrder()
+		throws Exception {
+
+		Order existingOrder = _createSubscriptionUpgradeOrder(
+			new JSONObject(
+			).put(
+				"salesforceOpportunityId", "a0P-1"
+			));
+
+		existingOrder.setExternalReferenceCode("a0P-1");
+
+		Order order = _upsertOrder(
+			existingOrder,
+			_createSalesforceOpportunityLineItem("PRDCT-LDP", 13463.01));
+
+		Assertions.assertNull(order.getTotal());
+	}
+
+	@Test
 	public void testUpsertOrderSetsTheOrderTypeOfAnExistingOrder()
 		throws Exception {
 
@@ -4779,6 +5314,19 @@ public class CommerceOrderServiceTest {
 		order = orderArgumentCaptor.getValue();
 
 		Assertions.assertNull(order.getOrderTypeExternalReferenceCode());
+	}
+
+	@Test
+	public void testUpsertOrderSetsTheTotalOfAnExistingOrder()
+		throws Exception {
+
+		Order order = _upsertOrder(
+			_createOrder(
+				CommerceOrderConstants.ORDER_STATUS_PROCESSING, "SALESFORCE",
+				_PAYMENT_STATUS_PENDING),
+			_createSalesforceOpportunityLineItem("PRDCT-LDP", 13463.01));
+
+		Assertions.assertEquals(BigDecimal.valueOf(13463.01), order.getTotal());
 	}
 
 	@Test
@@ -5205,6 +5753,32 @@ public class CommerceOrderServiceTest {
 			));
 	}
 
+	private SalesforceOpportunityLineItem _createSalesforceOpportunityLineItem(
+		String product2Id, double totalPrice) {
+
+		return new SalesforceOpportunityLineItem(
+			new JSONObject(
+			).put(
+				"Product2Id", product2Id
+			).put(
+				"TotalPrice", totalPrice
+			));
+	}
+
+	private Order _createSubscriptionUpgradeOrder(
+		JSONObject orderMetadataJSONObject) {
+
+		return _createAIHubOrder(
+			orderMetadataJSONObject.put(
+				"salesforceProjectId", "a1tTEST"
+			).put(
+				"subscriptionUpgradeKey", "ai-hub-studio"
+			).put(
+				"tier", "studio"
+			).toString(),
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+	}
+
 	private Order _createTaxableOrder(
 		String countryISOCode, OrderItem... orderItems) {
 
@@ -5452,6 +6026,15 @@ public class CommerceOrderServiceTest {
 	}
 
 	private Order _upsertOrder(Order existingOrder) throws Exception {
+		return _upsertOrder(
+			existingOrder, _createSalesforceOpportunityLineItem("PRDCT-LDP"));
+	}
+
+	private Order _upsertOrder(
+			Order existingOrder,
+			SalesforceOpportunityLineItem salesforceOpportunityLineItem)
+		throws Exception {
+
 		_setUpCommerceChannelService();
 
 		Mockito.when(
@@ -5488,8 +6071,7 @@ public class CommerceOrderServiceTest {
 						).put(
 							"Id", "006-OVERAGE"
 						)),
-					List.of(_createSalesforceOpportunityLineItem("PRDCT-LDP")),
-					null);
+					List.of(salesforceOpportunityLineItem), null);
 			});
 
 		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
@@ -5987,6 +6569,7 @@ public class CommerceOrderServiceTest {
 	private OrderResource.Builder _orderResourceBuilder;
 	private PostalAddressService _postalAddressService;
 	private ProjectService _projectService;
+	private ProvisioningIssueService _provisioningIssueService;
 	private SalesforceService _salesforceService;
 	private SubscriptionUpgradeOrderService _subscriptionUpgradeOrderService;
 	private UsageReportService _usageReportService;

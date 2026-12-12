@@ -168,6 +168,57 @@ public class AIHubServiceTest {
 	}
 
 	@Test
+	public void testPatchProvisioningTier() {
+		_testAIHubService.response = "{\"tier\": \"studio\"}";
+
+		JSONObject jsonObject = _testAIHubService.patchProvisioningTier(
+			"EU", "a1tTEST", "studio");
+
+		Assertions.assertEquals("studio", jsonObject.getString("tier"));
+
+		Assertions.assertEquals(
+			List.of("{\"tier\":\"studio\"}"), _testAIHubService.bodies);
+		Assertions.assertEquals(
+			List.of(
+				URI.create(
+					_AI_HUB_EU_URL +
+						"/o/ai-hub/v1.0/provisioning/by-external-reference-" +
+							"code/a1tTEST")),
+			_testAIHubService.uris);
+	}
+
+	@Test
+	public void testPatchProvisioningTierAcceptsEmptyResponse() {
+		_testAIHubService.response = "";
+
+		Assertions.assertTrue(
+			_testAIHubService.patchProvisioningTier(
+				"US", "a1tTEST", "studio"
+			).isEmpty());
+
+		_testAIHubService.response = null;
+
+		Assertions.assertTrue(
+			_testAIHubService.patchProvisioningTier(
+				"US", "a1tTEST", "studio"
+			).isEmpty());
+	}
+
+	@Test
+	public void testPatchProvisioningTierThrowsErrorResponse() {
+		_testAIHubService.runtimeException = WebClientResponseException.create(
+			400, "Bad Request", HttpHeaders.EMPTY, new byte[0],
+			StandardCharsets.UTF_8);
+
+		Assertions.assertThrows(
+			WebClientResponseException.class,
+			() -> _testAIHubService.patchProvisioningTier(
+				"US", "a1tTEST", "studio"));
+
+		Assertions.assertEquals(1, _testAIHubService.bodies.size());
+	}
+
+	@Test
 	public void testProvisionKeepsIdentityProviderNameOfPayload() {
 		_testAIHubService.response = "{\"status\": \"provisioned\"}";
 

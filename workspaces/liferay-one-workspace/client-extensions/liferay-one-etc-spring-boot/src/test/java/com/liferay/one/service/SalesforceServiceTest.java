@@ -180,6 +180,86 @@ public class SalesforceServiceTest {
 	}
 
 	@Test
+	public void testGetLineItemsJSONArraySendsOneLineForACMPUpgrade() {
+		Order order = new Order();
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				"{\"subscriptionUpgradeCurrentSkuExternalReferenceCode\": " +
+					"\"SKU_PLATFORM\"}"));
+		order.setOrderItems(
+			() -> new OrderItem[] {_createOrderItem(1, "SKU_CMP")});
+		order.setOrderTypeExternalReferenceCode(() -> "CMP");
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			LocalDate.of(2027, 10, 31), "Subscription", order,
+			LocalDate.of(2026, 12, 3));
+
+		Assertions.assertEquals(1, jsonArray.length());
+		Assertions.assertEquals(
+			"SKU_CMP",
+			jsonArray.getJSONObject(
+				0
+			).getString(
+				"productId"
+			));
+	}
+
+	@Test
+	public void testGetLineItemsJSONArraySendsTheCurrentSkuOfAnAIHubUpgradeAsANegativeLine() {
+		Order order = new Order();
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				"{\"subscriptionUpgradeCredit\": -5, " +
+					"\"subscriptionUpgradeCurrentSkuExternalReferenceCode\": " +
+						"\"SKU_ACTIVATE\"}"));
+		order.setOrderItems(
+			() -> new OrderItem[] {_createOrderItem(1, "SKU_STUDIO")});
+		order.setOrderTypeExternalReferenceCode(() -> "AI_HUB");
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			LocalDate.of(2027, 10, 31), "Subscription", order,
+			LocalDate.of(2026, 12, 3));
+
+		Assertions.assertEquals(2, jsonArray.length());
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assertions.assertEquals(
+			"Renewal Upgrade", jsonObject.getString("orderType"));
+		Assertions.assertEquals(
+			"SKU_STUDIO", jsonObject.getString("productId"));
+		Assertions.assertEquals(1, jsonObject.getInt("quantity"));
+		Assertions.assertEquals(
+			0,
+			new BigDecimal(
+				"15"
+			).compareTo(
+				jsonObject.getBigDecimal("unitPrice")
+			));
+
+		jsonObject = jsonArray.getJSONObject(1);
+
+		Assertions.assertEquals("2027-10-31", jsonObject.getString("endDate"));
+		Assertions.assertEquals("New", jsonObject.getString("orderType"));
+		Assertions.assertEquals(
+			"SKU_ACTIVATE", jsonObject.getString("productId"));
+		Assertions.assertEquals(-1, jsonObject.getInt("quantity"));
+		Assertions.assertEquals(
+			"2026-12-03", jsonObject.getString("startDate"));
+		Assertions.assertEquals(
+			0,
+			new BigDecimal(
+				"-5"
+			).compareTo(
+				jsonObject.getBigDecimal("unitPrice")
+			));
+	}
+
+	@Test
 	public void testGetLineItemsJSONArraySendsTheGivenTerm() {
 		Order order = new Order();
 

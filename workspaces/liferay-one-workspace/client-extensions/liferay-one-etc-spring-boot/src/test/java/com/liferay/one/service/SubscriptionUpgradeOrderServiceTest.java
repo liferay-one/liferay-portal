@@ -129,9 +129,10 @@ public class SubscriptionUpgradeOrderServiceTest {
 				ArgumentMatchers.eq(_subscriptionUpgrade))
 		).thenReturn(
 			new SubscriptionUpgradePrice(
-				Instant.parse("2027-09-30T00:00:00Z"), null, "USD", null, _KEY,
-				0, 7, new BigDecimal("58.33"), new BigDecimal("10000"), null,
-				null, new BigDecimal("5833.33"))
+				Instant.parse("2027-09-30T00:00:00Z"),
+				new BigDecimal("-1750.00"), "USD", null, _KEY, 0, 7,
+				new BigDecimal("58.33"), new BigDecimal("10000"), null, null,
+				new BigDecimal("5833.33"))
 		);
 
 		Mockito.when(
@@ -274,6 +275,18 @@ public class SubscriptionUpgradeOrderServiceTest {
 		Assertions.assertEquals(
 			"2027-09-30",
 			orderMetadataJSONObject.getString("subscriptionUpgradeEndDate"));
+		Assertions.assertEquals(
+			0,
+			new BigDecimal(
+				"-1750.00"
+			).compareTo(
+				orderMetadataJSONObject.getBigDecimal(
+					"subscriptionUpgradeCredit")
+			));
+		Assertions.assertEquals(
+			"SKU_PLATFORM",
+			orderMetadataJSONObject.getString(
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode"));
 		Assertions.assertEquals(
 			_KEY, orderMetadataJSONObject.getString("subscriptionUpgradeKey"));
 
@@ -1134,6 +1147,8 @@ public class SubscriptionUpgradeOrderServiceTest {
 		Assertions.assertEquals(
 			Set.of(
 				"salesforceContractId", "salesforceProjectId",
+				"subscriptionUpgradeCredit",
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode",
 				"subscriptionUpgradeEndDate", "subscriptionUpgradeKey",
 				"subscriptionUpgradeStartDate"),
 			orderMetadataJSONObject.keySet());

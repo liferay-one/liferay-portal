@@ -28,6 +28,8 @@ import com.liferay.one.util.OverageOrderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.math.BigDecimal;
+
 import java.net.URI;
 
 import java.time.Instant;
@@ -206,6 +208,22 @@ public class SalesforceService extends BaseService {
 			orderType = "Renewal Upgrade";
 		}
 
+		BigDecimal credit = BigDecimal.ZERO;
+		String currentSkuExternalReferenceCode = null;
+
+		if (Objects.equals(orderType, "Renewal Upgrade")) {
+			JSONObject orderMetadataJSONObject =
+				CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+			currentSkuExternalReferenceCode = orderMetadataJSONObject.optString(
+				"subscriptionUpgradeCurrentSkuExternalReferenceCode");
+
+			if (Validator.isNotNull(currentSkuExternalReferenceCode)) {
+				credit = orderMetadataJSONObject.optBigDecimal(
+					"subscriptionUpgradeCredit", BigDecimal.ZERO);
+			}
+		}
+
 		for (OrderItem orderItem : order.getOrderItems()) {
 			JSONObject jsonObject = new JSONObject();
 
@@ -254,6 +272,12 @@ public class SalesforceService extends BaseService {
 				);
 			}
 
+			BigDecimal unitPrice = orderItem.getUnitPrice();
+
+			if (credit.signum() != 0) {
+				unitPrice = unitPrice.subtract(credit);
+			}
+
 			jsonArray.put(
 				jsonObject.put(
 					"orderType", orderType
@@ -262,11 +286,30 @@ public class SalesforceService extends BaseService {
 				).put(
 					"quantity", orderItem.getQuantity()
 				).put(
-					"unitPrice", orderItem.getUnitPrice()
+					"unitPrice", unitPrice
 				));
 		}
 
-		return jsonArray;
+		if (Validator.isNull(currentSkuExternalReferenceCode)) {
+			return jsonArray;
+		}
+
+		return jsonArray.put(
+			new JSONObject(
+			).put(
+				"endDate", endLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+			).put(
+				"orderType", "New"
+			).put(
+				"productId", currentSkuExternalReferenceCode
+			).put(
+				"quantity", BigDecimal.ONE.negate()
+			).put(
+				"startDate",
+				startLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+			).put(
+				"unitPrice", credit
+			));
 	}
 
 	protected JSONObject getProjectJSONObject(

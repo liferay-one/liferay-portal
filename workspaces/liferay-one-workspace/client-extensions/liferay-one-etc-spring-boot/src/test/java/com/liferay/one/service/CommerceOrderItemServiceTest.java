@@ -371,6 +371,57 @@ public class CommerceOrderItemServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderItemsKeepsTheOrderItemPriceOfASubscriptionUpgradeOrder()
+		throws Exception {
+
+		OrderItem orderItem = _createSubscriptionUpgradeOrderItem(
+			_ERC_C, "01t4u00000dkhimAAA");
+
+		Order order = _createSubscriptionUpgradeOrder(orderItem);
+
+		_upsertOrderItems(order, _createLineItemJSON(_ERC_C, 1, null));
+
+		OrderItem[] patchedOrderItems = _getPatchedOrderItems();
+
+		Assertions.assertEquals(1, patchedOrderItems.length);
+		Assertions.assertEquals(11L, patchedOrderItems[0].getId());
+		_assertPrices(patchedOrderItems[0], "9000", "9000");
+	}
+
+	@Test
+	public void testUpsertOrderItemsKeepsTheOrderItemPriceOfASubscriptionUpgradeOrderForTheLineQuantity()
+		throws Exception {
+
+		OrderItem orderItem = _createSubscriptionUpgradeOrderItem(
+			_ERC_C, "01t4u00000dkhimAAA");
+
+		Order order = _createSubscriptionUpgradeOrder(orderItem);
+
+		_upsertOrderItems(order, _createLineItemJSON(_ERC_C, 2, null));
+
+		_assertPrices(_getPatchedOrderItems()[0], "18000", "9000");
+	}
+
+	@Test
+	public void testUpsertOrderItemsKeepsTheOrderItemPriceOfTheSameSkuOfASubscriptionUpgradeOrder()
+		throws Exception {
+
+		OrderItem orderItem = _createSubscriptionUpgradeOrderItem(
+			"ORDER-ITEM-1", "01t4u00000dkhimAAA");
+
+		Order order = _createSubscriptionUpgradeOrder(orderItem);
+
+		_upsertOrderItems(order, _createLineItemJSON(_ERC_C, 1, null));
+
+		OrderItem[] patchedOrderItems = _getPatchedOrderItems();
+
+		Assertions.assertEquals(2, patchedOrderItems.length);
+		Assertions.assertEquals(
+			_ERC_C, patchedOrderItems[1].getExternalReferenceCode());
+		_assertPrices(patchedOrderItems[1], "9000", "9000");
+	}
+
+	@Test
 	public void testUpsertOrderItemsLeavesTheOptionsOfALineItemWithoutAMachineType()
 		throws Exception {
 
@@ -654,6 +705,23 @@ public class CommerceOrderItemServiceTest {
 	}
 
 	@Test
+	public void testUpsertOrderItemsSetsTheLineItemPriceOfASubscriptionUpgradeOrderWithoutAnOrderItemOfTheSku()
+		throws Exception {
+
+		OrderItem orderItem = _createSubscriptionUpgradeOrderItem(
+			"ORDER-ITEM-1", "01t4u00000OTHERAAA");
+
+		Order order = _createSubscriptionUpgradeOrder(orderItem);
+
+		_upsertOrderItems(order, _createLineItemJSON(_ERC_C, 1, null));
+
+		OrderItem[] patchedOrderItems = _getPatchedOrderItems();
+
+		Assertions.assertEquals(2, patchedOrderItems.length);
+		_assertPrices(patchedOrderItems[1], "1000", "1000");
+	}
+
+	@Test
 	public void testUpsertOrderItemsThrowsWhenPatchOrderFails()
 		throws Exception {
 
@@ -714,6 +782,25 @@ public class CommerceOrderItemServiceTest {
 
 		Assertions.assertEquals(
 			"0", _getCustomFieldData(patchedOrderItems[0], "contractId"));
+	}
+
+	private void _assertPrices(
+		OrderItem orderItem, String finalPrice, String unitPrice) {
+
+		Assertions.assertEquals(
+			0,
+			new BigDecimal(
+				finalPrice
+			).compareTo(
+				orderItem.getFinalPrice()
+			));
+		Assertions.assertEquals(
+			0,
+			new BigDecimal(
+				unitPrice
+			).compareTo(
+				orderItem.getUnitPrice()
+			));
 	}
 
 	private Contract _createContract(long id, String endDate) {
@@ -796,6 +883,45 @@ public class CommerceOrderItemServiceTest {
 
 		orderItem.setExternalReferenceCode(externalReferenceCode);
 		orderItem.setId(id);
+
+		return orderItem;
+	}
+
+	private Order _createSubscriptionUpgradeOrder(OrderItem orderItem)
+		throws Exception {
+
+		Order order = _createOrder(orderItem);
+
+		order.setCustomFields(
+			Map.of(
+				"order-metadata",
+				new JSONObject(
+				).put(
+					"salesforceOpportunityId", "OPP-1"
+				).put(
+					"subscriptionUpgradeKey", "ai-hub-studio"
+				).toString()));
+		order.setExternalReferenceCode("OPP-1");
+
+		Mockito.when(
+			_orderResource.patchOrder(
+				ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.any())
+		).thenReturn(
+			order
+		);
+
+		return order;
+	}
+
+	private OrderItem _createSubscriptionUpgradeOrderItem(
+		String externalReferenceCode, String skuExternalReferenceCode) {
+
+		OrderItem orderItem = _createOrderItem(
+			11L, externalReferenceCode, null, null);
+
+		orderItem.setFinalPrice(new BigDecimal("9000"));
+		orderItem.setSkuExternalReferenceCode(skuExternalReferenceCode);
+		orderItem.setUnitPrice(new BigDecimal("9000"));
 
 		return orderItem;
 	}
