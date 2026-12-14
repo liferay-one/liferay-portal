@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -547,6 +548,61 @@ public class EntitlementService extends OneBaseService {
 		}
 
 		return entitlements;
+	}
+
+	public List<OrderItem> getOrderItemsWithoutEntitlements(
+			long orderId, String skuExternalReferenceCode)
+		throws Exception {
+
+		List<OrderItem> orderItems = ListUtil.filter(
+			_commerceOrderItemService.getCommerceOrderItems(orderId),
+			orderItem ->
+				!CommerceOrderItemUtil.isCanceled(orderItem) &&
+				Objects.equals(
+					skuExternalReferenceCode,
+					orderItem.getSkuExternalReferenceCode()));
+
+		if (orderItems.isEmpty()) {
+			return orderItems;
+		}
+
+		Map<Long, List<Entitlement>> entitlementsMap = new HashMap<>();
+
+		for (Entitlement entitlement :
+				getOrderItemEntitlements(
+					TransformUtil.transform(orderItems, OrderItem::getId))) {
+
+			List<Entitlement> entitlements = entitlementsMap.computeIfAbsent(
+				entitlement.getCommerceOrderItemId(),
+				commerceOrderItemId -> new ArrayList<>());
+
+			entitlements.add(entitlement);
+		}
+
+		List<OrderItem> orderItemsWithoutEntitlements = new ArrayList<>();
+
+		for (OrderItem orderItem : orderItems) {
+			List<EntitlementDefinition> entitlementDefinitions =
+				_entitlementDefinitionService.getEntitlementDefinitions(
+					CommerceOrderItemUtil.getProductOptions(orderItem),
+					orderItem.getSkuExternalReferenceCode());
+
+			if (!entitlementDefinitions.isEmpty()) {
+				List<EntitlementDefinition> missingEntitlementDefinitions =
+					_getMissingEntitlementDefinitions(
+						entitlementDefinitions,
+						entitlementsMap.getOrDefault(
+							orderItem.getId(), Collections.emptyList()));
+
+				if (missingEntitlementDefinitions.isEmpty()) {
+					continue;
+				}
+			}
+
+			orderItemsWithoutEntitlements.add(orderItem);
+		}
+
+		return orderItemsWithoutEntitlements;
 	}
 
 	public List<Entitlement> getProjectEntitlements(
@@ -1188,13 +1244,12 @@ public class EntitlementService extends OneBaseService {
 	}
 
 	private List<EntitlementDefinition> _getMissingEntitlementDefinitions(
-			long commerceOrderItemId,
-			List<EntitlementDefinition> entitlementDefinitions)
-		throws Exception {
+		List<EntitlementDefinition> entitlementDefinitions,
+		List<Entitlement> entitlements) {
 
 		Set<Long> entitlementDefinitionIds = new HashSet<>();
 
-		for (Entitlement entitlement : getEntitlements(commerceOrderItemId)) {
+		for (Entitlement entitlement : entitlements) {
 			entitlementDefinitionIds.add(
 				entitlement.getEntitlementDefinitionId());
 		}
@@ -1203,6 +1258,15 @@ public class EntitlementService extends OneBaseService {
 			entitlementDefinitions,
 			entitlementDefinition -> !entitlementDefinitionIds.contains(
 				entitlementDefinition.getEntitlementDefinitionId()));
+	}
+
+	private List<EntitlementDefinition> _getMissingEntitlementDefinitions(
+			long commerceOrderItemId,
+			List<EntitlementDefinition> entitlementDefinitions)
+		throws Exception {
+
+		return _getMissingEntitlementDefinitions(
+			entitlementDefinitions, getEntitlements(commerceOrderItemId));
 	}
 
 	private String _getProjectExternalReferenceCode(Order order) {
