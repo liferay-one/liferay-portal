@@ -119,6 +119,32 @@ public class CommerceOrderUtilTest {
 			CommerceOrderUtil.getSkuOptionValue("region", skuOptions));
 	}
 
+	@Test
+	public void testIsSubscriptionUpgradeOrderMatchesTheOpportunityOfTheOrder() {
+		Order order = new Order();
+
+		order.setCustomFields(
+			Map.of(
+				"order-metadata",
+				"{\"salesforceOpportunityId\": \"OPPORTUNITY\", " +
+					"\"subscriptionUpgradeKey\": \"liferay-platform-cmp\"}"));
+		order.setExternalReferenceCode("OPPORTUNITY");
+
+		Assertions.assertTrue(
+			CommerceOrderUtil.isSubscriptionUpgradeOrder(order));
+		Assertions.assertTrue(
+			CommerceOrderUtil.isSubscriptionUpgradeOrder(
+				order, CommerceOrderUtil.getOrderMetadataJSONObject(order)));
+
+		order.setExternalReferenceCode("OTHER");
+
+		Assertions.assertFalse(
+			CommerceOrderUtil.isSubscriptionUpgradeOrder(order));
+
+		Assertions.assertFalse(
+			CommerceOrderUtil.isSubscriptionUpgradeOrder(null));
+	}
+
 	private void _assertOrderPurchaseEndDate(
 		Function<ZonedDateTime, ZonedDateTime> function, String licenseType,
 		String licenseUsageType) {
