@@ -33,6 +33,8 @@ export default {
 		'A role is required for every member.',
 	'a-sleek-and-intuitive-admin-dashboard-for-monitoring-key-metrics':
 		'A sleek and intuitive admin dashboard for monitoring key metrics.',
+	'a-usage-report-that-stays-on-this-page-has-no-order':
+		'A usage report that stays on this page has no order.',
 	'ability-to-publish-dxp-and-cloud-free-or-charged':
 		'Ability to publish DXP and Cloud - Free or Charged',
 	'accelerator': 'Accelerator',
@@ -41,6 +43,7 @@ export default {
 	'access-token': 'Access Token',
 	'account': 'Account',
 	'account-details': 'Account Details',
+	'account-external-reference-code': 'Account External Reference Code',
 	'account-id': 'Account ID',
 	'account-inspector': 'Account Inspector',
 	'account-invitations': 'Account Invitations',
@@ -93,6 +96,10 @@ export default {
 	'add-a-description-of-the-file-related-to-this-ticket':
 		'Add a description of the file related to this ticket.',
 	'add-a-minimum-of-x-blocks': 'Add a minimum of {0} blocks',
+	'add-a-sku-with-the-option-x-and-the-value-x-to-the-product-x-then-set-x-to-its-external-reference-code':
+		'Add a SKU with the option {1} and the value {2} to the product {0}, then set {3} to its external reference code.',
+	'add-an-entitlement-definition-sku-entry-for-the-sku-that-grants-the-base-quantity':
+		'Add an Entitlement Definition SKU entry for the SKU that grants the base quantity.',
 	'add-another-admin': 'Add Another Admin',
 	'add-content-block': 'Add Content Block',
 	'add-currency': 'Add Currency',
@@ -102,6 +109,12 @@ export default {
 	'add-new-trial': 'Add New Trial',
 	'add-new-version': 'Add New Version',
 	'add-on': 'Add on',
+	'add-on-skus-exist-but-the-usage-definition-has-no-overage-bucket-size':
+		'SKUs with the consumption role {0} exist, but the usage definition has no {1}.',
+	'add-on-skus-exist-but-the-usage-definition-has-no-overage-bucket-size-effect':
+		'A project with {0} buckets gets no usage report.',
+	'add-on-skus-exist-but-the-usage-definition-has-no-overage-bucket-size-fix':
+		'Set {0} on the usage definition.',
 	'add-one-ip-address-per-line-ipv-six-addresses-are-not-supported':
 		'Add one IP address per line. IPv6 addresses are not supported.',
 	'add-one-mac-address-per-line': 'Add one MAC address per line.',
@@ -157,6 +170,49 @@ export default {
 	'all-progress-and-information-related-to-the-creation-of-the-solution-will-be-lost-unless-you-save-the-solution-as-a-draft-do-you-still-want-to-exit':
 		'All progress and information related to the creation of the solution will be lost unless you save the solution as a draft. Do you still want to exit?',
 	'all-published-apps': 'All Published Apps',
+	'allotment-entitlement-definitions-have-different-overage-pricing':
+		'Entitlement definitions of {0} SKUs have different {1} or {2}.',
+	'allotment-entitlement-definitions-have-different-overage-pricing-effect':
+		'A project with two of these entitlement definitions gets no overage order.',
+	'allotment-entitlement-definitions-have-different-overage-pricing-fix':
+		'Set the same {0} and {1} on each entitlement definition below.',
+	'allotment-entitlement-definitions-have-no-overage-rate':
+		'Entitlement definitions of {0} SKUs have an overage SKU but no {1}.',
+	'allotment-entitlement-definitions-have-no-overage-rate-effect':
+		'The usage report has no {0}, and the overage order does not change.',
+	'allotment-entitlement-definitions-have-no-overage-rate-fix':
+		'Set {0} on each entitlement definition below only if the usage report must show an amount.',
+	'allotment-entitlement-definitions-have-no-overage-sku':
+		'Entitlement definitions of {0} SKUs have no {1}.',
+	'allotment-entitlement-definitions-have-no-overage-sku-effect':
+		'An entitlement with no overage SKU of its own gets no overage order.',
+	'allotment-entitlement-definitions-have-no-overage-sku-fix':
+		'Set {0} on each entitlement definition below.',
+	'allotment-entitlements': 'Allotment Entitlements',
+	'allotment-entitlements-and-their-entitlement-definition-have-no-overage-pricing':
+		'Allotment entitlements and their entitlement definition have no overage pricing.',
+	'allotment-entitlements-and-their-entitlement-definition-have-no-overage-pricing-effect':
+		'The project gets no overage order.',
+	'allotment-entitlements-and-their-entitlement-definition-have-no-overage-pricing-fix':
+		'Set {0} on the entitlement definition, or on each entitlement.',
+	'allotment-entitlements-have-no-overage-pricing-of-their-own':
+		'{0} allotment entitlements use the overage pricing of their entitlement definition.',
+	'allotment-entitlements-have-no-overage-pricing-of-their-own-effect':
+		'A change to the entitlement definition also changes the pricing of these entitlements.',
+	'allotment-entitlements-have-no-overage-pricing-of-their-own-fix':
+		'No fix is necessary, because the LPD-120830 backfill copies the pricing to these entitlements.',
+	'allotment-entitlements-have-overage-pricing-that-is-different-from-their-entitlement-definition':
+		'Allotment entitlements have overage pricing that differs from their entitlement definition.',
+	'allotment-entitlements-have-overage-pricing-that-is-different-from-their-entitlement-definition-effect':
+		'The generator uses the overage pricing of the entitlement.',
+	'allotment-entitlements-have-overage-pricing-that-is-different-from-their-entitlement-definition-fix':
+		'Change the entitlement only if the difference is a data error.',
+	'allotment-entitlements-of-one-project-have-different-overage-pricing':
+		'Allotment entitlements of one project have different overage pricing.',
+	'allotment-entitlements-of-one-project-have-different-overage-pricing-effect':
+		'The project gets no overage order.',
+	'allotment-entitlements-of-one-project-have-different-overage-pricing-fix':
+		'Set the same {0} and {1} on each allotment entitlement of the project.',
 	'allowed-email-domains': 'Allowed Email Domains',
 	'almost-there-setup-analytics-cloud-by-finishing-the-activation-form':
 		'Almost there! Setup Analytics Cloud by finishing the activation form.',
@@ -164,6 +220,7 @@ export default {
 		'Almost there! Setup Liferay PaaS by finishing the activation form.',
 	'almost-there-setup-liferay-saas-by-finishing-the-activation-form':
 		'Almost there! Setup Liferay SaaS by finishing the activation form.',
+	'also-used-by-x': 'Also used by {0}.',
 	'amount': 'Amount',
 	'an-activation-key-for-the-entered-domain-already-exists':
 		'An activation key for the entered domain already exists.',
@@ -178,9 +235,18 @@ export default {
 	'analytics-group-id': 'Analytics Group ID',
 	'and': 'and',
 	'and-the': 'and the',
+	'and-x-more': 'and {0} more',
 	'annual': 'Annual',
 	'annual-target': 'Annual Target',
 	'anonymous-page-views-apv': 'Anonymous Page Views (APV)',
+	'another-generation-of-overage-orders-is-in-progress':
+		'Another Generation of Overage Orders Is in Progress',
+	'another-usage-definition-of-the-same-product-uses-the-same-overage-sku':
+		'Another usage definition of the same product uses the same overage SKU.',
+	'another-usage-definition-of-the-same-product-uses-the-same-overage-sku-effect':
+		'A project with overage for the two usage definitions in one month gets no overage order.',
+	'another-usage-definition-of-the-same-product-uses-the-same-overage-sku-fix':
+		'Set {0} to a different SKU on the entitlement definitions of one usage definition.',
 	'another-user-already-submitted-the-analytics-cloud-activation-request':
 		'Another user already submitted the Analytics Cloud activation request.',
 	'another-user-already-submitted-the-liferay-paas-activation-request':
@@ -247,6 +313,8 @@ export default {
 		'Are you sure you want to revoke the invitation for {0}? They will no longer be able to join this account with it.',
 	'area': 'Area',
 	'areas': 'Areas',
+	'ask-the-owner-of-the-product-for-the-correct-values-and-set-them-on-each-entitlement-definition':
+		'Ask the owner of the product for the correct values, and set them on each entitlement definition.',
 	'assign-or-update-the-account-roles-for-x':
 		'Assign or update the account roles for {0}.',
 	'associated-tickets': 'Associated Tickets',
@@ -283,6 +351,7 @@ export default {
 	'back-to-project': 'Back to Project',
 	'back-to-solutions': 'Back to Solutions',
 	'back-to-the-list': 'Back to the list',
+	'back-to-usage-definitions': 'Back to Usage Definitions',
 	'backup': 'Backup',
 	'banking': 'Banking',
 	'basic-access-control-standard-liferay-roles':
@@ -340,8 +409,10 @@ export default {
 	'catalogs-without-products': 'Catalogs without Products',
 	'categories': 'Categories',
 	'category': 'Category',
+	'cause': 'Cause',
 	'change': 'Change',
 	'change-planned-event-date': 'Change Planned Event Date',
+	'channel': 'Channel',
 	'checkout': 'Checkout',
 	'choose-an-option': 'Choose an Option',
 	'choose-block': 'Choose Block',
@@ -430,6 +501,7 @@ export default {
 	'connectors-to-external-systems-10-included':
 		'Connectors to External Systems (10 Included)',
 	'consumer-products': 'Consumer Products',
+	'consumption-role': 'Consumption Role',
 	'contact': 'Contact',
 	'contact-publisher': 'Contact Publisher',
 	'contact-sales': 'Contact Sales',
@@ -464,6 +536,8 @@ export default {
 	'copy-id': 'Copy ID',
 	'copy-this-token-to-your-liferay-dxp-instance':
 		'Copy this token to your Liferay DXP Instance',
+	'correct-the-setup-then-reload-this-page-for-the-values':
+		'Correct the setup, then reload this page for the values.',
 	'cost': 'Cost',
 	'cost-breakdown': 'Cost Breakdown',
 	'could-not-find-ssa-account': 'Could not find SSA account',
@@ -550,6 +624,7 @@ export default {
 		'Dear {0}, based on our records, you have already completed a trial. Therefore currently we are unable to start your trial. Please contact our sales department via email',
 	'decline': 'Decline',
 	'default-billing-address': 'Default Billing Address',
+	'default-currency': 'Default Currency',
 	'default-quantity': 'Default Quantity',
 	'define-company-profile-information-for-your-solution-this-will-inform-users-about-this-versions-updates-on-the-storefront':
 		'Define company profile information for your solution. This will inform users about this version’s updates on the storefront.',
@@ -634,6 +709,8 @@ export default {
 		'e.g. Liferay Dev Environment – ECOM DXP 7.2',
 	'e-g-liferay-ecommerce-site': 'e.g. Liferay Ecommerce Site',
 	'each': 'each',
+	'each-step-shows-the-values-that-the-generator-uses-and-the-missing-values':
+		'Each step shows the values that the generator uses and the missing values.',
 	'ecm': 'ECM',
 	'edit': 'Edit',
 	'edit-account-details': 'Edit Account Details',
@@ -643,6 +720,7 @@ export default {
 	'edit-project-permissions': 'Edit Project Permissions',
 	'edit-publisher-profile': 'Edit Publisher Profile',
 	'education': 'Education',
+	'effect': 'Effect',
 	'elasticsearch': 'Elasticsearch',
 	'email': 'Email',
 	'email-address': 'Email Address',
@@ -694,8 +772,17 @@ export default {
 	'entitlement-definition-details': 'Entitlement Definition Details',
 	'entitlement-definition-skus-with-a-broken-link':
 		'Entitlement Definition SKUs with a Broken Link',
+	'entitlement-definition-units-do-not-convert-to-the-unit':
+		'The unit of entitlement definitions of {0} SKUs does not convert to the unit of the usage definition.',
+	'entitlement-definition-units-do-not-convert-to-the-unit-effect':
+		'The project gets no usage report.',
+	'entitlement-definition-units-do-not-convert-to-the-unit-fix':
+		'Change {0} on each entitlement definition below so that the two units are byte units ({1}) or neither is.',
 	'entitlement-definitions': 'Entitlement Definitions',
+	'entitlement-definitions-and-skus': 'Entitlement Definitions and SKUs',
 	'entitlement-definitions-are-inactive': 'are inactive.',
+	'entitlement-definitions-connect-the-entitlements-of-a-project-to-the-usage-definition':
+		'Entitlement definitions connect the entitlements of a project to the usage definition.',
 	'entitlement-definitions-without-a-sku':
 		'Entitlement Definitions without a SKU',
 	'entitlements': 'Entitlements',
@@ -798,10 +885,13 @@ export default {
 	'filters-x': 'Filters: {0}',
 	'finance-dashboard': 'Finance Dashboard',
 	'financial-portal': 'Financial Portal',
+	'find-the-setup-problems-of-each-usage-report-and-its-overage-order':
+		'Find the setup problems of each usage report and its overage order.',
 	'findings': 'Findings',
 	'finish-activation': 'Finish Activation',
 	'finish-online-activation': 'Finish Online Activation',
 	'first-name': 'First Name',
+	'fix': 'Fix',
 	'flagged-only': 'Flagged Only',
 	'for-businesses-with-a-vat-tax-number-this-account-type-support-multiple-users':
 		'For businesses with a VAT/Tax number; this account type support multiple users.',
@@ -831,10 +921,13 @@ export default {
 	'generate-another-activation-code': 'Generate Another Activation Code',
 	'generate-key': 'Generate Key',
 	'generate-new': 'Generate New',
+	'generate-overage-orders': 'Generate Overage Orders',
 	'generate-sample': 'Generate Sample',
 	'generate-x-key': 'Generate {0} Key',
 	'generate-x-keys': 'Generate {0} Keys',
 	'generates-activation-key': 'Generates Activation Key',
+	'generates-no-reports': 'Generates No Reports',
+	'generates-reports': 'Generates Reports',
 	'get-activation-key': 'Get Activation Key',
 	'get-app': 'Get App',
 	'get-digital-sales-room': 'Get Digital Sales Room',
@@ -882,6 +975,7 @@ export default {
 	'how-easy-to-use-is-the-product': 'How easy to use is the product?',
 	'how-satisfied-are-you-with-the-product':
 		'How satisfied are you with the product?',
+	'how-to-find-the-value': 'How to Find the Value',
 	'how-useful-is-the-product-for-your-workflow':
 		'How useful is the product for your workflow?',
 	'i-agree-to-the-processing-of-my-personal-data-for-the-purpose-of-evaluating-my-beta-access-request-in-accordance-with':
@@ -1159,6 +1253,7 @@ export default {
 	'members': 'Members',
 	'metadata': 'Metadata',
 	'migration': 'Migration',
+	'missing': 'Missing',
 	'missing-in-jsm': 'Missing in JSM',
 	'missing-in-liferay': 'Missing in Liferay',
 	'missing-in-salesforce': 'Missing in Salesforce',
@@ -1244,6 +1339,12 @@ export default {
 	'no-data-found': 'No data found.',
 	'no-dxp-installations-are-available-for-this-project':
 		'No DXP installations are available for this project.',
+	'no-entitlement-definition-uses-the-usage-definition':
+		'No entitlement definition uses the usage definition.',
+	'no-entitlement-definition-uses-the-usage-definition-effect':
+		'The generator makes no usage report.',
+	'no-entitlement-definition-uses-the-usage-definition-fix':
+		'Set {0} to this usage definition on each entitlement definition that grants this usage.',
 	'no-environment-information-yet': 'No Environment Information Yet',
 	'no-further-edits-can-be-made-when-tickets-are-closed-please-open-a-new-support-ticket-if-assistance-is-needed':
 		'No further edits can be made when tickets are closed. Please open a new support ticket if assistance is needed.',
@@ -1265,6 +1366,8 @@ export default {
 	'no-problems-were-found-for-this-sku':
 		'No problems were found for this SKU.',
 	'no-product': 'No Product',
+	'no-product-has-this-sku-correct-x-of-the-entitlement-definition-sku-entry-or-delete-the-entry':
+		'No product has this SKU. Correct {0} of the Entitlement Definition SKU entry, or delete the entry.',
 	'no-products-yet': 'No Products Yet',
 	'no-project-account-level': 'No Project (Account Level)',
 	'no-project-linked': 'No Project Linked',
@@ -1276,20 +1379,33 @@ export default {
 	'no-publisher-catalog-found': 'No Publisher Catalog Found',
 	'no-publisher-profile-to-update': 'There is no publisher profile to update',
 	'no-records': 'No records.',
+	'no-report-findings-for-this-usage-definition':
+		'No report findings for this usage definition.',
 	'no-results-found': 'No Results Found',
 	'no-role': 'No Role',
+	'no-setup-findings-for-this-usage-definition':
+		'No setup findings for this usage definition.',
+	'no-sku-has-the-allotment-consumption-role':
+		'No SKU of the entitlement definitions has the consumption role {0}.',
+	'no-sku-has-the-allotment-consumption-role-effect':
+		'A project that has only {0} buckets or {1} buckets gets no usage report.',
+	'no-sku-has-the-allotment-consumption-role-fix':
+		'Set the option {0} to {1} on the SKU that grants the base quantity.',
 	'no-ticket-attachments-were-found': 'No ticket attachments were found.',
 	'no-tokens-available': 'No tokens available',
 	'no-trials-yet': 'No Trials Yet',
 	'no-usage-data-yet': 'No Usage Data Yet',
 	'no-usage-definition':
 		'This entitlement definition has no usage definition.',
+	'no-usage-definition-has-a-setup-problem':
+		'No usage definition has a setup problem.',
 	'no-versions-yet': 'No Versions Yet',
 	'no-x': 'No {0}',
 	'non-production': 'Non-Production',
 	'none': 'None',
 	'not-activated': 'Not Activated',
 	'not-installed': 'Not Installed',
+	'not-reached': 'Not Reached',
 	'not-required': 'Not Required',
 	'not-seeing-a-specific-account': 'Not seeing a specific Account?',
 	'not-seeing-a-specific-contract': 'Not seeing a specific Contract?',
@@ -1316,8 +1432,12 @@ export default {
 	'offline-payment': 'Offline Payment',
 	'offline-payments-using-the-invoice': 'Offline payments using the invoice',
 	'ok': 'OK',
+	'on-each-entitlement-definition-that-grants-this-usage-set-x-to-x':
+		'On each entitlement definition that grants this usage, set {0} to {1}.',
 	'on-hold': 'On Hold',
 	'on-premise': 'On-Premise',
+	'on-the-entitlement-x-on-the-entitlement-definition-x':
+		'On the entitlement: {0} On the entitlement definition: {1}',
 	'once-canceled-no-further-edits-can-be-made-to-this-event':
 		'Once canceled, no further edits can be made to this event.',
 	'one-host-name-ip-address-or-mac-address-is-required':
@@ -1391,10 +1511,33 @@ export default {
 	'other-event': 'Other Event',
 	'other-please-specify': 'Other, please specify',
 	'other-products-with-this-sku': 'Other Products with This SKU',
+	'other-usage-definitions-use-these-values-x':
+		'Other usage definitions use these values: {0}.',
+	'overage-amount': 'Overage Amount',
 	'overage-bucket-size': 'Overage Bucket Size',
+	'overage-order': 'Overage Order',
+	'overage-pricing': 'Overage Pricing',
+	'overage-pricing-source': 'Overage Pricing Source',
 	'overage-quantity': 'Overage Quantity',
 	'overage-rate': 'Overage Rate',
+	'overage-rate-in-use': 'Overage Rate in Use',
+	'overage-rate-of-the-entitlement': 'Overage Rate of the Entitlement',
 	'overage-sku': 'Overage SKU',
+	'overage-sku-external-reference-code':
+		'Overage SKU External Reference Code',
+	'overage-sku-in-use': 'Overage SKU in Use',
+	'overage-sku-of-the-entitlement': 'Overage SKU of the Entitlement',
+	'overage-sku-quantity': 'Overage SKU Quantity',
+	'overage-skus-are-not-published': 'Overage SKUs are not published.',
+	'overage-skus-are-not-published-effect':
+		'The generator makes no overage order if the order API refuses an unpublished SKU.',
+	'overage-skus-are-not-published-fix':
+		'Publish each SKU below only if the order API of this environment refuses an unpublished SKU.',
+	'overage-skus-match-no-product-sku': 'Values of {0} match no product SKU.',
+	'overage-skus-match-no-product-sku-effect':
+		'The generator makes no overage order.',
+	'overage-skus-match-no-product-sku-fix':
+		'Correct {0} on each entitlement definition below, or add a SKU with that external reference code to a product.',
 	'overall-experience': 'Overall Experience',
 	'overdue': 'Overdue',
 	'owner': 'Owner',
@@ -1506,14 +1649,17 @@ export default {
 	'privacy-policy': 'Privacy Policy',
 	'private-information': 'Private Information',
 	'pro-code': 'Pro-code',
+	'process': 'Process',
 	'processing': 'Processing',
 	'procurement': 'Procurement',
 	'product': 'Product',
 	'product-details': 'Product Details',
 	'product-environment': 'Product Environment',
+	'product-external-reference-code': 'Product External Reference Code',
 	'product-id': 'Product ID',
 	'product-inspector': 'Product Inspector',
 	'product-name': 'Product Name',
+	'product-of-the-overage-sku': 'Product of the Overage SKU',
 	'product-options': 'Product Options',
 	'product-type': 'Product Type',
 	'product-type-client-extension-description':
@@ -1641,6 +1787,7 @@ export default {
 	'ready-to-install': 'Ready to Install',
 	'reason': 'Reason',
 	'reason-for-change': 'Reason for Change',
+	'recalculate-overage': 'Recalculate Overage',
 	'receive-expiration-notifications-when-this-activation-key-is-about-to-expire':
 		'Receive Expiration Notifications when this Activation Key is about to expire.',
 	'recent-orders': 'Recent Orders',
@@ -1677,6 +1824,8 @@ export default {
 	'renews-in-x-days': 'Renews in {0} days',
 	'report-and-export-api-calls-to-ldp-this-month-including-calls-you-initiate-on-top-of-product-functions-excludes-data-ingestion-and-liferays-own-built-in-calls-resets-monthly':
 		"Report and export API calls to LDP this month, including calls you initiate on top of product functions. Excludes data ingestion and Liferay's own built-in calls. Resets monthly.",
+	'report-findings': 'Report Findings',
+	'reports-with-no-order': 'Reports With No Order',
 	'request-a-marketplace-publisher-account':
 		'Request a Marketplace Publisher Account',
 	'request-access': 'Request Access',
@@ -1806,6 +1955,14 @@ export default {
 	'seo-studio-is-available-only-for-ai-hub-customers':
 		'AEO and SEO Studio Is Available Only for AI Hub Customers',
 	'seo-studio-requirements': 'AEO and SEO Studio Requirements',
+	'set-the-option-x-of-the-sku-that-grants-the-base-quantity-to-x':
+		'Set the option {0} of the SKU that grants the base quantity to {1}.',
+	'set-the-option-x-of-the-sku-x-to-x':
+		'Set the option {0} of the SKU {1} to {2}.',
+	'set-the-option-x-to-x-for-the-base-quantity-x-for-an-extra-bucket-or-x-for-overage':
+		'Set the option {0} to {1} for the base quantity, {2} for an extra bucket, or {3} for overage.',
+	'set-the-overage-pricing-of-the-agreement-of-the-project-on-each-of-its-allotment-entitlements':
+		'Set the overage pricing of the agreement of the project on each of its allotment entitlements.',
 	'set-the-users-role-ssa-users-can-create-trials-while-ssa-admins-can-manage-users-roles-and-trials':
 		'Set the user’s role: SSA Users can create trials, while SSA Admins can manage users, roles, and trials.',
 	'set-this-environment-to-active-after-its-workspace-is-provisioned':
@@ -1814,9 +1971,39 @@ export default {
 	'set-up-analytics-cloud': 'Set up Analytics Cloud',
 	'set-up-liferay-paas': 'Set up Liferay PaaS',
 	'set-up-liferay-saas': 'Set up Liferay SaaS',
+	'set-x-on-the-entitlement-definition-x-or-on-this-entitlement':
+		'Set {0} on the entitlement definition {1}, or on this entitlement.',
 	'set-x-to-active': 'Set {0} to Active',
+	'set-x-to-one-of-these-values-x': 'Set {0} to one of these values: {1}.',
+	'set-x-to-the-external-reference-code-of-the-account-of-the-project':
+		'Set {0} to the external reference code of the account of the project.',
+	'set-x-to-the-external-reference-code-of-the-account-of-the-project-x':
+		'Set {0} to the external reference code of the account of the project {1}.',
+	'set-x-to-the-external-reference-code-of-the-product-of-the-allotment-sku':
+		'Set {0} to the external reference code of the product that has the {1} SKU.',
+	'set-x-to-the-external-reference-code-of-the-sku-that-bills-the-overage-of-this-usage':
+		'Set {0} to the external reference code of the SKU that bills the overage of this usage.',
+	'set-x-to-the-first-day-of-the-month-of-the-usage':
+		'Set {0} to the first day of the month of the usage.',
+	'set-x-to-the-name-of-the-field-that-the-usage-source-reads':
+		'Set {0} to the name of the field that the usage source reads.',
+	'set-x-to-the-price-of-one-overage-bucket':
+		'Set {0} to the price of one overage bucket.',
+	'set-x-to-the-price-of-one-overage-bucket-of-x-x':
+		'Set {0} to the price of one overage bucket of {1} {2}.',
+	'set-x-to-the-quantity-that-one-bucket-holds-in-x':
+		'Set {0} to the quantity that one bucket holds, in {1}.',
+	'set-x-to-the-unit-that-the-usage-source-reports-which-must-be-one-of-x':
+		'Set {0} to the unit that the usage source reports, which must be one of {1}.',
+	'set-x-to-the-unit-that-the-usage-source-reports-which-must-not-be-one-of-x':
+		'Set {0} to the unit that the usage source reports, which must not be one of {1}.',
+	'set-x-to-x': 'Set {0} to {1}.',
+	'set-x-to-x-and-x-to-x': 'Set {0} to {1} and {2} to {3}.',
 	'setting-up-your-free-version-ldp': 'Setting up your Free Version LDP 🚀',
 	'settings': 'Settings',
+	'setup-findings': 'Setup Findings',
+	'setup-findings-of-x': 'Setup Findings of {0}',
+	'setup-problems': 'Setup Problems',
 	'share-beta-feedback': 'Share Beta Feedback',
 	'share-your-feedback': 'Share Your Feedback',
 	'shared-investigator-platform': 'Shared Investigator Platform',
@@ -1834,13 +2021,28 @@ export default {
 	'sku-codes': 'SKU Codes',
 	'sku-contributor': 'SKU Contributor',
 	'sku-details': 'SKU Details',
+	'sku-external-reference-code': 'SKU External Reference Code',
 	'skus': 'SKUs',
 	'skus-and-products': 'SKUs and Products',
 	'skus-are-also-used-by-another-product':
 		'are also used by another product.',
 	'skus-are-not-published-or-not-purchasable':
 		'are not published or not purchasable.',
+	'skus-have-an-unknown-consumption-role':
+		'SKUs have a consumption role that is not {0}, {1}, or {2}.',
+	'skus-have-an-unknown-consumption-role-effect':
+		'The usage report can show too much overage.',
+	'skus-have-an-unknown-consumption-role-fix':
+		'Change the option {0} of each SKU below.',
+	'skus-have-no-consumption-role':
+		'SKUs have no {0} option, or match no product SKU.',
+	'skus-have-no-consumption-role-effect':
+		'A project with an entitlement from one of these SKUs gets no usage report.',
+	'skus-have-no-consumption-role-fix':
+		'Set the option {0} of each SKU below.',
 	'skus-match-no-product': 'match no product SKU.',
+	'skus-with-no-consumption-role': 'SKUs With No Consumption Role',
+	'skus-with-the-consumption-role-x': 'SKUs With the Consumption Role {0}',
 	'solution': 'Solution',
 	'solution-deleted-successfully': 'Solution deleted successfully.',
 	'solution-details': 'Solution Details',
@@ -1988,6 +2190,8 @@ export default {
 		'The approved product has no categories.',
 	'the-billing-address-could-not-be-loaded':
 		'The billing address could not be loaded.',
+	'the-catalog-price-of-the-sku-x-is-x':
+		'The catalog price of the SKU {0} is {1}.',
 	'the-changes-were-saved-successfully':
 		'The changes were saved successfully.',
 	'the-cloud-app-is-client-extension-based-and-compatible-with-liferay-saas-it-fully-supports-and-deploys-on-extension-environments':
@@ -2026,6 +2230,18 @@ export default {
 	'the-file-is-downloading-automatically-if-you-encounter-any-issues-click-the-download-button-below-to-start-the-download-manually':
 		'The file is downloading automatically. If you encounter any issues, click the button below to start the download manually.',
 	'the-file-may-have-been-deleted': 'The file may have been deleted.',
+	'the-generator-divides-the-overage-by-x-and-rounds-up-to-x':
+		'The generator divides the overage by {0} and rounds up to {1}.',
+	'the-generator-makes-one-overage-order-for-each-project-product-and-month-from-usage-reports-with-the-review-status-x':
+		'The generator makes one overage order for each project, product, and month from usage reports with the review status {0}.',
+	'the-generator-makes-one-usage-report-for-each-account-and-month':
+		'The generator makes one usage report for each account and month.',
+	'the-generator-makes-one-usage-report-for-each-project-and-month':
+		'The generator makes one usage report for each project and month.',
+	'the-generator-reads-the-monthly-usage-of-each-account-from-the-usage-source':
+		'The generator reads the monthly usage of each account from the usage source.',
+	'the-generator-reads-the-monthly-usage-of-each-project-from-the-usage-source':
+		'The generator reads the monthly usage of each project from the usage source.',
 	'the-installation-process-is-ongoing-and-may-take-some-time-navigating-to-other-sections-will-not-cancel-the-process':
 		'The installation process is ongoing and may take some time... Navigating to other sections will not cancel the process.',
 	'the-installation-process-is-underway-and-should-be-completed-shortly':
@@ -2040,6 +2256,8 @@ export default {
 		'The monthly view supports a date range of up to ten years.',
 	'the-offline-activation-package-holds-the-license-and-every-add-on-of-this-project-for-the-selected-dxp-version-upload-it-on-the-dxp-activation-page':
 		'The offline activation package holds the license and every add-on of this project for the selected DXP version. Upload it on the DXP activation page.',
+	'the-option-x-of-each-sku-is-x-for-the-base-quantity-x-for-an-extra-bucket-or-x-for-overage':
+		'The option {0} of each SKU is {1} for the base quantity, {2} for an extra bucket, or {3} for overage.',
 	'the-order-must-be-completed-before-licensing-this-app.':
 		'The order must be completed before licensing this app.',
 	'the-overage-sku-matches-no-product':
@@ -2065,8 +2283,14 @@ export default {
 		'The selected DXP version is not supported.',
 	'the-selected-project-does-not-meet-the-necessary-resource-requirements-for-this-app-please-contact-sales-to-request-additional-resources':
 		'The selected project does not meet the necessary resource requirements for this app. Please contact Sales to request additional resources.',
+	'the-setup-gives-no-overage-pricing': 'The setup gives no overage pricing.',
+	'the-sidecar-generated-the-overage-orders-for-x-and-earlier':
+		'The sidecar generated the overage orders for {0} and earlier.',
+	'the-sidecar-recalculated-the-overage-of-usage-report-x':
+		'The sidecar recalculated the overage of usage report {0}.',
 	'the-sku-matches-no-product': 'The SKU matches no product.',
 	'the-sku-was-not-found': 'The SKU was not found in the product.',
+	'the-skus-are-x': 'The SKUs are {0}.',
 	'the-start-and-end-dates-must-be-different':
 		'The start and end dates must be different.',
 	'the-start-date-must-be-before-the-subscription-end-date':
@@ -2081,6 +2305,37 @@ export default {
 		'The upgrades of this project could not be loaded.',
 	'the-usage-definition-does-not-exist':
 		'The usage definition does not exist.',
+	'the-usage-definition-has-no-overage-bucket-size':
+		'The usage definition has no {0}.',
+	'the-usage-definition-has-no-overage-bucket-size-effect':
+		'A usage report with overage gets no overage order.',
+	'the-usage-definition-has-no-overage-bucket-size-fix':
+		'Set {0} on the usage definition.',
+	'the-usage-definition-has-no-usage-source':
+		'The usage definition has no {0} and no {1}.',
+	'the-usage-definition-has-no-usage-source-effect':
+		'This usage definition gets no usage report and no overage order.',
+	'the-usage-definition-has-no-usage-source-fix':
+		'Set {0} and {1} on the usage definition only if this usage must have usage reports.',
+	'the-usage-definition-has-only-one-of-the-usage-source-and-the-metric-key':
+		'The usage definition has only one of {0} and {1}.',
+	'the-usage-definition-has-only-one-of-the-usage-source-and-the-metric-key-effect':
+		'This usage definition gets no usage report and no overage order.',
+	'the-usage-definition-has-only-one-of-the-usage-source-and-the-metric-key-fix':
+		'Set {0} and {1} on the usage definition, or clear the two fields.',
+	'the-usage-definition-was-not-found': 'The usage definition was not found.',
+	'the-usage-source-matches-no-usage-source-of-the-sidecar':
+		'The usage source {0} matches no usage source of the sidecar.',
+	'the-usage-source-matches-no-usage-source-of-the-sidecar-effect':
+		'This usage definition gets no usage report.',
+	'the-usage-source-matches-no-usage-source-of-the-sidecar-fix':
+		'Change {0} on the usage definition.',
+	'the-usage-source-unit-does-not-convert-to-the-unit':
+		'The {0} does not convert to the {1} of the usage definition.',
+	'the-usage-source-unit-does-not-convert-to-the-unit-effect':
+		'The generator makes no usage report.',
+	'the-usage-source-unit-does-not-convert-to-the-unit-fix':
+		'Change {0} or {1} on the usage definition so that the two units are byte units ({2}) or neither is.',
 	'the-workspace-url-must-not-have-spaces':
 		'The workspace URL must not have spaces.',
 	'the-workspace-url-should-start-with-/':
@@ -2098,6 +2353,8 @@ export default {
 		'There is no Project Admin on this project. To add or manage team members, contact your Account Admin: {0}.',
 	'there-was-an-unexpected-error-while-attempting-to-deactivate-the-key-please-try-again-in-a-few-moments':
 		'There was an unexpected error while attempting to deactivate the key. Please try again in a few moments.',
+	'these-problems-stop-or-change-the-next-usage-reports-and-overage-orders':
+		'These problems stop or change the next usage reports and overage orders.',
 	'this-account-has-already-started-a-trial-of-this-product':
 		'This account has already started a trial of this product.',
 	'this-account-has-no-billing-address-add-one-in-the-account-details-to-continue':
@@ -2105,6 +2362,8 @@ export default {
 	'this-account-has-no-default-billing-address-so-a-connected-dxp-cannot-install-products-for-it':
 		'This account has no default billing address, so a connected DXP cannot install products for it.',
 	'this-action-cannot-be-undone': 'This action cannot be undone.',
+	'this-action-creates-the-overage-orders-for-all-the-eligible-usage-reports-not-only-the-ones-on-this-page':
+		'This action creates the overage orders for all the eligible usage reports, not only the ones on this page.',
 	'this-activation-code-is-already-used-by-another-installation':
 		'This activation code is already used by another installation.',
 	'this-activation-key-cannot-be-renewed':
@@ -2115,6 +2374,8 @@ export default {
 	'this-email-address-has-a-pending-invitation-to-this-account-the-invitation-will-include-this-project':
 		'This email address has a pending invitation to this account. The invitation will include this project.',
 	'this-email-address-is-duplicated': 'This email address is duplicated.',
+	'this-entitlement-has-no-entitlement-definition-so-set-x-on-this-entitlement':
+		'This entitlement has no entitlement definition, so set {0} on this entitlement.',
 	'this-environment-has-already-been-activated':
 		'This environment has already been activated.',
 	'this-environment-s-cloud-native-cluster-doesn-t-have-a-live-connection-to-liferay-s-provisioning-service-run-x-in-your-cloud-native-environment-to-generate-a-signed-activation-token-then-paste-it-below-to-activate-this-x-environment':
@@ -2254,9 +2515,13 @@ export default {
 		'Unable to download the activation key.',
 	'unable-to-download-your-activation-key-file-please-try-again-and-or-contact-support-via-the-manage-menu-on-the-dashboard':
 		'Unable to download your activation key file. Please try again and/or contact support via the manage menu on the dashboard.',
+	'unable-to-generate-the-overage-orders':
+		'Unable to Generate the Overage Orders',
 	'unable-to-invite-project-member': 'Unable to invite project member.',
 	'unable-to-load-the-activation-keys': 'Unable to load the activation keys.',
 	'unable-to-load-the-token': 'Unable to load the token.',
+	'unable-to-recalculate-the-overage-of-usage-report-x':
+		'Unable to Recalculate the Overage of Usage Report {0}',
 	'unable-to-remove-member': 'Unable to remove member.',
 	'unable-to-remove-roles': 'Unable to remove roles',
 	'unable-to-resend-the-invitation': 'Unable to resend the invitation.',
@@ -2307,7 +2572,53 @@ export default {
 		'Usage data is temporarily unavailable. Please try again later.',
 	'usage-data-not-loaded': 'Usage Data Not Loaded',
 	'usage-definition': 'Usage Definition',
+	'usage-definitions': 'Usage Definitions',
+	'usage-definitions-with-setup-problems':
+		'Usage Definitions With Setup Problems',
+	'usage-inspector': 'Usage Inspector',
+	'usage-report': 'Usage Report',
 	'usage-reports': 'Usage Reports',
+	'usage-reports-are-for-an-account-with-no-account-channel-currency':
+		'Usage reports are for an account with no currency in the channel {0}.',
+	'usage-reports-are-for-an-account-with-no-account-channel-currency-effect':
+		'The overage order uses the currency {0}.',
+	'usage-reports-are-for-an-account-with-no-account-channel-currency-fix':
+		'Set the currency of the account in the channel {1} only if {0} is not correct.',
+	'usage-reports-have-no-account-or-no-product':
+		'Usage reports have no {0} or no {1}.',
+	'usage-reports-have-no-account-or-no-product-effect':
+		'The generator makes no overage order.',
+	'usage-reports-have-no-account-or-no-product-fix':
+		'Set {0} and {1} on each usage report below.',
+	'usage-reports-have-no-overage-sku-quantity':
+		'In usage reports, {0} is empty or 0.',
+	'usage-reports-have-no-overage-sku-quantity-effect':
+		'The generator makes no overage order for the usage report.',
+	'usage-reports-have-no-overage-sku-quantity-fix':
+		'Set the fields of each usage report below to the values shown.',
+	'usage-reports-have-no-overage-sku-quantity-fix-after-the-setup':
+		'Correct each cause below, then set {0} on each usage report below to the value shown.',
+	'usage-reports-have-no-start-date': 'Usage reports have no {0}.',
+	'usage-reports-have-no-start-date-effect':
+		'The generator makes no overage order for the usage report.',
+	'usage-reports-have-no-start-date-fix':
+		'Set {0} on each usage report below.',
+	'usage-reports-have-overage-but-no-overage-sku':
+		'Usage reports have overage but no {0}.',
+	'usage-reports-have-overage-but-no-overage-sku-effect':
+		'The generator makes no overage order for the usage report.',
+	'usage-reports-have-overage-but-no-overage-sku-fix':
+		'Set the fields of each usage report below to the values shown.',
+	'usage-reports-have-overage-but-no-overage-sku-fix-after-the-setup':
+		'Correct each cause below, then set {0} and {1} on each usage report below to the values shown.',
+	'usage-reports-of-one-project-product-and-month-have-the-same-overage-sku':
+		'Usage reports of one project, product, and month have the same {0}.',
+	'usage-reports-of-one-project-product-and-month-have-the-same-overage-sku-effect':
+		'The generator makes no overage order for the project, product, and month.',
+	'usage-reports-of-one-project-product-and-month-have-the-same-overage-sku-fix':
+		'Correct the setup finding about the same overage SKU, then set {0} on one usage report below.',
+	'usage-reports-with-overage-and-no-order':
+		'Usage Reports With Overage and No Order',
 	'usage-source': 'Usage Source',
 	'usage-source-metric-key': 'Usage Source Metric Key',
 	'usage-source-unit': 'Usage Source Unit',
@@ -2332,6 +2643,7 @@ export default {
 	'utilization': 'Utilization',
 	'value': 'Value',
 	'value-between-1-and-60': 'Value between 1 and 60.',
+	'value-to-set': 'Value to Set',
 	'vat': 'VAT',
 	'vat-id': 'VAT ID',
 	'vat-number': 'VAT Number',
@@ -2410,11 +2722,14 @@ export default {
 	'workspace-owner-email': 'Workspace Owner Email',
 	'workspace-timezone': 'Workspace Timezone',
 	'workspace-url': 'Workspace URL',
+	'x-allotment-entitlements-use-the-overage-pricing-of-this-entitlement-definition-projects-x':
+		'{0} allotment entitlements use the overage pricing of this entitlement definition. Projects: {1}.',
 	'x-and-x-more': '{0} and {1} more',
 	'x-apps-available': '{0} apps available',
 	'x-apps-x-solutions': '{0} Apps · {1} Solutions',
 	'x-available-for-you': `{0} available for <b>${Liferay.ThemeDisplay.getUserEmailAddress()}</b> (you)`,
 	'x-cluster-nodes-keys': '{0} Cluster Nodes (Keys)',
+	'x-colon-x': '{0}: {1}',
 	'x-cpus-x-gb-ram': '{0} CPUs, {1} GB RAM',
 	'x-data-sources': '{0} Data Sources',
 	'x-days': '{0} Days',
@@ -2434,6 +2749,8 @@ export default {
 	'x-is-required': '{0} is required',
 	'x-is-sold-through-our-sales-team-contact-sales-to-get-a-quote-and-choose-the-license-tier-that-fits-your-team':
 		'{0} is sold through our sales team. Contact Sales to get a quote and choose the license tier that fits your team.',
+	'x-is-x': '{0} is {1}.',
+	'x-is-x-and-x-is-x': '{0} is {1} and {2} is {3}.',
 	'x-is-x-in-liferay-and-x-in-salesforce':
 		'{0} is "{1}" in Liferay and "{2}" in Salesforce.',
 	'x-items': '{0} Items',
@@ -2496,6 +2813,8 @@ export default {
 		'You can view your app in Cloud Console or go back to My Apps.',
 	'you-cannot-purchase-for-your-accounts-ask-an-account-administrator-for-a-role-that-can-purchase-or-create-a-new-account':
 		'You cannot purchase for your accounts. Ask an account administrator for a role that can purchase, or create a new account.',
+	'you-cannot-recalculate-the-overage-of-a-usage-report-after-it-has-an-order':
+		'You cannot recalculate the overage of a usage report after it has an order.',
 	'you-cannot-upload-more-than-x-files':
 		'You cannot upload more than {0} files.',
 	'you-do-not-have-access-to-cloud-project':
