@@ -7,9 +7,14 @@ package com.liferay.one.license;
 
 import com.liferay.one.model.LicenseKey;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -253,58 +258,180 @@ public class LicenseKeyExporterTest {
 	}
 
 	@Test
-	public void testToXMLWritesAVersion7AppLicense() throws Exception {
-		LicenseKeyGenerator licenseKeyGenerator = new LicenseKeyGenerator();
-
+	public void testToXMLVersion7OmitsTheOptionalElements() throws Exception {
 		JSONObject jsonObject = XML.toJSONObject(
 			_licenseKeyExporter.toXMLVersion7(
 				"TESTKEY",
-				licenseKeyGenerator.getProperties(
-					"", 3, "Liferay Commerce", "APP-ENTRY-UUID", "1", false, 0,
-					0, "", "Liferay Commerce DXP Installation", "",
-					new Date(1000000000000L), new Date(2000000000000L),
-					"active")));
+				HashMapBuilder.put(
+					"accountEntryName", "Acme Corp"
+				).put(
+					"description", "DXP Self-Hosted"
+				).put(
+					"installationId", "INSTALLATION-ID"
+				).put(
+					"productEntryName", "DXP Production"
+				).put(
+					"productId", "DXP"
+				).put(
+					"productVersion", "2027.Q1"
+				).put(
+					"startDate", "1000000000000"
+				).put(
+					"status", "active"
+				).put(
+					"version", "7"
+				).build()));
 
 		JSONObject licenseJSONObject = jsonObject.getJSONObject("license");
 
-		Assertions.assertEquals(
-			"APP-ENTRY-UUID", licenseJSONObject.getString("product-id"));
-		Assertions.assertEquals(
-			"active", licenseJSONObject.getString("status"));
-		Assertions.assertFalse(licenseJSONObject.has("account-name"));
-		Assertions.assertFalse(licenseJSONObject.has("installation-id"));
+		Assertions.assertFalse(licenseJSONObject.has("apps"));
+		Assertions.assertFalse(licenseJSONObject.has("expiration-date"));
+		Assertions.assertFalse(licenseJSONObject.has("free-tier"));
+		Assertions.assertFalse(licenseJSONObject.has("instance-size"));
 		Assertions.assertFalse(licenseJSONObject.has("max-cluster-nodes"));
+		Assertions.assertFalse(licenseJSONObject.has("max-http-sessions"));
+		Assertions.assertFalse(licenseJSONObject.has("product-category"));
 	}
 
 	@Test
-	public void testToXMLWritesAVersion7ProductionLicense() throws Exception {
-		LicenseKeyGenerator licenseKeyGenerator = new LicenseKeyGenerator();
-
+	public void testToXMLVersion7WritesApps() throws Exception {
 		JSONObject jsonObject = XML.toJSONObject(
 			_licenseKeyExporter.toXMLVersion7(
-				"TESTKEY",
-				licenseKeyGenerator.getProperties(
-					"Acme Corp", 7, "DXP Production",
-					LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", false, 3, 0,
-					"Sizing 4", "", "INSTALLATION-ID", new Date(1000000000000L),
-					new Date(2000000000000L), null)));
+				"TESTKEY", _getVersion7Properties(),
+				List.of(
+					HashMapBuilder.put(
+						"expirationDate", "2000000000000"
+					).put(
+						"productCategory", "trial"
+					).put(
+						"productEntryName", "Liferay Commerce"
+					).put(
+						"productId", "APP-1"
+					).put(
+						"startDate", "1000000000000"
+					).put(
+						"status", "active"
+					).build(),
+					HashMapBuilder.put(
+						"productEntryName", "Liferay Analytics"
+					).put(
+						"productId", "APP-2"
+					).put(
+						"startDate", "1000000000000"
+					).put(
+						"status", "suspended"
+					).build())));
+
+		JSONObject licenseJSONObject = jsonObject.getJSONObject("license");
+
+		JSONObject appsJSONObject = licenseJSONObject.getJSONObject("apps");
+
+		JSONArray appJSONArray = appsJSONObject.getJSONArray("app");
+
+		Assertions.assertEquals(2, appJSONArray.length());
+
+		JSONObject appJSONObject = appJSONArray.getJSONObject(0);
+
+		Assertions.assertEquals(
+			"Wednesday, May 18, 2033 3:33:20 AM GMT",
+			appJSONObject.getString("expiration-date"));
+		Assertions.assertEquals(
+			"trial", appJSONObject.getString("product-category"));
+		Assertions.assertEquals("APP-1", appJSONObject.getString("product-id"));
+		Assertions.assertEquals(
+			"Liferay Commerce", appJSONObject.getString("product-name"));
+		Assertions.assertEquals(
+			"Sunday, September 9, 2001 1:46:40 AM GMT",
+			appJSONObject.getString("start-date"));
+		Assertions.assertEquals("active", appJSONObject.getString("status"));
+
+		appJSONObject = appJSONArray.getJSONObject(1);
+
+		Assertions.assertFalse(appJSONObject.has("expiration-date"));
+		Assertions.assertFalse(appJSONObject.has("product-category"));
+		Assertions.assertEquals("APP-2", appJSONObject.getString("product-id"));
+		Assertions.assertEquals("suspended", appJSONObject.getString("status"));
+	}
+
+	@Test
+	public void testToXMLVersion7WritesTheLicenseElements() throws Exception {
+		String xml = _licenseKeyExporter.toXMLVersion7(
+			"TESTKEY", _getVersion7Properties());
+
+		List<String> elementNames = new ArrayList<>();
+
+		Matcher matcher = _elementPattern.matcher(xml);
+
+		while (matcher.find()) {
+			elementNames.add(matcher.group(1));
+		}
+
+		Assertions.assertEquals(
+			List.of(
+				"license", "account-name", "description", "installation-id",
+				"license-version", "product-id", "product-name",
+				"product-version", "status", "key", "start-date",
+				"product-category", "expiration-date", "max-cluster-nodes",
+				"max-http-sessions", "instance-size"),
+			elementNames);
+
+		JSONObject jsonObject = XML.toJSONObject(xml);
 
 		JSONObject licenseJSONObject = jsonObject.getJSONObject("license");
 
 		Assertions.assertEquals(
+			"Acme Corp", licenseJSONObject.getString("account-name"));
+		Assertions.assertEquals(
+			"DXP Self-Hosted", licenseJSONObject.getString("description"));
+		Assertions.assertEquals(
+			"Wednesday, May 18, 2033 3:33:20 AM GMT",
+			licenseJSONObject.getString("expiration-date"));
+		Assertions.assertEquals(
 			"INSTALLATION-ID", licenseJSONObject.getString("installation-id"));
-		Assertions.assertFalse(licenseJSONObject.getBoolean("free-tier"));
+		Assertions.assertEquals(
+			"Sizing 4", licenseJSONObject.getString("instance-size"));
+		Assertions.assertEquals("TESTKEY", licenseJSONObject.getString("key"));
 		Assertions.assertEquals(7, licenseJSONObject.getInt("license-version"));
 		Assertions.assertEquals(
 			3, licenseJSONObject.getInt("max-cluster-nodes"));
-		Assertions.assertFalse(licenseJSONObject.has("host-names"));
-		Assertions.assertFalse(licenseJSONObject.has("ip-addresses"));
-		Assertions.assertFalse(licenseJSONObject.has("license-name"));
-		Assertions.assertFalse(licenseJSONObject.has("license-type"));
-		Assertions.assertFalse(licenseJSONObject.has("mac-addresses"));
-		Assertions.assertFalse(licenseJSONObject.has("max-servers"));
-		Assertions.assertFalse(licenseJSONObject.has("owner"));
-		Assertions.assertFalse(licenseJSONObject.has("status"));
+		Assertions.assertEquals(
+			100, licenseJSONObject.getInt("max-http-sessions"));
+		Assertions.assertEquals(
+			"free", licenseJSONObject.getString("product-category"));
+		Assertions.assertEquals(
+			"DXP", licenseJSONObject.getString("product-id"));
+		Assertions.assertEquals(
+			"DXP Production", licenseJSONObject.getString("product-name"));
+		Assertions.assertEquals(
+			"2027.Q1", licenseJSONObject.getString("product-version"));
+		Assertions.assertEquals(
+			"Sunday, September 9, 2001 1:46:40 AM GMT",
+			licenseJSONObject.getString("start-date"));
+		Assertions.assertEquals(
+			"active", licenseJSONObject.getString("status"));
+	}
+
+	@Test
+	public void testToXMLVersion7WritesThePortalProductId() throws Exception {
+		Map<String, String> properties = _getVersion7Properties();
+
+		properties.remove("productId");
+
+		Assertions.assertTrue(
+			_licenseKeyExporter.toXMLVersion7(
+				"TESTKEY", properties
+			).contains(
+				"<product-id>DXP</product-id>"
+			));
+
+		properties.put("productEntryName", "CMS Production");
+
+		Assertions.assertTrue(
+			_licenseKeyExporter.toXMLVersion7(
+				"TESTKEY", properties
+			).contains(
+				"<product-id>CMS</product-id>"
+			));
 	}
 
 	@Test
@@ -325,23 +452,36 @@ public class LicenseKeyExporterTest {
 			3, licenseJSONObject.getInt("max-cluster-nodes"));
 	}
 
-	@Test
-	public void testToXMLWritesStatus() throws Exception {
-		LicenseKeyGenerator licenseKeyGenerator = new LicenseKeyGenerator();
-
-		JSONObject jsonObject = XML.toJSONObject(
-			_licenseKeyExporter.toXMLVersion7(
-				"TESTKEY",
-				licenseKeyGenerator.getProperties(
-					"Acme Corp", 7, "DXP Production",
-					LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", false, 3, 0,
-					"Sizing 4", "", "INSTALLATION-ID", new Date(1000000000000L),
-					new Date(2000000000000L), "deactivated")));
-
-		JSONObject licenseJSONObject = jsonObject.getJSONObject("license");
-
-		Assertions.assertEquals(
-			"deactivated", licenseJSONObject.getString("status"));
+	private Map<String, String> _getVersion7Properties() {
+		return HashMapBuilder.put(
+			"accountEntryName", "Acme Corp"
+		).put(
+			"description", "DXP Self-Hosted"
+		).put(
+			"expirationDate", "2000000000000"
+		).put(
+			"installationId", "INSTALLATION-ID"
+		).put(
+			"instanceSize", "Sizing 4"
+		).put(
+			"maxClusterNodes", "3"
+		).put(
+			"maxHttpSessions", "100"
+		).put(
+			"productCategory", "free"
+		).put(
+			"productEntryName", "DXP Production"
+		).put(
+			"productId", "DXP"
+		).put(
+			"productVersion", "2027.Q1"
+		).put(
+			"startDate", "1000000000000"
+		).put(
+			"status", "active"
+		).put(
+			"version", "7"
+		).build();
 	}
 
 	private LicenseKey _toLicenseKey(
@@ -396,6 +536,9 @@ public class LicenseKeyExporterTest {
 			"00:11:22:33:44:55", "srv-1", new Date(1000000000000L),
 			new Date(2000000000000L));
 	}
+
+	private static final Pattern _elementPattern = Pattern.compile(
+		"<([a-z-]+)>");
 
 	private LicenseKeyExporter _licenseKeyExporter;
 

@@ -711,7 +711,7 @@ public class DXPEnvironmentsRestControllerTest {
 	@Test
 	public void testPostDXPInstallationsManifest() throws Exception {
 		_mockActivatedInstallation(_keyPair);
-		_mockAddOn();
+		_mockApp();
 
 		long startMicros = ChronoUnit.MICROS.between(
 			Instant.EPOCH, Instant.now());
@@ -761,23 +761,23 @@ public class DXPEnvironmentsRestControllerTest {
 		JSONObject jsonObject = new JSONObject(
 			(String)responseEntity.getBody());
 
-		JSONArray addOnsJSONArray = jsonObject.getJSONArray("add-ons");
+		JSONArray appsJSONArray = jsonObject.getJSONArray("apps");
 
-		Assertions.assertEquals(1, addOnsJSONArray.length());
+		Assertions.assertEquals(1, appsJSONArray.length());
 
-		JSONObject addOnJSONObject = addOnsJSONArray.getJSONObject(0);
+		JSONObject appJSONObject = appsJSONArray.getJSONObject(0);
 
 		Assertions.assertEquals(
-			_APP_ENTRY_UUID, addOnJSONObject.getString("productId"));
+			_APP_ENTRY_UUID, appJSONObject.getString("productId"));
 		Assertions.assertTrue(
-			addOnJSONObject.getString(
+			appJSONObject.getString(
 				"downloadURL"
 			).endsWith(
 				"/dxp/products/" + _PRODUCT_EXTERNAL_REFERENCE_CODE +
 					"/virtual-entry/" + _VIRTUAL_ENTRY_ID + "/download"
 			));
-		Assertions.assertFalse(addOnJSONObject.has("status"));
-		Assertions.assertFalse(addOnJSONObject.has("terminationStatus"));
+		Assertions.assertFalse(appJSONObject.has("status"));
+		Assertions.assertFalse(appJSONObject.has("terminationStatus"));
 
 		Assertions.assertFalse(jsonObject.has("dxpTerminationStatus"));
 		Assertions.assertFalse(jsonObject.has("status"));
@@ -794,15 +794,23 @@ public class DXPEnvironmentsRestControllerTest {
 				"<installation-id>" + _installationId + "</installation-id>"));
 		Assertions.assertTrue(
 			licenseXML.contains("<license-version>7</license-version>"));
+		Assertions.assertEquals(1, StringUtil.count(licenseXML, "<license>"));
+		Assertions.assertFalse(licenseXML.contains("<licenses>"));
+
+		String appLicenseXML = _getAppLicenseXML(licenseXML);
+
 		Assertions.assertTrue(
-			licenseXML.contains("<product-id>" + _APP_ENTRY_UUID));
-		Assertions.assertEquals(
-			2, StringUtil.count(licenseXML, "<status>active</status>"));
+			appLicenseXML.contains(
+				"<product-id>" + _APP_ENTRY_UUID + "</product-id>"));
+		Assertions.assertTrue(
+			appLicenseXML.contains("<status>active</status>"));
+		Assertions.assertFalse(appLicenseXML.contains("<key>"));
 
 		String portalLicenseXML = _getPortalLicenseXML(licenseXML);
 
+		Assertions.assertFalse(portalLicenseXML.contains("<free-tier>"));
 		Assertions.assertTrue(
-			portalLicenseXML.contains("<free-tier>false</free-tier>"));
+			portalLicenseXML.contains("<product-id>DXP</product-id>"));
 		Assertions.assertFalse(portalLicenseXML.contains("<license-type>"));
 		Assertions.assertFalse(portalLicenseXML.contains("<owner>"));
 		Assertions.assertTrue(
@@ -847,7 +855,7 @@ public class DXPEnvironmentsRestControllerTest {
 		throws Exception {
 
 		_mockActivatedInstallation(_keyPair);
-		_mockAddOn();
+		_mockApp();
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
@@ -901,7 +909,7 @@ public class DXPEnvironmentsRestControllerTest {
 		throws Exception {
 
 		_mockActivatedInstallation(_keyPair);
-		_mockAddOn();
+		_mockApp();
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
@@ -1285,11 +1293,11 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	@Test
-	public void testPostDXPInstallationsManifestWithTerminatedAddOnEntitlement()
+	public void testPostDXPInstallationsManifestWithTerminatedAppEntitlement()
 		throws Exception {
 
 		_mockActivatedInstallation(_keyPair);
-		_mockAddOn();
+		_mockApp();
 
 		Mockito.when(
 			_entitlementService.getProjectEntitlements(
@@ -1297,7 +1305,7 @@ public class DXPEnvironmentsRestControllerTest {
 		).thenReturn(
 			List.of(
 				_createDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION),
-				_createAddOnEntitlement(
+				_createAppEntitlement(
 					EntitlementConstants.TERMINATION_STATUS_TERMINATED))
 		);
 
@@ -1307,14 +1315,9 @@ public class DXPEnvironmentsRestControllerTest {
 			EnvironmentConstants.LICENSE_STATUS_ACTIVE,
 			_getLicenseStatus(_getPortalLicenseXML(licenseXML)));
 
-		int index = licenseXML.indexOf("<product-id>" + _APP_ENTRY_UUID);
-
-		Assertions.assertTrue(index >= 0);
 		Assertions.assertEquals(
 			EnvironmentConstants.LICENSE_STATUS_TERMINATED,
-			_getLicenseStatus(
-				licenseXML.substring(
-					index, licenseXML.indexOf("</license>", index))));
+			_getLicenseStatus(_getAppLicenseXML(licenseXML)));
 
 		JSONObject logJSONObject = _getLogJSONObject();
 
@@ -1395,7 +1398,7 @@ public class DXPEnvironmentsRestControllerTest {
 	@Test
 	public void testPostDXPProductsVirtualEntryDownload() throws Exception {
 		_mockActivatedInstallation(_keyPair);
-		_mockAddOn();
+		_mockApp();
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPProductsVirtualEntryDownload(
@@ -1490,7 +1493,7 @@ public class DXPEnvironmentsRestControllerTest {
 	@Test
 	public void testPostProjectsDXPOfflineActivationBundle() throws Exception {
 		_mockEnvironmentByActivationCode(_createPendingEnvironment());
-		_mockAddOn();
+		_mockApp();
 
 		ResponseEntity<?> responseEntity =
 			_postProjectsDXPOfflineActivationBundle(
@@ -1510,7 +1513,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Map<String, String> zipEntries = _readZipEntries(responseEntity);
 
 		Assertions.assertEquals(
-			"lpkg", zipEntries.get("add-ons/" + _APP_ENTRY_UUID + ".lpkg"));
+			"lpkg", zipEntries.get("apps/" + _APP_ENTRY_UUID + ".lpkg"));
 
 		JSONObject manifestJSONObject = new JSONObject(
 			zipEntries.get("manifest.json"));
@@ -1639,7 +1642,7 @@ public class DXPEnvironmentsRestControllerTest {
 		_mockEnvironmentByActivationCode(
 			_createActiveEnvironment(
 				EnvironmentConstants.ACTIVATION_MODE_OFFLINE, _keyPair));
-		_mockAddOn();
+		_mockApp();
 
 		ResponseEntity<?> responseEntity =
 			_postProjectsDXPOfflineActivationBundle(
@@ -1728,7 +1731,7 @@ public class DXPEnvironmentsRestControllerTest {
 			));
 	}
 
-	private Entitlement _createAddOnEntitlement(String terminationStatus) {
+	private Entitlement _createAppEntitlement(String terminationStatus) {
 		return new Entitlement(
 			new JSONObject(
 			).put(
@@ -1896,6 +1899,17 @@ public class DXPEnvironmentsRestControllerTest {
 		return keyPairGenerator.generateKeyPair();
 	}
 
+	private String _getAppLicenseXML(String licenseXML) {
+		int index = licenseXML.indexOf(
+			"<product-id>" + _APP_ENTRY_UUID + "</product-id>");
+
+		Assertions.assertTrue(index >= 0);
+
+		return licenseXML.substring(
+			licenseXML.lastIndexOf("<app>", index),
+			licenseXML.indexOf("</app>", index));
+	}
+
 	private Date _getExpirationDate() {
 		return new Date(System.currentTimeMillis() + 300000);
 	}
@@ -1980,16 +1994,13 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	private String _getPortalLicenseXML(String licenseXML) {
-		int index = licenseXML.indexOf(
-			"<product-id>" + LicenseConstants.PRODUCT_ID_PORTAL);
+		int index = licenseXML.indexOf("<apps>");
 
 		if (index < 0) {
-			index = licenseXML.indexOf("<installation-id>");
+			index = licenseXML.indexOf("</license>");
 		}
 
-		return licenseXML.substring(
-			licenseXML.lastIndexOf("<license>", index),
-			licenseXML.indexOf("</license>", index));
+		return licenseXML.substring(licenseXML.indexOf("<license>"), index);
 	}
 
 	private String _getPublicKey(KeyPair keyPair) {
@@ -2025,14 +2036,14 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	@SuppressWarnings("unchecked")
-	private void _mockAddOn() throws Exception {
+	private void _mockApp() throws Exception {
 		Mockito.when(
 			_entitlementService.getProjectEntitlements(
 				_PROJECT_EXTERNAL_REFERENCE_CODE)
 		).thenReturn(
 			List.of(
 				_createDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION),
-				_createAddOnEntitlement(
+				_createAppEntitlement(
 					EntitlementConstants.TERMINATION_STATUS_ACTIVE))
 		);
 
