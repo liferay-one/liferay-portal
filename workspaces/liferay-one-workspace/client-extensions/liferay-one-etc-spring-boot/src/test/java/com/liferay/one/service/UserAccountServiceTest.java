@@ -71,6 +71,28 @@ public class UserAccountServiceTest {
 	}
 
 	@Test
+	public void testAddUserAccountKeepsGeneratedERCWhenOktaContactHasNoUUID()
+		throws Exception {
+
+		Mockito.when(
+			_oktaService.fetchContactByEmailAddress(_EMAIL_ADDRESS)
+		).thenReturn(
+			Mockito.mock(OktaUser.class)
+		);
+
+		UserAccount userAccount = _addUserAccount();
+
+		Assertions.assertNull(userAccount.getExternalReferenceCode());
+		Assertions.assertNull(UserAccountUtil.getUuid(userAccount));
+
+		Mockito.verify(
+			_userAccountResource, Mockito.never()
+		).getUserAccountByExternalReferenceCode(
+			Mockito.any()
+		);
+	}
+
+	@Test
 	public void testAddUserAccountKeepsGeneratedERCWhenOktaFails()
 		throws Exception {
 
@@ -107,6 +129,29 @@ public class UserAccountServiceTest {
 				_OKTA_UUID)
 		).thenReturn(
 			_createUserAccount(_USER_ID)
+		);
+
+		UserAccount userAccount = _addUserAccount();
+
+		Assertions.assertNull(userAccount.getExternalReferenceCode());
+		Assertions.assertNull(UserAccountUtil.getUuid(userAccount));
+	}
+
+	@Test
+	public void testAddUserAccountKeepsGeneratedERCWhenUserLookupFails()
+		throws Exception {
+
+		_whenOktaContact();
+
+		Problem problem = new Problem();
+
+		problem.setStatus("INTERNAL_SERVER_ERROR");
+
+		Mockito.when(
+			_userAccountResource.getUserAccountByExternalReferenceCode(
+				_OKTA_UUID)
+		).thenThrow(
+			new Problem.ProblemException(problem)
 		);
 
 		UserAccount userAccount = _addUserAccount();
