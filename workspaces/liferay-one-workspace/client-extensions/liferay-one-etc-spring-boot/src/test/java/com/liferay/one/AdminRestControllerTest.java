@@ -7,9 +7,11 @@ package com.liferay.one;
 
 import com.liferay.one.exception.InvalidUsageParameterException;
 import com.liferay.one.jira.synchronizer.TeamRoleSynchronizer;
+import com.liferay.one.model.UsageReport;
 import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
+import com.liferay.one.service.UsageReportService;
 import com.liferay.one.usage.UsageReportGenerator;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -426,6 +428,79 @@ public class AdminRestControllerTest {
 			"Month is in the future", responseStatusException.getReason());
 	}
 
+	@Test
+	public void testPostUsageReportsRecalculateOverage() throws Exception {
+		AdminRestController adminRestController = _createController();
+
+		UsageReport usageReport = _createUsageReport(0);
+
+		Mockito.when(
+			_usageReportService.fetchUsageReport(
+				_USAGE_REPORT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			usageReport
+		);
+
+		ResponseEntity<String> responseEntity =
+			adminRestController.postUsageReportsRecalculateOverage(
+				_USAGE_REPORT_EXTERNAL_REFERENCE_CODE, null);
+
+		Mockito.verify(
+			_usageReportGenerator
+		).recalculateOverage(
+			usageReport
+		);
+
+		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
+
+		Assertions.assertEquals(
+			_USAGE_REPORT_EXTERNAL_REFERENCE_CODE,
+			jsonObject.getString("externalReferenceCode"));
+	}
+
+	@Test
+	public void testPostUsageReportsRecalculateOverageThrowsConflictWhenOrdered()
+		throws Exception {
+
+		AdminRestController adminRestController = _createController();
+
+		Mockito.when(
+			_usageReportService.fetchUsageReport(
+				_USAGE_REPORT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			_createUsageReport(55)
+		);
+
+		ResponseStatusException responseStatusException =
+			Assertions.assertThrows(
+				ResponseStatusException.class,
+				() -> adminRestController.postUsageReportsRecalculateOverage(
+					_USAGE_REPORT_EXTERNAL_REFERENCE_CODE, null));
+
+		Assertions.assertEquals(
+			HttpStatus.CONFLICT, responseStatusException.getStatusCode());
+
+		Mockito.verifyNoInteractions(_usageReportGenerator);
+	}
+
+	@Test
+	public void testPostUsageReportsRecalculateOverageThrowsNotFoundWhenMissing()
+		throws Exception {
+
+		AdminRestController adminRestController = _createController();
+
+		ResponseStatusException responseStatusException =
+			Assertions.assertThrows(
+				ResponseStatusException.class,
+				() -> adminRestController.postUsageReportsRecalculateOverage(
+					_USAGE_REPORT_EXTERNAL_REFERENCE_CODE, null));
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseStatusException.getStatusCode());
+
+		Mockito.verifyNoInteractions(_usageReportGenerator);
+	}
+
 	private AdminRestController _createController(
 		BasePubsubSubscriber... basePubsubSubscribers) {
 
@@ -439,6 +514,8 @@ public class AdminRestControllerTest {
 		ReflectionTestUtils.setField(
 			adminRestController, "_usageReportGenerator",
 			_usageReportGenerator);
+		ReflectionTestUtils.setField(
+			adminRestController, "_usageReportService", _usageReportService);
 
 		return adminRestController;
 	}
@@ -454,6 +531,18 @@ public class AdminRestControllerTest {
 		);
 
 		return basePubsubSubscriber;
+	}
+
+	private UsageReport _createUsageReport(long commerceOrderId) {
+		return new UsageReport(
+			new JSONObject(
+			).put(
+				"commerceOrderId", commerceOrderId
+			).put(
+				"externalReferenceCode", _USAGE_REPORT_EXTERNAL_REFERENCE_CODE
+			).put(
+				"id", 1L
+			));
 	}
 
 	private void _denyAdminPermission() throws Exception {
@@ -474,9 +563,14 @@ public class AdminRestControllerTest {
 		);
 	}
 
+	private static final String _USAGE_REPORT_EXTERNAL_REFERENCE_CODE =
+		"C_USAGE_REPORT_PRJCT_001_EVENTS_MONTHLY_2026_08";
+
 	private final AdminPermission _adminPermission = Mockito.mock(
 		AdminPermission.class);
 	private final UsageReportGenerator _usageReportGenerator = Mockito.mock(
 		UsageReportGenerator.class);
+	private final UsageReportService _usageReportService = Mockito.mock(
+		UsageReportService.class);
 
 }
