@@ -10,10 +10,14 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductVirtua
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsFileEntryResource;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductVirtualSettingsResource;
+import com.liferay.one.constants.ProductVersion;
 import com.liferay.one.model.PublisherAssetAttachment;
 import com.liferay.one.util.HTTPTimeoutUtil;
 import com.liferay.one.util.UserAgentUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.io.IOException;
@@ -31,6 +35,7 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Matcher;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -67,46 +72,46 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 	}
 
 	public ProductVirtualSettingsFileEntry fetchProductVirtualSettingsFileEntry(
-			long productId, String version)
+			long productId, String dxpVersion)
 		throws Exception {
 
-		ProductVirtualSettingsFileEntry latestProductVirtualSettingsFileEntry =
-			null;
+		Matcher matcher = ProductVersion.getQuarterlyReleaseMatcher(
+			GetterUtil.getString(dxpVersion));
+
+		if (!matcher.find()) {
+			return null;
+		}
+
+		int dxpQuarterlyRelease = _getQuarterlyRelease(matcher);
+
+		ProductVirtualSettingsFileEntry
+			latestCompatibleProductVirtualSettingsFileEntry = null;
+		int latestCompatibleQuarterlyRelease = -1;
 
 		for (ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry :
 				getProductVirtualSettingsFileEntries(productId)) {
 
-			String curVersion = productVirtualSettingsFileEntry.getVersion();
+			int quarterlyRelease = _getLatestCompatibleQuarterlyRelease(
+				dxpQuarterlyRelease,
+				productVirtualSettingsFileEntry.getVersion());
 
-			if (Validator.isNotNull(version) &&
-				Objects.equals(curVersion, version)) {
-
-				return productVirtualSettingsFileEntry;
-			}
-
-			if (latestProductVirtualSettingsFileEntry == null) {
-				latestProductVirtualSettingsFileEntry =
-					productVirtualSettingsFileEntry;
+			if ((quarterlyRelease < 0) ||
+				(quarterlyRelease < latestCompatibleQuarterlyRelease) ||
+				((quarterlyRelease == latestCompatibleQuarterlyRelease) &&
+				 (GetterUtil.getLong(productVirtualSettingsFileEntry.getId()) <
+					 GetterUtil.getLong(
+						 latestCompatibleProductVirtualSettingsFileEntry.
+							 getId())))) {
 
 				continue;
 			}
 
-			if (Validator.isNull(curVersion)) {
-				continue;
-			}
-
-			int compareTo = curVersion.compareTo(
-				latestProductVirtualSettingsFileEntry.getVersion());
-
-			if (compareTo <= 0) {
-				continue;
-			}
-
-			latestProductVirtualSettingsFileEntry =
+			latestCompatibleProductVirtualSettingsFileEntry =
 				productVirtualSettingsFileEntry;
+			latestCompatibleQuarterlyRelease = quarterlyRelease;
 		}
 
-		return latestProductVirtualSettingsFileEntry;
+		return latestCompatibleProductVirtualSettingsFileEntry;
 	}
 
 	public HttpResponse<InputStream> getAssetHttpResponse(String assetURL)
@@ -253,6 +258,59 @@ public class CommerceProductVirtualSettingsService extends OneBaseService {
 		}
 
 		return sha256Checksum;
+	}
+
+	private int _getLatestCompatibleQuarterlyRelease(
+		int dxpQuarterlyRelease, String versions) {
+
+		int latestCompatibleQuarterlyRelease = -1;
+
+		for (String version : StringUtil.split(versions)) {
+			version = StringUtil.trim(version);
+
+			boolean laterReleases = version.endsWith(StringPool.PLUS);
+
+			if (laterReleases) {
+				version = version.substring(0, version.length() - 1);
+			}
+
+			Matcher matcher = ProductVersion.getQuarterlyReleaseMatcher(
+				version);
+
+			if (!matcher.matches()) {
+				continue;
+			}
+
+			int quarterlyRelease = _getQuarterlyRelease(matcher);
+
+			if (!_isCompatible(
+					dxpQuarterlyRelease, laterReleases, quarterlyRelease)) {
+
+				continue;
+			}
+
+			latestCompatibleQuarterlyRelease = Math.max(
+				latestCompatibleQuarterlyRelease, quarterlyRelease);
+		}
+
+		return latestCompatibleQuarterlyRelease;
+	}
+
+	private int _getQuarterlyRelease(Matcher matcher) {
+		return (GetterUtil.getInteger(matcher.group(1)) * 10) +
+			GetterUtil.getInteger(matcher.group(2));
+	}
+
+	private boolean _isCompatible(
+		int dxpQuarterlyRelease, boolean laterReleases, int quarterlyRelease) {
+
+		if ((quarterlyRelease == dxpQuarterlyRelease) ||
+			(laterReleases && (quarterlyRelease < dxpQuarterlyRelease))) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final int _BUFFER_SIZE = 8192;
