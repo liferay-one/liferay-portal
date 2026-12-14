@@ -24,11 +24,13 @@ import java.math.BigDecimal;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.json.JSONObject;
 
@@ -39,6 +41,7 @@ import org.junit.jupiter.api.Test;
 
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
+import org.mockito.InOrder;
 import org.mockito.Mockito;
 
 import org.springframework.http.HttpStatus;
@@ -56,6 +59,9 @@ public class SubscriptionUpgradeOrderServiceTest {
 	@BeforeEach
 	public void setUp() throws Exception {
 		ReflectionTestUtils.setField(
+			_subscriptionUpgradeOrderService, "_cmpSkuExternalReferenceCode",
+			"SKU_CMP");
+		ReflectionTestUtils.setField(
 			_subscriptionUpgradeOrderService, "_commerceOrderItemService",
 			_commerceOrderItemService);
 		ReflectionTestUtils.setField(
@@ -64,6 +70,9 @@ public class SubscriptionUpgradeOrderServiceTest {
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeOrderService, "_contractService",
 			_contractService);
+		ReflectionTestUtils.setField(
+			_subscriptionUpgradeOrderService, "_entitlementService",
+			_entitlementService);
 		ReflectionTestUtils.setField(
 			_subscriptionUpgradeOrderService, "_keyedLock", new KeyedLock());
 		ReflectionTestUtils.setField(
@@ -1154,6 +1163,373 @@ public class SubscriptionUpgradeOrderServiceTest {
 			orderMetadataJSONObject.keySet());
 	}
 
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsBuildsTheFilter()
+		throws Exception {
+
+		Instant before = Instant.now();
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Instant after = Instant.now();
+
+		ArgumentCaptor<String> stringArgumentCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.verify(
+			_commerceOrderService
+		).getOrders(
+			stringArgumentCaptor.capture(), ArgumentMatchers.eq("customFields")
+		);
+
+		String filter = stringArgumentCaptor.getValue();
+
+		String prefix =
+			"orderStatus/any(x:(x eq 0)) and orderTypeExternalReferenceCode " +
+				"eq 'CMP' and modifiedDate ge ";
+
+		Assertions.assertTrue(filter.startsWith(prefix), filter);
+
+		Instant instant = Instant.parse(filter.substring(prefix.length()));
+
+		Assertions.assertFalse(
+			instant.isBefore(
+				before.minus(
+					7, ChronoUnit.DAYS
+				).truncatedTo(
+					ChronoUnit.SECONDS
+				)));
+		Assertions.assertFalse(
+			instant.isAfter(after.minus(7, ChronoUnit.DAYS)));
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsDoesNotGenerateWhenNothingIsMissing()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, false));
+
+		Mockito.when(
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, "SKU_CMP")
+		).thenReturn(
+			List.of()
+		);
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_entitlementService, Mockito.never()
+		).generateOrderEntitlements(
+			ArgumentMatchers.anyLong()
+		);
+
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsDoesNotOverlapARunInProgress()
+		throws Exception {
+
+		ReflectionTestUtils.setField(
+			_subscriptionUpgradeOrderService, "_reconciling",
+			new AtomicBoolean(true));
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verifyNoInteractions(_commerceOrderService);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsDoesNotReportWhenTheGenerationFixedIt()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, false));
+
+		Mockito.when(
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, "SKU_CMP")
+		).thenReturn(
+			List.of(_createOrderItem())
+		).thenReturn(
+			List.of()
+		);
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsGeneratesButDoesNotReportAnOrderThatWasReported()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, true));
+
+		_whenGetOrderItemsWithoutEntitlements();
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsGeneratesOnceAndReportsWhenAnOrderItemIsStillMissing()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, false));
+
+		_whenGetOrderItemsWithoutEntitlements();
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		InOrder inOrder = Mockito.inOrder(
+			_commerceOrderService, _provisioningIssueService);
+
+		inOrder.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			null, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+
+		_verifyFlagWritten(inOrder);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsGoesOnWhenAnOrderThrows()
+		throws Exception {
+
+		Order brokenOrder = _createUpgradeOrder(78, false);
+
+		brokenOrder.setCustomFields(() -> Map.of("order-metadata", "{"));
+
+		_whenGetOrders(brokenOrder, _createUpgradeOrder(_ORDER_ID, false));
+
+		_whenGetOrderItemsWithoutEntitlements();
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			null, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsKeepsTheGenerationExceptionWhenAnOrderItemIsStillMissing()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, false));
+
+		_whenGetOrderItemsWithoutEntitlements();
+
+		RuntimeException runtimeException = new RuntimeException(
+			String.valueOf(UUID.randomUUID()));
+
+		Mockito.doThrow(
+			runtimeException
+		).when(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			runtimeException, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsKeepsTheGenerationExceptionWhenTheCheckFailsToo()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, false));
+
+		RuntimeException runtimeException = new RuntimeException(
+			String.valueOf(UUID.randomUUID()));
+
+		Mockito.doThrow(
+			runtimeException
+		).when(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		Mockito.when(
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, "SKU_CMP")
+		).thenThrow(
+			new RuntimeException(String.valueOf(UUID.randomUUID()))
+		);
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			runtimeException, _ORDER_ID, List.of(),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsOpensAnIssueWithNoOrderItemIdsWhenTheOrderItemsCannotBeRead()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, false));
+
+		RuntimeException runtimeException = new RuntimeException(
+			String.valueOf(UUID.randomUUID()));
+
+		Mockito.when(
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, "SKU_CMP")
+		).thenThrow(
+			new RuntimeException(String.valueOf(UUID.randomUUID()))
+		).thenThrow(
+			runtimeException
+		);
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_entitlementService
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			runtimeException, _ORDER_ID, List.of(),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsReportsOnceWhenTheFlagCannotBeWritten()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, false));
+
+		_whenGetOrderItemsWithoutEntitlements();
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			Mockito.anyLong(), Mockito.anyMap()
+		);
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_entitlementService, Mockito.times(2)
+		).generateOrderEntitlements(
+			_ORDER_ID
+		);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			null, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsSkipsOrdersThatFailTheGuards()
+		throws Exception {
+
+		Order aiHubOrder = _createUpgradeOrder(_ORDER_ID, false);
+
+		aiHubOrder.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				"{\"salesforceProjectId\": \"PROJECT\", " +
+					"\"subscriptionUpgradeKey\": \"ai-hub-studio\"}"));
+
+		Order otherOrder = _createUpgradeOrder(79, false);
+
+		otherOrder.setExternalReferenceCode(() -> "OTHER");
+
+		_whenGetOrders(aiHubOrder, otherOrder);
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verifyNoInteractions(_entitlementService);
+		Mockito.verifyNoInteractions(_provisioningIssueService);
+	}
+
+	@Test
+	public void testReconcileSubscriptionUpgradeOrderEntitlementsWritesNoFlagWhenJiraRefuses()
+		throws Exception {
+
+		_whenGetOrders(_createUpgradeOrder(_ORDER_ID, false));
+
+		_whenGetOrderItemsWithoutEntitlements();
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_provisioningIssueService
+		).addSubscriptionUpgradeEntitlementErrorIssue(
+			null, _ORDER_ID, List.of(_ORDER_ITEM_ID),
+			_PROJECT_EXTERNAL_REFERENCE_CODE
+		);
+
+		_subscriptionUpgradeOrderService.
+			reconcileSubscriptionUpgradeOrderEntitlements();
+
+		Mockito.verify(
+			_commerceOrderService, Mockito.never()
+		).patchOrderCustomFields(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.anyMap()
+		);
+	}
+
 	private Order _createOrder(
 		long accountId, int orderStatus, String orderTypeExternalReferenceCode,
 		int quantity, String skuExternalReferenceCode) {
@@ -1188,6 +1564,14 @@ public class SubscriptionUpgradeOrderServiceTest {
 		return order;
 	}
 
+	private OrderItem _createOrderItem() {
+		OrderItem orderItem = new OrderItem();
+
+		orderItem.setId(() -> _ORDER_ITEM_ID);
+
+		return orderItem;
+	}
+
 	private Order _createProcessingOrder(
 		long orderId, String orderMetadataJSON) {
 
@@ -1198,6 +1582,27 @@ public class SubscriptionUpgradeOrderServiceTest {
 		order.setId(() -> orderId);
 		order.setOrderStatus(
 			() -> CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		return order;
+	}
+
+	private Order _createUpgradeOrder(long orderId, boolean reported) {
+		Order order = _createProcessingOrder(
+			orderId,
+			new JSONObject(
+			).put(
+				"salesforceOpportunityId", "OPPORTUNITY"
+			).put(
+				"salesforceProjectId", _PROJECT_EXTERNAL_REFERENCE_CODE
+			).put(
+				"subscriptionUpgradeEntitlementIssueReported", reported
+			).put(
+				"subscriptionUpgradeKey", _KEY
+			).toString());
+
+		order.setExternalReferenceCode(() -> "OPPORTUNITY");
+		order.setOrderStatus(
+			() -> CommerceOrderConstants.ORDER_STATUS_COMPLETED);
 
 		return order;
 	}
@@ -1248,11 +1653,53 @@ public class SubscriptionUpgradeOrderServiceTest {
 		);
 	}
 
+	private void _verifyFlagWritten(InOrder inOrder) throws Exception {
+		ArgumentCaptor<Map<String, ?>> mapArgumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		inOrder.verify(
+			_commerceOrderService
+		).patchOrderCustomFields(
+			ArgumentMatchers.eq(_ORDER_ID), mapArgumentCaptor.capture()
+		);
+
+		Map<String, ?> customFields = mapArgumentCaptor.getValue();
+
+		JSONObject orderMetadataJSONObject = new JSONObject(
+			(String)customFields.get("order-metadata"));
+
+		Assertions.assertTrue(
+			orderMetadataJSONObject.getBoolean(
+				"subscriptionUpgradeEntitlementIssueReported"));
+		Assertions.assertEquals(
+			_PROJECT_EXTERNAL_REFERENCE_CODE,
+			orderMetadataJSONObject.getString("salesforceProjectId"));
+	}
+
 	private void _whenFetchCommerceOrder(Order order) throws Exception {
 		Mockito.when(
 			_commerceOrderService.fetchCommerceOrder(_ORDER_ID)
 		).thenReturn(
 			order
+		);
+	}
+
+	private void _whenGetOrderItemsWithoutEntitlements() throws Exception {
+		Mockito.when(
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, "SKU_CMP")
+		).thenReturn(
+			List.of(_createOrderItem())
+		);
+	}
+
+	private void _whenGetOrders(Order... orders) throws Exception {
+		Mockito.when(
+			_commerceOrderService.getOrders(
+				ArgumentMatchers.anyString(),
+				ArgumentMatchers.eq("customFields"))
+		).thenReturn(
+			List.of(orders)
 		);
 	}
 
@@ -1274,6 +1721,8 @@ public class SubscriptionUpgradeOrderServiceTest {
 		CommerceOrderService.class);
 	private final ContractService _contractService = Mockito.mock(
 		ContractService.class);
+	private final EntitlementService _entitlementService = Mockito.mock(
+		EntitlementService.class);
 	private Order _order;
 	private final Project _project = new Project(
 		new JSONObject(
