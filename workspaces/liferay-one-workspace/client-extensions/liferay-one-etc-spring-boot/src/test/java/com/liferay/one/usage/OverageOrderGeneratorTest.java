@@ -23,6 +23,7 @@ import java.time.YearMonth;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.json.JSONObject;
 
@@ -401,6 +402,22 @@ public class OverageOrderGeneratorTest {
 		).patchCommerceOrderId(
 			Mockito.anyLong(), Mockito.anyLong()
 		);
+	}
+
+	@Test
+	public void testGenerateOverageOrdersSkipsWhileAnotherGenerationIsInProgress()
+		throws Exception {
+
+		AtomicBoolean generating = (AtomicBoolean)ReflectionTestUtils.getField(
+			_overageOrderGenerator, "_generating");
+
+		generating.set(true);
+
+		Assertions.assertFalse(
+			_overageOrderGenerator.generateOverageOrders(
+				_END_INSTANT, _YEAR_MONTH));
+
+		Mockito.verifyNoInteractions(_usageReportService);
 	}
 
 	private UsageReport _createUsageReport(
