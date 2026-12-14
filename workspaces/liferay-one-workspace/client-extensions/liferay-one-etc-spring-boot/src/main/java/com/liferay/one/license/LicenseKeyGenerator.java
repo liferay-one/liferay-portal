@@ -46,6 +46,20 @@ public class LicenseKeyGenerator {
 	}
 
 	public Map<String, String> getProperties(
+		String accountName, int licenseVersion, String productName,
+		String productId, String productVersion, boolean freeTier,
+		int maxClusterNodes, int maxHttpSessions, String sizing,
+		String description, String installationId, Date startDate,
+		Date expirationDate, String status) {
+
+		return KeyGenerator.getProperties(
+			accountName, description, expirationDate, freeTier, installationId,
+			sizing, String.valueOf(licenseVersion), maxClusterNodes,
+			maxHttpSessions, productName, productId, productVersion, startDate,
+			status);
+	}
+
+	public Map<String, String> getProperties(
 		String accountName, String licenseEntryName, String licenseType,
 		int licenseVersion, String productName, String productId,
 		String productVersion, String owner, int maxClusterNodes,
@@ -108,20 +122,6 @@ public class LicenseKeyGenerator {
 		}
 
 		return properties;
-	}
-
-	public Map<String, String> getProperties(
-		String accountName, int licenseVersion, String productName,
-		String productId, String productVersion, boolean freeTier,
-		int maxClusterNodes, int maxHttpSessions, String sizing,
-		String description, String installationId, Date startDate,
-		Date expirationDate, String status) {
-
-		return KeyGenerator.getProperties(
-			accountName, description, expirationDate, freeTier, installationId,
-			sizing, String.valueOf(licenseVersion), maxClusterNodes,
-			maxHttpSessions, productName, productId, productVersion, startDate,
-			status);
 	}
 
 }
