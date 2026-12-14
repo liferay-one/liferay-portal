@@ -21,6 +21,7 @@ import com.liferay.one.jira.util.AQLUtil;
 import com.liferay.one.model.ProjectMembership;
 import com.liferay.one.service.OrganizationService;
 import com.liferay.one.service.ProjectMembershipService;
+import com.liferay.one.service.UserAccountService;
 import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringBundler;
@@ -124,6 +125,9 @@ public class UserAccountSynchronizerTest {
 			_projectMembershipService);
 		ReflectionTestUtils.setField(
 			_userAccountSynchronizer, "_teamConverter", _teamConverter);
+		ReflectionTestUtils.setField(
+			_userAccountSynchronizer, "_userAccountService",
+			_userAccountService);
 	}
 
 	@Test
@@ -198,7 +202,7 @@ public class UserAccountSynchronizerTest {
 		).when(
 			_jiraAssetService
 		).upsert(
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any()
 		);
 
 		Mockito.doAnswer(
@@ -216,6 +220,17 @@ public class UserAccountSynchronizerTest {
 			() -> _userAccountSynchronizer.deleteUserAccount(
 				_EXTERNAL_REFERENCE_CODE),
 			"upsert", "delete");
+	}
+
+	@Test
+	public void testSyncUserAccountAccountsReusesContactOfNoUser()
+		throws Exception {
+
+		_whenContact(null);
+
+		_userAccountSynchronizer.syncUserAccountAccounts(_createUserAccount());
+
+		_verifyReusesContact();
 	}
 
 	@Test
@@ -285,6 +300,27 @@ public class UserAccountSynchronizerTest {
 	}
 
 	@Test
+	public void testSyncUserAccountCreatesContactOfAnotherUser()
+		throws Exception {
+
+		_whenContact(2L);
+
+		_userAccountSynchronizer.syncUserAccount(_createUserAccount());
+
+		Mockito.verify(
+			_jiraAssetService
+		).upsert(
+			_contactConverter, _jiraAssetObject
+		);
+
+		Mockito.verify(
+			_jiraAssetService, Mockito.never()
+		).upsert(
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
 	public void testSyncUserAccountLogsAccountRoleAssignmentFailure(
 			CapturedOutput capturedOutput)
 		throws Exception {
@@ -331,36 +367,15 @@ public class UserAccountSynchronizerTest {
 	}
 
 	@Test
-	public void testSyncUserAccountMatchesContactByEmailAddress()
+	public void testSyncUserAccountOrganizationsReusesContactOfNoUser()
 		throws Exception {
 
-		UserAccount userAccount = _createUserAccount();
+		_whenContact(null);
 
-		userAccount.setEmailAddress("test@example.com");
+		_userAccountSynchronizer.syncUserAccountOrganizations(
+			_createUserAccount());
 
-		_userAccountSynchronizer.syncUserAccount(userAccount);
-
-		ArgumentCaptor<Consumer<AQLUtil.Builder>> argumentCaptor =
-			ArgumentCaptor.forClass(
-				(Class<Consumer<AQLUtil.Builder>>)(Class<?>)Consumer.class);
-
-		Mockito.verify(
-			_jiraAssetService
-		).upsert(
-			Mockito.eq(_contactConverter), Mockito.eq(_jiraAssetObject),
-			argumentCaptor.capture(), Mockito.isNull()
-		);
-
-		AQLUtil.Builder builder = AQLUtil.builder("base");
-
-		Consumer<AQLUtil.Builder> consumer = argumentCaptor.getValue();
-
-		consumer.accept(builder);
-
-		Assertions.assertEquals(
-			"base AND \"Email Address\" = \"test@example.com\" AND \"Name\" " +
-				"NOT LIKE \"DUPLICATE of\"",
-			builder.build());
+		_verifyReusesContact();
 	}
 
 	@Test
@@ -410,6 +425,41 @@ public class UserAccountSynchronizerTest {
 	}
 
 	@Test
+	public void testSyncUserAccountReusesContactOfNoUser() throws Exception {
+		_whenContact(null);
+
+		_userAccountSynchronizer.syncUserAccount(_createUserAccount());
+
+		ArgumentCaptor<Consumer<AQLUtil.Builder>> argumentCaptor =
+			ArgumentCaptor.forClass(
+				(Class<Consumer<AQLUtil.Builder>>)(Class<?>)Consumer.class);
+
+		Mockito.verify(
+			_jiraAssetService
+		).getJiraAssetObjects(
+			Mockito.eq(_contactConverter), argumentCaptor.capture()
+		);
+
+		Assertions.assertEquals(
+			"base AND \"Email Address\" = \"test@example.com\" ORDER BY " +
+				"Updated DESC",
+			_buildAQL(argumentCaptor.getValue()));
+
+		_verifyReusesContact();
+	}
+
+	@Test
+	public void testSyncUserAccountRolesReusesContactOfNoUser()
+		throws Exception {
+
+		_whenContact(null);
+
+		_userAccountSynchronizer.syncUserAccountRoles(_createUserAccount());
+
+		_verifyReusesContact();
+	}
+
+	@Test
 	public void testSyncUserAccountRolesUpsertsRoleReferences()
 		throws Exception {
 
@@ -434,6 +484,25 @@ public class UserAccountSynchronizerTest {
 	}
 
 	@Test
+	public void testSyncUserAccountSkipsContactOfSameUser() throws Exception {
+		_whenContact(1L);
+
+		_userAccountSynchronizer.syncUserAccount(_createUserAccount());
+
+		Mockito.verify(
+			_jiraAssetService, Mockito.never()
+		).upsert(
+			Mockito.any(), Mockito.any()
+		);
+
+		Mockito.verify(
+			_jiraAssetService, Mockito.never()
+		).upsert(
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
 	public void testSyncUserAccountSkipsRolesOfOktaGroupOrganizations()
 		throws Exception {
 
@@ -452,6 +521,32 @@ public class UserAccountSynchronizerTest {
 			_organizationUserAccountRoleSynchronizer, Mockito.never()
 		).syncAssignRole(
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
+	public void testSyncUserAccountUpdatesContactWithItsExternalKey()
+		throws Exception {
+
+		Mockito.when(
+			_jiraAssetService.fetchReferenceObjectId(
+				_contactConverter, _EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			"1"
+		);
+
+		_userAccountSynchronizer.syncUserAccount(_createUserAccount());
+
+		Mockito.verify(
+			_jiraAssetService
+		).upsert(
+			_contactConverter, _jiraAssetObject
+		);
+
+		Mockito.verify(
+			_jiraAssetService, Mockito.never()
+		).getJiraAssetObjects(
+			Mockito.eq(_contactConverter), Mockito.any()
 		);
 	}
 
@@ -502,8 +597,7 @@ public class UserAccountSynchronizerTest {
 		Mockito.verify(
 			_jiraAssetService
 		).upsert(
-			Mockito.any(), Mockito.eq(_jiraAssetObject), Mockito.any(),
-			Mockito.isNull()
+			Mockito.any(), Mockito.eq(_jiraAssetObject)
 		);
 	}
 
@@ -522,9 +616,16 @@ public class UserAccountSynchronizerTest {
 		Mockito.verify(
 			_jiraAssetService
 		).upsert(
-			Mockito.any(), Mockito.eq(_jiraAssetObject), Mockito.any(),
-			Mockito.isNull()
+			Mockito.any(), Mockito.eq(_jiraAssetObject)
 		);
+	}
+
+	private String _buildAQL(Consumer<AQLUtil.Builder> consumer) {
+		AQLUtil.Builder builder = AQLUtil.builder("base");
+
+		consumer.accept(builder);
+
+		return builder.build();
 	}
 
 	private AccountBrief _createAccountBrief() {
@@ -550,6 +651,7 @@ public class UserAccountSynchronizerTest {
 
 		userAccount.setAccountBriefs(
 			new AccountBrief[] {_createAccountBrief()});
+		userAccount.setEmailAddress("test@example.com");
 		userAccount.setExternalReferenceCode(_EXTERNAL_REFERENCE_CODE);
 		userAccount.setId(1L);
 
@@ -589,6 +691,79 @@ public class UserAccountSynchronizerTest {
 					_ACCOUNT_EXTERNAL_REFERENCE_CODE,
 					_PROJECT_EXTERNAL_REFERENCE_CODE)),
 			Mockito.any()
+		);
+	}
+
+	private void _verifyReusesContact() {
+		ArgumentCaptor<Consumer<AQLUtil.Builder>> argumentCaptor =
+			ArgumentCaptor.forClass(
+				(Class<Consumer<AQLUtil.Builder>>)(Class<?>)Consumer.class);
+
+		Mockito.verify(
+			_jiraAssetService
+		).upsert(
+			Mockito.eq(_contactConverter), Mockito.eq(_jiraAssetObject),
+			argumentCaptor.capture(), Mockito.isNull()
+		);
+
+		Assertions.assertEquals(
+			"base AND \"Key\" = \"KOR-2\"",
+			_buildAQL(argumentCaptor.getValue()));
+	}
+
+	private void _whenContact(Long userId) throws Exception {
+		JiraAssetObject duplicateJiraAssetObject = Mockito.mock(
+			JiraAssetObject.class);
+
+		Mockito.when(
+			duplicateJiraAssetObject.getAttributeValue(
+				ContactConstants.ATTRIBUTE_NAME_NAME)
+		).thenReturn(
+			"DUPLICATE of Test Test"
+		);
+
+		JiraAssetObject jiraAssetObject = Mockito.mock(JiraAssetObject.class);
+
+		Mockito.when(
+			jiraAssetObject.getAttributeValue(
+				ContactConstants.ATTRIBUTE_NAME_EXTERNAL_KEY)
+		).thenReturn(
+			"old-erc"
+		);
+
+		Mockito.when(
+			jiraAssetObject.getAttributeValue(
+				ContactConstants.ATTRIBUTE_NAME_NAME)
+		).thenReturn(
+			"Test Test"
+		);
+
+		Mockito.when(
+			jiraAssetObject.getObjectKey()
+		).thenReturn(
+			"KOR-2"
+		);
+
+		Mockito.when(
+			_jiraAssetService.getJiraAssetObjects(
+				Mockito.eq(_contactConverter), Mockito.any())
+		).thenReturn(
+			Arrays.asList(duplicateJiraAssetObject, jiraAssetObject)
+		);
+
+		UserAccount userAccount = null;
+
+		if (userId != null) {
+			userAccount = new UserAccount();
+
+			userAccount.setId(userId);
+		}
+
+		Mockito.when(
+			_userAccountService.fetchUserAccountByExternalReferenceCode(
+				"old-erc")
+		).thenReturn(
+			userAccount
 		);
 	}
 
@@ -639,6 +814,8 @@ public class UserAccountSynchronizerTest {
 		_organizationUserAccountRoleSynchronizer;
 	private ProjectMembershipService _projectMembershipService;
 	private TeamConverter _teamConverter;
+	private final UserAccountService _userAccountService = Mockito.mock(
+		UserAccountService.class);
 	private UserAccountSynchronizer _userAccountSynchronizer;
 
 }
