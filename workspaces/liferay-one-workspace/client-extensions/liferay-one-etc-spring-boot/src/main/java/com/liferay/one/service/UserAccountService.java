@@ -398,30 +398,10 @@ public class UserAccountService extends OneBaseService {
 	}
 
 	private String _fetchOktaUuid(String emailAddress) {
+		OktaUser oktaUser = null;
+
 		try {
-			OktaUser oktaUser = _oktaService.fetchContactByEmailAddress(
-				emailAddress);
-
-			if ((oktaUser == null) || Validator.isNull(oktaUser.getUuid())) {
-				return null;
-			}
-
-			UserAccount userAccount = fetchUserAccountByExternalReferenceCode(
-				oktaUser.getUuid());
-
-			if (userAccount != null) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						StringBundler.concat(
-							"Unable to use the Okta UUID ", oktaUser.getUuid(),
-							" for user ", emailAddress, " because user ",
-							userAccount.getId(), " already has it"));
-				}
-
-				return null;
-			}
-
-			return oktaUser.getUuid();
+			oktaUser = _oktaService.fetchContactByEmailAddress(emailAddress);
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -429,6 +409,37 @@ public class UserAccountService extends OneBaseService {
 
 			return null;
 		}
+
+		if ((oktaUser == null) || Validator.isNull(oktaUser.getUuid())) {
+			return null;
+		}
+
+		UserAccount userAccount = null;
+
+		try {
+			userAccount = fetchUserAccountByExternalReferenceCode(
+				oktaUser.getUuid());
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to get user account " + oktaUser.getUuid(), exception);
+
+			return null;
+		}
+
+		if (userAccount != null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to use the Okta UUID ", oktaUser.getUuid(),
+						" for user ", emailAddress, " because user ",
+						userAccount.getId(), " already has it"));
+			}
+
+			return null;
+		}
+
+		return oktaUser.getUuid();
 	}
 
 	private List<UserAccount> _getAccountUserAccounts(

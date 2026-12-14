@@ -20,11 +20,14 @@ import com.liferay.one.jira.model.JiraAssetObject;
 import com.liferay.one.jira.service.JiraAssetService;
 import com.liferay.one.service.OrganizationService;
 import com.liferay.one.service.ProjectMembershipService;
+import com.liferay.one.service.UserAccountService;
 import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -167,6 +170,50 @@ public class UserAccountSynchronizer {
 			_organizationService, _projectMembershipService, userAccount);
 	}
 
+	private JiraAssetObject _fetchContactJiraAssetObject(String emailAddress) {
+		if (Validator.isNull(emailAddress)) {
+			return null;
+		}
+
+		List<JiraAssetObject> jiraAssetObjects =
+			_jiraAssetService.getJiraAssetObjects(
+				_contactConverter,
+				aqlBuilder -> aqlBuilder.andEquals(
+					emailAddress, ContactConstants.ATTRIBUTE_NAME_EMAIL_ADDRESS
+				).orderByDescending(
+					_ATTRIBUTE_NAME_UPDATED
+				));
+
+		for (JiraAssetObject jiraAssetObject : jiraAssetObjects) {
+			String name = jiraAssetObject.getAttributeValue(
+				ContactConstants.ATTRIBUTE_NAME_NAME);
+
+			if ((name == null) || !name.startsWith(_NAME_PREFIX_DUPLICATE)) {
+				return jiraAssetObject;
+			}
+		}
+
+		return null;
+	}
+
+	private UserAccount _fetchUserAccount(String externalReferenceCode) {
+		if (Validator.isNull(externalReferenceCode)) {
+			return null;
+		}
+
+		try {
+			return _userAccountService.fetchUserAccountByExternalReferenceCode(
+				externalReferenceCode);
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to get user account " + externalReferenceCode,
+				exception);
+
+			return null;
+		}
+	}
+
 	private List<String> _getAccountObjectIds(
 		UserAccountSyncModel userAccountSyncModel) {
 
@@ -293,16 +340,72 @@ public class UserAccountSynchronizer {
 	private void _upsert(
 		JiraAssetObject jiraAssetObject, UserAccount userAccount) {
 
-		_jiraAssetService.upsert(
-			_contactConverter, jiraAssetObject,
-			aqlBuilder -> aqlBuilder.andEquals(
-				userAccount.getEmailAddress(),
-				ContactConstants.ATTRIBUTE_NAME_EMAIL_ADDRESS
-			).andNotLike(
-				_NAME_PREFIX_DUPLICATE, ContactConstants.ATTRIBUTE_NAME_NAME
-			),
-			null);
+		String objectId = _jiraAssetService.fetchReferenceObjectId(
+			_contactConverter, userAccount.getExternalReferenceCode());
+
+		if (objectId != null) {
+			_jiraAssetService.upsert(_contactConverter, jiraAssetObject);
+
+			return;
+		}
+
+		JiraAssetObject contactJiraAssetObject = _fetchContactJiraAssetObject(
+			userAccount.getEmailAddress());
+
+		if (contactJiraAssetObject == null) {
+			_jiraAssetService.upsert(_contactConverter, jiraAssetObject);
+
+			return;
+		}
+
+		String externalKey = contactJiraAssetObject.getAttributeValue(
+			ContactConstants.ATTRIBUTE_NAME_EXTERNAL_KEY);
+
+		UserAccount externalKeyUserAccount = _fetchUserAccount(externalKey);
+
+		if (externalKeyUserAccount == null) {
+			_jiraAssetService.upsert(
+				_contactConverter, jiraAssetObject,
+				aqlBuilder -> aqlBuilder.andEquals(
+					contactJiraAssetObject.getObjectKey(), _ATTRIBUTE_NAME_KEY),
+				null);
+
+			return;
+		}
+
+		if (Objects.equals(
+				externalKeyUserAccount.getId(), userAccount.getId())) {
+
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					StringBundler.concat(
+						"Skipping sync of user account ",
+						userAccount.getExternalReferenceCode(),
+						" because contact ",
+						contactJiraAssetObject.getObjectKey(),
+						" has its current external reference code ",
+						externalKey));
+			}
+
+			return;
+		}
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"Unable to reuse contact ",
+					contactJiraAssetObject.getObjectKey(), " for user account ",
+					userAccount.getExternalReferenceCode(), " because user ",
+					externalKeyUserAccount.getId(), " has its external key ",
+					externalKey));
+		}
+
+		_jiraAssetService.upsert(_contactConverter, jiraAssetObject);
 	}
+
+	private static final String _ATTRIBUTE_NAME_KEY = "Key";
+
+	private static final String _ATTRIBUTE_NAME_UPDATED = "Updated";
 
 	private static final String _NAME_PREFIX_DUPLICATE = "DUPLICATE of";
 
@@ -343,5 +446,8 @@ public class UserAccountSynchronizer {
 
 	@Autowired
 	private TeamConverter _teamConverter;
+
+	@Autowired
+	private UserAccountService _userAccountService;
 
 }

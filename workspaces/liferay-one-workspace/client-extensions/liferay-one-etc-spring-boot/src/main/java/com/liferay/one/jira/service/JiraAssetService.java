@@ -493,9 +493,9 @@ public class JiraAssetService {
 	 * @param matchConsumer the consumer that appends the criteria that find
 	 *        an equivalent asset object, or <code>null</code> to match by the
 	 *        external key only. Of the equivalent asset objects, the most
-	 *        recently updated one that is not soft deleted is reused, so the
-	 *        converter must support soft deletion. When all of them are soft
-	 *        deleted, the most recently updated one is reused.
+	 *        recently updated one that is not soft deleted is reused. When
+	 *        all of them are soft deleted, or when the converter does not
+	 *        support soft deletion, the most recently updated one is reused.
 	 * @param shouldSkipUpdateBiPredicate the predicate that skips the update
 	 *        of an existing asset object, or <code>null</code>
 	 */
