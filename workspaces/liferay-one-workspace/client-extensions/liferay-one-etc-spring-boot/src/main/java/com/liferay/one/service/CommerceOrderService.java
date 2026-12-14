@@ -20,6 +20,7 @@ import com.liferay.headless.commerce.admin.order.client.pagination.Page;
 import com.liferay.headless.commerce.admin.order.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.order.client.problem.Problem;
 import com.liferay.headless.commerce.admin.order.client.resource.v1_0.OrderResource;
+import com.liferay.one.constants.CommerceCurrencyConstants;
 import com.liferay.one.constants.CommerceOrderConstants;
 import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.one.constants.EnvironmentConstants;
@@ -168,7 +169,7 @@ public class CommerceOrderService extends OneBaseService {
 				account.getExternalReferenceCode());
 
 		if (Validator.isNull(currencyCode)) {
-			order.setCurrencyCode(() -> _CURRENCY_CODE_DEFAULT);
+			order.setCurrencyCode(() -> CommerceCurrencyConstants.CODE_DEFAULT);
 		}
 		else {
 			order.setCurrencyCode(() -> currencyCode);
@@ -3518,8 +3519,6 @@ public class CommerceOrderService extends OneBaseService {
 	private static final String[] _AI_HUB_ORDER_METADATA_KEYS = {
 		"aiHubAccountEntryId", "aiHubRegion", "aiHubURL"
 	};
-
-	private static final String _CURRENCY_CODE_DEFAULT = "USD";
 
 	private static final String _FIELDS_ORDER_DATES = "id,orderDate";
 
