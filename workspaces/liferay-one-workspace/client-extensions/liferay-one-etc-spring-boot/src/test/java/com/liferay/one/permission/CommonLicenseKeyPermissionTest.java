@@ -34,6 +34,32 @@ import org.springframework.test.util.ReflectionTestUtils;
 public class CommonLicenseKeyPermissionTest {
 
 	@Test
+	public void testCheckGrantsAccountWithLiferayCommerceEntitlement()
+		throws Exception {
+
+		CommonLicenseKeyPermission commonLicenseKeyPermission =
+			_createPermission(
+				_createUserAccount(new String[0], _ACCOUNT_ID),
+				"liferay-commerce");
+
+		commonLicenseKeyPermission.check(
+			CommonLicenseKeyConstants.PRODUCT_FAMILY_COMMERCE, null);
+	}
+
+	@Test
+	public void testCheckGrantsAccountWithLiferayEnterpriseSearchEntitlement()
+		throws Exception {
+
+		CommonLicenseKeyPermission commonLicenseKeyPermission =
+			_createPermission(
+				_createUserAccount(new String[0], _ACCOUNT_ID),
+				"liferay-enterprise-search");
+
+		commonLicenseKeyPermission.check(
+			CommonLicenseKeyConstants.PRODUCT_FAMILY_ENTERPRISE_SEARCH, null);
+	}
+
+	@Test
 	public void testCheckGrantsAccountWithMatchingEntitlement()
 		throws Exception {
 
@@ -85,6 +111,22 @@ public class CommonLicenseKeyPermissionTest {
 
 		commonLicenseKeyPermission.check(
 			CommonLicenseKeyConstants.PRODUCT_FAMILY_COMMERCE, null);
+	}
+
+	@Test
+	public void testCheckThrowsForLiferayCommerceEntitlementOnEnterpriseSearch()
+		throws Exception {
+
+		CommonLicenseKeyPermission commonLicenseKeyPermission =
+			_createPermission(
+				_createUserAccount(new String[0], _ACCOUNT_ID),
+				"liferay-commerce");
+
+		Assertions.assertThrows(
+			CommonLicenseKeyEntitlementException.class,
+			() -> commonLicenseKeyPermission.check(
+				CommonLicenseKeyConstants.PRODUCT_FAMILY_ENTERPRISE_SEARCH,
+				null));
 	}
 
 	@Test
