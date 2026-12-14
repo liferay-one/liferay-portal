@@ -153,6 +153,10 @@ export default class SearchBuilder {
 		);
 	}
 
+	public ge(key: Key, value: Value) {
+		return this.setContext(SearchBuilder.ge(key, value));
+	}
+
 	public gt(key: Key, values: Value) {
 		return this.setContext(SearchBuilder.gt(key, values));
 	}

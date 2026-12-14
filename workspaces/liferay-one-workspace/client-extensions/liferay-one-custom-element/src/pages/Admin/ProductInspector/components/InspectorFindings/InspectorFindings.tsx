@@ -8,6 +8,9 @@ import ClayLabel from '@clayui/label';
 import i18n from '~/i18n';
 import InspectorSection from '~/pages/Admin/AccountInspector/AccountInspectorDetail/components/InspectorSection/InspectorSection';
 
+import formatInspectorText from '../../utils/formatInspectorText';
+import InspectorFindingRecords from '../InspectorFindingRecords/InspectorFindingRecords';
+
 import type {Word} from '~/i18n';
 import type {AccountFindingSeverity} from '~/types/accountInspection';
 import type {InspectorFinding} from '~/types/productInspection';
@@ -28,6 +31,7 @@ type InspectorFindingsProps<CollectionKey extends string> = {
 		collection: CollectionKey,
 		finding: InspectorFinding<CollectionKey>
 	) => void;
+	title?: string;
 };
 
 function formatIds(ids: (number | string)[]) {
@@ -46,12 +50,13 @@ export default function InspectorFindings<CollectionKey extends string>({
 	emptyMessage,
 	findings,
 	onSelect,
+	title = i18n.translate('findings'),
 }: InspectorFindingsProps<CollectionKey>) {
 	return (
 		<InspectorSection
 			badges={<ClayLabel displayType="info">{findings.length}</ClayLabel>}
 			defaultExpanded
-			title={i18n.translate('findings')}
+			title={title}
 		>
 			{!findings.length && (
 				<ClayAlert className="mb-0" displayType="success">
@@ -60,7 +65,19 @@ export default function InspectorFindings<CollectionKey extends string>({
 			)}
 
 			{findings.map((finding) => {
-				const {collection, ids, message, severity} = finding;
+				const {
+					causes,
+					collection,
+					effect,
+					effectValues,
+					fix,
+					fixValues,
+					ids,
+					message,
+					messageValues,
+					records,
+					severity,
+				} = finding;
 
 				return (
 					<div
@@ -85,10 +102,58 @@ export default function InspectorFindings<CollectionKey extends string>({
 									)}
 								</button>
 
-								<span>{i18n.translate(message)}</span>
+								<span>
+									{formatInspectorText(
+										message,
+										messageValues
+									)}
+								</span>
 							</div>
 
-							{Boolean(ids.length) && (
+							{effect && (
+								<div className="mt-1">
+									<span className="font-weight-semi-bold mr-2">
+										{i18n.translate('effect')}
+									</span>
+
+									<span>
+										{formatInspectorText(
+											effect,
+											effectValues
+										)}
+									</span>
+								</div>
+							)}
+
+							{fix && (
+								<div className="mt-1">
+									<span className="font-weight-semi-bold mr-2">
+										{i18n.translate('fix')}
+									</span>
+
+									<span>
+										{formatInspectorText(fix, fixValues)}
+									</span>
+								</div>
+							)}
+
+							{causes?.map(({key, values}) => (
+								<div className="mt-1" key={key}>
+									<span className="font-weight-semi-bold mr-2">
+										{i18n.translate('cause')}
+									</span>
+
+									<span>
+										{formatInspectorText(key, values)}
+									</span>
+								</div>
+							))}
+
+							{records && (
+								<InspectorFindingRecords records={records} />
+							)}
+
+							{!records && Boolean(ids.length) && (
 								<div className="small text-secondary">
 									{i18n.sub('ids-x', formatIds(ids))}
 								</div>
