@@ -5,6 +5,8 @@
 
 package com.liferay.one;
 
+import com.liferay.one.constants.CommerceCurrencyConstants;
+import com.liferay.one.constants.SkuOptionConstants;
 import com.liferay.one.exception.InvalidUsageParameterException;
 import com.liferay.one.jira.synchronizer.TeamRoleSynchronizer;
 import com.liferay.one.model.UsageReport;
@@ -14,6 +16,9 @@ import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
 import com.liferay.one.service.UsageReportService;
 import com.liferay.one.usage.OverageOrderGenerator;
 import com.liferay.one.usage.UsageReportGenerator;
+import com.liferay.one.usage.UsageSource;
+import com.liferay.one.usage.UsageSourceRegistry;
+import com.liferay.one.util.UsageUnitUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -33,6 +38,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -84,6 +90,54 @@ public class AdminRestController extends OneBaseRestController {
 		}
 
 		return new ResponseEntity<>(jsonArray.toString(), HttpStatus.OK);
+	}
+
+	@GetMapping("/usage-reports/settings")
+	public ResponseEntity<String> getUsageReportsSettings(
+			@AuthenticationPrincipal Jwt jwt)
+		throws Exception {
+
+		_adminPermission.check(jwt);
+
+		JSONArray usageSourcesJSONArray = new JSONArray();
+
+		for (UsageSource usageSource : _usageSourceRegistry.getUsageSources()) {
+			usageSourcesJSONArray.put(
+				new JSONObject(
+				).put(
+					"key", usageSource.getKey()
+				).put(
+					"keyedByAccount", usageSource.isKeyedByAccount()
+				));
+		}
+
+		JSONObject jsonObject = new JSONObject(
+		).put(
+			"byteUnits", new JSONArray(UsageUnitUtil.getByteUnits())
+		).put(
+			"commerceChannelExternalReferenceCode",
+			_commerceChannelExternalReferenceCode
+		).put(
+			"consumptionRoleAddOn",
+			SkuOptionConstants.VALUE_CONSUMPTION_ROLE_ADD_ON
+		).put(
+			"consumptionRoleAllotment",
+			SkuOptionConstants.VALUE_CONSUMPTION_ROLE_ALLOTMENT
+		).put(
+			"consumptionRoleOptionKey", SkuOptionConstants.KEY_CONSUMPTION_ROLE
+		).put(
+			"consumptionRoleOverage",
+			SkuOptionConstants.VALUE_CONSUMPTION_ROLE_OVERAGE
+		).put(
+			"defaultCurrencyCode", CommerceCurrencyConstants.CODE_DEFAULT
+		).put(
+			"reviewStatusReadyForReview",
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW
+		).put(
+			"usageSources", usageSourcesJSONArray
+		);
+
+		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
 	}
 
 	@PostMapping("/jira/team-roles/sync")
@@ -324,6 +378,9 @@ public class AdminRestController extends OneBaseRestController {
 	private List<BasePubsubSubscriber> _basePubsubSubscribers =
 		Collections.emptyList();
 
+	@Value("${liferay.one.commerce.channel.external.reference.code}")
+	private String _commerceChannelExternalReferenceCode;
+
 	@Autowired
 	private OverageOrderGenerator _overageOrderGenerator;
 
@@ -335,5 +392,8 @@ public class AdminRestController extends OneBaseRestController {
 
 	@Autowired
 	private UsageReportService _usageReportService;
+
+	@Autowired
+	private UsageSourceRegistry _usageSourceRegistry;
 
 }
