@@ -404,10 +404,13 @@ All classes are in `client-extensions/liferay-one-etc-spring-boot/src/main/java/
 | `GET /activation-keys/{activationKeyId}` | LicenseKeyPermission (VIEW) | yes | `ActivationKeysRestController.java:92` |
 | `PATCH /activation-keys/{activationKeyId}/active` | AdminPermission, EnvironmentActivationPermission | yes | `ActivationKeysRestController.java:236` |
 | `GET /activation-keys/{activationKeyId}/download` | LicenseKeyPermission (VIEW) | yes | `ActivationKeysRestController.java:101` |
-| `POST /admin/jira/team-roles/sync` | AdminPermission | yes | `AdminRestController.java:83` |
-| `POST /admin/pubsub/dispatch` | AdminPermission | yes | `AdminRestController.java:101` |
-| `GET /admin/pubsub/subscribers` | AdminPermission | yes | `AdminRestController.java:51` |
-| `POST /admin/usage-reports/generate` | AdminPermission | yes | `AdminRestController.java:152` |
+| `POST /admin/jira/team-roles/sync` | AdminPermission | yes | `AdminRestController.java:142` |
+| `POST /admin/pubsub/dispatch` | AdminPermission | yes | `AdminRestController.java:160` |
+| `GET /admin/pubsub/subscribers` | AdminPermission | yes | `AdminRestController.java:62` |
+| `POST /admin/usage-reports/generate` | AdminPermission | yes | `AdminRestController.java:211` |
+| `GET /admin/usage-reports/settings` | AdminPermission | yes | `AdminRestController.java:94` |
+| `POST /admin/usage-reports/generate-overage-orders` | AdminPermission | yes | `AdminRestController.java:249` |
+| `POST /admin/usage-reports/{externalReferenceCode}/recalculate-overage` | AdminPermission | yes | `AdminRestController.java:282` |
 | `POST /app-license-keys` | AdminPermission | yes | `AppLicenseKeysRestController.java:93` |
 | `PUT /app-license-keys/activate` | AdminPermission | yes | `AppLicenseKeysRestController.java:144` |
 | `PUT /app-license-keys/deactivate` | AdminPermission | yes | `AppLicenseKeysRestController.java:155` |
