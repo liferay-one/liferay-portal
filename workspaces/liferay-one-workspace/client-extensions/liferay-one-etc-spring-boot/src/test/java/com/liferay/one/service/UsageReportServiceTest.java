@@ -165,7 +165,9 @@ public class UsageReportServiceTest {
 	}
 
 	@Test
-	public void testPatchOverageSendsNullToClearPricing() throws Exception {
+	public void testPatchOverageSendsEmptyValuesToClearPricing()
+		throws Exception {
+
 		_testUsageReportService.patchOverage(null, 0, null, 7);
 
 		String request = _testUsageReportService.requests.get(0);
@@ -176,11 +178,10 @@ public class UsageReportServiceTest {
 		JSONObject jsonObject = new JSONObject(
 			request.substring(request.indexOf('{')));
 
-		Assertions.assertTrue(jsonObject.has("overageAmount"));
-		Assertions.assertTrue(jsonObject.isNull("overageAmount"));
+		Assertions.assertEquals(0, jsonObject.getDouble("overageAmount"));
 		Assertions.assertEquals(0, jsonObject.getLong("overageSkuQuantity"));
-		Assertions.assertTrue(jsonObject.has("skuExternalReferenceCode"));
-		Assertions.assertTrue(jsonObject.isNull("skuExternalReferenceCode"));
+		Assertions.assertEquals(
+			"", jsonObject.getString("skuExternalReferenceCode"));
 	}
 
 	@Test
