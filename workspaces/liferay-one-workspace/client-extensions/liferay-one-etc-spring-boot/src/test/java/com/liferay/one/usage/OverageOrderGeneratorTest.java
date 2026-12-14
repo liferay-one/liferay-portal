@@ -225,6 +225,31 @@ public class OverageOrderGeneratorTest {
 	}
 
 	@Test
+	public void testGenerateOverageOrdersLeavesUsageReportUnlinkedWithoutOrder()
+		throws Exception {
+
+		_setUpUsageReports(
+			_createUsageReport(
+				0, 1, _PROJECT_EXTERNAL_REFERENCE_CODE, _PROJECT_ID,
+				_SKU_EXTERNAL_REFERENCE_CODE_EVENTS));
+
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
+
+		Mockito.verify(
+			_commerceOrderService
+		).addOverageOrder(
+			Mockito.any(), Mockito.any(), Mockito.eq(_EXTERNAL_REFERENCE_CODE),
+			Mockito.any(), Mockito.any()
+		);
+
+		Mockito.verify(
+			_usageReportService, Mockito.never()
+		).patchCommerceOrderId(
+			Mockito.anyLong(), Mockito.anyLong()
+		);
+	}
+
+	@Test
 	public void testGenerateOverageOrdersNamesOrderInUpperCase()
 		throws Exception {
 
