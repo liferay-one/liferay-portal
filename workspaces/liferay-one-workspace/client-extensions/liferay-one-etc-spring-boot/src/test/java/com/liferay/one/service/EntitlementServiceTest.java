@@ -1505,6 +1505,165 @@ public class EntitlementServiceTest {
 	}
 
 	@Test
+	public void testGetOrderItemsWithoutEntitlementsReadsTheEntitlementsOnce()
+		throws Exception {
+
+		OrderItem orderItem1 = _createOrderItem();
+
+		OrderItem orderItem2 = _createOrderItem();
+
+		orderItem2.setId(_ORDER_ITEM_ID + 1);
+
+		_setUpGetCommerceOrderItems(orderItem1, orderItem2);
+
+		Mockito.when(
+			_entitlementDefinitionService.getEntitlementDefinitions(
+				Mockito.anyMap(), Mockito.eq(_SKU_EXTERNAL_REFERENCE_CODE))
+		).thenReturn(
+			List.of(_createEntitlementDefinition(100.0, 1, "storage"))
+		);
+
+		_setUpEntitlements(_createOrderItemEntitlement(1, _ORDER_ITEM_ID));
+
+		List<OrderItem> orderItems =
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, _SKU_EXTERNAL_REFERENCE_CODE);
+
+		Assertions.assertEquals(1, orderItems.size());
+
+		OrderItem orderItem3 = orderItems.get(0);
+
+		Assertions.assertEquals(_ORDER_ITEM_ID + 1, orderItem3.getId());
+
+		Mockito.verify(
+			_entitlementService
+		).getEntitlements(
+			Mockito.anyString()
+		);
+
+		Mockito.verify(
+			_entitlementService, Mockito.never()
+		).getEntitlements(
+			Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testGetOrderItemsWithoutEntitlementsReturnsAnItemWhoseSkuHasNoActiveDefinition()
+		throws Exception {
+
+		_setUpGetCommerceOrderItems(_createOrderItem());
+
+		Mockito.when(
+			_entitlementDefinitionService.getEntitlementDefinitions(
+				Mockito.anyMap(), Mockito.eq(_SKU_EXTERNAL_REFERENCE_CODE))
+		).thenReturn(
+			List.of()
+		);
+
+		_setUpEntitlements();
+
+		List<OrderItem> orderItems =
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, _SKU_EXTERNAL_REFERENCE_CODE);
+
+		Assertions.assertEquals(1, orderItems.size());
+	}
+
+	@Test
+	public void testGetOrderItemsWithoutEntitlementsReturnsAnItemWithoutEveryDefinition()
+		throws Exception {
+
+		_setUpGetCommerceOrderItems(_createOrderItem());
+
+		Mockito.when(
+			_entitlementDefinitionService.getEntitlementDefinitions(
+				Mockito.anyMap(), Mockito.eq(_SKU_EXTERNAL_REFERENCE_CODE))
+		).thenReturn(
+			List.of(
+				_createEntitlementDefinition(100.0, 1, "storage"),
+				_createEntitlementDefinition(100.0, 2, "users"))
+		);
+
+		_setUpEntitlements(_createOrderItemEntitlement(1, _ORDER_ITEM_ID));
+
+		List<OrderItem> orderItems =
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, _SKU_EXTERNAL_REFERENCE_CODE);
+
+		Assertions.assertEquals(1, orderItems.size());
+	}
+
+	@Test
+	public void testGetOrderItemsWithoutEntitlementsSkipsACanceledItem()
+		throws Exception {
+
+		OrderItem orderItem = _createOrderItem();
+
+		CustomValue customValue = new CustomValue();
+
+		customValue.setData(CommerceOrderItemConstants.STATUS_CANCELED);
+
+		CustomField customField = new CustomField();
+
+		customField.setCustomValue(customValue);
+		customField.setName("customStatus");
+
+		orderItem.setCustomFields(new CustomField[] {customField});
+
+		_setUpGetCommerceOrderItems(orderItem);
+
+		List<OrderItem> orderItems =
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, _SKU_EXTERNAL_REFERENCE_CODE);
+
+		Assertions.assertTrue(orderItems.isEmpty());
+
+		Mockito.verifyNoInteractions(_entitlementDefinitionService);
+	}
+
+	@Test
+	public void testGetOrderItemsWithoutEntitlementsSkipsAnItemOfAnotherSku()
+		throws Exception {
+
+		_setUpGetCommerceOrderItems(_createOrderItem());
+
+		List<OrderItem> orderItems =
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, "SKU-002");
+
+		Assertions.assertTrue(orderItems.isEmpty());
+
+		Mockito.verifyNoInteractions(_entitlementDefinitionService);
+	}
+
+	@Test
+	public void testGetOrderItemsWithoutEntitlementsSkipsAnItemThatHasEveryEntitlement()
+		throws Exception {
+
+		_setUpGetCommerceOrderItems(_createOrderItem());
+
+		Mockito.when(
+			_entitlementDefinitionService.getEntitlementDefinitions(
+				Mockito.anyMap(), Mockito.eq(_SKU_EXTERNAL_REFERENCE_CODE))
+		).thenReturn(
+			List.of(
+				_createEntitlementDefinition(100.0, 1, "storage"),
+				_createEntitlementDefinition(100.0, 2, "users"))
+		);
+
+		_setUpEntitlements(
+			_createOrderItemEntitlement(1, _ORDER_ITEM_ID),
+			_createOrderItemEntitlement(2, _ORDER_ITEM_ID));
+
+		List<OrderItem> orderItems =
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				_ORDER_ID, _SKU_EXTERNAL_REFERENCE_CODE);
+
+		Assertions.assertTrue(orderItems.isEmpty());
+	}
+
+	@Test
 	public void testGetSkuExternalReferenceCodesReadsAccountAndContractEntitlements()
 		throws Exception {
 
@@ -2206,6 +2365,23 @@ public class EntitlementServiceTest {
 		return orderItem;
 	}
 
+	private Entitlement _createOrderItemEntitlement(
+		long entitlementDefinitionId, long commerceOrderItemId) {
+
+		return new Entitlement(
+			new JSONObject(
+			).put(
+				"id", entitlementDefinitionId
+			).put(
+				"r_commerceOrderItemToEntitlement_commerceOrderItemId",
+				commerceOrderItemId
+			).put(
+				"r_entitlementDefinitionToEntitlement_c_" +
+					"entitlementDefinitionId",
+				entitlementDefinitionId
+			));
+	}
+
 	private List<Long> _getEntitlementDefinitionIds(
 		List<EntitlementDefinition> entitlementDefinitions) {
 
@@ -2243,6 +2419,16 @@ public class EntitlementServiceTest {
 			_entitlementService
 		).getEntitlements(
 			Mockito.anyString()
+		);
+	}
+
+	private void _setUpGetCommerceOrderItems(OrderItem... orderItems)
+		throws Exception {
+
+		Mockito.when(
+			_commerceOrderItemService.getCommerceOrderItems(_ORDER_ID)
+		).thenReturn(
+			Arrays.asList(orderItems)
 		);
 	}
 
