@@ -54,12 +54,14 @@ public class CommonLicenseKeyConstants {
 		_commerceEntitlementDefinitionExternalReferenceCodes =
 			Collections.unmodifiableSet(
 				SetUtil.fromArray(
-					"C_ENT_DEF_COMMERCE", "C_ENT_DEF_COMMERCE_CLOUD"));
+					"C_ENT_DEF_COMMERCE", "C_ENT_DEF_COMMERCE_CLOUD",
+					"liferay-commerce"));
 	private static final Set<String>
 		_enterpriseSearchEntitlementDefinitionExternalReferenceCodes =
 			Collections.unmodifiableSet(
 				SetUtil.fromArray(
 					"C_ENT_DEF_ENTERPRISE_SEARCH",
-					"C_ENT_DEF_ENTERPRISE_SEARCH_CLOUD"));
+					"C_ENT_DEF_ENTERPRISE_SEARCH_CLOUD",
+					"liferay-enterprise-search"));
 
 }
