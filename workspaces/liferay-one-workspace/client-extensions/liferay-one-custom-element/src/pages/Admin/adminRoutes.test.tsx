@@ -83,6 +83,13 @@ vi.mock('./Solutions/SolutionDetail/SolutionDetail', () => ({
 vi.mock('./Solutions/Solutions', () => ({default: () => 'Solutions page'}));
 vi.mock('./Trials/Trials', () => ({default: () => 'Trials page'}));
 
+vi.mock('./UsageInspector/UsageInspector', () => ({
+	default: () => 'UsageInspector page',
+}));
+vi.mock('./UsageInspector/UsageInspectorDetail/UsageInspectorDetail', () => ({
+	default: () => 'UsageInspectorDetail page',
+}));
+
 const adminUser = {isAdmin: true} as UserAccountModel;
 const financeUser = {isFinanceAdministrator: true} as UserAccountModel;
 const ssaAdminUser = {isSSAAdmin: true} as UserAccountModel;
@@ -260,6 +267,14 @@ const navRoutes = [
 		path: 'trials',
 		users: ['adminUser'],
 	},
+	{
+		icon: 'analytics',
+		id: 'ROUTE-ADMIN-USAGE-INSPECTOR',
+		label: 'usage-inspector',
+		page: 'UsageInspector page',
+		path: 'usage-inspector',
+		users: ['adminUser', 'provisioningUser'],
+	},
 ] as const;
 
 const detailRoutes = [
@@ -318,6 +333,13 @@ const detailRoutes = [
 		path: 'mp-solutions/:productId',
 		url: '/mp-solutions/42',
 		users: ['adminUser'],
+	},
+	{
+		id: 'ROUTE-ADMIN-USAGE-INSPECTOR-EXTERNALREFERENCECODE',
+		page: 'UsageInspectorDetail page',
+		path: 'usage-inspector/:externalReferenceCode',
+		url: '/usage-inspector/database-monthly',
+		users: ['adminUser', 'provisioningUser'],
 	},
 ] as const;
 

@@ -1,0 +1,253 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+import {describe, expect, it} from 'vitest';
+
+import buildUsageAudit from './buildUsageAudit';
+
+import type {CatalogIndex} from '~/pages/Admin/ProductInspector/utils/productCatalogUtils';
+import type {
+	InspectedEntitlementDefinition,
+	InspectedProduct,
+	InspectedSKU,
+	ProductCatalogInspection,
+} from '~/types/productInspection';
+import type {
+	InspectedUsageDefinition,
+	InspectedUsageReport,
+	UsageReportSettings,
+} from '~/types/usageInspection';
+
+const USAGE_DEFINITION: InspectedUsageDefinition = {
+	externalReferenceCode: 'database-monthly',
+	id: 700,
+	overageBucketSize: 1,
+	unit: 'GiB',
+	usageSource: 'composable-account-usage',
+	usageSourceMetricKey: 'databaseStorage',
+	usageSourceUnit: 'bytes',
+};
+
+const ALLOTMENT_ENTITLEMENT_DEFINITION: InspectedEntitlementDefinition = {
+	id: 500,
+	overageRate: 2,
+	overageSkuExternalReferenceCode: 'SKU-OVERAGE',
+	r_usageDefinitionToEntitlementDefinition_c_usageDefinitionId: 700,
+	skuExternalReferenceCodes: ['SKU-ALLOTMENT'],
+	unit: 'GiB',
+};
+
+function toSKU(
+	externalReferenceCode: string,
+	consumptionRole?: string,
+	published = true
+): InspectedSKU {
+	return {
+		externalReferenceCode,
+		id: externalReferenceCode.length,
+		published,
+		skuOptions: consumptionRole
+			? [{key: 'consumption-role', value: consumptionRole}]
+			: [],
+	};
+}
+
+function toProduct(id: number, skus: InspectedSKU[]) {
+	const product: Partial<InspectedProduct> = {
+		externalReferenceCode: `PRODUCT-${id}`,
+		id,
+		incompleteCollections: [],
+		skus,
+	};
+
+	return product as InspectedProduct;
+}
+
+const PRODUCT = toProduct(100, [
+	toSKU('SKU-ADD-ON', 'add-on'),
+	toSKU('SKU-ALLOTMENT', 'allotment'),
+	toSKU('SKU-OVERAGE', 'overage'),
+]);
+
+function buildIndex(products = [PRODUCT]): CatalogIndex {
+	const productsBySKU = new Map<string, InspectedProduct[]>();
+
+	for (const product of products) {
+		for (const {externalReferenceCode} of product.skus) {
+			productsBySKU.set(externalReferenceCode ?? '', [
+				...(productsBySKU.get(externalReferenceCode ?? '') ?? []),
+				product,
+			]);
+		}
+	}
+
+	return {
+		entitlementDefinitionsBySKU: new Map(),
+		productsBySKU,
+		specificationKeys: new Set(),
+		usageDefinitionIds: new Set(),
+	};
+}
+
+const USAGE_REPORT: InspectedUsageReport = {
+	accountExternalReferenceCode: 'ACCNT-001',
+	dateFrom: '2026-09-01T00:00:00.000Z',
+	id: 900,
+	overageQuantity: 5,
+	productExternalReferenceCode: 'PRODUCT-100',
+	r_usageDefinitionToUsageReport_c_usageDefinitionId: 700,
+};
+
+const SETTINGS: UsageReportSettings = {
+	byteUnits: ['bytes', 'GB', 'GiB', 'TB', 'TiB'],
+	commerceChannelExternalReferenceCode: 'TEST_CHANNEL',
+	consumptionRoleAddOn: 'add-on',
+	consumptionRoleAllotment: 'allotment',
+	consumptionRoleOptionKey: 'consumption-role',
+	consumptionRoleOverage: 'overage',
+	defaultCurrencyCode: 'EUR',
+	reviewStatusReadyForReview: 'readyForReview',
+	usageSources: [{key: 'composable-account-usage', keyedByAccount: true}],
+};
+
+function buildAudit(usageReports: InspectedUsageReport[]) {
+	const emptyCollection = {items: [], totalCount: 0};
+
+	const inspection: ProductCatalogInspection = {
+		catalogs: emptyCollection,
+		entitlementDefinitionSKUs: emptyCollection,
+		entitlementDefinitions: {
+			items: [
+				{
+					...ALLOTMENT_ENTITLEMENT_DEFINITION,
+					skuExternalReferenceCodes: ['SKU-ADD-ON', 'SKU-ALLOTMENT'],
+				},
+				{
+					id: 599,
+					r_usageDefinitionToEntitlementDefinition_c_usageDefinitionId: 799,
+					skuExternalReferenceCodes: ['SKU-OTHER'],
+				},
+			],
+			totalCount: 2,
+		},
+		loadedAt: 1,
+		products: emptyCollection,
+		specifications: emptyCollection,
+		usageDefinitions: {
+			items: [{...USAGE_DEFINITION, overageBucketSize: 0}],
+			totalCount: 1,
+		},
+	};
+
+	return buildUsageAudit(inspection, buildIndex(), {
+		accountExternalReferenceCodesWithoutCurrency: [],
+		loadedAt: 1,
+		settings: SETTINGS,
+		usageReports: {
+			items: usageReports,
+			totalCount: usageReports.length,
+		},
+	});
+}
+
+describe('[MOD-ADMIN-USAGEINSPECTOR-BUILDUSAGEAUDIT] buildUsageAudit', () => {
+	it('gives each usage definition its entitlement definitions, and one row for each SKU with its consumption role', () => {
+		const {usageKinds} = buildAudit([]);
+
+		expect(usageKinds).toHaveLength(1);
+		expect(usageKinds[0].entitlementDefinitions.map(({id}) => id)).toEqual([
+			500,
+		]);
+		expect(
+			usageKinds[0].skuRows.map(
+				({consumptionRole, id, product, skuExternalReferenceCode}) => ({
+					consumptionRole,
+					id,
+					productId: product?.id,
+					skuExternalReferenceCode,
+				})
+			)
+		).toEqual([
+			{
+				consumptionRole: 'add-on',
+				id: 1,
+				productId: 100,
+				skuExternalReferenceCode: 'SKU-ADD-ON',
+			},
+			{
+				consumptionRole: 'allotment',
+				id: 2,
+				productId: 100,
+				skuExternalReferenceCode: 'SKU-ALLOTMENT',
+			},
+		]);
+	});
+
+	it('keeps only the usage reports with overage and no order, and keeps the setup findings apart from the report findings', () => {
+		const {
+			reportFindings,
+			setupFindings,
+			waitingUsageReportsByUsageDefinitionId,
+		} = buildAudit([
+			USAGE_REPORT,
+			{...USAGE_REPORT, commerceOrderId: 42, id: 901},
+			{...USAGE_REPORT, id: 902, overageQuantity: 0},
+		]);
+
+		expect(
+			waitingUsageReportsByUsageDefinitionId.get(700)?.map(({id}) => id)
+		).toEqual([900]);
+
+		expect(setupFindings.get(700)?.map(({message}) => message)).toEqual([
+			'add-on-skus-exist-but-the-usage-definition-has-no-overage-bucket-size',
+			'the-usage-definition-has-no-overage-bucket-size',
+		]);
+
+		expect(
+			reportFindings.get(700)?.map(({causes, message}) => ({
+				causes,
+				message,
+			}))
+		).toEqual([
+			{
+				causes: [
+					{
+						key: 'the-usage-definition-has-no-overage-bucket-size',
+						values: ['Overage Bucket Size'],
+					},
+				],
+				message: 'usage-reports-have-overage-but-no-overage-sku',
+			},
+			{
+				causes: [
+					{
+						key: 'the-usage-definition-has-no-overage-bucket-size',
+						values: ['Overage Bucket Size'],
+					},
+				],
+				message: 'usage-reports-have-no-overage-sku-quantity',
+			},
+		]);
+	});
+
+	it('gives each usage definition its process steps, with the findings of each step', () => {
+		const {processSteps} = buildAudit([USAGE_REPORT]);
+
+		expect(
+			processSteps.get(700)?.map(({findings, key, status}) => ({
+				findings: findings.length,
+				key,
+				status,
+			}))
+		).toEqual([
+			{findings: 0, key: 'usageSource', status: 'success'},
+			{findings: 0, key: 'entitlementDefinitions', status: 'success'},
+			{findings: 0, key: 'skus', status: 'success'},
+			{findings: 1, key: 'usageReport', status: 'danger'},
+			{findings: 1, key: 'overagePricing', status: 'danger'},
+			{findings: 2, key: 'overageOrder', status: 'danger'},
+		]);
+	});
+});
