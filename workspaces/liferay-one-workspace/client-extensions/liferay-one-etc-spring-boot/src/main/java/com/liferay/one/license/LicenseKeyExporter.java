@@ -23,6 +23,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -269,56 +270,40 @@ public class LicenseKeyExporter {
 	public String toXMLVersion7(String key, Map<String, String> properties)
 		throws Exception {
 
+		return toXMLVersion7(key, properties, Collections.emptyList());
+	}
+
+	public String toXMLVersion7(
+			String key, Map<String, String> properties,
+			List<Map<String, String>> appsProperties)
+		throws Exception {
+
 		Document document = SAXReaderUtil.createDocument();
 
 		Element rootElement = document.addElement("license");
 
-		String productId = properties.get("productId");
-
-		if (Validator.isNull(productId)) {
-			_addElement(
-				rootElement, "account-name",
-				properties.get("accountEntryName"));
-		}
-
+		_addElement(
+			rootElement, "account-name", properties.get("accountEntryName"));
 		_addElement(rootElement, "description", properties.get("description"));
-
+		_addElement(
+			rootElement, "installation-id", properties.get("installationId"));
+		_addElement(rootElement, "license-version", properties.get("version"));
+		_addElement(rootElement, "product-id", _getProductId(properties));
 		_addElement(
 			rootElement, "product-name", properties.get("productEntryName"));
-
-		if (Validator.isNotNull(productId)) {
-			_addElement(rootElement, "product-id", productId);
-		}
-
 		_addElement(
 			rootElement, "product-version", properties.get("productVersion"));
-
-		_addElement(rootElement, "free-tier", properties.get("freeTier"));
-
-		_addElement(rootElement, "license-version", properties.get("version"));
-
-		_addNotNullElement(
-			rootElement, "installation-id", properties.get("installationId"));
-
-		DateFormat longDateFormatDateTime = new SimpleDateFormat(
-			_LICENSE_DATE_FORMAT, LocaleUtil.US);
-
-		longDateFormatDateTime.setTimeZone(TimeZone.getTimeZone("GMT"));
-
-		Date startDate = new Date(
-			GetterUtil.getLong(properties.get("startDate")));
-
+		_addElement(rootElement, "status", properties.get("status"));
+		_addElement(rootElement, "key", key);
 		_addElement(
 			rootElement, "start-date",
-			longDateFormatDateTime.format(startDate));
+			_formatLicenseDate(properties.get("startDate")));
 
-		Date expirationDate = new Date(
-			GetterUtil.getLong(properties.get("expirationDate")));
-
-		_addElement(
+		_addNotNullElement(
+			rootElement, "product-category", properties.get("productCategory"));
+		_addNotNullElement(
 			rootElement, "expiration-date",
-			longDateFormatDateTime.format(expirationDate));
-
+			_formatLicenseDate(properties.get("expirationDate")));
 		_addNotNullElement(
 			rootElement, "max-cluster-nodes",
 			properties.get("maxClusterNodes"));
@@ -327,9 +312,33 @@ public class LicenseKeyExporter {
 			properties.get("maxHttpSessions"));
 		_addNotNullElement(
 			rootElement, "instance-size", properties.get("instanceSize"));
-		_addNotNullElement(rootElement, "status", properties.get("status"));
 
-		_addElement(rootElement, "key", key);
+		if (ListUtil.isEmpty(appsProperties)) {
+			return document.formattedString();
+		}
+
+		Element appsElement = rootElement.addElement("apps");
+
+		for (Map<String, String> appProperties : appsProperties) {
+			Element appElement = appsElement.addElement("app");
+
+			_addElement(
+				appElement, "product-id", appProperties.get("productId"));
+			_addElement(
+				appElement, "product-name",
+				appProperties.get("productEntryName"));
+			_addElement(appElement, "status", appProperties.get("status"));
+			_addElement(
+				appElement, "start-date",
+				_formatLicenseDate(appProperties.get("startDate")));
+
+			_addNotNullElement(
+				appElement, "product-category",
+				appProperties.get("productCategory"));
+			_addNotNullElement(
+				appElement, "expiration-date",
+				_formatLicenseDate(appProperties.get("expirationDate")));
+		}
 
 		return document.formattedString();
 	}
@@ -417,24 +426,12 @@ public class LicenseKeyExporter {
 
 		_addElement(rootElement, "license-version", properties.get("version"));
 
-		DateFormat longDateFormatDateTime = new SimpleDateFormat(
-			_LICENSE_DATE_FORMAT, LocaleUtil.US);
-
-		longDateFormatDateTime.setTimeZone(TimeZone.getTimeZone("GMT"));
-
-		Date startDate = new Date(
-			GetterUtil.getLong(properties.get("startDate")));
-
 		_addElement(
 			rootElement, "start-date",
-			longDateFormatDateTime.format(startDate));
-
-		Date expirationDate = new Date(
-			GetterUtil.getLong(properties.get("expirationDate")));
-
+			_formatLicenseDate(properties.get("startDate")));
 		_addElement(
 			rootElement, "expiration-date",
-			longDateFormatDateTime.format(expirationDate));
+			_formatLicenseDate(properties.get("expirationDate")));
 
 		if (licenseEntryType.equals(LicenseConstants.TYPE_CLUSTER) ||
 			licenseEntryType.equals(LicenseConstants.TYPE_DEVELOPER_CLUSTER)) {
@@ -509,24 +506,12 @@ public class LicenseKeyExporter {
 		_addElement(
 			rootElement, "license-version", String.valueOf(licenseVersion));
 
-		DateFormat longDateFormatDateTime = new SimpleDateFormat(
-			_LICENSE_DATE_FORMAT, LocaleUtil.US);
-
-		longDateFormatDateTime.setTimeZone(TimeZone.getTimeZone("GMT"));
-
-		Date startDate = new Date(
-			GetterUtil.getLong(properties.get("startDate")));
-
 		_addElement(
 			rootElement, "start-date",
-			longDateFormatDateTime.format(startDate));
-
-		Date expirationDate = new Date(
-			GetterUtil.getLong(properties.get("expirationDate")));
-
+			_formatLicenseDate(properties.get("startDate")));
 		_addElement(
 			rootElement, "expiration-date",
-			longDateFormatDateTime.format(expirationDate));
+			_formatLicenseDate(properties.get("expirationDate")));
 
 		if (licenseEntryType.equals(LicenseConstants.TYPE_FREE) ||
 			licenseEntryType.equals(LicenseConstants.TYPE_VIRTUAL_CLUSTER)) {
@@ -617,6 +602,19 @@ public class LicenseKeyExporter {
 		}
 	}
 
+	private String _formatLicenseDate(String time) {
+		if (Validator.isNull(time)) {
+			return null;
+		}
+
+		DateFormat dateFormat = new SimpleDateFormat(
+			_LICENSE_DATE_FORMAT, LocaleUtil.US);
+
+		dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
+
+		return dateFormat.format(new Date(GetterUtil.getLong(time)));
+	}
+
 	private String _getName(LicenseKey licenseKey) {
 		if (Validator.isNull(licenseKey.getAccountName()) ||
 			Objects.equals(
@@ -626,6 +624,23 @@ public class LicenseKeyExporter {
 		}
 
 		return licenseKey.getAccountName();
+	}
+
+	private String _getProductId(Map<String, String> properties) {
+		String productId = properties.get("productId");
+
+		if (Validator.isNotNull(productId)) {
+			return productId;
+		}
+
+		String productEntryName = GetterUtil.getString(
+			properties.get("productEntryName"));
+
+		if (productEntryName.startsWith("CMS ")) {
+			return _PRODUCT_ID_CMS;
+		}
+
+		return _PRODUCT_ID_DXP;
 	}
 
 	private boolean _isXMLDocument(String key) {
@@ -653,6 +668,10 @@ public class LicenseKeyExporter {
 
 	private static final String _LICENSE_DATE_FORMAT =
 		"EEEE, MMMM d, yyyy h:mm:ss a z";
+
+	private static final String _PRODUCT_ID_CMS = "CMS";
+
+	private static final String _PRODUCT_ID_DXP = "DXP";
 
 	@Autowired
 	private LicenseKeyGenerator _licenseKeyGenerator;
