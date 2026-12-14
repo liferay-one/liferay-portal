@@ -400,6 +400,64 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testAddOverageOrderAddsUsageReportsToPendingOrder()
+		throws Exception {
+
+		Order existingOrder = new Order();
+
+		existingOrder.setId(_ORDER_ID);
+		existingOrder.setOrderStatus(
+			CommerceOrderConstants.ORDER_STATUS_PENDING);
+
+		Mockito.doReturn(
+			existingOrder
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		OrderItem orderItem = new OrderItem();
+
+		orderItem.setExternalReferenceCode("C_USAGE_REPORT_ORDERED");
+
+		Mockito.doReturn(
+			List.of(orderItem)
+		).when(
+			_commerceOrderItemService
+		).getCommerceOrderItems(
+			_ORDER_ID
+		);
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> Assertions.assertSame(
+				existingOrder,
+				_commerceOrderService.addOverageOrder(
+					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+					new Project(new JSONObject()),
+					List.of(
+						_createUsageReport("C_USAGE_REPORT_ORDERED"),
+						_createUsageReport("C_USAGE_REPORT_UNORDERED")))));
+
+		ArgumentCaptor<OrderItem> orderItemArgumentCaptor =
+			ArgumentCaptor.forClass(OrderItem.class);
+
+		Mockito.verify(
+			_commerceOrderItemService
+		).addOrderItem(
+			ArgumentMatchers.eq(_ORDER_ID), orderItemArgumentCaptor.capture()
+		);
+
+		OrderItem addedOrderItem = orderItemArgumentCaptor.getValue();
+
+		Assertions.assertEquals(
+			"C_USAGE_REPORT_UNORDERED",
+			addedOrderItem.getExternalReferenceCode());
+
+		Mockito.verifyNoInteractions(orderResource);
+	}
+
+	@Test
 	public void testAddOverageOrderDatesItemsByTheMonth() throws Exception {
 		_setUpCommerceChannelService();
 
@@ -466,28 +524,6 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
-	public void testAddOverageOrderReturnsExistingOrder() throws Exception {
-		Order existingOrder = new Order();
-
-		Mockito.doReturn(
-			existingOrder
-		).when(
-			_commerceOrderService
-		).fetchOrderByExternalReferenceCode(
-			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
-		);
-
-		OrderResource orderResource = _mockOrderResource(
-			() -> Assertions.assertSame(
-				existingOrder,
-				_commerceOrderService.addOverageOrder(
-					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					new Project(new JSONObject()), List.of())));
-
-		Mockito.verifyNoInteractions(orderResource);
-	}
-
-	@Test
 	public void testAddOverageOrderSetsTheAccountCurrencyCode()
 		throws Exception {
 
@@ -548,6 +584,34 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertEquals("EUR", order.getCurrencyCode());
 		Assertions.assertNull(order.getCurrencyId());
+	}
+
+	@Test
+	public void testAddOverageOrderSkipsOrderThatIsNotPending()
+		throws Exception {
+
+		Order existingOrder = new Order();
+
+		existingOrder.setId(_ORDER_ID);
+		existingOrder.setOrderStatus(
+			CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		Mockito.doReturn(
+			existingOrder
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> Assertions.assertNull(
+				_commerceOrderService.addOverageOrder(
+					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+					new Project(new JSONObject()),
+					List.of(_createUsageReport("C_USAGE_REPORT_UNORDERED")))));
+
+		Mockito.verifyNoInteractions(_commerceOrderItemService, orderResource);
 	}
 
 	@Test
@@ -5871,6 +5935,22 @@ public class CommerceOrderServiceTest {
 		order.setSubtotalAmount(100D);
 
 		return order;
+	}
+
+	private UsageReport _createUsageReport(String externalReferenceCode) {
+		return new UsageReport(
+			new JSONObject(
+			).put(
+				"dateFrom", "2026-02-01T00:00:00Z"
+			).put(
+				"dateTo", "2026-02-28T23:59:59Z"
+			).put(
+				"externalReferenceCode", externalReferenceCode
+			).put(
+				"id", 7
+			).put(
+				"overageSkuQuantity", 1
+			));
 	}
 
 	private List<Order> _getLatestOrders(
