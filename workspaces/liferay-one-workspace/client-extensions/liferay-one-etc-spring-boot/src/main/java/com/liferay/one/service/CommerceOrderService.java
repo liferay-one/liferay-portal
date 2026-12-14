@@ -1494,6 +1494,11 @@ public class CommerceOrderService extends OneBaseService {
 		String tier = orderMetadataJSONObject.optString("tier");
 
 		try {
+			if (Validator.isNull(salesforceProjectId)) {
+				throw new IllegalStateException(
+					"Order " + orderId + " has no Salesforce project ID");
+			}
+
 			if (!Objects.equals(tier, SkuOptionConstants.AI_HUB_TIER_STUDIO)) {
 				throw new IllegalStateException(
 					StringBundler.concat(
