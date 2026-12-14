@@ -19,6 +19,7 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Account;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.BillingAddress;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.OpportunityConstants;
 import com.liferay.one.exception.SalesforceOpportunityException;
 import com.liferay.one.salesforce.model.SalesforceQuery;
 import com.liferay.one.salesforce.util.SalesforceCSVUtil;
@@ -205,13 +206,17 @@ public class SalesforceService extends BaseService {
 			Objects.equals(
 				order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
 
-			orderType = "Renewal Upgrade";
+			orderType =
+				OpportunityConstants.LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE;
 		}
 
 		BigDecimal credit = BigDecimal.ZERO;
 		String currentSkuExternalReferenceCode = null;
 
-		if (Objects.equals(orderType, "Renewal Upgrade")) {
+		if (Objects.equals(
+				orderType,
+				OpportunityConstants.LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE)) {
+
 			JSONObject orderMetadataJSONObject =
 				CommerceOrderUtil.getOrderMetadataJSONObject(order);
 
