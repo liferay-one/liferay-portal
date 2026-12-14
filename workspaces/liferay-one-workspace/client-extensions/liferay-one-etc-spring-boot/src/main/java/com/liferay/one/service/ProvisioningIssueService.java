@@ -236,11 +236,36 @@ public class ProvisioningIssueService {
 		}
 	}
 
+	public void addSubscriptionUpgradeEntitlementErrorIssue(
+			Exception exception, long orderId, List<Long> orderItemIds,
+			String projectExternalReferenceCode)
+		throws Exception {
+
+		String orderItemsMessage = "";
+
+		if (!orderItemIds.isEmpty()) {
+			orderItemsMessage = " of order items " + orderItemIds;
+		}
+
+		_addSubscriptionUpgradeErrorIssue(
+			exception,
+			StringBundler.concat(
+				"Unable to generate the entitlements", orderItemsMessage,
+				" of subscription upgrade order ", orderId, " for project ",
+				projectExternalReferenceCode,
+				". The order is Completed and the customer has no license. ",
+				"Check that the SKU of each order item has an active ",
+				"entitlement definition. The scheduled reconcile generates ",
+				"the entitlements again for 7 days after the order was last ",
+				"modified."),
+			"Subscription Upgrade Entitlement Error for Order " + orderId);
+	}
+
 	public void addSubscriptionUpgradeOpportunityErrorIssue(
 		Exception exception, long orderId,
 		String projectExternalReferenceCode) {
 
-		_addSubscriptionUpgradeErrorIssue(
+		_tryAddSubscriptionUpgradeErrorIssue(
 			exception,
 			StringBundler.concat(
 				"Unable to create the Salesforce opportunity of subscription ",
@@ -258,7 +283,7 @@ public class ProvisioningIssueService {
 		Exception exception, long orderId,
 		String projectExternalReferenceCode) {
 
-		_addSubscriptionUpgradeErrorIssue(
+		_tryAddSubscriptionUpgradeErrorIssue(
 			exception,
 			StringBundler.concat(
 				"Unable to process subscription upgrade order ", orderId,
@@ -272,7 +297,7 @@ public class ProvisioningIssueService {
 	public void addSubscriptionUpgradeOrderWithoutOpportunityIssue(
 		long orderId, String projectExternalReferenceCode) {
 
-		_addSubscriptionUpgradeErrorIssue(
+		_tryAddSubscriptionUpgradeErrorIssue(
 			null,
 			StringBundler.concat(
 				"Subscription upgrade order ", orderId, " for project ",
@@ -292,7 +317,7 @@ public class ProvisioningIssueService {
 		Exception exception, long orderId,
 		String projectExternalReferenceCode) {
 
-		_addSubscriptionUpgradeErrorIssue(
+		_tryAddSubscriptionUpgradeErrorIssue(
 			exception,
 			StringBundler.concat(
 				"Unable to change the AI Hub tier for subscription upgrade ",
@@ -381,31 +406,24 @@ public class ProvisioningIssueService {
 	}
 
 	private void _addSubscriptionUpgradeErrorIssue(
-		Exception exception1, String message, long orderId, String summary) {
+			Exception exception, String message, String summary)
+		throws Exception {
 
-		try {
-			JSONArray contentJSONArray = new JSONArray(
+		JSONArray contentJSONArray = new JSONArray(
+		).put(
+			JiraDocumentUtil.createParagraph(message, true)
+		);
+
+		if (exception != null) {
+			contentJSONArray.put(
+				JiraDocumentUtil.createParagraph("Error(s):", false)
 			).put(
-				JiraDocumentUtil.createParagraph(message, true)
+				JiraDocumentUtil.createCodeBlock(
+					StackTraceUtil.getStackTrace(exception))
 			);
-
-			if (exception1 != null) {
-				contentJSONArray.put(
-					JiraDocumentUtil.createParagraph("Error(s):", false)
-				).put(
-					JiraDocumentUtil.createCodeBlock(
-						StackTraceUtil.getStackTrace(exception1))
-				);
-			}
-
-			_addProvisioningErrorIssue(contentJSONArray, summary);
 		}
-		catch (Exception exception2) {
-			_log.error(
-				"Unable to add the Jira issue for subscription upgrade order " +
-					orderId,
-				exception2);
-		}
+
+		_addProvisioningErrorIssue(contentJSONArray, summary);
 	}
 
 	private Instant _getLastDayInstant(Instant endDateInstant) {
@@ -441,6 +459,20 @@ public class ProvisioningIssueService {
 			));
 		customFields.put(
 			_jiraIssueSupportHCFieldRequestType, _jiraRequestProvisioningId);
+	}
+
+	private void _tryAddSubscriptionUpgradeErrorIssue(
+		Exception exception1, String message, long orderId, String summary) {
+
+		try {
+			_addSubscriptionUpgradeErrorIssue(exception1, message, summary);
+		}
+		catch (Exception exception2) {
+			_log.error(
+				"Unable to add the Jira issue for subscription upgrade order " +
+					orderId,
+				exception2);
+		}
 	}
 
 	private static final Log _log = LogFactory.getLog(

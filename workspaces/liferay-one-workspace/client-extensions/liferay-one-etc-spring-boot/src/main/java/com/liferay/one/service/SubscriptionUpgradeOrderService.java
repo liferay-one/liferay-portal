@@ -17,8 +17,10 @@ import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.SubscriptionUpgrade;
 import com.liferay.one.model.SubscriptionUpgradePrice;
+import com.liferay.one.subscription.upgrade.CMPSubscriptionUpgradeChecker;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.KeyedLock;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -26,12 +28,19 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.math.BigDecimal;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,10 +50,12 @@ import org.apache.commons.logging.LogFactory;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -134,6 +145,64 @@ public class SubscriptionUpgradeOrderService {
 			_createSubscriptionUpgradeOpportunity(
 				_getEndLocalDate(subscriptionUpgrade), orderId,
 				projectExternalReferenceCode, startLocalDate);
+		}
+	}
+
+	@Scheduled(
+		cron = "${liferay.one.subscription.upgrade.entitlement.reconcile.cron}"
+	)
+	public void reconcileSubscriptionUpgradeOrderEntitlements() {
+		if (!_reconciling.compareAndSet(false, true)) {
+			return;
+		}
+
+		try {
+			Instant instant = Instant.now(
+			).minus(
+				_RECONCILE_LOOKBACK_DAYS, ChronoUnit.DAYS
+			).truncatedTo(
+				ChronoUnit.SECONDS
+			);
+
+			for (Order order :
+					_commerceOrderService.getOrders(
+						StringBundler.concat(
+							"orderStatus/any(x:(x eq ",
+							CommerceOrderConstants.ORDER_STATUS_COMPLETED,
+							")) and orderTypeExternalReferenceCode eq '",
+							CommerceOrderConstants.
+								ORDER_TYPE_EXTERNAL_REFERENCE_CODE_CMP,
+							"' and modifiedDate ge ", instant),
+						"customFields")) {
+
+				try {
+					JSONObject orderMetadataJSONObject =
+						CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+					if (!_isSubscriptionUpgradeCMPOrder(
+							order, orderMetadataJSONObject)) {
+
+						continue;
+					}
+
+					_reconcileEntitlements(order, orderMetadataJSONObject);
+				}
+				catch (Exception exception) {
+					_log.error(
+						"Unable to reconcile the entitlements of " +
+							"subscription upgrade order " + order.getId(),
+						exception);
+				}
+			}
+		}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to reconcile the entitlements of subscription " +
+					"upgrade orders",
+				exception);
+		}
+		finally {
+			_reconciling.set(false);
 		}
 	}
 
@@ -265,6 +334,13 @@ public class SubscriptionUpgradeOrderService {
 
 		return LocalDate.ofInstant(
 			subscriptionUpgrade.getContractEndDateInstant(), ZoneOffset.UTC);
+	}
+
+	private List<Long> _getOrderItemIds(long orderId) throws Exception {
+		return TransformUtil.transform(
+			_entitlementService.getOrderItemsWithoutEntitlements(
+				orderId, _cmpSkuExternalReferenceCode),
+			OrderItem::getId);
 	}
 
 	private Project _getProject(
@@ -415,6 +491,21 @@ public class SubscriptionUpgradeOrderService {
 		return true;
 	}
 
+	private boolean _isSubscriptionUpgradeCMPOrder(
+		Order order, JSONObject orderMetadataJSONObject) {
+
+		if (Objects.equals(
+				orderMetadataJSONObject.optString("subscriptionUpgradeKey"),
+				CMPSubscriptionUpgradeChecker.KEY) &&
+			CommerceOrderUtil.isSubscriptionUpgradeOrder(
+				order, orderMetadataJSONObject)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private SubscriptionUpgrade _processSubscriptionUpgradeOrder(
 			String key, long orderId, String projectExternalReferenceCode,
 			LocalDate startLocalDate)
@@ -544,6 +635,108 @@ public class SubscriptionUpgradeOrderService {
 		}
 	}
 
+	private void _reconcileEntitlements(
+		Order order, JSONObject orderMetadataJSONObject) {
+
+		long orderId = order.getId();
+
+		try {
+			List<Long> orderItemIds = _getOrderItemIds(orderId);
+
+			if (orderItemIds.isEmpty()) {
+				return;
+			}
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+		}
+
+		Exception exception1 = null;
+
+		try {
+			_entitlementService.generateOrderEntitlements(orderId);
+		}
+		catch (Exception exception2) {
+			exception1 = exception2;
+		}
+
+		List<Long> orderItemIds = new ArrayList<>();
+
+		try {
+			orderItemIds = _getOrderItemIds(orderId);
+
+			if (orderItemIds.isEmpty()) {
+				return;
+			}
+		}
+		catch (Exception exception2) {
+			if (exception1 == null) {
+				exception1 = exception2;
+			}
+		}
+
+		_reportIssue(exception1, order, orderItemIds, orderMetadataJSONObject);
+	}
+
+	private void _reportIssue(
+		Exception exception1, Order order, List<Long> orderItemIds,
+		JSONObject orderMetadataJSONObject) {
+
+		long orderId = order.getId();
+
+		String message = StringBundler.concat(
+			"Unable to generate the entitlements of order items ", orderItemIds,
+			" of subscription upgrade order ", orderId);
+
+		if (orderMetadataJSONObject.optBoolean(
+				"subscriptionUpgradeEntitlementIssueReported") ||
+			_reportedOrderIds.contains(orderId)) {
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(message, exception1);
+			}
+
+			return;
+		}
+
+		_log.error(message, exception1);
+
+		try {
+			_provisioningIssueService.
+				addSubscriptionUpgradeEntitlementErrorIssue(
+					exception1, orderId, orderItemIds,
+					orderMetadataJSONObject.optString("salesforceProjectId"));
+		}
+		catch (Exception exception2) {
+			_log.error(
+				"Unable to add the Jira issue for subscription upgrade order " +
+					orderId,
+				exception2);
+
+			return;
+		}
+
+		_reportedOrderIds.add(orderId);
+
+		try {
+			_commerceOrderService.patchOrderCustomFields(
+				orderId,
+				Map.of(
+					"order-metadata",
+					orderMetadataJSONObject.put(
+						"subscriptionUpgradeEntitlementIssueReported", true
+					).toString()));
+		}
+		catch (Exception exception2) {
+			_log.error(
+				"Unable to remember the Jira issue of subscription upgrade " +
+					"order " + orderId,
+				exception2);
+		}
+	}
+
 	private void _updateOrder(
 			Contract contract, Order order, Project project,
 			LocalDate startLocalDate, SubscriptionUpgrade subscriptionUpgrade,
@@ -618,6 +811,8 @@ public class SubscriptionUpgradeOrderService {
 		}
 	}
 
+	private static final int _RECONCILE_LOOKBACK_DAYS = 7;
+
 	private static final Log _log = LogFactory.getLog(
 		SubscriptionUpgradeOrderService.class);
 
@@ -629,6 +824,11 @@ public class SubscriptionUpgradeOrderService {
 	private static final Pattern _projectExternalReferenceCodePattern =
 		Pattern.compile("[A-Za-z0-9_-]+");
 
+	@Value(
+		"${liferay.one.subscription.upgrade.cmp.sku.external.reference.code}"
+	)
+	private String _cmpSkuExternalReferenceCode;
+
 	@Autowired
 	private CommerceOrderItemService _commerceOrderItemService;
 
@@ -639,6 +839,9 @@ public class SubscriptionUpgradeOrderService {
 	private ContractService _contractService;
 
 	@Autowired
+	private EntitlementService _entitlementService;
+
+	@Autowired
 	private KeyedLock _keyedLock;
 
 	@Autowired
@@ -646,6 +849,9 @@ public class SubscriptionUpgradeOrderService {
 
 	@Autowired
 	private ProvisioningIssueService _provisioningIssueService;
+
+	private final AtomicBoolean _reconciling = new AtomicBoolean();
+	private final Set<Long> _reportedOrderIds = ConcurrentHashMap.newKeySet();
 
 	@Autowired
 	private SubscriptionUpgradeService _subscriptionUpgradeService;
