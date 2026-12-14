@@ -88,7 +88,17 @@ public class UsageReportGeneratorTest {
 			_USAGE_SOURCE
 		);
 
-		_setUpUsageDefinitions(_createUsageDefinition(_OVERAGE_BUCKET_SIZE));
+		UsageDefinition usageDefinition = _createUsageDefinition(
+			_OVERAGE_BUCKET_SIZE);
+
+		Mockito.when(
+			_usageDefinitionService.fetchUsageDefinition(
+				_USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			usageDefinition
+		);
+
+		_setUpUsageDefinitions(usageDefinition);
 
 		Mockito.when(
 			_commerceSkuService.fetchConsumptionRole(_SKU_ADD_ON)
@@ -385,6 +395,46 @@ public class UsageReportGeneratorTest {
 		).fetchUsage(
 			project, usageDefinition, _YEAR_MONTH
 		);
+	}
+
+	@Test
+	public void testRecalculateOverageReadsTheEntitlementsOfItsProject()
+		throws Exception {
+
+		_setUpEntitlements(
+			_createAllotment("PRJCT-002", 1000000D, 99D),
+			_createAllotment(
+				_PROJECT_EXTERNAL_REFERENCE_CODE, 1000000D, _OVERAGE_RATE));
+
+		UsageReport usageReport = _createUsageReport(0);
+
+		_usageReportGenerator.recalculateOverage(usageReport);
+
+		Mockito.verify(
+			_usageReportService
+		).patchOverage(
+			Mockito.eq(
+				OveragePricing.of(
+					new JSONObject(
+					).put(
+						"overageRate", _OVERAGE_RATE
+					).put(
+						"overageSkuExternalReferenceCode", _SKU_OVERAGE
+					))),
+			Mockito.any(UsageDefinition.class), Mockito.eq(usageReport)
+		);
+	}
+
+	@Test
+	public void testRecalculateOverageRejectsOrderedUsageReport()
+		throws Exception {
+
+		Assertions.assertThrows(
+			InvalidUsageParameterException.class,
+			() -> _usageReportGenerator.recalculateOverage(
+				_createUsageReport(55)));
+
+		Mockito.verifyNoInteractions(_usageReportService);
 	}
 
 	@Test
@@ -749,6 +799,32 @@ public class UsageReportGeneratorTest {
 		}
 
 		return new UsageDefinition(jsonObject);
+	}
+
+	private UsageReport _createUsageReport(long commerceOrderId) {
+		return new UsageReport(
+			new JSONObject(
+			).put(
+				"aggregateQuantity", 1400000
+			).put(
+				"commerceOrderId", commerceOrderId
+			).put(
+				"dateFrom", "2026-08-01T00:00:00Z"
+			).put(
+				"dateTo", "2026-08-31T23:59:59.999Z"
+			).put(
+				"externalReferenceCode", _USAGE_REPORT_EXTERNAL_REFERENCE_CODE
+			).put(
+				"id", 1L
+			).put(
+				"overageQuantity", 400000
+			).put(
+				"r_projectToUsageReport_c_projectERC",
+				_PROJECT_EXTERNAL_REFERENCE_CODE
+			).put(
+				"r_usageDefinitionToUsageReport_c_usageDefinitionERC",
+				_USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE
+			));
 	}
 
 	private void _setUpEntitlements(Entitlement... entitlements)

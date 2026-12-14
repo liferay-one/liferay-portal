@@ -8,6 +8,7 @@ package com.liferay.one.service;
 import com.liferay.one.model.OveragePricing;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.UsageDefinition;
+import com.liferay.one.model.UsageReport;
 
 import java.net.URI;
 
@@ -134,6 +135,55 @@ public class UsageReportServiceTest {
 	}
 
 	@Test
+	public void testPatchOverage() throws Exception {
+		_setUpPatchOverage();
+
+		_usageReportService.patchOverage(
+			_overagePricing, _usageDefinition, _createUsageReport());
+
+		Mockito.verify(
+			_usageReportService
+		).patchOverage(
+			40.0, 2L, _SKU_EXTERNAL_REFERENCE_CODE, 7L
+		);
+	}
+
+	@Test
+	public void testPatchOverageClearsPricingWithoutOveragePricing()
+		throws Exception {
+
+		_setUpPatchOverage();
+
+		_usageReportService.patchOverage(
+			null, _usageDefinition, _createUsageReport());
+
+		Mockito.verify(
+			_usageReportService
+		).patchOverage(
+			null, 2L, null, 7L
+		);
+	}
+
+	@Test
+	public void testPatchOverageSendsNullToClearPricing() throws Exception {
+		_testUsageReportService.patchOverage(null, 0, null, 7);
+
+		String request = _testUsageReportService.requests.get(0);
+
+		Assertions.assertTrue(
+			request.startsWith("PATCH /o/c/usagereports/7 "), request);
+
+		JSONObject jsonObject = new JSONObject(
+			request.substring(request.indexOf('{')));
+
+		Assertions.assertTrue(jsonObject.has("overageAmount"));
+		Assertions.assertTrue(jsonObject.isNull("overageAmount"));
+		Assertions.assertEquals(0, jsonObject.getLong("overageSkuQuantity"));
+		Assertions.assertTrue(jsonObject.has("skuExternalReferenceCode"));
+		Assertions.assertTrue(jsonObject.isNull("skuExternalReferenceCode"));
+	}
+
+	@Test
 	public void testPatchReviewStatus() throws Exception {
 		_testUsageReportService.patchReviewStatus(
 			UsageReportService.REVIEW_STATUS_APPROVED, 7);
@@ -184,6 +234,25 @@ public class UsageReportServiceTest {
 			_EXTERNAL_REFERENCE_CODE, _overagePricing,
 			_PRODUCT_EXTERNAL_REFERENCE_CODE, _PRODUCT_NAME, _project,
 			_usageDefinition);
+	}
+
+	private UsageReport _createUsageReport() {
+		return new UsageReport(
+			new JSONObject(
+			).put(
+				"id", 7L
+			).put(
+				"overageQuantity", 400000
+			));
+	}
+
+	private void _setUpPatchOverage() throws Exception {
+		Mockito.doNothing(
+		).when(
+			_usageReportService
+		).patchOverage(
+			Mockito.any(), Mockito.anyLong(), Mockito.any(), Mockito.anyLong()
+		);
 	}
 
 	private void _verifyUsageReport(
