@@ -7,6 +7,7 @@ package com.liferay.one.service;
 
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.OpportunityConstants;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
@@ -96,7 +97,8 @@ public class ProvisioningOrderService {
 						Objects.equals(
 							realignmentSalesforceOpportunityLineItem.
 								getProductType(),
-							"Renewal Upgrade")) {
+							OpportunityConstants.
+								LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE)) {
 
 						aiHubUpgrade = true;
 					}

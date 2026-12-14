@@ -10,6 +10,9 @@ package com.liferay.one.constants;
  */
 public class OpportunityConstants {
 
+	public static final String LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE =
+		"Renewal Upgrade";
+
 	public static final String STAGE_NAME_CLOSED_WON = "Closed Won";
 
 	public static final String TYPE_EXISTING_BUSINESS = "Existing Business";
