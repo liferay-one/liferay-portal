@@ -4695,6 +4695,49 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testProvisionAIHubReportsTierChangeWithoutProject()
+		throws Exception {
+
+		Order aiHubOrder = _createAIHubOrder(
+			new JSONObject(
+			).put(
+				"aiHubAccountEntryId", 4321L
+			).put(
+				"aiHubForm", new JSONObject()
+			).toString(),
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		aiHubOrder.setId(900L);
+
+		_whenGetProvisionedAIHubOrders(aiHubOrder);
+
+		ReflectionTestUtils.invokeMethod(
+			_commerceOrderService, "_provisionAiHub",
+			_createAIHubOrder(
+				new JSONObject(
+				).put(
+					"subscriptionUpgradeKey", "ai-hub-studio"
+				).put(
+					"tier", "studio"
+				).toString(),
+				CommerceOrderConstants.ORDER_STATUS_COMPLETED));
+
+		Mockito.verify(
+			_aiHubService, Mockito.never()
+		).patchProvisioningTier(
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
+		);
+
+		Mockito.verify(
+			_provisioningIssueService
+		).addSubscriptionUpgradeTierChangeErrorIssue(
+			ArgumentMatchers.any(IllegalStateException.class),
+			ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.eq("")
+		);
+	}
+
+	@Test
 	public void testProvisionAIHubSkipsAIHubEnvironmentInAnotherRegion()
 		throws Exception {
 
