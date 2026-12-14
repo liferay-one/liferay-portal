@@ -12,10 +12,13 @@ import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
 import com.liferay.one.service.UsageReportService;
+import com.liferay.one.usage.OverageOrderGenerator;
 import com.liferay.one.usage.UsageReportGenerator;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 
@@ -385,6 +388,76 @@ public class AdminRestControllerTest {
 	}
 
 	@Test
+	public void testPostUsageReportsGenerateOverageOrders() throws Exception {
+		AdminRestController adminRestController = _createController();
+
+		Mockito.when(
+			_overageOrderGenerator.generateOverageOrders(
+				Mockito.any(), Mockito.any())
+		).thenReturn(
+			true
+		);
+
+		YearMonth beforeYearMonth = _getPreviousYearMonth();
+
+		ResponseEntity<String> responseEntity =
+			adminRestController.postUsageReportsGenerateOverageOrders(null);
+
+		YearMonth afterYearMonth = _getPreviousYearMonth();
+
+		ArgumentCaptor<Instant> instantArgumentCaptor = ArgumentCaptor.forClass(
+			Instant.class);
+		ArgumentCaptor<YearMonth> yearMonthArgumentCaptor =
+			ArgumentCaptor.forClass(YearMonth.class);
+
+		Mockito.verify(
+			_overageOrderGenerator
+		).generateOverageOrders(
+			instantArgumentCaptor.capture(), yearMonthArgumentCaptor.capture()
+		);
+
+		YearMonth yearMonth = yearMonthArgumentCaptor.getValue();
+
+		Assertions.assertTrue(
+			List.of(
+				beforeYearMonth, afterYearMonth
+			).contains(
+				yearMonth
+			));
+
+		YearMonth nextYearMonth = yearMonth.plusMonths(1);
+
+		LocalDate localDate = nextYearMonth.atDay(1);
+
+		Assertions.assertEquals(
+			localDate.atStartOfDay(
+				ZoneOffset.UTC
+			).toInstant(),
+			instantArgumentCaptor.getValue());
+
+		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
+
+		Assertions.assertEquals(
+			yearMonth.toString(), jsonObject.getString("yearMonth"));
+	}
+
+	@Test
+	public void testPostUsageReportsGenerateOverageOrdersThrowsConflictWhenInProgress()
+		throws Exception {
+
+		AdminRestController adminRestController = _createController();
+
+		ResponseStatusException responseStatusException =
+			Assertions.assertThrows(
+				ResponseStatusException.class,
+				() -> adminRestController.postUsageReportsGenerateOverageOrders(
+					null));
+
+		Assertions.assertEquals(
+			HttpStatus.CONFLICT, responseStatusException.getStatusCode());
+	}
+
+	@Test
 	public void testPostUsageReportsGenerateRejectsAMalformedMonth()
 		throws Exception {
 
@@ -512,6 +585,9 @@ public class AdminRestControllerTest {
 		ReflectionTestUtils.setField(
 			adminRestController, "_adminPermission", _adminPermission);
 		ReflectionTestUtils.setField(
+			adminRestController, "_overageOrderGenerator",
+			_overageOrderGenerator);
+		ReflectionTestUtils.setField(
 			adminRestController, "_usageReportGenerator",
 			_usageReportGenerator);
 		ReflectionTestUtils.setField(
@@ -568,6 +644,8 @@ public class AdminRestControllerTest {
 
 	private final AdminPermission _adminPermission = Mockito.mock(
 		AdminPermission.class);
+	private final OverageOrderGenerator _overageOrderGenerator = Mockito.mock(
+		OverageOrderGenerator.class);
 	private final UsageReportGenerator _usageReportGenerator = Mockito.mock(
 		UsageReportGenerator.class);
 	private final UsageReportService _usageReportService = Mockito.mock(
