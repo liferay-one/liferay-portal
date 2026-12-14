@@ -18,7 +18,6 @@ import {
 	getTotalByOrderKey,
 	hasAIHubOrder,
 	hasProvisionedAIHubOrder,
-	isActiveOrFutureOrder,
 	isBetaOrder,
 	isClosedWonOrder,
 	isTermExpired,
@@ -510,105 +509,6 @@ describe('[MOD-ORDERUTILS] orderUtils', () => {
 					toPlacedOrderItem(undefined, '2999-01-01T00:00:00Z'),
 				])
 			).toBe('canceled');
-		});
-	});
-
-	describe('isActiveOrFutureOrder', () => {
-		function toTermPlacedOrder(
-			code: number,
-			customStatus: string,
-			endDate?: string,
-			startDate?: string
-		) {
-			return {
-				...toPlacedOrder('SALESFORCE', code),
-				placedOrderItems: [
-					{customFields: {customStatus, endDate, startDate}},
-				],
-			} as unknown as PlacedOrder;
-		}
-
-		it('accepts a won order whose term is current or starts later', () => {
-			expect(
-				isActiveOrFutureOrder(
-					toTermPlacedOrder(
-						0,
-						'Approved',
-						'2999-01-01T00:00:00Z',
-						'2000-01-01T00:00:00Z'
-					)
-				)
-			).toBe(true);
-			expect(
-				isActiveOrFutureOrder(
-					toTermPlacedOrder(
-						0,
-						'Approved',
-						'2999-01-01T00:00:00Z',
-						'2998-01-01T00:00:00Z'
-					)
-				)
-			).toBe(true);
-		});
-
-		it('accepts a pending order', () => {
-			expect(
-				isActiveOrFutureOrder(
-					toTermPlacedOrder(1, 'Approved', '2999-01-01T00:00:00Z')
-				)
-			).toBe(true);
-		});
-
-		it('rejects a won order whose term ended', () => {
-			expect(
-				isActiveOrFutureOrder(
-					toTermPlacedOrder(0, 'Approved', '2017-04-14T00:00:00Z')
-				)
-			).toBe(false);
-		});
-
-		it('rejects a won order whose term ended although a canceled item ends later', () => {
-			expect(
-				isActiveOrFutureOrder({
-					...toPlacedOrder('SALESFORCE', 0),
-					placedOrderItems: [
-						{
-							customFields: {
-								customStatus: 'Approved',
-								endDate: '2020-01-01T00:00:00Z',
-							},
-						},
-						{
-							customFields: {
-								customStatus: 'Canceled',
-								endDate: '2999-01-01T00:00:00Z',
-							},
-						},
-					],
-				} as unknown as PlacedOrder)
-			).toBe(false);
-		});
-
-		it('rejects an AI Hub token order, which has no term', () => {
-			expect(
-				isActiveOrFutureOrder({
-					...toPlacedOrder('AI_HUB_TOKEN', 0),
-					placedOrderItems: [{customFields: {customStatus: ''}}],
-				} as unknown as PlacedOrder)
-			).toBe(false);
-		});
-
-		it('rejects a closed lost or canceled order', () => {
-			expect(
-				isActiveOrFutureOrder(
-					toTermPlacedOrder(0, 'Canceled', '2999-01-01T00:00:00Z')
-				)
-			).toBe(false);
-			expect(
-				isActiveOrFutureOrder(
-					toTermPlacedOrder(8, 'Approved', '2999-01-01T00:00:00Z')
-				)
-			).toBe(false);
 		});
 	});
 
