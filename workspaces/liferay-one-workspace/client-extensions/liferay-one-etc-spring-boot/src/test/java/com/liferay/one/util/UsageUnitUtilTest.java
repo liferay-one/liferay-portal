@@ -30,6 +30,17 @@ public class UsageUnitUtilTest {
 	}
 
 	@Test
+	public void testConvertsEachByteUnit() {
+		for (String byteUnit : UsageUnitUtil.getByteUnits()) {
+			Assertions.assertEquals(
+				1D, UsageUnitUtil.convert(1, byteUnit, byteUnit));
+			Assertions.assertThrows(
+				IllegalArgumentException.class,
+				() -> UsageUnitUtil.convert(1, byteUnit, "events"));
+		}
+	}
+
+	@Test
 	public void testConvertsTebibytesToGibibytes() {
 		Assertions.assertEquals(
 			1024D,

@@ -5,6 +5,8 @@
 
 package com.liferay.one;
 
+import com.liferay.one.constants.CommerceCurrencyConstants;
+import com.liferay.one.constants.SkuOptionConstants;
 import com.liferay.one.exception.InvalidUsageParameterException;
 import com.liferay.one.jira.synchronizer.TeamRoleSynchronizer;
 import com.liferay.one.model.UsageReport;
@@ -14,6 +16,9 @@ import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
 import com.liferay.one.service.UsageReportService;
 import com.liferay.one.usage.OverageOrderGenerator;
 import com.liferay.one.usage.UsageReportGenerator;
+import com.liferay.one.usage.UsageSource;
+import com.liferay.one.usage.UsageSourceRegistry;
+import com.liferay.one.util.UsageUnitUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 
@@ -85,6 +90,99 @@ public class AdminRestControllerTest {
 				BasePubsubSubscriber.class.getSimpleName()
 			));
 		Assertions.assertEquals("test-topic", jsonObject.getString("topic"));
+	}
+
+	@Test
+	public void testGetUsageReportsSettingsChecksAdminPermission()
+		throws Exception {
+
+		AdminRestController adminRestController = _createController();
+
+		_denyAdminPermission();
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> adminRestController.getUsageReportsSettings(null));
+
+		Mockito.verifyNoInteractions(_usageSourceRegistry);
+	}
+
+	@Test
+	public void testGetUsageReportsSettingsReturnsTheGeneratorSettings()
+		throws Exception {
+
+		AdminRestController adminRestController = _createController();
+
+		ReflectionTestUtils.setField(
+			adminRestController, "_commerceChannelExternalReferenceCode",
+			"TEST_CHANNEL");
+
+		UsageSource usageSource = Mockito.mock(UsageSource.class);
+
+		Mockito.when(
+			usageSource.getKey()
+		).thenReturn(
+			"test-usage-source"
+		);
+
+		Mockito.when(
+			usageSource.isKeyedByAccount()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_usageSourceRegistry.getUsageSources()
+		).thenReturn(
+			Arrays.asList(usageSource)
+		);
+
+		ResponseEntity<String> responseEntity =
+			adminRestController.getUsageReportsSettings(null);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
+
+		Assertions.assertEquals(
+			UsageUnitUtil.getByteUnits(),
+			jsonObject.getJSONArray(
+				"byteUnits"
+			).toList());
+		Assertions.assertEquals(
+			"TEST_CHANNEL",
+			jsonObject.getString("commerceChannelExternalReferenceCode"));
+		Assertions.assertEquals(
+			SkuOptionConstants.VALUE_CONSUMPTION_ROLE_ADD_ON,
+			jsonObject.getString("consumptionRoleAddOn"));
+		Assertions.assertEquals(
+			SkuOptionConstants.VALUE_CONSUMPTION_ROLE_ALLOTMENT,
+			jsonObject.getString("consumptionRoleAllotment"));
+		Assertions.assertEquals(
+			SkuOptionConstants.KEY_CONSUMPTION_ROLE,
+			jsonObject.getString("consumptionRoleOptionKey"));
+		Assertions.assertEquals(
+			SkuOptionConstants.VALUE_CONSUMPTION_ROLE_OVERAGE,
+			jsonObject.getString("consumptionRoleOverage"));
+		Assertions.assertEquals(
+			CommerceCurrencyConstants.CODE_DEFAULT,
+			jsonObject.getString("defaultCurrencyCode"));
+		Assertions.assertEquals(
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
+			jsonObject.getString("reviewStatusReadyForReview"));
+
+		JSONArray usageSourcesJSONArray = jsonObject.getJSONArray(
+			"usageSources");
+
+		Assertions.assertEquals(1, usageSourcesJSONArray.length());
+
+		JSONObject usageSourceJSONObject = usageSourcesJSONArray.getJSONObject(
+			0);
+
+		Assertions.assertEquals(
+			"test-usage-source", usageSourceJSONObject.getString("key"));
+		Assertions.assertTrue(
+			usageSourceJSONObject.getBoolean("keyedByAccount"));
 	}
 
 	@Test
@@ -592,6 +690,8 @@ public class AdminRestControllerTest {
 			_usageReportGenerator);
 		ReflectionTestUtils.setField(
 			adminRestController, "_usageReportService", _usageReportService);
+		ReflectionTestUtils.setField(
+			adminRestController, "_usageSourceRegistry", _usageSourceRegistry);
 
 		return adminRestController;
 	}
@@ -650,5 +750,7 @@ public class AdminRestControllerTest {
 		UsageReportGenerator.class);
 	private final UsageReportService _usageReportService = Mockito.mock(
 		UsageReportService.class);
+	private final UsageSourceRegistry _usageSourceRegistry = Mockito.mock(
+		UsageSourceRegistry.class);
 
 }
