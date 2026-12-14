@@ -418,45 +418,23 @@ export function getProjectItemStatusToken(
 
 const NOT_WON_ORDER_ITEM_CUSTOM_STATUSES = ['Canceled', 'On Hold'];
 
-function isWonPlacedOrderItem(
-	placedOrderItem: Pick<PlacedOrderItems, 'customFields'>
-): boolean {
-	return !NOT_WON_ORDER_ITEM_CUSTOM_STATUSES.includes(
-		String(
-			placedOrderItem.customFields?.[
-				OrderItemCustomFields.CUSTOM_STATUS
-			] ?? ''
-		)
-	);
-}
-
 export function isClosedWonOrder(order: {
 	placedOrderItems?: Pick<PlacedOrderItems, 'customFields'>[];
 }): boolean {
 	const placedOrderItems = order.placedOrderItems ?? [];
 
 	return (
-		!placedOrderItems.length || placedOrderItems.some(isWonPlacedOrderItem)
-	);
-}
-
-const INACTIVE_PRODUCT_STATUS_TOKENS = ['canceled', 'expired'];
-
-export function isActiveOrFutureOrder(order: PlacedOrder): boolean {
-	if (order.orderTypeExternalReferenceCode === OrderTypes.AI_HUB_TOKEN) {
-		return false;
-	}
-
-	const placedOrderItems = order.placedOrderItems ?? [];
-
-	const wonPlacedOrderItems = placedOrderItems.filter(isWonPlacedOrderItem);
-
-	if (placedOrderItems.length && !wonPlacedOrderItems.length) {
-		return false;
-	}
-
-	return !INACTIVE_PRODUCT_STATUS_TOKENS.includes(
-		getProductStatusToken(order, wonPlacedOrderItems)
+		!placedOrderItems.length ||
+		placedOrderItems.some(
+			(placedOrderItem) =>
+				!NOT_WON_ORDER_ITEM_CUSTOM_STATUSES.includes(
+					String(
+						placedOrderItem.customFields?.[
+							OrderItemCustomFields.CUSTOM_STATUS
+						] ?? ''
+					)
+				)
+		)
 	);
 }
 
