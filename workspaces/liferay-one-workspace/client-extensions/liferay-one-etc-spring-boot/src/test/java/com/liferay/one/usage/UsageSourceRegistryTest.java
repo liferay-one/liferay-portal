@@ -5,6 +5,7 @@
 
 package com.liferay.one.usage;
 
+import java.util.Arrays;
 import java.util.Collections;
 
 import org.junit.jupiter.api.Assertions;
@@ -36,6 +37,29 @@ public class UsageSourceRegistryTest {
 			ldpEventSummaryUsageSource,
 			usageSourceRegistry.fetchUsageSource(
 				LDPEventSummaryUsageSource.KEY));
+	}
+
+	@Test
+	public void testListsSourcesInKeyOrder() {
+		UsageSourceRegistry usageSourceRegistry = new UsageSourceRegistry();
+
+		Assertions.assertEquals(
+			Collections.emptyList(), usageSourceRegistry.getUsageSources());
+
+		ComposableAccountUsageSource composableAccountUsageSource =
+			new ComposableAccountUsageSource();
+		LDPEventSummaryUsageSource ldpEventSummaryUsageSource =
+			new LDPEventSummaryUsageSource();
+
+		ReflectionTestUtils.setField(
+			usageSourceRegistry, "_usageSources",
+			Arrays.asList(
+				ldpEventSummaryUsageSource, composableAccountUsageSource));
+
+		Assertions.assertEquals(
+			Arrays.asList(
+				composableAccountUsageSource, ldpEventSummaryUsageSource),
+			usageSourceRegistry.getUsageSources());
 	}
 
 	@Test
