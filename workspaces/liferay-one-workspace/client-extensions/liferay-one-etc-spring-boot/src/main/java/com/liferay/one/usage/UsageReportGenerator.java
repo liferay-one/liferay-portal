@@ -38,6 +38,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.apache.commons.logging.Log;
@@ -197,6 +198,88 @@ public class UsageReportGenerator {
 			_log.error(
 				"Unable to generate overage orders for " + yearMonth,
 				exception);
+		}
+	}
+
+	public void recalculateOverage(UsageReport usageReport) throws Exception {
+		String externalReferenceCode = usageReport.getExternalReferenceCode();
+
+		if (usageReport.getCommerceOrderId() != 0) {
+			throw new InvalidUsageParameterException(
+				StringBundler.concat(
+					"Unable to recalculate the overage of usage report ",
+					externalReferenceCode, " because it has overage order ",
+					usageReport.getCommerceOrderId()));
+		}
+
+		Instant dateFromInstant = usageReport.getDateFromInstant();
+		Instant dateToInstant = usageReport.getDateToInstant();
+
+		if ((dateFromInstant == null) || (dateToInstant == null)) {
+			throw new InvalidUsageParameterException(
+				StringBundler.concat(
+					"Unable to recalculate the overage of usage report ",
+					externalReferenceCode, " because it has no dates"));
+		}
+
+		UsageDefinition usageDefinition =
+			_usageDefinitionService.fetchUsageDefinition(
+				usageReport.getUsageDefinitionExternalReferenceCode());
+
+		if (usageDefinition == null) {
+			throw new InvalidUsageParameterException(
+				StringBundler.concat(
+					"Unable to recalculate the overage of usage report ",
+					externalReferenceCode,
+					" because its usage definition does not exist"));
+		}
+
+		String projectExternalReferenceCode =
+			usageReport.getProjectExternalReferenceCode();
+
+		List<Entitlement> entitlements = new ArrayList<>();
+
+		for (Entitlement entitlement :
+				_entitlementService.getUsageDefinitionEntitlements(
+					dateToInstant.plusMillis(1), dateFromInstant,
+					usageDefinition.getExternalReferenceCode())) {
+
+			if (!Objects.equals(
+					entitlement.getProjectExternalReferenceCode(),
+					projectExternalReferenceCode)) {
+
+				continue;
+			}
+
+			entitlements.add(entitlement);
+		}
+
+		Map<String, String> consumptionRolesBySkuExternalReferenceCode =
+			new HashMap<>();
+
+		_resolveConsumptionRoles(
+			consumptionRolesBySkuExternalReferenceCode, entitlements);
+
+		UsageAllotment usageAllotment = new UsageAllotment(
+			consumptionRolesBySkuExternalReferenceCode, entitlements,
+			_getOverageBucketSize(usageDefinition), usageDefinition.getUnit());
+
+		Double aggregateQuantity = usageReport.getAggregateQuantity();
+
+		if (aggregateQuantity == null) {
+			aggregateQuantity = 0.0;
+		}
+
+		_usageReportService.patchOverage(
+			_getOveragePricing(
+				aggregateQuantity, projectExternalReferenceCode, usageAllotment,
+				usageDefinition),
+			usageDefinition, usageReport);
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				"Recalculated the overage of usage report " +
+					externalReferenceCode);
 		}
 	}
 

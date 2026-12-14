@@ -7,11 +7,14 @@ package com.liferay.one;
 
 import com.liferay.one.exception.InvalidUsageParameterException;
 import com.liferay.one.jira.synchronizer.TeamRoleSynchronizer;
+import com.liferay.one.model.UsageReport;
 import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
+import com.liferay.one.service.UsageReportService;
 import com.liferay.one.usage.UsageReportGenerator;
 import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -33,6 +36,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -187,6 +191,62 @@ public class AdminRestController extends OneBaseRestController {
 		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
 	}
 
+	@PostMapping("/usage-reports/{externalReferenceCode}/recalculate-overage")
+	public ResponseEntity<String> postUsageReportsRecalculateOverage(
+			@PathVariable String externalReferenceCode,
+			@AuthenticationPrincipal Jwt jwt)
+		throws Exception {
+
+		_adminPermission.check(jwt);
+
+		UsageReport usageReport = _usageReportService.fetchUsageReport(
+			externalReferenceCode);
+
+		if (usageReport == null) {
+			throw new ResponseStatusException(
+				HttpStatus.NOT_FOUND,
+				"Unable to find usage report " + externalReferenceCode);
+		}
+
+		if (usageReport.getCommerceOrderId() != 0) {
+			throw new ResponseStatusException(
+				HttpStatus.CONFLICT,
+				StringBundler.concat(
+					"Unable to recalculate the overage of usage report ",
+					externalReferenceCode, " because it has overage order ",
+					usageReport.getCommerceOrderId()));
+		}
+
+		try {
+			_usageReportGenerator.recalculateOverage(usageReport);
+		}
+		catch (InvalidUsageParameterException invalidUsageParameterException) {
+			throw new ResponseStatusException(
+				HttpStatus.BAD_REQUEST,
+				invalidUsageParameterException.getMessage(),
+				invalidUsageParameterException);
+		}
+
+		usageReport = _usageReportService.fetchUsageReport(
+			externalReferenceCode);
+
+		JSONObject jsonObject = new JSONObject(
+		).put(
+			"externalReferenceCode", externalReferenceCode
+		).put(
+			"overageAmount", usageReport.getOverageAmount()
+		).put(
+			"overageQuantity", usageReport.getOverageQuantity()
+		).put(
+			"overageSkuQuantity", usageReport.getOverageSkuQuantity()
+		).put(
+			"skuExternalReferenceCode",
+			usageReport.getSkuExternalReferenceCode()
+		);
+
+		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
+	}
+
 	private YearMonth _getYearMonth(String yearMonthString)
 		throws DateTimeParseException {
 
@@ -234,5 +294,8 @@ public class AdminRestController extends OneBaseRestController {
 
 	@Autowired
 	private UsageReportGenerator _usageReportGenerator;
+
+	@Autowired
+	private UsageReportService _usageReportService;
 
 }

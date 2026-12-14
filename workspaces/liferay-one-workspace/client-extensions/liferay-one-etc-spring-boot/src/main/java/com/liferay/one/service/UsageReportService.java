@@ -127,6 +127,34 @@ public class UsageReportService extends OneBaseService {
 			).toUri());
 	}
 
+	public void patchOverage(
+			OveragePricing overagePricing, UsageDefinition usageDefinition,
+			UsageReport usageReport)
+		throws Exception {
+
+		Double overageAmount = null;
+		long overageSkuQuantity = 0;
+		String skuExternalReferenceCode = null;
+
+		Double overageQuantity = usageReport.getOverageQuantity();
+
+		if (overageQuantity != null) {
+			overageSkuQuantity = usageDefinition.getOverageBucketQuantity(
+				overageQuantity);
+		}
+
+		if (overagePricing != null) {
+			overageAmount = overagePricing.getAmount(overageSkuQuantity);
+
+			skuExternalReferenceCode =
+				overagePricing.getSkuExternalReferenceCode();
+		}
+
+		patchOverage(
+			overageAmount, overageSkuQuantity, skuExternalReferenceCode,
+			usageReport.getUsageReportId());
+	}
+
 	public void patchReviewStatus(String reviewStatus, long usageReportId)
 		throws Exception {
 
@@ -209,6 +237,31 @@ public class UsageReportService extends OneBaseService {
 			_getByExternalReferenceCodeURI(externalReferenceCode));
 
 		return new UsageReport(new JSONObject(response));
+	}
+
+	protected void patchOverage(
+			Double overageAmount, long overageSkuQuantity,
+			String skuExternalReferenceCode, long usageReportId)
+		throws Exception {
+
+		patch(
+			getAuthorization(),
+			new JSONObject(
+			).put(
+				"overageAmount",
+				(overageAmount == null) ? JSONObject.NULL : overageAmount
+			).put(
+				"overageSkuQuantity", overageSkuQuantity
+			).put(
+				"skuExternalReferenceCode",
+				(skuExternalReferenceCode == null) ? JSONObject.NULL :
+					skuExternalReferenceCode
+			).toString(),
+			UriComponentsBuilder.fromPath(
+				_BASE_PATH + "/{usageReportId}"
+			).buildAndExpand(
+				usageReportId
+			).toUri());
 	}
 
 	private URI _getByExternalReferenceCodeURI(String externalReferenceCode) {
