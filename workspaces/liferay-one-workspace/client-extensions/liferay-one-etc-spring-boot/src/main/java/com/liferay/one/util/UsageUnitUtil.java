@@ -13,6 +13,8 @@ import com.liferay.portal.kernel.util.Validator;
 import java.math.BigDecimal;
 import java.math.MathContext;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -66,6 +68,10 @@ public class UsageUnitUtil {
 		);
 
 		return bigDecimal.doubleValue();
+	}
+
+	public static List<String> getByteUnits() {
+		return Arrays.asList(UNIT_BYTES, UNIT_GB, UNIT_GIB, UNIT_TB, UNIT_TIB);
 	}
 
 	private static BigDecimal _getBytes(String unit) {

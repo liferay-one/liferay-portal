@@ -5,7 +5,9 @@
 
 package com.liferay.one.usage;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -33,6 +35,14 @@ public class UsageSourceRegistry {
 		}
 
 		return null;
+	}
+
+	public List<UsageSource> getUsageSources() {
+		List<UsageSource> usageSources = new ArrayList<>(_usageSources);
+
+		usageSources.sort(Comparator.comparing(UsageSource::getKey));
+
+		return usageSources;
 	}
 
 	@Autowired(required = false)

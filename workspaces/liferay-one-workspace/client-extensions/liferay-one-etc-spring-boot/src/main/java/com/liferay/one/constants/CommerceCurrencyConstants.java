@@ -14,6 +14,8 @@ import java.util.List;
  */
 public class CommerceCurrencyConstants {
 
+	public static final String CODE_DEFAULT = "USD";
+
 	public static final List<String> codesSupportedCurrencies =
 		Collections.unmodifiableList(
 			Arrays.asList(
