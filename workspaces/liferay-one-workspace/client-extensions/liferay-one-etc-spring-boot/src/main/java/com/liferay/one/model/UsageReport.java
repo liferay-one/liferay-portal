@@ -49,6 +49,8 @@ public final class UsageReport {
 		_targetClassName = jsonObject.optString("targetClassName");
 		_targetPK = jsonObject.optLong("targetPK");
 		_targetType = jsonObject.optString("targetType");
+		_usageDefinitionExternalReferenceCode = jsonObject.optString(
+			"r_usageDefinitionToUsageReport_c_usageDefinitionERC");
 		_usageDefinitionId = jsonObject.optLong(
 			"r_usageDefinitionToUsageReport_c_usageDefinitionId");
 		_usageReportId = jsonObject.getLong("id");
@@ -146,6 +148,10 @@ public final class UsageReport {
 		return _targetType;
 	}
 
+	public String getUsageDefinitionExternalReferenceCode() {
+		return _usageDefinitionExternalReferenceCode;
+	}
+
 	public long getUsageDefinitionId() {
 		return _usageDefinitionId;
 	}
@@ -196,6 +202,7 @@ public final class UsageReport {
 	private final String _targetClassName;
 	private final long _targetPK;
 	private final String _targetType;
+	private final String _usageDefinitionExternalReferenceCode;
 	private final long _usageDefinitionId;
 	private final long _usageReportId;
 
