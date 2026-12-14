@@ -308,7 +308,7 @@ public class SalesforceService extends BaseService {
 				"startDate",
 				startLocalDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
 			).put(
-				"unitPrice", credit
+				"unitPrice", credit.negate()
 			));
 	}
 
