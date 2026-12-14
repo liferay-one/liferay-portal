@@ -71,6 +71,9 @@ public class UsageReportTest {
 			).put(
 				"r_projectToUsageReport_c_projectId", 5L
 			).put(
+				"r_usageDefinitionToUsageReport_c_usageDefinitionERC",
+				"USAGE_DEFINITION_ERC"
+			).put(
 				"r_usageDefinitionToUsageReport_c_usageDefinitionId", 6L
 			).put(
 				"skuExternalReferenceCode", "SKU_ERC"
@@ -112,6 +115,9 @@ public class UsageReportTest {
 		Assertions.assertEquals("Target", usageReport.getTargetClassName());
 		Assertions.assertEquals(7L, usageReport.getTargetPK());
 		Assertions.assertEquals("project", usageReport.getTargetType());
+		Assertions.assertEquals(
+			"USAGE_DEFINITION_ERC",
+			usageReport.getUsageDefinitionExternalReferenceCode());
 		Assertions.assertEquals(6L, usageReport.getUsageDefinitionId());
 		Assertions.assertEquals(4L, usageReport.getUsageReportId());
 	}
