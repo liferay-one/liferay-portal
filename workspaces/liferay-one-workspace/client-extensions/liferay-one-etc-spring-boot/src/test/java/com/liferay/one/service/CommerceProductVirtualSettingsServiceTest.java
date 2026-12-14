@@ -159,48 +159,58 @@ public class CommerceProductVirtualSettingsServiceTest {
 	}
 
 	@Test
-	public void testFetchByVersionFallsBackToTheLatestVersion()
+	public void testFetchByVersionMatchesTheQuarterlyRelease()
 		throws Exception {
 
 		_whenFileEntries(
-			_createProductVirtualSettingsFileEntry(1L, "7.3"),
-			_createProductVirtualSettingsFileEntry(2L, "7.4"),
-			_createProductVirtualSettingsFileEntry(3L, null),
-			_createProductVirtualSettingsFileEntry(4L, "7.2"));
+			_createProductVirtualSettingsFileEntry(1L, "2024.Q4,2025.Q1"),
+			_createProductVirtualSettingsFileEntry(2L, "2025.q2, 2025.q3"));
 
-		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
-			_commerceProductVirtualSettingsService.
-				fetchProductVirtualSettingsFileEntry(10L, "2025.q1");
-
-		Assertions.assertEquals(2L, productVirtualSettingsFileEntry.getId());
-
-		productVirtualSettingsFileEntry =
-			_commerceProductVirtualSettingsService.
-				fetchProductVirtualSettingsFileEntry(10L, (String)null);
-
-		Assertions.assertEquals(2L, productVirtualSettingsFileEntry.getId());
+		_assertFetchByVersion(1L, "2025.Q1.3");
+		_assertFetchByVersion(1L, "2025.Q1.12 LTS");
+		_assertFetchByVersion(1L, "2025.q1.12-lts");
+		_assertFetchByVersion(2L, "2025.Q3.10");
 	}
 
 	@Test
-	public void testFetchByVersionReturnsExactVersionMatch() throws Exception {
+	public void testFetchByVersionPrefersTheClosestRelease() throws Exception {
 		_whenFileEntries(
-			_createProductVirtualSettingsFileEntry(1L, "7.3"),
-			_createProductVirtualSettingsFileEntry(2L, "7.4"));
+			_createProductVirtualSettingsFileEntry(1L, "2024.Q1+"),
+			_createProductVirtualSettingsFileEntry(2L, "2025.Q1+"),
+			_createProductVirtualSettingsFileEntry(3L, "2025.Q3"));
 
-		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
-			_commerceProductVirtualSettingsService.
-				fetchProductVirtualSettingsFileEntry(10L, "7.3");
-
-		Assertions.assertEquals(1L, productVirtualSettingsFileEntry.getId());
+		_assertFetchByVersion(1L, "2024.Q4.0");
+		_assertFetchByVersion(2L, "2025.Q4.1");
+		_assertFetchByVersion(3L, "2025.Q3.2");
 	}
 
 	@Test
-	public void testFetchByVersionWithoutEntriesReturnsNull() throws Exception {
+	public void testFetchByVersionPrefersTheNewestPackage() throws Exception {
+		_whenFileEntries(
+			_createProductVirtualSettingsFileEntry(2L, "2025.Q1"),
+			_createProductVirtualSettingsFileEntry(5L, "2025.Q1"),
+			_createProductVirtualSettingsFileEntry(3L, "2025.Q1+"));
+
+		_assertFetchByVersion(5L, "2025.Q1.4");
+	}
+
+	@Test
+	public void testFetchByVersionReturnsNullWithoutACompatiblePackage()
+		throws Exception {
+
 		_whenFileEntries();
 
-		Assertions.assertNull(
-			_commerceProductVirtualSettingsService.
-				fetchProductVirtualSettingsFileEntry(10L, "7.4"));
+		_assertFetchByVersion(null, "2025.Q1.3");
+
+		_whenFileEntries(
+			_createProductVirtualSettingsFileEntry(1L, "7.4"),
+			_createProductVirtualSettingsFileEntry(2L, "2025.Q2"),
+			_createProductVirtualSettingsFileEntry(3L, "2025.Q3+"),
+			_createProductVirtualSettingsFileEntry(4L, null));
+
+		_assertFetchByVersion(null, "2025.Q1.3");
+		_assertFetchByVersion(null, "7.4.13");
+		_assertFetchByVersion(null, null);
 	}
 
 	@Test
@@ -334,6 +344,23 @@ public class CommerceProductVirtualSettingsServiceTest {
 
 		Assertions.assertEquals(
 			sha256Checksum, jsonObject.getString("sha256Checksum"));
+	}
+
+	private void _assertFetchByVersion(Long expectedId, String dxpVersion)
+		throws Exception {
+
+		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
+			_commerceProductVirtualSettingsService.
+				fetchProductVirtualSettingsFileEntry(10L, dxpVersion);
+
+		if (expectedId == null) {
+			Assertions.assertNull(productVirtualSettingsFileEntry, dxpVersion);
+
+			return;
+		}
+
+		Assertions.assertEquals(
+			expectedId, productVirtualSettingsFileEntry.getId(), dxpVersion);
 	}
 
 	private ProductVirtualSettingsFileEntry
