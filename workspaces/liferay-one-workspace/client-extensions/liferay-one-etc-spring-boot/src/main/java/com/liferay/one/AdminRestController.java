@@ -12,12 +12,14 @@ import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
 import com.liferay.one.service.UsageReportService;
+import com.liferay.one.usage.OverageOrderGenerator;
 import com.liferay.one.usage.UsageReportGenerator;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
@@ -191,6 +193,39 @@ public class AdminRestController extends OneBaseRestController {
 		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
 	}
 
+	@PostMapping("/usage-reports/generate-overage-orders")
+	public ResponseEntity<String> postUsageReportsGenerateOverageOrders(
+			@AuthenticationPrincipal Jwt jwt)
+		throws Exception {
+
+		_adminPermission.check(jwt);
+
+		YearMonth yearMonth = _getYearMonth(null);
+
+		YearMonth nextYearMonth = yearMonth.plusMonths(1);
+
+		LocalDate localDate = nextYearMonth.atDay(1);
+
+		if (!_overageOrderGenerator.generateOverageOrders(
+				localDate.atStartOfDay(
+					ZoneOffset.UTC
+				).toInstant(),
+				yearMonth)) {
+
+			throw new ResponseStatusException(
+				HttpStatus.CONFLICT,
+				"Unable to generate overage orders because another " +
+					"generation is in progress");
+		}
+
+		JSONObject jsonObject = new JSONObject(
+		).put(
+			"yearMonth", String.valueOf(yearMonth)
+		);
+
+		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
+	}
+
 	@PostMapping("/usage-reports/{externalReferenceCode}/recalculate-overage")
 	public ResponseEntity<String> postUsageReportsRecalculateOverage(
 			@PathVariable String externalReferenceCode,
@@ -288,6 +323,9 @@ public class AdminRestController extends OneBaseRestController {
 	@Autowired(required = false)
 	private List<BasePubsubSubscriber> _basePubsubSubscribers =
 		Collections.emptyList();
+
+	@Autowired
+	private OverageOrderGenerator _overageOrderGenerator;
 
 	@Autowired
 	private TeamRoleSynchronizer _teamRoleSynchronizer;

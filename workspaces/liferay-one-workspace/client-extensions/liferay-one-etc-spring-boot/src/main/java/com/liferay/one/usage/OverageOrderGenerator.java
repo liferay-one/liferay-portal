@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -44,75 +45,28 @@ import org.springframework.stereotype.Component;
 @Component
 public class OverageOrderGenerator {
 
-	public void generateOverageOrders(Instant endInstant, YearMonth yearMonth)
+	public boolean generateOverageOrders(
+			Instant endInstant, YearMonth yearMonth)
 		throws Exception {
 
-		List<UsageReport> usageReports = _usageReportService.getUsageReports(
-			StringBundler.concat(
-				"reviewStatus eq '",
-				UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
-				"' and dateFrom lt ", endInstant));
-
-		int skippedCount = 0;
-		Map<String, List<UsageReport>> usageReportsMap = new LinkedHashMap<>();
-
-		for (UsageReport usageReport : usageReports) {
-			Double overageQuantity = usageReport.getOverageQuantity();
-
-			if ((usageReport.getCommerceOrderId() != 0) ||
-				(overageQuantity == null) || (overageQuantity <= 0)) {
-
-				continue;
+		if (!_generating.compareAndSet(false, true)) {
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					"Skipping overage order generation because another " +
+						"generation is in progress");
 			}
 
-			if (!_isOrderable(usageReport)) {
-				skippedCount++;
-
-				continue;
-			}
-
-			String key = StringBundler.concat(
-				usageReport.getProjectId(), "_",
-				usageReport.getProductExternalReferenceCode(), "_",
-				_getYearMonth(usageReport));
-
-			List<UsageReport> groupUsageReports =
-				usageReportsMap.computeIfAbsent(
-					key, curKey -> new ArrayList<>());
-
-			groupUsageReports.add(usageReport);
+			return false;
 		}
 
-		int generatedCount = 0;
-
-		for (List<UsageReport> groupUsageReports : usageReportsMap.values()) {
-			try {
-				if (_generateOverageOrder(groupUsageReports)) {
-					generatedCount++;
-				}
-			}
-			catch (Exception exception) {
-				UsageReport usageReport = groupUsageReports.get(0);
-
-				_log.error(
-					StringBundler.concat(
-						"Unable to generate the overage order for project ",
-						usageReport.getProjectExternalReferenceCode(),
-						" and product ",
-						usageReport.getProductExternalReferenceCode(), " for ",
-						_getYearMonth(usageReport)),
-					exception);
-			}
+		try {
+			_generateOverageOrders(endInstant, yearMonth);
+		}
+		finally {
+			_generating.set(false);
 		}
 
-		if (_log.isInfoEnabled()) {
-			_log.info(
-				StringBundler.concat(
-					"Generated ", generatedCount, " of ",
-					usageReportsMap.size(), " overage orders for ", yearMonth,
-					". Skipped ", skippedCount,
-					" usage reports with overage and no order."));
-		}
+		return true;
 	}
 
 	private boolean _generateOverageOrder(List<UsageReport> usageReports)
@@ -200,6 +154,77 @@ public class OverageOrderGenerator {
 		return true;
 	}
 
+	private void _generateOverageOrders(Instant endInstant, YearMonth yearMonth)
+		throws Exception {
+
+		List<UsageReport> usageReports = _usageReportService.getUsageReports(
+			StringBundler.concat(
+				"reviewStatus eq '",
+				UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
+				"' and dateFrom lt ", endInstant));
+
+		int skippedCount = 0;
+		Map<String, List<UsageReport>> usageReportsMap = new LinkedHashMap<>();
+
+		for (UsageReport usageReport : usageReports) {
+			Double overageQuantity = usageReport.getOverageQuantity();
+
+			if ((usageReport.getCommerceOrderId() != 0) ||
+				(overageQuantity == null) || (overageQuantity <= 0)) {
+
+				continue;
+			}
+
+			if (!_isOrderable(usageReport)) {
+				skippedCount++;
+
+				continue;
+			}
+
+			String key = StringBundler.concat(
+				usageReport.getProjectId(), "_",
+				usageReport.getProductExternalReferenceCode(), "_",
+				_getYearMonth(usageReport));
+
+			List<UsageReport> groupUsageReports =
+				usageReportsMap.computeIfAbsent(
+					key, curKey -> new ArrayList<>());
+
+			groupUsageReports.add(usageReport);
+		}
+
+		int generatedCount = 0;
+
+		for (List<UsageReport> groupUsageReports : usageReportsMap.values()) {
+			try {
+				if (_generateOverageOrder(groupUsageReports)) {
+					generatedCount++;
+				}
+			}
+			catch (Exception exception) {
+				UsageReport usageReport = groupUsageReports.get(0);
+
+				_log.error(
+					StringBundler.concat(
+						"Unable to generate the overage order for project ",
+						usageReport.getProjectExternalReferenceCode(),
+						" and product ",
+						usageReport.getProductExternalReferenceCode(), " for ",
+						_getYearMonth(usageReport)),
+					exception);
+			}
+		}
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				StringBundler.concat(
+					"Generated ", generatedCount, " of ",
+					usageReportsMap.size(), " overage orders for ", yearMonth,
+					". Skipped ", skippedCount,
+					" usage reports with overage and no order."));
+		}
+	}
+
 	private Set<String> _getRepeatedSkuExternalReferenceCodes(
 		List<UsageReport> usageReports) {
 
@@ -280,6 +305,8 @@ public class OverageOrderGenerator {
 
 	@Autowired
 	private ContractService _contractService;
+
+	private final AtomicBoolean _generating = new AtomicBoolean();
 
 	@Autowired
 	private ProjectService _projectService;
