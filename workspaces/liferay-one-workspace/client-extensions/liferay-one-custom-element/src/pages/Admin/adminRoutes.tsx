@@ -64,6 +64,11 @@ const TrialDetails = lazy(
 );
 const Trials = lazy(() => import('./Trials/Trials'));
 
+const UsageInspector = lazy(() => import('./UsageInspector/UsageInspector'));
+const UsageInspectorDetail = lazy(
+	() => import('./UsageInspector/UsageInspectorDetail/UsageInspectorDetail')
+);
+
 const canAccessAdmin = (userAccountModel: UserAccountModel) =>
 	userAccountModel.isAdmin;
 
@@ -145,6 +150,17 @@ export const adminRoutes: AppRoute[] = [
 		canAccess: canAccessProvisioning,
 		element: <SKUDetail />,
 		path: 'product-inspector/:externalReferenceCode/skus/:skuExternalReferenceCode',
+	},
+	{
+		canAccess: canAccessProvisioning,
+		element: <UsageInspector />,
+		nav: {icon: 'analytics', label: i18n.translate('usage-inspector')},
+		path: 'usage-inspector',
+	},
+	{
+		canAccess: canAccessProvisioning,
+		element: <UsageInspectorDetail />,
+		path: 'usage-inspector/:externalReferenceCode',
 	},
 	{
 		canAccess: canAccessFinance,

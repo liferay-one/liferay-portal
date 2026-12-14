@@ -90,9 +90,32 @@ export type EntitlementDefinitionCollectionKey =
 	| 'skus'
 	| 'usageDefinition';
 
+export type InspectorFindingGuidanceKind = 'instruction' | 'value';
+
+export type InspectorFindingRecord = {
+	detail?: string;
+	guidance?: string;
+	guidanceKind?: InspectorFindingGuidanceKind;
+	href?: string;
+	id: number | string;
+	label: string;
+};
+
+export type InspectorFindingText = {
+	key: Word;
+	values?: string[];
+};
+
 export type InspectorFinding<CollectionKey extends string = string> = {
+	causes?: InspectorFindingText[];
 	collection: CollectionKey;
+	effect?: Word;
+	effectValues?: string[];
+	fix?: Word;
+	fixValues?: string[];
 	ids: (number | string)[];
 	message: Word;
+	messageValues?: string[];
+	records?: InspectorFindingRecord[];
 	severity: AccountFindingSeverity;
 };
