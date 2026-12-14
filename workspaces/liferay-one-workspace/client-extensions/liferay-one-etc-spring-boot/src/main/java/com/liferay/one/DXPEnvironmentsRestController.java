@@ -41,6 +41,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
@@ -400,7 +401,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				HttpStatus.NOT_FOUND, "The product was not found");
 		}
 
-		if (!_hasAddOn(environment, product)) {
+		if (!_hasApp(environment, product)) {
 			if (_log.isWarnEnabled()) {
 				_log.warn(
 					StringBundler.concat(
@@ -764,11 +765,10 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 			zipOutputStream.closeEntry();
 
-			JSONArray addOnsJSONArray = manifestJSONObject.getJSONArray(
-				"add-ons");
+			JSONArray appsJSONArray = manifestJSONObject.getJSONArray("apps");
 
-			for (int i = 0; i < addOnsJSONArray.length(); i++) {
-				_writeAddOn(addOnsJSONArray.getJSONObject(i), zipOutputStream);
+			for (int i = 0; i < appsJSONArray.length(); i++) {
+				_writeApp(appsJSONArray.getJSONObject(i), zipOutputStream);
 			}
 		}
 		catch (Exception exception) {
@@ -837,25 +837,11 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return _commerceProductService.fetchProduct(productId);
 	}
 
-	private String _generateAppLicenseXML(
-			Date expirationDate, String licenseStatus, String productId,
-			String productName, Date startDate)
-		throws Exception {
-
-		Map<String, String> properties = _licenseKeyGenerator.getProperties(
-			StringPool.BLANK, LicenseVersion.getAppLicenseVersion(),
-			productName, productId, _APP_PRODUCT_VERSION, false, 0, 0,
-			StringPool.BLANK, productName + " DXP Installation",
-			StringPool.BLANK, startDate, expirationDate, licenseStatus);
-
-		return _licenseKeyExporter.toXMLVersion7(
-			_licenseKeyGenerator.encrypt(properties), properties);
-	}
-
-	private String _generateDXPLicenseXML(
-			String accountName, String environmentType, Date expirationDate,
-			String installationId, String licenseStatus, int maxClusterNodes,
-			String productVersion, String sizing, Date startDate)
+	private String _generateLicenseXML(
+			String accountName, List<Map<String, String>> appsProperties,
+			String environmentType, Date expirationDate, String installationId,
+			String licenseStatus, int maxClusterNodes, String productVersion,
+			String sizing, Date startDate)
 		throws Exception {
 
 		String productName = _productNames.get(environmentType);
@@ -867,7 +853,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			installationId, startDate, expirationDate, licenseStatus);
 
 		return _licenseKeyExporter.toXMLVersion7(
-			_licenseKeyGenerator.encrypt(properties), properties);
+			_licenseKeyGenerator.encrypt(properties), properties,
+			appsProperties);
 	}
 
 	private String _getActivationCodeLockKey(String activationCode) {
@@ -876,10 +863,27 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			activationCode);
 	}
 
-	private List<AddOn> _getAddOns(List<Entitlement> entitlements)
+	private Map<String, String> _getAppProperties(
+		Date expirationDate, String licenseStatus, String productId,
+		String productName, Date startDate) {
+
+		return HashMapBuilder.put(
+			"expirationDate", String.valueOf(expirationDate.getTime())
+		).put(
+			"productEntryName", productName
+		).put(
+			"productId", productId
+		).put(
+			"startDate", String.valueOf(startDate.getTime())
+		).put(
+			"status", licenseStatus
+		).build();
+	}
+
+	private List<App> _getApps(List<Entitlement> entitlements)
 		throws Exception {
 
-		Map<String, AddOn> addOns = new LinkedHashMap<>();
+		Map<String, App> apps = new LinkedHashMap<>();
 
 		for (Entitlement entitlement : entitlements) {
 			if (LicenseKeyGenerateFormService.isLeadingLicenseKeyFamily(
@@ -901,30 +905,30 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				continue;
 			}
 
-			AddOn addOn = addOns.get(product.getExternalReferenceCode());
+			App app = apps.get(product.getExternalReferenceCode());
 
-			if ((addOn != null) &&
-				!_isPreferredEntitlement(entitlement, addOn._entitlement)) {
+			if ((app != null) &&
+				!_isPreferredEntitlement(entitlement, app._entitlement)) {
 
 				continue;
 			}
 
-			addOns.put(
+			apps.put(
 				product.getExternalReferenceCode(),
-				new AddOn(entitlement, product, productId));
+				new App(entitlement, product, productId));
 		}
 
-		return new ArrayList<>(addOns.values());
+		return new ArrayList<>(apps.values());
 	}
 
-	private JSONArray _getAddOnsJSONArray(
-			List<AddOn> addOns, String dxpPatchProductVersion)
+	private JSONArray _getAppsJSONArray(
+			List<App> apps, String dxpPatchProductVersion)
 		throws Exception {
 
 		JSONArray jsonArray = new JSONArray();
 
-		for (AddOn addOn : addOns) {
-			Product product = addOn._product;
+		for (App app : apps) {
+			Product product = app._product;
 
 			ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
 				_commerceProductVirtualSettingsService.
@@ -959,7 +963,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 					"productExternalReferenceCode",
 					product.getExternalReferenceCode()
 				).put(
-					"productId", addOn._productId
+					"productId", app._productId
 				).put(
 					"productName", CommerceProductUtil.getName(product)
 				).put(
@@ -1098,30 +1102,30 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		String projectName = _getProjectName(environment);
 
-		List<AddOn> addOns = _getAddOns(entitlements);
+		List<App> apps = _getApps(entitlements);
 
-		JSONArray addOnsJSONArray = _getAddOnsJSONArray(
-			addOns, ProductVersion.extractQuarterlyPatchRelease(dxpVersion));
+		JSONArray appsJSONArray = _getAppsJSONArray(
+			apps, ProductVersion.extractQuarterlyPatchRelease(dxpVersion));
 
-		Map<String, Entitlement> addOnEntitlements = new HashMap<>();
+		Map<String, Entitlement> appEntitlements = new HashMap<>();
 
-		for (AddOn addOn : addOns) {
-			addOnEntitlements.put(addOn._productId, addOn._entitlement);
+		for (App app : apps) {
+			appEntitlements.put(app._productId, app._entitlement);
 		}
 
-		List<String> licenseXMLs = new ArrayList<>();
+		List<Map<String, String>> appsProperties = new ArrayList<>();
 
-		for (int i = 0; i < addOnsJSONArray.length(); i++) {
-			JSONObject addOnJSONObject = addOnsJSONArray.getJSONObject(i);
+		for (int i = 0; i < appsJSONArray.length(); i++) {
+			JSONObject appJSONObject = appsJSONArray.getJSONObject(i);
 
-			String productId = addOnJSONObject.getString("productId");
+			String productId = appJSONObject.getString("productId");
 
-			licenseXMLs.add(
-				_generateAppLicenseXML(
+			appsProperties.add(
+				_getAppProperties(
 					expirationDate,
 					_getLicenseStatus(
-						addOnEntitlements.get(productId), environment),
-					productId, addOnJSONObject.getString("productName"),
+						appEntitlements.get(productId), environment),
+					productId, appJSONObject.getString("productName"),
 					startDate));
 		}
 
@@ -1136,16 +1140,12 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		String licenseStatus = _getLicenseStatus(dxpEntitlement, environment);
 
-		licenseXMLs.add(
-			_generateDXPLicenseXML(
-				projectName, environment.getType(), expirationDate,
-				installationId, licenseStatus, maxClusterNodes,
-				ProductVersion.extractQuarterlyRelease(dxpVersion),
-				_getSizing(dxpLicenseEntitlements, environment.getType()),
-				startDate));
-
-		String licenseXML = _licenseKeyExporter.aggregateXMLs(
-			licenseXMLs.toArray(new String[0]));
+		String licenseXML = _generateLicenseXML(
+			projectName, appsProperties, environment.getType(), expirationDate,
+			installationId, licenseStatus, maxClusterNodes,
+			ProductVersion.extractQuarterlyRelease(dxpVersion),
+			_getSizing(dxpLicenseEntitlements, environment.getType()),
+			startDate);
 
 		logJSONObject.put("licenseStatus", licenseStatus);
 
@@ -1153,7 +1153,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		return new JSONObject(
 		).put(
-			"add-ons", addOnsJSONArray
+			"apps", appsJSONArray
 		).put(
 			"licenseXML",
 			encoder.encodeToString(licenseXML.getBytes(StandardCharsets.UTF_8))
@@ -1239,14 +1239,14 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return "Sizing " + instanceSize;
 	}
 
-	private boolean _hasAddOn(Environment environment, Product product)
+	private boolean _hasApp(Environment environment, Product product)
 		throws Exception {
 
-		for (AddOn addOn : _getAddOns(_getEntitlements(environment))) {
-			Product addOnProduct = addOn._product;
+		for (App app : _getApps(_getEntitlements(environment))) {
+			Product appProduct = app._product;
 
 			if (Objects.equals(
-					addOnProduct.getExternalReferenceCode(),
+					appProduct.getExternalReferenceCode(),
 					product.getExternalReferenceCode())) {
 
 				return true;
@@ -1445,24 +1445,24 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 	}
 
-	private void _writeAddOn(
-			JSONObject addOnJSONObject, ZipOutputStream zipOutputStream)
+	private void _writeApp(
+			JSONObject appJSONObject, ZipOutputStream zipOutputStream)
 		throws Exception {
 
 		Product product = _commerceProductService.fetchProduct(
-			addOnJSONObject.getString("productExternalReferenceCode"));
+			appJSONObject.getString("productExternalReferenceCode"));
 
 		if (product == null) {
 			throw new IllegalStateException(
 				"No product exists for external reference code " +
-					addOnJSONObject.getString("productExternalReferenceCode"));
+					appJSONObject.getString("productExternalReferenceCode"));
 		}
 
 		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
 			_commerceProductVirtualSettingsService.
 				fetchProductVirtualSettingsFileEntry(
 					product.getProductId(),
-					addOnJSONObject.getLong("virtualEntryId"));
+					appJSONObject.getLong("virtualEntryId"));
 
 		if (productVirtualSettingsFileEntry == null) {
 			throw new IllegalStateException(
@@ -1476,7 +1476,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		zipOutputStream.putNextEntry(
 			new ZipEntry(
-				"add-ons/" + addOnJSONObject.getString("productId") + ".lpkg"));
+				"apps/" + appJSONObject.getString("productId") + ".lpkg"));
 
 		try (InputStream inputStream = httpResponse.body()) {
 			inputStream.transferTo(zipOutputStream);
@@ -1484,8 +1484,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		zipOutputStream.closeEntry();
 	}
-
-	private static final String _APP_PRODUCT_VERSION = "1";
 
 	private static final int _ENTITLEMENT_YEAR = 2027;
 
@@ -1537,11 +1535,9 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	@Autowired
 	private ProjectService _projectService;
 
-	private static class AddOn {
+	private static class App {
 
-		public AddOn(
-			Entitlement entitlement, Product product, String productId) {
-
+		public App(Entitlement entitlement, Product product, String productId) {
 			_entitlement = entitlement;
 			_product = product;
 			_productId = productId;
