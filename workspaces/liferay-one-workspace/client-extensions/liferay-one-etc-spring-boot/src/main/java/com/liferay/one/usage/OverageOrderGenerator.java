@@ -188,6 +188,10 @@ public class OverageOrderGenerator {
 				project.getExternalReferenceCode(), yearMonth),
 			project, usageReports);
 
+		if (order == null) {
+			return false;
+		}
+
 		for (UsageReport curUsageReport : usageReports) {
 			_usageReportService.patchCommerceOrderId(
 				order.getId(), curUsageReport.getUsageReportId());

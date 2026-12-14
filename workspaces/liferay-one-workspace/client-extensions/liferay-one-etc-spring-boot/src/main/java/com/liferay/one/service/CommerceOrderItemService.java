@@ -48,6 +48,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class CommerceOrderItemService extends OneBaseService {
 
+	public OrderItem addOrderItem(long orderId, OrderItem orderItem)
+		throws Exception {
+
+		OrderItemResource orderItemResource = _buildOrderItemResource();
+
+		return orderItemResource.postOrderIdOrderItem(orderId, orderItem);
+	}
+
 	public OrderItem fetchCommerceOrderItem(long commerceOrderItemId)
 		throws Exception {
 

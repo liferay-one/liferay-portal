@@ -65,6 +65,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -110,6 +111,40 @@ public class CommerceOrderService extends OneBaseService {
 			externalReferenceCode);
 
 		if (existingOrder != null) {
+			if (!Objects.equals(
+					existingOrder.getOrderStatus(),
+					CommerceOrderConstants.ORDER_STATUS_PENDING)) {
+
+				_log.error(
+					StringBundler.concat(
+						"Unable to add usage reports to overage order ",
+						existingOrder.getId(), " because it is not pending"));
+
+				return null;
+			}
+
+			Set<String> orderItemExternalReferenceCodes = new HashSet<>();
+
+			for (OrderItem orderItem :
+					_commerceOrderItemService.getCommerceOrderItems(
+						existingOrder.getId())) {
+
+				orderItemExternalReferenceCodes.add(
+					orderItem.getExternalReferenceCode());
+			}
+
+			for (UsageReport usageReport : usageReports) {
+				if (orderItemExternalReferenceCodes.contains(
+						usageReport.getExternalReferenceCode())) {
+
+					continue;
+				}
+
+				_commerceOrderItemService.addOrderItem(
+					existingOrder.getId(),
+					_toOverageOrderItem(contract, usageReport));
+			}
+
 			return existingOrder;
 		}
 
