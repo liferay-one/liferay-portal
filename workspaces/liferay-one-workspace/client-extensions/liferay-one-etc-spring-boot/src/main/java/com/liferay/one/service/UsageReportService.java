@@ -9,6 +9,7 @@ import com.liferay.one.model.OveragePricing;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.UsageDefinition;
 import com.liferay.one.model.UsageReport;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.net.URI;
@@ -248,13 +249,12 @@ public class UsageReportService extends OneBaseService {
 			getAuthorization(),
 			new JSONObject(
 			).put(
-				"overageAmount",
-				(overageAmount == null) ? JSONObject.NULL : overageAmount
+				"overageAmount", (overageAmount == null) ? 0 : overageAmount
 			).put(
 				"overageSkuQuantity", overageSkuQuantity
 			).put(
 				"skuExternalReferenceCode",
-				(skuExternalReferenceCode == null) ? JSONObject.NULL :
+				(skuExternalReferenceCode == null) ? StringPool.BLANK :
 					skuExternalReferenceCode
 			).toString(),
 			UriComponentsBuilder.fromPath(
