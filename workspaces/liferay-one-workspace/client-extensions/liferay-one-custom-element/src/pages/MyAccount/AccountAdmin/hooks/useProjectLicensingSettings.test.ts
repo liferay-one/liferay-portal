@@ -7,22 +7,14 @@ import {renderHook} from '@testing-library/react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {useDataQuery} from '~/hooks/useDataQuery';
 import {queryGraphQL} from '~/services/graphql/GraphQL';
-import {Liferay} from '~/services/liferay/liferay';
-import {OrderWorkflowStatusCode} from '~/utils/orderUtils';
 
 import useProjectLicensingSettings, {
 	projectLicensingSettingsQuery,
 } from './useProjectLicensingSettings';
 
-type QueryResult = {data?: unknown; error?: Error; isLoading: boolean};
-
 const mocks = vi.hoisted(() => ({
-	account: undefined as
-		| {externalReferenceCode: string; id: number}
-		| undefined,
+	account: undefined as {id: number} | undefined,
 	loading: false,
-	orders: {isLoading: false} as QueryResult,
-	projects: {isLoading: false} as QueryResult,
 }));
 
 vi.mock('~/context/AccountContext', () => ({
@@ -30,17 +22,7 @@ vi.mock('~/context/AccountContext', () => ({
 }));
 
 vi.mock('~/hooks/useDataQuery', () => ({
-	useDataQuery: vi.fn(({key}: {key: string | null}) => {
-		if (key?.startsWith('/placed-orders/')) {
-			return mocks.orders;
-		}
-
-		if (key?.startsWith('/graphql/projects/')) {
-			return mocks.projects;
-		}
-
-		return {data: undefined, isLoading: false};
-	}),
+	useDataQuery: vi.fn(() => ({data: undefined, isLoading: false})),
 }));
 
 vi.mock('~/services/graphql/GraphQL', async (importOriginal) => ({
@@ -48,50 +30,9 @@ vi.mock('~/services/graphql/GraphQL', async (importOriginal) => ({
 	queryGraphQL: vi.fn(),
 }));
 
-const PROJECTS = [
-	{externalReferenceCode: 'PRJCT-ACTIVE', name: 'Active'},
-	{externalReferenceCode: 'PRJCT-CLOSED-LOST', name: 'Closed Lost'},
-	{externalReferenceCode: 'PRJCT-EXPIRED', name: 'Expired'},
-	{externalReferenceCode: 'PRJCT-FUTURE', name: 'Future'},
-	{externalReferenceCode: 'PRJCT-NO-ORDER', name: 'No Order'},
-];
-
-function getQueryKeys() {
-	return vi.mocked(useDataQuery).mock.calls.map(([query]) => query.key);
-}
-
-function getProjectExternalReferenceCodes(
-	projects: {externalReferenceCode: string}[]
-) {
-	return projects.map((project) => project.externalReferenceCode);
-}
-
-function toPlacedOrder(
-	projectExternalReferenceCode: string,
-	{
-		customStatus = 'Approved',
-		endDate,
-		startDate,
-	}: {customStatus?: string; endDate: string; startDate: string}
-) {
-	return {
-		customFields: {salesforceProjectId: projectExternalReferenceCode},
-		orderStatusInfo: {code: OrderWorkflowStatusCode.COMPLETED},
-		placedOrderItems: [{customFields: {customStatus, endDate, startDate}}],
-	};
-}
-
 describe('[HOOK-MYACCOUNT-ACCOUNTADMIN-USEPROJECTLICENSINGSETTINGS] useProjectLicensingSettings', () => {
 	beforeEach(() => {
-		Liferay.CommerceContext.account = undefined;
-		Liferay.CommerceContext.commerceChannelId = '42';
-
-		mocks.account = {externalReferenceCode: 'ACCNT-7', id: 7};
-		mocks.orders = {data: {items: [], totalCount: 0}, isLoading: false};
-		mocks.projects = {
-			data: {items: PROJECTS, totalCount: PROJECTS.length},
-			isLoading: false,
-		};
+		mocks.account = {id: 7};
 	});
 
 	afterEach(() => {
@@ -157,7 +98,7 @@ describe('[HOOK-MYACCOUNT-ACCOUNTADMIN-USEPROJECTLICENSINGSETTINGS] useProjectLi
 
 		const {result} = renderHook(() => useProjectLicensingSettings());
 
-		expect(getQueryKeys()).toEqual([null, null]);
+		expect(vi.mocked(useDataQuery).mock.calls[0][0].key).toBeNull();
 		expect(result.current.isLoading).toBe(true);
 	});
 
@@ -166,80 +107,16 @@ describe('[HOOK-MYACCOUNT-ACCOUNTADMIN-USEPROJECTLICENSINGSETTINGS] useProjectLi
 
 		const {result} = renderHook(() => useProjectLicensingSettings());
 
-		expect(getQueryKeys()).toEqual([null, null]);
+		expect(vi.mocked(useDataQuery).mock.calls[0][0].key).toBeNull();
 		expect(result.current.isLoading).toBe(false);
 	});
 
-	it('keys the projects and the placed orders by the account of the route when the user has no current commerce account', () => {
+	it('keys the request by the account of the route', () => {
 		const {result} = renderHook(() => useProjectLicensingSettings());
 
-		expect(getQueryKeys()).toEqual([
-			expect.stringMatching(/^\/placed-orders\/ACCNT-7\//),
-			'/graphql/projects/7/licensing-settings',
-		]);
+		expect(vi.mocked(useDataQuery).mock.calls[0][0].key).toBe(
+			'/graphql/projects/7/licensing-settings'
+		);
 		expect(result.current.isLoading).toBe(false);
-	});
-
-	it('stays loading while the placed orders load', () => {
-		mocks.orders = {isLoading: true};
-
-		const {result} = renderHook(() => useProjectLicensingSettings());
-
-		expect(result.current.isLoading).toBe(true);
-	});
-
-	it('lists only the projects that have an active or future purchase', () => {
-		mocks.orders = {
-			data: {
-				items: [
-					toPlacedOrder('PRJCT-ACTIVE', {
-						endDate: '2999-01-01',
-						startDate: '2000-01-01',
-					}),
-					toPlacedOrder('PRJCT-CLOSED-LOST', {
-						customStatus: 'Canceled',
-						endDate: '2999-01-01',
-						startDate: '2000-01-01',
-					}),
-					toPlacedOrder('PRJCT-EXPIRED', {
-						endDate: '2001-01-01',
-						startDate: '2000-01-01',
-					}),
-					toPlacedOrder('PRJCT-FUTURE', {
-						endDate: '2999-01-01',
-						startDate: '2998-01-01',
-					}),
-				],
-				totalCount: 4,
-			},
-			isLoading: false,
-		};
-
-		const {result} = renderHook(() => useProjectLicensingSettings());
-
-		expect(
-			getProjectExternalReferenceCodes(result.current.projects)
-		).toEqual(['PRJCT-ACTIVE', 'PRJCT-FUTURE']);
-	});
-
-	it('lists every project when the placed orders cannot be read', () => {
-		mocks.orders = {error: new Error('Forbidden'), isLoading: false};
-
-		const {result} = renderHook(() => useProjectLicensingSettings());
-
-		expect(
-			getProjectExternalReferenceCodes(result.current.projects)
-		).toEqual(getProjectExternalReferenceCodes(PROJECTS));
-	});
-
-	it('lists every project when there is no commerce channel to read the placed orders from', () => {
-		Liferay.CommerceContext.commerceChannelId = '';
-
-		const {result} = renderHook(() => useProjectLicensingSettings());
-
-		expect(getQueryKeys()[0]).toBeNull();
-		expect(
-			getProjectExternalReferenceCodes(result.current.projects)
-		).toEqual(getProjectExternalReferenceCodes(PROJECTS));
 	});
 });
