@@ -252,10 +252,25 @@ public class SalesforceServiceTest {
 		Assertions.assertEquals(
 			0,
 			new BigDecimal(
-				"-5"
+				"5"
 			).compareTo(
 				jsonObject.getBigDecimal("unitPrice")
 			));
+
+		BigDecimal total = BigDecimal.ZERO;
+
+		for (int i = 0; i < jsonArray.length(); i++) {
+			jsonObject = jsonArray.getJSONObject(i);
+
+			total = total.add(
+				jsonObject.getBigDecimal(
+					"quantity"
+				).multiply(
+					jsonObject.getBigDecimal("unitPrice")
+				));
+		}
+
+		Assertions.assertEquals(0, BigDecimal.TEN.compareTo(total));
 	}
 
 	@Test
