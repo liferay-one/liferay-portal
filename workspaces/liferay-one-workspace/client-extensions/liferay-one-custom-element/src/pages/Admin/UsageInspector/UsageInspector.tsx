@@ -16,6 +16,7 @@ import InspectorTable from '~/pages/Admin/components/InspectorTable/InspectorTab
 
 import GenerateOverageOrdersModal from './components/GenerateOverageOrdersModal/GenerateOverageOrdersModal';
 import GenerateOverageOrdersResult from './components/GenerateOverageOrdersResult/GenerateOverageOrdersResult';
+import UsageSetupStatus from './components/UsageSetupStatus/UsageSetupStatus';
 import useGenerateOverageOrders from './hooks/useGenerateOverageOrders';
 import useUsageInspection from './hooks/useUsageInspection';
 import getUsageKindColumns from './utils/getUsageKindColumns';
@@ -30,6 +31,7 @@ import type {UsageKindRow} from './utils/getUsageKindColumns';
 
 function UsageInspectorContent({
 	usageAudit: {
+		entitlementsByUsageDefinitionId,
 		processSteps,
 		reportFindings,
 		setupFindings,
@@ -148,6 +150,19 @@ function UsageInspectorContent({
 					},
 				]}
 				id="usage-inspector-usage-definitions"
+				notice={
+					usageReports.truncated && (
+						<ClayAlert displayType="warning">
+							{i18n.sub(
+								'only-x-of-x-usage-reports-could-be-loaded',
+								[
+									String(usageReports.items.length),
+									String(usageReports.totalCount),
+								]
+							)}
+						</ClayAlert>
+					)
+				}
 				title={i18n.translate('usage-definitions')}
 			/>
 
@@ -159,11 +174,15 @@ function UsageInspectorContent({
 				)}
 			</p>
 
-			{!usageKindRowsWithSetupProblems.length && (
-				<ClayAlert displayType="success">
-					{i18n.translate('no-usage-definition-has-a-setup-problem')}
-				</ClayAlert>
-			)}
+			<UsageSetupStatus
+				entitlementsByUsageDefinitionId={
+					entitlementsByUsageDefinitionId
+				}
+				hasSetupProblems={Boolean(
+					usageKindRowsWithSetupProblems.length
+				)}
+				usageDefinitions={usageKindRows}
+			/>
 
 			{usageKindRowsWithSetupProblems.map(
 				({externalReferenceCode, id}) => (
