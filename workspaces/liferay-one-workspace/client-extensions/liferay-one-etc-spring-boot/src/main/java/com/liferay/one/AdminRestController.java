@@ -288,6 +288,62 @@ public class AdminRestController extends OneBaseRestController {
 
 		_adminPermission.check(jwt);
 
+		if (!_overageOrderGenerator.acquireLock()) {
+			throw new ResponseStatusException(
+				HttpStatus.CONFLICT,
+				StringBundler.concat(
+					"Unable to recalculate the overage of usage report ",
+					externalReferenceCode,
+					" because overage order generation is in progress"));
+		}
+
+		try {
+			return _recalculateOverage(externalReferenceCode);
+		}
+		finally {
+			_overageOrderGenerator.releaseLock();
+		}
+	}
+
+	private YearMonth _getYearMonth(String yearMonthString)
+		throws DateTimeParseException {
+
+		if (Validator.isNull(yearMonthString)) {
+			return YearMonth.now(
+				ZoneOffset.UTC
+			).minusMonths(
+				1
+			);
+		}
+
+		return YearMonth.parse(yearMonthString);
+	}
+
+	private Map<String, String> _parseAttributes(String attributes) {
+		Map<String, String> attributesMap = new LinkedHashMap<>();
+
+		String[] lines = StringUtil.split(attributes, CharPool.NEW_LINE);
+
+		for (String line : lines) {
+			int index = line.indexOf(CharPool.EQUAL);
+
+			if (index <= 0) {
+				throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST,
+					"Unable to parse attributes line: " + line);
+			}
+
+			attributesMap.put(
+				line.substring(0, index), line.substring(index + 1));
+		}
+
+		return attributesMap;
+	}
+
+	private ResponseEntity<String> _recalculateOverage(
+			String externalReferenceCode)
+		throws Exception {
+
 		UsageReport usageReport = _usageReportService.fetchUsageReport(
 			externalReferenceCode);
 
@@ -334,41 +390,6 @@ public class AdminRestController extends OneBaseRestController {
 		);
 
 		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
-	}
-
-	private YearMonth _getYearMonth(String yearMonthString)
-		throws DateTimeParseException {
-
-		if (Validator.isNull(yearMonthString)) {
-			return YearMonth.now(
-				ZoneOffset.UTC
-			).minusMonths(
-				1
-			);
-		}
-
-		return YearMonth.parse(yearMonthString);
-	}
-
-	private Map<String, String> _parseAttributes(String attributes) {
-		Map<String, String> attributesMap = new LinkedHashMap<>();
-
-		String[] lines = StringUtil.split(attributes, CharPool.NEW_LINE);
-
-		for (String line : lines) {
-			int index = line.indexOf(CharPool.EQUAL);
-
-			if (index <= 0) {
-				throw new ResponseStatusException(
-					HttpStatus.BAD_REQUEST,
-					"Unable to parse attributes line: " + line);
-			}
-
-			attributesMap.put(
-				line.substring(0, index), line.substring(index + 1));
-		}
-
-		return attributesMap;
 	}
 
 	@Autowired
