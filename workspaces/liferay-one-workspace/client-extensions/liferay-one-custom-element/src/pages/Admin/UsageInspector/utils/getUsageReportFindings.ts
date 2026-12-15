@@ -22,6 +22,7 @@ import {
 
 import type {InspectorFindingText} from '~/types/productInspection';
 import type {
+	AccountCurrencyInspection,
 	InspectedUsageReport,
 	UsageEntitlementRow,
 	UsageFinding,
@@ -197,7 +198,7 @@ function getUsageReportFindings(
 	setupFindings: UsageFinding[],
 	usageReports: InspectedUsageReport[],
 	waitingUsageReports: InspectedUsageReport[],
-	accountExternalReferenceCodesWithoutCurrency: string[] | null
+	accountCurrencyInspection: AccountCurrencyInspection | null
 ): UsageFinding[] {
 	const {commerceChannelExternalReferenceCode, defaultCurrencyCode} =
 		context.settings;
@@ -333,7 +334,7 @@ function getUsageReportFindings(
 					isOrderable(usageReport) &&
 					Boolean(
 						usageReport.accountExternalReferenceCode &&
-							accountExternalReferenceCodesWithoutCurrency?.includes(
+							accountCurrencyInspection?.accountExternalReferenceCodesWithoutCurrency.includes(
 								usageReport.accountExternalReferenceCode
 							)
 					),
@@ -352,6 +353,32 @@ function getUsageReportFindings(
 					defaultCurrencyCode,
 					commerceChannelExternalReferenceCode,
 				],
+				messageValues: [commerceChannelExternalReferenceCode],
+			}
+		),
+		...toUsageFinding(
+			'overageOrder',
+			'usageReports',
+			toRecords(
+				(usageReport) =>
+					isOrderable(usageReport) &&
+					Boolean(
+						usageReport.accountExternalReferenceCode &&
+							accountCurrencyInspection?.accountExternalReferenceCodesWithUncheckedCurrency.includes(
+								usageReport.accountExternalReferenceCode
+							)
+					),
+				({accountExternalReferenceCode}) => ({
+					detail: formatInspectorText('x-is-x', [
+						accountField,
+						accountExternalReferenceCode ?? '',
+					]),
+				})
+			),
+			'usage-reports-are-for-an-account-whose-currency-could-not-be-checked',
+			'warning',
+			{
+				effectValues: [defaultCurrencyCode],
 				messageValues: [commerceChannelExternalReferenceCode],
 			}
 		),
