@@ -123,13 +123,7 @@ export default function useUsageInspection() {
 			(Boolean(overageOrderExternalReferenceCodes) &&
 				!overageOrders.data &&
 				!overageOrders.error),
-		reload: () =>
-			Promise.all([
-				catalog.mutate(),
-				usageReports.mutate(),
-				entitlements.mutate(),
-				overageOrders.mutate(),
-			]),
+		reload: () => Promise.all([catalog.mutate(), usageReports.mutate()]),
 		usageAudit,
 	};
 }
