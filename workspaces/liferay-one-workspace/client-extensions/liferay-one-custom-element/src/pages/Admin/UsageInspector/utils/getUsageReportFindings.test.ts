@@ -9,6 +9,7 @@ import getUsageReportFindings from './getUsageReportFindings';
 
 import type {InspectedProduct} from '~/types/productInspection';
 import type {
+	AccountCurrencyInspection,
 	InspectedEntitlement,
 	InspectedUsageReport,
 	UsageFinding,
@@ -55,6 +56,11 @@ const SETTINGS: UsageReportSettings = {
 	usageSources: [{key: 'composable-account-usage', keyedByAccount: true}],
 };
 
+const NO_ACCOUNT_CURRENCY_PROBLEMS: AccountCurrencyInspection = {
+	accountExternalReferenceCodesWithUncheckedCurrency: [],
+	accountExternalReferenceCodesWithoutCurrency: [],
+};
+
 const PRODUCT: Partial<InspectedProduct> = {
 	externalReferenceCode: 'PRODUCT-100',
 	id: 100,
@@ -85,13 +91,13 @@ function toUsageKind(overageBucketSize: number): UsageKind {
 function getAllFindings(
 	usageReports: InspectedUsageReport[],
 	{
-		accountExternalReferenceCodesWithoutCurrency = [],
+		accountCurrencyInspection = NO_ACCOUNT_CURRENCY_PROBLEMS,
 		entitlements = [ENTITLEMENT],
 		setupFindings = [],
 		usageKind = toUsageKind(2),
 		waitingUsageReports = usageReports,
 	}: {
-		accountExternalReferenceCodesWithoutCurrency?: string[] | null;
+		accountCurrencyInspection?: AccountCurrencyInspection | null;
 		entitlements?: InspectedEntitlement[];
 		setupFindings?: UsageFinding[];
 		usageKind?: UsageKind;
@@ -119,17 +125,17 @@ function getAllFindings(
 		setupFindings,
 		usageReports,
 		waitingUsageReports,
-		accountExternalReferenceCodesWithoutCurrency
+		accountCurrencyInspection
 	);
 }
 
 function getFindings(
 	usageReports: InspectedUsageReport[],
-	accountExternalReferenceCodesWithoutCurrency: string[] | null = [],
+	accountCurrencyInspection: AccountCurrencyInspection | null = NO_ACCOUNT_CURRENCY_PROBLEMS,
 	waitingUsageReports = usageReports
 ) {
 	return getAllFindings(usageReports, {
-		accountExternalReferenceCodesWithoutCurrency,
+		accountCurrencyInspection,
 		waitingUsageReports,
 	}).map(({ids, message, severity}) => ({ids, message, severity}));
 }
@@ -185,7 +191,10 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 		const otherUsageReport = {...USAGE_REPORT, id: 901};
 
 		expect(
-			getFindings([USAGE_REPORT], [], [USAGE_REPORT, otherUsageReport])
+			getFindings([USAGE_REPORT], NO_ACCOUNT_CURRENCY_PROBLEMS, [
+				USAGE_REPORT,
+				otherUsageReport,
+			])
 		).toEqual([
 			{
 				ids: [900],
@@ -196,14 +205,10 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 		]);
 
 		expect(
-			getFindings(
-				[USAGE_REPORT],
-				[],
-				[
-					USAGE_REPORT,
-					{...otherUsageReport, dateFrom: '2026-10-01T00:00:00.000Z'},
-				]
-			)
+			getFindings([USAGE_REPORT], NO_ACCOUNT_CURRENCY_PROBLEMS, [
+				USAGE_REPORT,
+				{...otherUsageReport, dateFrom: '2026-10-01T00:00:00.000Z'},
+			])
 		).toEqual([]);
 	});
 
@@ -211,7 +216,10 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 		expect(
 			getFindings(
 				[USAGE_REPORT, {...USAGE_REPORT, dateFrom: undefined, id: 901}],
-				['ACCNT-001']
+				{
+					...NO_ACCOUNT_CURRENCY_PROBLEMS,
+					accountExternalReferenceCodesWithoutCurrency: ['ACCNT-001'],
+				}
 			)
 		).toEqual([
 			{
@@ -443,7 +451,10 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 
 	it('takes the default currency and the channel from the settings', () => {
 		const [finding] = getAllFindings([USAGE_REPORT], {
-			accountExternalReferenceCodesWithoutCurrency: ['ACCNT-001'],
+			accountCurrencyInspection: {
+				...NO_ACCOUNT_CURRENCY_PROBLEMS,
+				accountExternalReferenceCodesWithoutCurrency: ['ACCNT-001'],
+			},
 		});
 
 		expect(finding).toMatchObject({
@@ -458,5 +469,31 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 
 	it('does not report the currency when the account channel currencies did not load', () => {
 		expect(getFindings([USAGE_REPORT], null)).toEqual([]);
+	});
+
+	it('reports an account whose account channel currencies could not be read, only for a usage report that can go on an order', () => {
+		expect(
+			getFindings(
+				[USAGE_REPORT, {...USAGE_REPORT, dateFrom: undefined, id: 901}],
+				{
+					...NO_ACCOUNT_CURRENCY_PROBLEMS,
+					accountExternalReferenceCodesWithUncheckedCurrency: [
+						'ACCNT-001',
+					],
+				}
+			)
+		).toEqual([
+			{
+				ids: [901],
+				message: 'usage-reports-have-no-start-date',
+				severity: 'danger',
+			},
+			{
+				ids: [900],
+				message:
+					'usage-reports-are-for-an-account-whose-currency-could-not-be-checked',
+				severity: 'warning',
+			},
+		]);
 	});
 });

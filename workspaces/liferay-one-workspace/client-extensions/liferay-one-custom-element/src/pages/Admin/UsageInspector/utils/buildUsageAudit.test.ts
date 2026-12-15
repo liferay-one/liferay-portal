@@ -142,7 +142,10 @@ function buildAudit(usageReports: InspectedUsageReport[]) {
 	};
 
 	return buildUsageAudit(inspection, buildIndex(), {
-		accountExternalReferenceCodesWithoutCurrency: [],
+		accountCurrencyInspection: {
+			accountExternalReferenceCodesWithUncheckedCurrency: [],
+			accountExternalReferenceCodesWithoutCurrency: [],
+		},
 		loadedAt: 1,
 		settings: SETTINGS,
 		usageReports: {
@@ -273,7 +276,10 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-BUILDUSAGEAUDIT] buildUsageAudit', () => {
 			},
 			buildIndex(),
 			{
-				accountExternalReferenceCodesWithoutCurrency: [],
+				accountCurrencyInspection: {
+					accountExternalReferenceCodesWithUncheckedCurrency: [],
+					accountExternalReferenceCodesWithoutCurrency: [],
+				},
 				loadedAt: 1,
 				settings: SETTINGS,
 				usageReports: emptyCollection,
