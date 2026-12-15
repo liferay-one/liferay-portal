@@ -49,6 +49,8 @@ import com.liferay.portal.kernel.util.Validator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import java.io.InputStream;
 
 import java.net.http.HttpResponse;
@@ -287,14 +289,34 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 	@PostMapping("/dxp/installations/{installationId}/manifest")
 	public ResponseEntity<?> postDXPInstallationsManifest(
-			@PathVariable String installationId, @RequestBody String body)
+			@PathVariable String installationId, @RequestBody String body,
+			HttpServletRequest httpServletRequest)
 		throws Exception {
+
+		JSONObject logJSONObject = new JSONObject(
+		).put(
+			"installationId", installationId
+		).put(
+			"requestDate",
+			ChronoUnit.MICROS.between(Instant.EPOCH, Instant.now())
+		);
+
+		httpServletRequest.setAttribute(
+			DXPManifestAPILogInterceptor.LOG_JSON_OBJECT, logJSONObject);
 
 		SignedJWT signedJWT = SignedJWT.parse(body);
 
 		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
 
 		String dxpVersion = jwtClaimsSet.getStringClaim("dxpVersion");
+
+		logJSONObject.put(
+			"additionalData", _getAdditionalData(jwtClaimsSet)
+		).put(
+			"bootId", jwtClaimsSet.getStringClaim("bootId")
+		).put(
+			"dxpVersion", dxpVersion
+		);
 
 		if (Validator.isNull(dxpVersion) || Validator.isNull(installationId)) {
 			throw new InvalidDXPRequestException(
@@ -313,10 +335,22 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				HttpStatus.NOT_FOUND, "The installation is not registered");
 		}
 
+		logJSONObject.put(
+			"accountEntryId", environment.getAccountEntryId()
+		).put(
+			"environmentExternalReferenceCode",
+			environment.getExternalReferenceCode()
+		).put(
+			"environmentType", environment.getType()
+		).put(
+			"projectExternalReferenceCode",
+			environment.getProjectExternalReferenceCode()
+		);
+
 		_updateCheckIn(dxpVersion, environment);
 
 		JSONObject manifestJSONObject = _getManifestJSONObject(
-			dxpVersion, environment, installationId);
+			dxpVersion, environment, installationId, logJSONObject);
 
 		if (manifestJSONObject == null) {
 			return _toResponseEntity(
@@ -324,7 +358,11 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				"The project does not have a DXP entitlement");
 		}
 
-		return ResponseEntity.ok(manifestJSONObject.toString());
+		String manifestJSON = manifestJSONObject.toString();
+
+		logJSONObject.put("manifest", manifestJSON);
+
+		return ResponseEntity.ok(manifestJSON);
 	}
 
 	@PostMapping(
@@ -571,7 +609,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 
 		JSONObject manifestJSONObject = _getManifestJSONObject(
-			dxpVersion, environment, installationId);
+			dxpVersion, environment, installationId, new JSONObject());
 
 		if (manifestJSONObject == null) {
 			return _toResponseEntity(
@@ -938,6 +976,18 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return jsonArray;
 	}
 
+	private String _getAdditionalData(JWTClaimsSet jwtClaimsSet) {
+		Object additionalData = jwtClaimsSet.getClaim("additionalData");
+
+		if (!(additionalData instanceof Map)) {
+			return null;
+		}
+
+		JSONObject jsonObject = new JSONObject((Map<?, ?>)additionalData);
+
+		return jsonObject.toString();
+	}
+
 	private Entitlement _getDXPEntitlement(
 		List<Entitlement> entitlements, String type) {
 
@@ -1017,7 +1067,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	}
 
 	private JSONObject _getManifestJSONObject(
-			String dxpVersion, Environment environment, String installationId)
+			String dxpVersion, Environment environment, String installationId,
+			JSONObject logJSONObject)
 		throws Exception {
 
 		List<Entitlement> entitlements = _getEntitlements(environment);
@@ -1083,17 +1134,20 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		int maxClusterNodes = ClusterNodesUtil.getMaxClusterNodes(
 			dxpLicenseEntitlements, environment.getType());
 
+		String licenseStatus = _getLicenseStatus(dxpEntitlement, environment);
+
 		licenseXMLs.add(
 			_generateDXPLicenseXML(
 				projectName, environment.getType(), expirationDate,
-				installationId, _getLicenseStatus(dxpEntitlement, environment),
-				maxClusterNodes,
+				installationId, licenseStatus, maxClusterNodes,
 				ProductVersion.extractQuarterlyRelease(dxpVersion),
 				_getSizing(dxpLicenseEntitlements, environment.getType()),
 				startDate));
 
 		String licenseXML = _licenseKeyExporter.aggregateXMLs(
 			licenseXMLs.toArray(new String[0]));
+
+		logJSONObject.put("licenseStatus", licenseStatus);
 
 		Base64.Encoder encoder = Base64.getEncoder();
 
