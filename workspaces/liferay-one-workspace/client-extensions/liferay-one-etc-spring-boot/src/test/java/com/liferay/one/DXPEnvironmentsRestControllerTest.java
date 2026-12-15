@@ -35,6 +35,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.KeyGenerator;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import com.nimbusds.jose.JWSAlgorithm;
@@ -59,6 +60,9 @@ import java.security.KeyPairGenerator;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Date;
@@ -67,6 +71,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -708,11 +713,50 @@ public class DXPEnvironmentsRestControllerTest {
 		_mockActivatedInstallation(_keyPair);
 		_mockAddOn();
 
+		long startMicros = ChronoUnit.MICROS.between(
+			Instant.EPOCH, Instant.now());
+
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
+
+		long endMicros = ChronoUnit.MICROS.between(
+			Instant.EPOCH, Instant.now());
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject logJSONObject = _getLogJSONObject();
+
+		Assertions.assertFalse(logJSONObject.has("additionalData"));
+
+		long requestDate = logJSONObject.getLong("requestDate");
+
+		Assertions.assertTrue(
+			(requestDate >= startMicros) && (requestDate <= endMicros));
+
+		Assertions.assertEquals(
+			_ACCOUNT_ID, logJSONObject.getLong("accountEntryId"));
+		Assertions.assertFalse(logJSONObject.has("bootId"));
+		Assertions.assertEquals(
+			"2027.q1.0", logJSONObject.getString("dxpVersion"));
+		Assertions.assertEquals(
+			_ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+			logJSONObject.getString("environmentExternalReferenceCode"));
+		Assertions.assertEquals(
+			EnvironmentConstants.TYPE_PRODUCTION,
+			logJSONObject.getString("environmentType"));
+		Assertions.assertEquals(
+			_installationId, logJSONObject.getString("installationId"));
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_ACTIVE,
+			logJSONObject.getString("licenseStatus"));
+		Assertions.assertEquals(
+			_PROJECT_EXTERNAL_REFERENCE_CODE,
+			logJSONObject.getString("projectExternalReferenceCode"));
+
+		Assertions.assertEquals(
+			responseEntity.getBody(), logJSONObject.getString("manifest"));
 
 		JSONObject jsonObject = new JSONObject(
 			(String)responseEntity.getBody());
@@ -799,6 +843,80 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	@Test
+	public void testPostDXPInstallationsManifestWithAdditionalData()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+		_mockAddOn();
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId,
+				_createSignedBodyWithAdditionalData(
+					_keyPair,
+					LinkedHashMapBuilder.<String, Object>put(
+						"accountCount", 12
+					).put(
+						"clusterNodeCount", 2
+					).put(
+						"futureData", Map.of("key", "value")
+					).put(
+						"siteCount", 3
+					).put(
+						"userCount", 250
+					).build()),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject logJSONObject = _getLogJSONObject();
+
+		JSONObject additionalDataJSONObject = new JSONObject(
+			logJSONObject.getString("additionalData"));
+
+		Assertions.assertEquals(
+			Set.of(
+				"accountCount", "clusterNodeCount", "futureData", "siteCount",
+				"userCount"),
+			additionalDataJSONObject.keySet());
+		Assertions.assertEquals(
+			12, additionalDataJSONObject.getLong("accountCount"));
+		Assertions.assertEquals(
+			2, additionalDataJSONObject.getLong("clusterNodeCount"));
+		Assertions.assertEquals(
+			"value",
+			additionalDataJSONObject.getJSONObject(
+				"futureData"
+			).getString(
+				"key"
+			));
+		Assertions.assertEquals(
+			3, additionalDataJSONObject.getLong("siteCount"));
+		Assertions.assertEquals(
+			250, additionalDataJSONObject.getLong("userCount"));
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithAdditionalDataNotAnObject()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+		_mockAddOn();
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId,
+				_createSignedBodyWithAdditionalData(_keyPair, "12"),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject logJSONObject = _getLogJSONObject();
+
+		Assertions.assertFalse(logJSONObject.has("additionalData"));
+	}
+
+	@Test
 	public void testPostDXPInstallationsManifestWithAnotherInstallationId()
 		throws Exception {
 
@@ -820,7 +938,8 @@ public class DXPEnvironmentsRestControllerTest {
 			InvalidDXPRequestException.class,
 			() -> _dxpEnvironmentsRestController.postDXPInstallationsManifest(
 				"ANOTHER-INSTALLATION",
-				_createSignedBody(_keyPair, "2027.q1.0")));
+				_createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest));
 	}
 
 	@Test
@@ -833,7 +952,8 @@ public class DXPEnvironmentsRestControllerTest {
 			InvalidSignatureException.class,
 			() -> _dxpEnvironmentsRestController.postDXPInstallationsManifest(
 				_installationId,
-				_createSignedBody(_generateKeyPair(), "2027.q1.0")));
+				_createSignedBody(_generateKeyPair(), "2027.q1.0"),
+				_mockHttpServletRequest));
 	}
 
 	@Test
@@ -867,7 +987,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -904,7 +1025,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -934,7 +1056,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -1083,7 +1206,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -1123,7 +1247,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -1152,7 +1277,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
 
 		Assertions.assertEquals(
 			HttpStatus.INTERNAL_SERVER_ERROR, responseEntity.getStatusCode());
@@ -1189,6 +1315,35 @@ public class DXPEnvironmentsRestControllerTest {
 			_getLicenseStatus(
 				licenseXML.substring(
 					index, licenseXML.indexOf("</license>", index))));
+
+		JSONObject logJSONObject = _getLogJSONObject();
+
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_ACTIVE,
+			logJSONObject.getString("licenseStatus"));
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithUnregisteredInstallation()
+		throws Exception {
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+
+		JSONObject logJSONObject = _getLogJSONObject();
+
+		Assertions.assertEquals(
+			"2027.q1.0", logJSONObject.getString("dxpVersion"));
+		Assertions.assertFalse(
+			logJSONObject.has("environmentExternalReferenceCode"));
+		Assertions.assertEquals(
+			_installationId, logJSONObject.getString("installationId"));
+		Assertions.assertFalse(logJSONObject.has("manifest"));
 	}
 
 	@Test
@@ -1205,7 +1360,8 @@ public class DXPEnvironmentsRestControllerTest {
 						_dxpEnvironmentsRestController.
 							postDXPInstallationsManifest(
 								_installationId,
-								_createSignedBody(_keyPair, dxpVersion)));
+								_createSignedBody(_keyPair, dxpVersion),
+								_mockHttpServletRequest));
 
 			Assertions.assertEquals(
 				"DXP version " + dxpVersion + " is not supported",
@@ -1227,7 +1383,8 @@ public class DXPEnvironmentsRestControllerTest {
 						_dxpEnvironmentsRestController.
 							postDXPInstallationsManifest(
 								_installationId,
-								_createSignedBody(_keyPair, dxpVersion)));
+								_createSignedBody(_keyPair, dxpVersion),
+								_mockHttpServletRequest));
 
 			Assertions.assertEquals(
 				"The request is missing a required value",
@@ -1682,6 +1839,24 @@ public class DXPEnvironmentsRestControllerTest {
 			).build());
 	}
 
+	private String _createSignedBodyWithAdditionalData(
+			KeyPair keyPair, Object additionalData)
+		throws Exception {
+
+		return _createSignedJWT(
+			keyPair,
+			new JWTClaimsSet.Builder(
+			).claim(
+				"additionalData", additionalData
+			).claim(
+				"dxpVersion", "2027.q1.0"
+			).claim(
+				"installationId", _installationId
+			).expirationTime(
+				_getExpirationDate()
+			).build());
+	}
+
 	private String _createSignedJWT(KeyPair keyPair, JWTClaimsSet jwtClaimsSet)
 		throws Exception {
 
@@ -1758,10 +1933,16 @@ public class DXPEnvironmentsRestControllerTest {
 		return matcher.group(1);
 	}
 
+	private JSONObject _getLogJSONObject() {
+		return (JSONObject)_mockHttpServletRequest.getAttribute(
+			DXPManifestAPILogInterceptor.LOG_JSON_OBJECT);
+	}
+
 	private String _getManifestLicenseXML() throws Exception {
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createSignedBody(_keyPair, "2027.q1.0"));
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -2079,6 +2260,8 @@ public class DXPEnvironmentsRestControllerTest {
 	private KeyPair _keyPair;
 	private LicenseKeyExporter _licenseKeyExporter;
 	private LicenseKeyGenerator _licenseKeyGenerator;
+	private final MockHttpServletRequest _mockHttpServletRequest =
+		new MockHttpServletRequest();
 	private ProjectService _projectService;
 
 }

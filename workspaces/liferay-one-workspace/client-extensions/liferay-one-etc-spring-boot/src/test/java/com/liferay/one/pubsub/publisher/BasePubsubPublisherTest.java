@@ -138,6 +138,51 @@ public class BasePubsubPublisherTest {
 	}
 
 	@Test
+	public void testPublishReportsFailureWithoutWaiting() throws Exception {
+		TestPubsubPublisher testPubsubPublisher = new TestPubsubPublisher();
+
+		testPubsubPublisher.waitForPublish = false;
+
+		testPubsubPublisher.publish(_createMessage("orders"));
+
+		Mockito.verify(
+			_apiFuture, Mockito.never()
+		).get(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any()
+		);
+
+		ArgumentCaptor<Runnable> argumentCaptor = ArgumentCaptor.forClass(
+			Runnable.class);
+
+		Mockito.verify(
+			_apiFuture
+		).addListener(
+			argumentCaptor.capture(), ArgumentMatchers.any()
+		);
+
+		IllegalStateException illegalStateException =
+			new IllegalStateException();
+
+		Mockito.when(
+			_apiFuture.get()
+		).thenThrow(
+			new ExecutionException(illegalStateException)
+		);
+		Mockito.when(
+			_apiFuture.isDone()
+		).thenReturn(
+			true
+		);
+
+		Runnable runnable = argumentCaptor.getValue();
+
+		runnable.run();
+
+		Assertions.assertEquals(
+			List.of(illegalStateException), testPubsubPublisher.asyncErrors);
+	}
+
+	@Test
 	public void testPublishResumesOrderingKeyAfterFailure() throws Exception {
 		Mockito.when(
 			_apiFuture.get(ArgumentMatchers.anyLong(), ArgumentMatchers.any())
@@ -286,8 +331,10 @@ public class BasePubsubPublisherTest {
 
 	private static class TestPubsubPublisher extends BasePubsubPublisher {
 
+		public final List<Throwable> asyncErrors = new ArrayList<>();
 		public boolean autoCreateTopic;
 		public final List<String> ensuredTopics = new ArrayList<>();
+		public boolean waitForPublish = true;
 
 		@Override
 		protected void ensureTopicExists(String topic) {
@@ -310,8 +357,18 @@ public class BasePubsubPublisherTest {
 		}
 
 		@Override
+		protected void handleAsyncError(Throwable throwable, Message message) {
+			asyncErrors.add(throwable);
+		}
+
+		@Override
 		protected boolean isAutoCreateTopic() {
 			return autoCreateTopic;
+		}
+
+		@Override
+		protected boolean isWaitForPublish() {
+			return waitForPublish;
 		}
 
 	}
