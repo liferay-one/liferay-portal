@@ -405,14 +405,15 @@ public class UsageReportGeneratorTest {
 			_createAllotment(
 				_PROJECT_EXTERNAL_REFERENCE_CODE, 2000000D, _OVERAGE_RATE));
 
-		UsageReport usageReport = _createUsageReport(0);
+		UsageReport usageReport = _createUsageReport(1400000D, 0);
 
 		_usageReportGenerator.recalculateOverage(usageReport);
 
 		Mockito.verify(
 			_usageReportService
 		).patchOverage(
-			Mockito.eq(2000000D), Mockito.any(OveragePricing.class),
+			Mockito.eq(1400000D), Mockito.eq(2000000D),
+			Mockito.any(OveragePricing.class),
 			Mockito.any(UsageDefinition.class), Mockito.eq(usageReport)
 		);
 	}
@@ -426,14 +427,14 @@ public class UsageReportGeneratorTest {
 			_createAllotment(
 				_PROJECT_EXTERNAL_REFERENCE_CODE, 1000000D, _OVERAGE_RATE));
 
-		UsageReport usageReport = _createUsageReport(0);
+		UsageReport usageReport = _createUsageReport(1400000D, 0);
 
 		_usageReportGenerator.recalculateOverage(usageReport);
 
 		Mockito.verify(
 			_usageReportService
 		).patchOverage(
-			Mockito.eq(1000000D),
+			Mockito.eq(1400000D), Mockito.eq(1000000D),
 			Mockito.eq(
 				OveragePricing.of(
 					new JSONObject(
@@ -458,12 +459,13 @@ public class UsageReportGeneratorTest {
 		Assertions.assertThrows(
 			InvalidUsageParameterException.class,
 			() -> _usageReportGenerator.recalculateOverage(
-				_createUsageReport(0)));
+				_createUsageReport(1400000D, 0)));
 
 		Mockito.verify(
 			_usageReportService, Mockito.never()
 		).patchOverage(
-			Mockito.anyDouble(), Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.anyDouble(), Mockito.anyDouble(), Mockito.any(),
+			Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -474,9 +476,21 @@ public class UsageReportGeneratorTest {
 		Assertions.assertThrows(
 			InvalidUsageParameterException.class,
 			() -> _usageReportGenerator.recalculateOverage(
-				_createUsageReport(55)));
+				_createUsageReport(1400000D, 55)));
 
 		Mockito.verifyNoInteractions(_usageReportService);
+	}
+
+	@Test
+	public void testRecalculateOverageRejectsUsageReportWithoutAggregateQuantity()
+		throws Exception {
+
+		Assertions.assertThrows(
+			InvalidUsageParameterException.class,
+			() -> _usageReportGenerator.recalculateOverage(
+				_createUsageReport(null, 0)));
+
+		Mockito.verifyNoInteractions(_entitlementService, _usageReportService);
 	}
 
 	@Test
@@ -843,11 +857,13 @@ public class UsageReportGeneratorTest {
 		return new UsageDefinition(jsonObject);
 	}
 
-	private UsageReport _createUsageReport(long commerceOrderId) {
+	private UsageReport _createUsageReport(
+		Double aggregateQuantity, long commerceOrderId) {
+
 		return new UsageReport(
 			new JSONObject(
 			).put(
-				"aggregateQuantity", 1400000
+				"aggregateQuantity", aggregateQuantity
 			).put(
 				"commerceOrderId", commerceOrderId
 			).put(

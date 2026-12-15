@@ -139,7 +139,8 @@ public class UsageReportServiceTest {
 		_setUpPatchOverage();
 
 		_usageReportService.patchOverage(
-			1000000, _overagePricing, _usageDefinition, _createUsageReport());
+			1400000, 1000000, _overagePricing, _usageDefinition,
+			_createUsageReport());
 
 		Mockito.verify(
 			_usageReportService
@@ -157,7 +158,7 @@ public class UsageReportServiceTest {
 		_setUpPatchOverage();
 
 		_usageReportService.patchOverage(
-			1000000, null, _usageDefinition, _createUsageReport());
+			1400000, 1000000, null, _usageDefinition, _createUsageReport());
 
 		Mockito.verify(
 			_usageReportService
@@ -172,7 +173,8 @@ public class UsageReportServiceTest {
 		_setUpPatchOverage();
 
 		_usageReportService.patchOverage(
-			1500000, _overagePricing, _usageDefinition, _createUsageReport());
+			1400000, 1500000, _overagePricing, _usageDefinition,
+			_createUsageReport());
 
 		Mockito.verify(
 			_usageReportService
@@ -189,7 +191,8 @@ public class UsageReportServiceTest {
 		_setUpPatchOverage();
 
 		_usageReportService.patchOverage(
-			1200000, _overagePricing, _usageDefinition, _createUsageReport());
+			1400000, 1200000, _overagePricing, _usageDefinition,
+			_createUsageReport());
 
 		Mockito.verify(
 			_usageReportService
@@ -277,8 +280,6 @@ public class UsageReportServiceTest {
 	private UsageReport _createUsageReport() {
 		return new UsageReport(
 			new JSONObject(
-			).put(
-				"aggregateQuantity", 1400000
 			).put(
 				"id", 7L
 			));
