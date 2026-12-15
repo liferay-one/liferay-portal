@@ -112,6 +112,35 @@ public class CommerceOrderService extends OneBaseService {
 			externalReferenceCode);
 
 		if (existingOrder != null) {
+			Set<String> orderItemExternalReferenceCodes = new HashSet<>();
+			Set<String> orderItemSkuExternalReferenceCodes = new HashSet<>();
+
+			for (OrderItem orderItem :
+					_commerceOrderItemService.getCommerceOrderItems(
+						existingOrder.getId())) {
+
+				orderItemExternalReferenceCodes.add(
+					orderItem.getExternalReferenceCode());
+				orderItemSkuExternalReferenceCodes.add(
+					orderItem.getSkuExternalReferenceCode());
+			}
+
+			List<UsageReport> newUsageReports = new ArrayList<>();
+
+			for (UsageReport usageReport : usageReports) {
+				if (orderItemExternalReferenceCodes.contains(
+						usageReport.getExternalReferenceCode())) {
+
+					continue;
+				}
+
+				newUsageReports.add(usageReport);
+			}
+
+			if (newUsageReports.isEmpty()) {
+				return existingOrder;
+			}
+
 			if (!Objects.equals(
 					existingOrder.getOrderStatus(),
 					CommerceOrderConstants.ORDER_STATUS_PENDING)) {
@@ -124,23 +153,23 @@ public class CommerceOrderService extends OneBaseService {
 				return null;
 			}
 
-			Set<String> orderItemExternalReferenceCodes = new HashSet<>();
+			for (UsageReport usageReport : newUsageReports) {
+				if (orderItemSkuExternalReferenceCodes.contains(
+						usageReport.getSkuExternalReferenceCode())) {
 
-			for (OrderItem orderItem :
-					_commerceOrderItemService.getCommerceOrderItems(
-						existingOrder.getId())) {
+					_log.error(
+						StringBundler.concat(
+							"Unable to add usage report ",
+							usageReport.getExternalReferenceCode(),
+							" to overage order ", existingOrder.getId(),
+							" because the order already has SKU ",
+							usageReport.getSkuExternalReferenceCode()));
 
-				orderItemExternalReferenceCodes.add(
-					orderItem.getExternalReferenceCode());
+					return null;
+				}
 			}
 
-			for (UsageReport usageReport : usageReports) {
-				if (orderItemExternalReferenceCodes.contains(
-						usageReport.getExternalReferenceCode())) {
-
-					continue;
-				}
-
+			for (UsageReport usageReport : newUsageReports) {
 				_commerceOrderItemService.addOrderItem(
 					existingOrder.getId(),
 					_toOverageOrderItem(contract, usageReport));
