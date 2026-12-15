@@ -32,6 +32,7 @@ import type {UsageKindRow} from './utils/getUsageKindColumns';
 function UsageInspectorContent({
 	usageAudit: {
 		entitlementsByUsageDefinitionId,
+		incompleteCollections,
 		processSteps,
 		reportFindings,
 		setupFindings,
@@ -181,6 +182,7 @@ function UsageInspectorContent({
 				hasSetupProblems={Boolean(
 					usageKindRowsWithSetupProblems.length
 				)}
+				incompleteCollections={incompleteCollections}
 				usageDefinitions={usageKindRows}
 			/>
 

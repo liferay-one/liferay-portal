@@ -7,19 +7,25 @@ import {sortFindings} from '~/pages/Admin/ProductInspector/utils/productCatalogU
 import {isWaitingForOverageOrder} from '~/services/queries/usageReportInspectionQuery';
 
 import getAllotmentEntitlementRows from './getAllotmentEntitlementRows';
+import getOverageOrderFindings from './getOverageOrderFindings';
 import getUsageDefinitionFindings from './getUsageDefinitionFindings';
 import getUsageProcessSteps from './getUsageProcessSteps';
 import getUsageReportFindings from './getUsageReportFindings';
+import {toProductIdsByExternalReferenceCode} from './overageOrderUtils';
 import {buildUsageKinds} from './usageInspectorUtils';
 
+import type {Word} from '~/i18n';
 import type {CatalogIndex} from '~/pages/Admin/ProductInspector/utils/productCatalogUtils';
+import type {InspectedCollection} from '~/types/accountInspection';
 import type {ProductCatalogInspection} from '~/types/productInspection';
 import type {
+	IncompleteUsageCollection,
 	InspectedUsageDefinition,
 	InspectedUsageReport,
 	UsageEntitlementInspection,
 	UsageEntitlementRow,
 	UsageFinding,
+	UsageOverageOrderInspection,
 	UsageProcessStep,
 	UsageReportInspection,
 } from '~/types/usageInspection';
@@ -27,15 +33,31 @@ import type {
 export type UsageAudit = ReturnType<typeof buildUsageAudit>;
 
 function buildUsageAudit(
-	{entitlementDefinitions, usageDefinitions}: ProductCatalogInspection,
+	{
+		entitlementDefinitions,
+		products,
+		specifications,
+		usageDefinitions,
+	}: ProductCatalogInspection,
 	index: CatalogIndex,
 	{
 		accountExternalReferenceCodesWithoutCurrency,
 		settings,
 		usageReports,
 	}: UsageReportInspection,
-	entitlementInspection?: UsageEntitlementInspection
+	entitlementInspection?: UsageEntitlementInspection,
+	overageOrderInspection?: UsageOverageOrderInspection
 ) {
+	const overageOrders = overageOrderInspection?.overageOrders;
+
+	const inspectedCollections: [Word, InspectedCollection<unknown>?][] = [
+		['entitlement-definitions', entitlementDefinitions],
+		['overage-orders', overageOrders],
+		['products', products],
+		['specifications', specifications],
+		['usage-definitions', usageDefinitions],
+	];
+
 	const usageKinds = buildUsageKinds(
 		usageDefinitions.items as InspectedUsageDefinition[],
 		entitlementDefinitions.items,
@@ -47,6 +69,17 @@ function buildUsageAudit(
 		entitlementsByUsageDefinitionId:
 			entitlementInspection?.entitlementsByUsageDefinitionId,
 		index,
+		overageOrdersByExternalReferenceCode:
+			overageOrders &&
+			new Map(
+				overageOrders.items.map((overageOrder) => [
+					overageOrder.externalReferenceCode,
+					overageOrder,
+				])
+			),
+		productIdsByExternalReferenceCode: toProductIdsByExternalReferenceCode(
+			products?.items ?? []
+		),
 		settings,
 		usageKinds,
 	};
@@ -81,8 +114,8 @@ function buildUsageAudit(
 	const reportFindings = new Map<number, UsageFinding[]>(
 		usageKinds.map((usageKind) => [
 			usageKind.usageDefinition.id,
-			sortFindings(
-				getUsageReportFindings(
+			sortFindings([
+				...getUsageReportFindings(
 					usageKind,
 					context,
 					setupFindings.get(usageKind.usageDefinition.id) ?? [],
@@ -91,8 +124,15 @@ function buildUsageAudit(
 					) ?? [],
 					waitingUsageReports,
 					accountExternalReferenceCodesWithoutCurrency
-				)
-			),
+				),
+				...getOverageOrderFindings(
+					context,
+					waitingUsageReportsByUsageDefinitionId.get(
+						usageKind.usageDefinition.id
+					) ?? [],
+					waitingUsageReports
+				),
+			]),
 		])
 	);
 
@@ -105,6 +145,19 @@ function buildUsageAudit(
 		),
 		entitlementsByUsageDefinitionId:
 			entitlementInspection?.entitlementsByUsageDefinitionId ?? {},
+		incompleteCollections: inspectedCollections.flatMap(
+			([label, collection]): IncompleteUsageCollection[] =>
+				collection?.error || collection?.truncated
+					? [
+							{
+								error: collection.error,
+								label,
+								loadedCount: collection.items.length,
+								totalCount: collection.totalCount,
+							},
+						]
+					: []
+		),
 		processSteps: new Map<number, UsageProcessStep[]>(
 			usageKinds.map((usageKind) => {
 				const {id} = usageKind.usageDefinition;

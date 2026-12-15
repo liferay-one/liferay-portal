@@ -52,6 +52,29 @@ export type InspectedUsageReport = InspectedEntry & {
 	skuExternalReferenceCode?: string;
 };
 
+export type IncompleteUsageCollection = {
+	error?: string;
+	label: Word;
+	loadedCount: number;
+	totalCount: number;
+};
+
+export type InspectedOverageOrder = {
+	externalReferenceCode: string;
+	id: number;
+	orderItems?: {
+		externalReferenceCode?: string;
+		skuExternalReferenceCode?: string;
+	}[];
+	orderStatus?: number;
+	orderStatusInfo?: {label_i18n?: string};
+};
+
+export type UsageOverageOrderInspection = {
+	loadedAt: number;
+	overageOrders: InspectedCollection<InspectedOverageOrder>;
+};
+
 export type UsageSourceSettings = {
 	key: string;
 	keyedByAccount: boolean;

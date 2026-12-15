@@ -18,6 +18,7 @@ import type {
 	InspectorFindingRecord,
 } from '~/types/productInspection';
 import type {
+	InspectedOverageOrder,
 	InspectedUsageDefinition,
 	InspectedUsageReport,
 	UsageCollectionKey,
@@ -74,6 +75,8 @@ const OBJECT_DEFINITIONS_PORTLET_ID =
 export type UsageInspectionContext = {
 	entitlementsByUsageDefinitionId?: UsageEntitlementInspection['entitlementsByUsageDefinitionId'];
 	index: CatalogIndex;
+	overageOrdersByExternalReferenceCode?: Map<string, InspectedOverageOrder>;
+	productIdsByExternalReferenceCode?: Map<string, number>;
 	settings: UsageReportSettings;
 	usageKinds: UsageKind[];
 };
