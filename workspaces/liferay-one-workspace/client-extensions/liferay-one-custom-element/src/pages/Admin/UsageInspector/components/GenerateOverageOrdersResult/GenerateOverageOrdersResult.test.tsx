@@ -78,4 +78,25 @@ describe('GenerateOverageOrdersResult', () => {
 			screen.getByText(i18n.translate('an-unexpected-error-occurred'))
 		).toBeInTheDocument();
 	});
+
+	it('shows a general error when a reload fails with no detail', () => {
+		render(
+			<GenerateOverageOrdersResult
+				onClose={vi.fn()}
+				outcome={{
+					failed: false,
+					inProgress: false,
+					reloadFailed: true,
+					yearMonth: '2026-11',
+				}}
+			/>
+		);
+
+		expect(
+			screen.getByText(i18n.translate('unable-to-load-the-new-data'))
+		).toBeInTheDocument();
+		expect(
+			screen.getByText(i18n.translate('an-unexpected-error-occurred'))
+		).toBeInTheDocument();
+	});
 });

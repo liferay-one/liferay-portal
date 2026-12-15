@@ -94,4 +94,27 @@ describe('RecalculateOverageResult', () => {
 			screen.getByText(i18n.translate('an-unexpected-error-occurred'))
 		).toBeInTheDocument();
 	});
+
+	it('shows the amount with no floating point error', () => {
+		renderResult({
+			recalculation: {...RECALCULATION, overageAmount: 0.1 * 3},
+		});
+
+		expect(screen.getByText(': 0.3')).toBeInTheDocument();
+	});
+
+	it('shows the error of a reload that failed after the recalculation', () => {
+		renderResult({
+			recalculation: RECALCULATION,
+			reloadErrorDetail: 'The catalog did not load',
+			reloadFailed: true,
+		});
+
+		expect(
+			screen.getByText(i18n.translate('unable-to-load-the-new-data'))
+		).toBeInTheDocument();
+		expect(
+			screen.getByText('The catalog did not load')
+		).toBeInTheDocument();
+	});
 });
