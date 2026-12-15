@@ -192,7 +192,14 @@ public class UsageReportGenerator {
 		}
 
 		try {
-			_overageOrderGenerator.generateOverageOrders(endInstant, yearMonth);
+			if (!_overageOrderGenerator.generateOverageOrders(
+					endInstant, yearMonth)) {
+
+				_log.warn(
+					StringBundler.concat(
+						"Unable to generate overage orders for ", yearMonth,
+						" because another generation is in progress"));
+			}
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -277,6 +284,15 @@ public class UsageReportGenerator {
 
 		if (aggregateQuantity == null) {
 			aggregateQuantity = 0.0;
+		}
+
+		if (aggregateQuantity <= usageAllotment.getEntitledQuantity()) {
+			throw new InvalidUsageParameterException(
+				StringBundler.concat(
+					"Unable to recalculate the overage of usage report ",
+					externalReferenceCode, " because the entitled quantity ",
+					usageAllotment.getEntitledQuantity(),
+					" covers the aggregate quantity ", aggregateQuantity));
 		}
 
 		_usageReportService.patchOverage(
