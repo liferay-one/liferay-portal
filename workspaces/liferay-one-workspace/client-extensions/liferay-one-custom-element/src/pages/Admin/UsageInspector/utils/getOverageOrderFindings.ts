@@ -98,8 +98,7 @@ function getOverageOrderFindings(
 					})
 				),
 			'the-overage-order-of-usage-reports-is-not-pending',
-			'danger',
-			{fixValues: [i18n.translate('commerce-order-id')]}
+			'danger'
 		),
 		...toUsageFinding(
 			'overageOrder',
