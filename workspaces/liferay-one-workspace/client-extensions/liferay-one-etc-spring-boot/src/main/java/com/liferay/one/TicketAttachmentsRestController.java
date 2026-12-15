@@ -93,14 +93,19 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		_checkPermission(
 			ActionKeys.UPDATE, jwt, ticketAttachment.getProjectKey());
 
+		TicketCheck ticketCheck = _checkTicket(null, ticketAttachment);
+
+		if (ticketCheck != TicketCheck.MATCH) {
+			return _getResponseEntity(ticketCheck);
+		}
+
 		_ticketAttachmentService.updateTicketAttachmentState(
 			"Bearer " + jwt.getTokenValue(), WorkflowConstants.STATUS_IN_TRASH,
 			ticketAttachmentId);
 
 		try {
 			_googleCloudStorageService.deleteObject(
-				ticketAttachment.getGCSBucketName(),
-				ticketAttachment.getGCSObjectName());
+				_gcsBucketName, ticketAttachment.getGCSObjectName());
 
 			_ticketAttachmentService.deleteTicketAttachment(
 				"Bearer " + jwt.getTokenValue(), ticketAttachmentId);
@@ -307,10 +312,19 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 				"INVALID_TICKET_NUMBER", HttpStatus.NOT_FOUND);
 		}
 
-		JiraSupportIssue jiraSupportIssue =
-			_jiraIssueService.getJiraSupportIssue(ticketId);
+		JiraSupportIssue jiraSupportIssue = _fetchJiraSupportIssue(ticketId);
 
 		if (jiraSupportIssue == null) {
+			return new ResponseEntity<>(
+				"INVALID_TICKET_NUMBER", HttpStatus.NOT_FOUND);
+		}
+
+		JiraOrganization jiraOrganization =
+			jiraSupportIssue.getJiraOrganization();
+
+		String projectERC = jiraOrganization.getExternalKey();
+
+		if (!_hasPermission(ActionKeys.VIEW, jwt, projectERC)) {
 			return new ResponseEntity<>(
 				"INVALID_TICKET_NUMBER", HttpStatus.NOT_FOUND);
 		}
@@ -319,11 +333,6 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			return new ResponseEntity<>(
 				"TICKET_IS_CLOSED", HttpStatus.BAD_REQUEST);
 		}
-
-		JiraOrganization jiraOrganization =
-			jiraSupportIssue.getJiraOrganization();
-
-		String projectERC = jiraOrganization.getExternalKey();
 
 		_checkPermission(ActionKeys.UPDATE, jwt, projectERC);
 
@@ -363,7 +372,7 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			responseJSONObject.put(
 				"gcsSessionURL",
 				_googleCloudStorageService.getUploadSessionURL(
-					ticketAttachment.getGCSBucketName(), fileSize,
+					_gcsBucketName, fileSize,
 					ticketAttachment.getGCSObjectName(), origin));
 		}
 
@@ -407,8 +416,7 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		for (TicketAttachment ticketAttachment : ticketAttachments) {
 			try {
 				_googleCloudStorageService.deleteObject(
-					ticketAttachment.getGCSBucketName(),
-					ticketAttachment.getGCSObjectName());
+					_gcsBucketName, ticketAttachment.getGCSObjectName());
 
 				_ticketAttachmentService.deleteTicketAttachment(
 					_getAuthorization(),
@@ -616,17 +624,9 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			String actionId, Jwt jwt, String projectExternalReferenceCode)
 		throws Exception {
 
-		UserAccount userAccount = _userAccountService.getMyUserAccount(jwt);
-
-		for (RoleBrief roleBrief : userAccount.getRoleBriefs()) {
-			String roleBriefName = roleBrief.getName();
-
-			if (roleBriefName.equals(RoleConstants.NAME_PROVISIONING_WORKER)) {
-				return;
-			}
+		if (!_hasPermission(actionId, jwt, projectExternalReferenceCode)) {
+			throw new PrincipalException();
 		}
-
-		_projectPermission.check(actionId, jwt, projectExternalReferenceCode);
 	}
 
 	private TicketCheck _checkTicket(
@@ -725,8 +725,23 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 				_getAuthorization(), ticketAttachment.getTicketAttachmentId());
 
 			_googleCloudStorageService.deleteObject(
-				ticketAttachment.getGCSBucketName(),
-				ticketAttachment.getGCSObjectName());
+				_gcsBucketName, ticketAttachment.getGCSObjectName());
+		}
+	}
+
+	private JiraSupportIssue _fetchJiraSupportIssue(String jiraIssueKey) {
+		try {
+			return _jiraIssueService.getJiraSupportIssue(jiraIssueKey);
+		}
+		catch (OrganizationNotFoundException organizationNotFoundException) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to get the organization of Jira issue " +
+						jiraIssueKey,
+					organizationNotFoundException);
+			}
+
+			return null;
 		}
 	}
 
@@ -869,11 +884,26 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		_checkPermission(
 			ActionKeys.VIEW, jwt, ticketAttachment.getProjectKey());
 
+		TicketCheck ticketCheck = _checkTicket(null, ticketAttachment);
+
+		if (ticketCheck != TicketCheck.MATCH) {
+			return _getResponseEntity(ticketCheck);
+		}
+
 		return new ResponseEntity<>(
 			_googleCloudStorageService.getDownloadURL(
-				ticketAttachment.getGCSBucketName(),
-				ticketAttachment.getGCSObjectName()),
+				_gcsBucketName, ticketAttachment.getGCSObjectName()),
 			HttpStatus.OK);
+	}
+
+	private ResponseEntity<String> _getResponseEntity(TicketCheck ticketCheck) {
+		if (ticketCheck == TicketCheck.MISMATCH) {
+			return new ResponseEntity<>(
+				"INVALID_TICKET_NUMBER", HttpStatus.NOT_FOUND);
+		}
+
+		return new ResponseEntity<>(
+			"UNEXPECTED_ERROR", HttpStatus.SERVICE_UNAVAILABLE);
 	}
 
 	private boolean _hasCreatorUpdatePermission(
@@ -901,6 +931,24 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			userAccount);
 	}
 
+	private boolean _hasPermission(
+			String actionId, Jwt jwt, String projectExternalReferenceCode)
+		throws Exception {
+
+		UserAccount userAccount = _userAccountService.getMyUserAccount(jwt);
+
+		for (RoleBrief roleBrief : userAccount.getRoleBriefs()) {
+			String roleBriefName = roleBrief.getName();
+
+			if (roleBriefName.equals(RoleConstants.NAME_PROVISIONING_WORKER)) {
+				return true;
+			}
+		}
+
+		return _projectPermission.contains(
+			actionId, jwt, projectExternalReferenceCode, userAccount);
+	}
+
 	private static final String _URL_REGEX =
 		"((?:https?:\\/\\/|www\\.)[^\\s()]+\\b)";
 
@@ -908,6 +956,9 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		TicketAttachmentsRestController.class);
 
 	private static final Pattern _pattern = Pattern.compile(_URL_REGEX);
+
+	@Value("${liferay.one.gcs.bucket.name}")
+	private String _gcsBucketName;
 
 	@Autowired
 	private GoogleCloudStorageService _googleCloudStorageService;

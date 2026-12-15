@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -140,14 +141,14 @@ public class TicketAttachmentService extends OneBaseService {
 		StringBundler sb = new StringBundler(8);
 
 		sb.append("fileName eq '");
-		sb.append(fileName);
+		sb.append(escapeODataString(fileName));
 		sb.append("' and jiraIssueKey eq '");
-		sb.append(jiraIssueKey);
+		sb.append(escapeODataString(jiraIssueKey));
 		sb.append("'");
 
 		if (Validator.isNotNull(md5Checksum)) {
 			sb.append(" and md5Checksum eq '");
-			sb.append(md5Checksum);
+			sb.append(escapeODataString(md5Checksum));
 			sb.append("'");
 		}
 
@@ -165,8 +166,16 @@ public class TicketAttachmentService extends OneBaseService {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("items");
 
-		if (jsonArray.length() > 0) {
-			return new TicketAttachment(jsonArray.getJSONObject(0));
+		for (int i = 0; i < jsonArray.length(); i++) {
+			TicketAttachment ticketAttachment = new TicketAttachment(
+				jsonArray.getJSONObject(i));
+
+			if (Objects.equals(ticketAttachment.getFileName(), fileName) &&
+				Objects.equals(
+					ticketAttachment.getJiraIssueKey(), jiraIssueKey)) {
+
+				return ticketAttachment;
+			}
 		}
 
 		return null;
