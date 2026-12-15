@@ -1460,8 +1460,12 @@ export default {
 		'Only JAR and ZIP files are allowed. Max file size is 500MB.',
 	'only-part-of-the-records-could-be-loaded':
 		'Only part of the records could be loaded. The checks that compare these records with other collections did not run.',
+	'only-x-of-x-allotment-entitlements-of-x-could-be-loaded':
+		'Only {0} of {1} allotment entitlements of {2} could be loaded. The checks of the other allotment entitlements did not run.',
 	'only-x-of-x-records-could-be-loaded':
 		'Only {0} of {1} records could be loaded. The checks that compare these records with other collections did not run.',
+	'only-x-of-x-usage-reports-could-be-loaded':
+		'Only {0} of {1} usage reports could be loaded. This page does not show the other usage reports.',
 	'only-zip-files-are-allowed-max-file-size-is-500mb':
 		'Only ZIP files are allowed. Max file size is 500MB.',
 	'oops-something-went-wrong': 'Oops! Something went wrong.',
@@ -2194,6 +2198,8 @@ export default {
 		'The catalog price of the SKU {0} is {1}.',
 	'the-changes-were-saved-successfully':
 		'The changes were saved successfully.',
+	'the-checks-of-these-allotment-entitlements-did-not-run':
+		'The checks of these allotment entitlements did not run.',
 	'the-cloud-app-is-client-extension-based-and-compatible-with-liferay-saas-it-fully-supports-and-deploys-on-extension-environments':
 		'The cloud app is client extension based and compatible with Liferay SaaS. It fully supports and deploys on extension environments.',
 	'the-cloud-app-is-client-extension-based-and-is-compatible-with-a-customer’s-self-hosted-environment':
@@ -2519,6 +2525,9 @@ export default {
 		'Unable to Generate the Overage Orders',
 	'unable-to-invite-project-member': 'Unable to invite project member.',
 	'unable-to-load-the-activation-keys': 'Unable to load the activation keys.',
+	'unable-to-load-the-allotment-entitlements-of-x':
+		'Unable to Load the Allotment Entitlements of {0}',
+	'unable-to-load-the-new-data': 'Unable to Load the New Data',
 	'unable-to-load-the-token': 'Unable to load the token.',
 	'unable-to-recalculate-the-overage-of-usage-report-x':
 		'Unable to Recalculate the Overage of Usage Report {0}',
