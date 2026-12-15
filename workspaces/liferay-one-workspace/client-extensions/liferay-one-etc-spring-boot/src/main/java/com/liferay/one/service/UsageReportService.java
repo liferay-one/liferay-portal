@@ -39,14 +39,6 @@ public class UsageReportService extends OneBaseService {
 
 	public static final String TARGET_TYPE_PROJECT = "project";
 
-	/**
-	 * Adds a usage report for consumption beyond the entitled quantity.
-	 * The SKU stays empty when there is no overage SKU. The
-	 * amount also stays empty when the overage SKU has no rate, so that the
-	 * overage is priced downstream. The product is the one whose SKU granted the allotment the
-	 * report measures against, recorded so downstream consumers need not
-	 * derive it.
-	 */
 	public UsageReport addUsageReport(
 			double aggregateQuantity, String contractExternalReferenceCode,
 			Instant dateFromInstant, Instant dateToInstant,
@@ -56,34 +48,18 @@ public class UsageReportService extends OneBaseService {
 			UsageDefinition usageDefinition)
 		throws Exception {
 
-		double overageQuantity = Math.max(
-			aggregateQuantity - entitledQuantity, 0);
-
-		String reviewStatus = REVIEW_STATUS_COMPLETED;
-
-		if (overageQuantity > 0) {
-			reviewStatus = REVIEW_STATUS_READY_FOR_REVIEW;
-		}
-
-		Double overageAmount = null;
-		Long overageSkuQuantity = usageDefinition.getOverageBucketQuantity(
-			overageQuantity);
-		String skuExternalReferenceCode = null;
-
-		if (overagePricing != null) {
-			overageAmount = overagePricing.getAmount(overageSkuQuantity);
-
-			skuExternalReferenceCode =
-				overagePricing.getSkuExternalReferenceCode();
-		}
+		Overage overage = new Overage(
+			aggregateQuantity, entitledQuantity, overagePricing,
+			usageDefinition);
 
 		return addUsageReport(
 			project.getAccountExternalReferenceCode(), aggregateQuantity,
 			contractExternalReferenceCode, dateFromInstant, dateToInstant,
-			entitledQuantity, externalReferenceCode, overageAmount,
-			overageQuantity, overageSkuQuantity, productExternalReferenceCode,
-			productName, project.getProjectId(), reviewStatus,
-			skuExternalReferenceCode, usageDefinition.getUsageDefinitionId());
+			entitledQuantity, externalReferenceCode, overage.getAmount(),
+			overage.getQuantity(), overage.getSkuQuantity(),
+			productExternalReferenceCode, productName, project.getProjectId(),
+			overage.getReviewStatus(), overage.getSkuExternalReferenceCode(),
+			usageDefinition.getUsageDefinitionId());
 	}
 
 	public UsageReport fetchUsageReport(String externalReferenceCode)
@@ -129,30 +105,24 @@ public class UsageReportService extends OneBaseService {
 	}
 
 	public void patchOverage(
-			OveragePricing overagePricing, UsageDefinition usageDefinition,
-			UsageReport usageReport)
+			double entitledQuantity, OveragePricing overagePricing,
+			UsageDefinition usageDefinition, UsageReport usageReport)
 		throws Exception {
 
-		Double overageAmount = null;
-		long overageSkuQuantity = 0;
-		String skuExternalReferenceCode = null;
+		Double aggregateQuantity = usageReport.getAggregateQuantity();
 
-		Double overageQuantity = usageReport.getOverageQuantity();
-
-		if (overageQuantity != null) {
-			overageSkuQuantity = usageDefinition.getOverageBucketQuantity(
-				overageQuantity);
+		if (aggregateQuantity == null) {
+			aggregateQuantity = 0.0;
 		}
 
-		if (overagePricing != null) {
-			overageAmount = overagePricing.getAmount(overageSkuQuantity);
-
-			skuExternalReferenceCode =
-				overagePricing.getSkuExternalReferenceCode();
-		}
+		Overage overage = new Overage(
+			aggregateQuantity, entitledQuantity, overagePricing,
+			usageDefinition);
 
 		patchOverage(
-			overageAmount, overageSkuQuantity, skuExternalReferenceCode,
+			entitledQuantity, overage.getAmount(), overage.getQuantity(),
+			overage.getSkuQuantity(), overage.getReviewStatus(),
+			overage.getSkuExternalReferenceCode(),
 			usageReport.getUsageReportId());
 	}
 
@@ -241,17 +211,25 @@ public class UsageReportService extends OneBaseService {
 	}
 
 	protected void patchOverage(
-			Double overageAmount, long overageSkuQuantity,
-			String skuExternalReferenceCode, long usageReportId)
+			double entitledQuantity, Double overageAmount,
+			double overageQuantity, long overageSkuQuantity,
+			String reviewStatus, String skuExternalReferenceCode,
+			long usageReportId)
 		throws Exception {
 
 		patch(
 			getAuthorization(),
 			new JSONObject(
 			).put(
+				"entitledQuantity", entitledQuantity
+			).put(
 				"overageAmount", (overageAmount == null) ? 0 : overageAmount
 			).put(
+				"overageQuantity", overageQuantity
+			).put(
 				"overageSkuQuantity", overageSkuQuantity
+			).put(
+				"reviewStatus", reviewStatus
 			).put(
 				"skuExternalReferenceCode",
 				(skuExternalReferenceCode == null) ? StringPool.BLANK :
@@ -276,5 +254,61 @@ public class UsageReportService extends OneBaseService {
 
 	private static final String _TARGET_CLASS_NAME_PROJECT =
 		"com.liferay.object.model.ObjectDefinition#C_PROJECT";
+
+	private static class Overage {
+
+		public Overage(
+			double aggregateQuantity, double entitledQuantity,
+			OveragePricing overagePricing, UsageDefinition usageDefinition) {
+
+			_quantity = Math.max(aggregateQuantity - entitledQuantity, 0);
+
+			if (_quantity > 0) {
+				_reviewStatus = REVIEW_STATUS_READY_FOR_REVIEW;
+			}
+			else {
+				_reviewStatus = REVIEW_STATUS_COMPLETED;
+			}
+
+			_skuQuantity = usageDefinition.getOverageBucketQuantity(_quantity);
+
+			if (overagePricing != null) {
+				_amount = overagePricing.getAmount(_skuQuantity);
+				_skuExternalReferenceCode =
+					overagePricing.getSkuExternalReferenceCode();
+			}
+			else {
+				_amount = null;
+				_skuExternalReferenceCode = null;
+			}
+		}
+
+		public Double getAmount() {
+			return _amount;
+		}
+
+		public double getQuantity() {
+			return _quantity;
+		}
+
+		public String getReviewStatus() {
+			return _reviewStatus;
+		}
+
+		public String getSkuExternalReferenceCode() {
+			return _skuExternalReferenceCode;
+		}
+
+		public long getSkuQuantity() {
+			return _skuQuantity;
+		}
+
+		private final Double _amount;
+		private final double _quantity;
+		private final String _reviewStatus;
+		private final String _skuExternalReferenceCode;
+		private final long _skuQuantity;
+
+	}
 
 }

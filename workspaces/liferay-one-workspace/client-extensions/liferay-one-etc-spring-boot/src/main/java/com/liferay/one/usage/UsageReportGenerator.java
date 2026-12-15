@@ -286,16 +286,8 @@ public class UsageReportGenerator {
 			aggregateQuantity = 0.0;
 		}
 
-		if (aggregateQuantity <= usageAllotment.getEntitledQuantity()) {
-			throw new InvalidUsageParameterException(
-				StringBundler.concat(
-					"Unable to recalculate the overage of usage report ",
-					externalReferenceCode, " because the entitled quantity ",
-					usageAllotment.getEntitledQuantity(),
-					" covers the aggregate quantity ", aggregateQuantity));
-		}
-
 		_usageReportService.patchOverage(
+			usageAllotment.getEntitledQuantity(),
 			_getOveragePricing(
 				aggregateQuantity, projectExternalReferenceCode, usageAllotment,
 				usageDefinition),
