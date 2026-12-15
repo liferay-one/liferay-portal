@@ -8,6 +8,7 @@ import formatInspectorText from '~/pages/Admin/ProductInspector/utils/formatInsp
 
 import getAllotmentEntitlementRows from './getAllotmentEntitlementRows';
 import {
+	formatDecimal,
 	getAllotmentProducts,
 	getOveragePricingKey,
 	hasOverageBucketSize,
@@ -129,7 +130,9 @@ function getCorrectionGuidance(
 	return {
 		guidance: `${guidance} ${formatInspectorText('set-x-to-x', [
 			i18n.translate('overage-amount'),
-			String(overageSKUQuantity * Number(overagePricing.overageRate)),
+			formatDecimal(
+				overageSKUQuantity * Number(overagePricing.overageRate)
+			),
 		])}`,
 		guidanceKind: 'value',
 	};

@@ -18,6 +18,8 @@ export type RecalculateOverageOutcome = {
 	externalReferenceCode: string;
 	failed: boolean;
 	recalculation?: UsageReportOverageRecalculation;
+	reloadErrorDetail?: string;
+	reloadFailed?: boolean;
 };
 
 export default function useRecalculateOverage(reload: () => Promise<unknown>) {
@@ -54,6 +56,18 @@ export default function useRecalculateOverage(reload: () => Promise<unknown>) {
 
 			try {
 				await reload();
+			}
+			catch (error) {
+				const info = (error as FetcherError)?.info;
+
+				setOutcome(
+					(previousOutcome) =>
+						previousOutcome && {
+							...previousOutcome,
+							reloadErrorDetail: info?.detail ?? info?.title,
+							reloadFailed: true,
+						}
+				);
 			}
 			finally {
 				setSaving(false);

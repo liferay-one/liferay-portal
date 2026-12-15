@@ -66,6 +66,8 @@ export type UsageFindingMessage = {
 		: never;
 }[Word];
 
+const DECIMAL_FIELD_SIGNIFICANT_DIGITS = 15;
+
 const OBJECT_DEFINITIONS_PORTLET_ID =
 	'com_liferay_object_web_internal_object_definitions_portlet_ObjectDefinitionsPortlet';
 
@@ -269,6 +271,10 @@ export function hasOverageBucketSize({
 	overageBucketSize,
 }: InspectedUsageDefinition) {
 	return Number(overageBucketSize) > 0;
+}
+
+export function formatDecimal(value: number) {
+	return String(Number(value.toPrecision(DECIMAL_FIELD_SIGNIFICANT_DIGITS)));
 }
 
 export function hasOverageRate(overageRate?: number) {

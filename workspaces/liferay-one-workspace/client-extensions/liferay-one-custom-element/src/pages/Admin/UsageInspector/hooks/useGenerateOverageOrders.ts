@@ -12,6 +12,8 @@ export type GenerateOverageOrdersOutcome = {
 	errorDetail?: string;
 	failed: boolean;
 	inProgress: boolean;
+	reloadErrorDetail?: string;
+	reloadFailed?: boolean;
 	yearMonth?: string;
 };
 
@@ -49,6 +51,18 @@ export default function useGenerateOverageOrders(
 
 		try {
 			await reload();
+		}
+		catch (error) {
+			const info = (error as FetcherError)?.info;
+
+			setOutcome(
+				(previousOutcome) =>
+					previousOutcome && {
+						...previousOutcome,
+						reloadErrorDetail: info?.detail ?? info?.title,
+						reloadFailed: true,
+					}
+			);
 		}
 		finally {
 			setSaving(false);
