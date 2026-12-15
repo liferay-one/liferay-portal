@@ -139,12 +139,14 @@ public class UsageReportServiceTest {
 		_setUpPatchOverage();
 
 		_usageReportService.patchOverage(
-			_overagePricing, _usageDefinition, _createUsageReport());
+			1000000, _overagePricing, _usageDefinition, _createUsageReport());
 
 		Mockito.verify(
 			_usageReportService
 		).patchOverage(
-			40.0, 2L, _SKU_EXTERNAL_REFERENCE_CODE, 7L
+			1000000.0, 40.0, 400000.0, 2L,
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
+			_SKU_EXTERNAL_REFERENCE_CODE, 7L
 		);
 	}
 
@@ -155,12 +157,46 @@ public class UsageReportServiceTest {
 		_setUpPatchOverage();
 
 		_usageReportService.patchOverage(
-			null, _usageDefinition, _createUsageReport());
+			1000000, null, _usageDefinition, _createUsageReport());
 
 		Mockito.verify(
 			_usageReportService
 		).patchOverage(
-			null, 2L, null, 7L
+			1000000.0, null, 400000.0, 2L,
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW, null, 7L
+		);
+	}
+
+	@Test
+	public void testPatchOverageCompletesCoveredUsage() throws Exception {
+		_setUpPatchOverage();
+
+		_usageReportService.patchOverage(
+			1500000, _overagePricing, _usageDefinition, _createUsageReport());
+
+		Mockito.verify(
+			_usageReportService
+		).patchOverage(
+			1500000.0, 0.0, 0.0, 0L, UsageReportService.REVIEW_STATUS_COMPLETED,
+			_SKU_EXTERNAL_REFERENCE_CODE, 7L
+		);
+	}
+
+	@Test
+	public void testPatchOverageReadsTheGivenEntitledQuantity()
+		throws Exception {
+
+		_setUpPatchOverage();
+
+		_usageReportService.patchOverage(
+			1200000, _overagePricing, _usageDefinition, _createUsageReport());
+
+		Mockito.verify(
+			_usageReportService
+		).patchOverage(
+			1200000.0, 20.0, 200000.0, 1L,
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
+			_SKU_EXTERNAL_REFERENCE_CODE, 7L
 		);
 	}
 
@@ -168,7 +204,8 @@ public class UsageReportServiceTest {
 	public void testPatchOverageSendsEmptyValuesToClearPricing()
 		throws Exception {
 
-		_testUsageReportService.patchOverage(null, 0, null, 7);
+		_testUsageReportService.patchOverage(
+			0, null, 0, 0, UsageReportService.REVIEW_STATUS_COMPLETED, null, 7);
 
 		String request = _testUsageReportService.requests.get(0);
 
@@ -241,9 +278,9 @@ public class UsageReportServiceTest {
 		return new UsageReport(
 			new JSONObject(
 			).put(
-				"id", 7L
+				"aggregateQuantity", 1400000
 			).put(
-				"overageQuantity", 400000
+				"id", 7L
 			));
 	}
 
@@ -252,7 +289,8 @@ public class UsageReportServiceTest {
 		).when(
 			_usageReportService
 		).patchOverage(
-			Mockito.any(), Mockito.anyLong(), Mockito.any(), Mockito.anyLong()
+			Mockito.anyDouble(), Mockito.any(), Mockito.anyDouble(),
+			Mockito.anyLong(), Mockito.any(), Mockito.any(), Mockito.anyLong()
 		);
 	}
 

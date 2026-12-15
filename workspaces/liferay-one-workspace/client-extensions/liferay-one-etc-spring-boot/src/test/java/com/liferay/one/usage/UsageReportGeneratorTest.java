@@ -398,6 +398,26 @@ public class UsageReportGeneratorTest {
 	}
 
 	@Test
+	public void testRecalculateOverageReadsTheEntitledQuantityOfToday()
+		throws Exception {
+
+		_setUpEntitlements(
+			_createAllotment(
+				_PROJECT_EXTERNAL_REFERENCE_CODE, 2000000D, _OVERAGE_RATE));
+
+		UsageReport usageReport = _createUsageReport(0);
+
+		_usageReportGenerator.recalculateOverage(usageReport);
+
+		Mockito.verify(
+			_usageReportService
+		).patchOverage(
+			Mockito.eq(2000000D), Mockito.any(OveragePricing.class),
+			Mockito.any(UsageDefinition.class), Mockito.eq(usageReport)
+		);
+	}
+
+	@Test
 	public void testRecalculateOverageReadsTheEntitlementsOfItsProject()
 		throws Exception {
 
@@ -413,6 +433,7 @@ public class UsageReportGeneratorTest {
 		Mockito.verify(
 			_usageReportService
 		).patchOverage(
+			Mockito.eq(1000000D),
 			Mockito.eq(
 				OveragePricing.of(
 					new JSONObject(
@@ -442,25 +463,7 @@ public class UsageReportGeneratorTest {
 		Mockito.verify(
 			_usageReportService, Mockito.never()
 		).patchOverage(
-			Mockito.any(), Mockito.any(), Mockito.any()
-		);
-	}
-
-	@Test
-	public void testRecalculateOverageRejectsCoveredUsage() throws Exception {
-		_setUpEntitlements(
-			_createAllotment(
-				_PROJECT_EXTERNAL_REFERENCE_CODE, 2000000D, _OVERAGE_RATE));
-
-		Assertions.assertThrows(
-			InvalidUsageParameterException.class,
-			() -> _usageReportGenerator.recalculateOverage(
-				_createUsageReport(0)));
-
-		Mockito.verify(
-			_usageReportService, Mockito.never()
-		).patchOverage(
-			Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.anyDouble(), Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
