@@ -7,6 +7,7 @@ import i18n from '~/i18n';
 import formatInspectorText from '~/pages/Admin/ProductInspector/utils/formatInspectorText';
 
 import getAllotmentEntitlementRows from './getAllotmentEntitlementRows';
+import {getOrderKey, getOrderKeyCounts, isOrderable} from './overageOrderUtils';
 import {
 	formatDecimal,
 	getAllotmentProducts,
@@ -46,30 +47,6 @@ const OVERAGE_SKU_QUANTITY_CAUSES: UsageFindingMessage[] = [
 ];
 
 const YEAR_MONTH_LENGTH = 7;
-
-function isOrderable({
-	dateFrom,
-	overageSkuQuantity,
-	skuExternalReferenceCode,
-}: InspectedUsageReport) {
-	return Boolean(
-		dateFrom && skuExternalReferenceCode && Number(overageSkuQuantity) > 0
-	);
-}
-
-function getOrderKey({
-	dateFrom,
-	productExternalReferenceCode,
-	r_projectToUsageReport_c_projectId: projectId,
-	skuExternalReferenceCode,
-}: InspectedUsageReport) {
-	return [
-		projectId,
-		productExternalReferenceCode,
-		dateFrom?.slice(0, YEAR_MONTH_LENGTH),
-		skuExternalReferenceCode,
-	].join('_');
-}
 
 function getOveragePricing(
 	entitlementRows: UsageEntitlementRow[],
@@ -230,13 +207,7 @@ function getUsageReportFindings(
 	const productField = i18n.translate('product-external-reference-code');
 	const skuField = i18n.translate('sku-external-reference-code');
 
-	const orderKeyCounts = new Map<string, number>();
-
-	for (const usageReport of waitingUsageReports.filter(isOrderable)) {
-		const orderKey = getOrderKey(usageReport);
-
-		orderKeyCounts.set(orderKey, (orderKeyCounts.get(orderKey) ?? 0) + 1);
-	}
+	const orderKeyCounts = getOrderKeyCounts(waitingUsageReports);
 
 	const toRecords = (
 		predicate: (usageReport: InspectedUsageReport) => boolean,

@@ -465,6 +465,7 @@ export default {
 		'Commerce is activated using a portal property.',
 	'commerce-is-activated-using-a-portal-property-see-the-documentation-for-details':
 		'Commerce is activated using a portal property. See the documentation for details.',
+	'commerce-order-id': 'Commerce Order ID',
 	'commerce-requires-an-activation-key':
 		'Commerce requires an activation key.',
 	'community-platform': 'Community Platform',
@@ -1498,6 +1499,8 @@ export default {
 	'order-status': 'Order Status',
 	'order-summary': 'Order Summary',
 	'order-type': 'Order Type',
+	'order-x-has-a-line-with-x-x': 'Order {0} has a line with {1} {2}.',
+	'order-x-has-the-status-x': 'Order {0} has the status {1}.',
 	'orders': 'Orders',
 	'orders-and-fulfillment': 'Orders and Fulfillment',
 	'orders-list': 'Orders List',
@@ -1520,6 +1523,7 @@ export default {
 	'overage-amount': 'Overage Amount',
 	'overage-bucket-size': 'Overage Bucket Size',
 	'overage-order': 'Overage Order',
+	'overage-orders': 'Overage Orders',
 	'overage-pricing': 'Overage Pricing',
 	'overage-pricing-source': 'Overage Pricing Source',
 	'overage-quantity': 'Overage Quantity',
@@ -2200,6 +2204,8 @@ export default {
 		'The changes were saved successfully.',
 	'the-checks-of-these-allotment-entitlements-did-not-run':
 		'The checks of these allotment entitlements did not run.',
+	'the-checks-that-use-these-records-did-not-run':
+		'The checks that use these records did not run.',
 	'the-cloud-app-is-client-extension-based-and-compatible-with-liferay-saas-it-fully-supports-and-deploys-on-extension-environments':
 		'The cloud app is client extension based and compatible with Liferay SaaS. It fully supports and deploys on extension environments.',
 	'the-cloud-app-is-client-extension-based-and-is-compatible-with-a-customer’s-self-hosted-environment':
@@ -2266,8 +2272,20 @@ export default {
 		'The option {0} of each SKU is {1} for the base quantity, {2} for an extra bucket, or {3} for overage.',
 	'the-order-must-be-completed-before-licensing-this-app.':
 		'The order must be completed before licensing this app.',
+	'the-overage-order-of-usage-reports-is-not-pending':
+		'The overage order of the project, product, and month of these usage reports is not pending.',
+	'the-overage-order-of-usage-reports-is-not-pending-effect':
+		'The generator does not add these usage reports to the order.',
+	'the-overage-order-of-usage-reports-is-not-pending-fix':
+		'Bill these usage reports in a different order, then set {0} on each usage report to the ID of that order.',
 	'the-overage-sku-matches-no-product':
 		'The overage SKU matches no product SKU.',
+	'the-pending-overage-order-has-the-overage-sku-of-usage-reports':
+		'The pending overage order of the project, product, and month already has a line with the {0} of these usage reports.',
+	'the-pending-overage-order-has-the-overage-sku-of-usage-reports-effect':
+		'The generator does not add these usage reports to the order.',
+	'the-pending-overage-order-has-the-overage-sku-of-usage-reports-fix':
+		'Remove that line from the order, or change {0} on the usage report.',
 	'the-price-of-this-upgrade-could-not-be-loaded':
 		'The price of this upgrade could not be loaded.',
 	'the-product-has-no-project-item-type-specification':
@@ -2529,6 +2547,7 @@ export default {
 		'Unable to Load the Allotment Entitlements of {0}',
 	'unable-to-load-the-new-data': 'Unable to Load the New Data',
 	'unable-to-load-the-token': 'Unable to load the token.',
+	'unable-to-load-x': 'Unable to Load {0}',
 	'unable-to-recalculate-the-overage-of-usage-report-x':
 		'Unable to Recalculate the Overage of Usage Report {0}',
 	'unable-to-remove-member': 'Unable to remove member.',

@@ -24,6 +24,15 @@ export default class HeadlessCommerceAdminOrder {
 		);
 	}
 
+	static getOrderByExternalReferenceCode<Item = Order>(
+		externalReferenceCode: string,
+		searchParams = new URLSearchParams()
+	) {
+		return fetcher<Item>(
+			`o/headless-commerce-admin-order/v1.0/orders/by-externalReferenceCode/${encodeURIComponent(externalReferenceCode)}?${searchParams.toString()}`
+		);
+	}
+
 	static getOrders(searchParams = new URLSearchParams()) {
 		return fetcher<APIResponse<Order>>(
 			`o/headless-commerce-admin-order/v1.0/orders?${searchParams.toString()}`

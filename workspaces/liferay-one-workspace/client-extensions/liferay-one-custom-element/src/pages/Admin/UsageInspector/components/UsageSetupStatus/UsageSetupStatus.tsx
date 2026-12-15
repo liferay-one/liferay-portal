@@ -6,7 +6,10 @@
 import ClayAlert from '@clayui/alert';
 import i18n from '~/i18n';
 
+import IncompleteCollectionAlerts from '../IncompleteCollectionAlerts/IncompleteCollectionAlerts';
+
 import type {
+	IncompleteUsageCollection,
 	InspectedUsageDefinition,
 	UsageEntitlementInspection,
 } from '~/types/usageInspection';
@@ -14,12 +17,14 @@ import type {
 type UsageSetupStatusProps = {
 	entitlementsByUsageDefinitionId: UsageEntitlementInspection['entitlementsByUsageDefinitionId'];
 	hasSetupProblems: boolean;
+	incompleteCollections: IncompleteUsageCollection[];
 	usageDefinitions: InspectedUsageDefinition[];
 };
 
 export default function UsageSetupStatus({
 	entitlementsByUsageDefinitionId,
 	hasSetupProblems,
+	incompleteCollections,
 	usageDefinitions,
 }: UsageSetupStatusProps) {
 	const incompleteUsageDefinitions = usageDefinitions.filter(({id}) => {
@@ -28,7 +33,7 @@ export default function UsageSetupStatus({
 		return entitlements?.error || entitlements?.truncated;
 	});
 
-	if (!incompleteUsageDefinitions.length) {
+	if (!incompleteCollections.length && !incompleteUsageDefinitions.length) {
 		return hasSetupProblems ? null : (
 			<ClayAlert displayType="success">
 				{i18n.translate('no-usage-definition-has-a-setup-problem')}
@@ -38,6 +43,8 @@ export default function UsageSetupStatus({
 
 	return (
 		<>
+			<IncompleteCollectionAlerts collections={incompleteCollections} />
+
 			{incompleteUsageDefinitions.map(({externalReferenceCode, id}) => {
 				const {error, items, totalCount} =
 					entitlementsByUsageDefinitionId[id];

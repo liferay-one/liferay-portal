@@ -24,6 +24,7 @@ import InspectorTable from '~/pages/Admin/components/InspectorTable/InspectorTab
 
 import GenerateOverageOrdersModal from '../components/GenerateOverageOrdersModal/GenerateOverageOrdersModal';
 import GenerateOverageOrdersResult from '../components/GenerateOverageOrdersResult/GenerateOverageOrdersResult';
+import IncompleteCollectionAlerts from '../components/IncompleteCollectionAlerts/IncompleteCollectionAlerts';
 import RecalculateOverageResult from '../components/RecalculateOverageResult/RecalculateOverageResult';
 import UsageProcess from '../components/UsageProcess/UsageProcess';
 import useGenerateOverageOrders from '../hooks/useGenerateOverageOrders';
@@ -77,6 +78,7 @@ function UsageInspectorDetailContent({
 	usageAudit: {
 		entitlementRows,
 		entitlementsByUsageDefinitionId,
+		incompleteCollections,
 		processSteps,
 		reportFindings,
 		setupFindings,
@@ -151,6 +153,8 @@ function UsageInspectorDetailContent({
 					)}
 				</ClayLabel>
 			</div>
+
+			<IncompleteCollectionAlerts collections={incompleteCollections} />
 
 			<UsageProcess steps={processSteps.get(usageDefinition.id) ?? []} />
 
