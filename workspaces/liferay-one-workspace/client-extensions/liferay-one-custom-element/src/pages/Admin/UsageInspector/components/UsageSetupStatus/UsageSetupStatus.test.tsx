@@ -9,7 +9,10 @@ import i18n from '~/i18n';
 
 import UsageSetupStatus from './UsageSetupStatus';
 
-import type {UsageEntitlementInspection} from '~/types/usageInspection';
+import type {
+	IncompleteUsageCollection,
+	UsageEntitlementInspection,
+} from '~/types/usageInspection';
 
 const NO_PROBLEM_TEXT = i18n.translate(
 	'no-usage-definition-has-a-setup-problem'
@@ -22,12 +25,14 @@ const USAGE_DEFINITIONS = [
 
 function renderStatus(
 	entitlementsByUsageDefinitionId: UsageEntitlementInspection['entitlementsByUsageDefinitionId'],
-	hasSetupProblems = false
+	hasSetupProblems = false,
+	incompleteCollections: IncompleteUsageCollection[] = []
 ) {
 	return render(
 		<UsageSetupStatus
 			entitlementsByUsageDefinitionId={entitlementsByUsageDefinitionId}
 			hasSetupProblems={hasSetupProblems}
+			incompleteCollections={incompleteCollections}
 			usageDefinitions={USAGE_DEFINITIONS}
 		/>
 	);
@@ -71,6 +76,40 @@ describe('UsageSetupStatus', () => {
 			screen.getByText(
 				/^Only 2 of 5 allotment entitlements of storage-monthly could be loaded\./
 			)
+		).toBeInTheDocument();
+		expect(screen.queryByText(NO_PROBLEM_TEXT)).not.toBeInTheDocument();
+	});
+
+	it('names the collection that did not load, says that the checks did not run, and shows no success message', () => {
+		renderStatus({}, false, [
+			{
+				error: '500 Internal Server Error',
+				label: 'products',
+				loadedCount: 0,
+				totalCount: 0,
+			},
+		]);
+
+		expect(screen.getByText('Unable to Load Products')).toBeInTheDocument();
+		expect(
+			screen.getByText('500 Internal Server Error')
+		).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				i18n.translate('the-checks-that-use-these-records-did-not-run')
+			)
+		).toBeInTheDocument();
+		expect(screen.queryByText(NO_PROBLEM_TEXT)).not.toBeInTheDocument();
+	});
+
+	it('names the collection that is not complete, and shows no success message', () => {
+		renderStatus({}, false, [
+			{label: 'specifications', loadedCount: 500, totalCount: 620},
+		]);
+
+		expect(screen.getByText('Specifications')).toBeInTheDocument();
+		expect(
+			screen.getByText(/^Only 500 of 620 records could be loaded\./)
 		).toBeInTheDocument();
 		expect(screen.queryByText(NO_PROBLEM_TEXT)).not.toBeInTheDocument();
 	});
