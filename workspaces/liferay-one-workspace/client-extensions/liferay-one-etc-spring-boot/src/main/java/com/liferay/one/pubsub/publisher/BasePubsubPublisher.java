@@ -6,6 +6,8 @@
 package com.liferay.one.pubsub.publisher;
 
 import com.google.api.core.ApiFuture;
+import com.google.api.core.ApiFutureCallback;
+import com.google.api.core.ApiFutures;
 import com.google.api.gax.retrying.RetrySettings;
 import com.google.cloud.pubsub.v1.Publisher;
 import com.google.protobuf.ByteString;
@@ -91,6 +93,29 @@ public abstract class BasePubsubPublisher extends BasePubsubClient {
 
 		ApiFuture<String> apiFuture = publisher.publish(pubsubMessage);
 
+		if (!isWaitForPublish()) {
+			ApiFutures.addCallback(
+				apiFuture,
+				new ApiFutureCallback<>() {
+
+					@Override
+					public void onFailure(Throwable throwable) {
+						handleAsyncError(throwable, message);
+					}
+
+					@Override
+					public void onSuccess(String messageId) {
+						if (_log.isDebugEnabled()) {
+							_log.debug("Published message " + message);
+						}
+					}
+
+				},
+				Runnable::run);
+
+			return;
+		}
+
 		apiFuture.get(getPublishTimeoutSeconds(), TimeUnit.SECONDS);
 
 		if (_log.isDebugEnabled()) {
@@ -108,12 +133,20 @@ public abstract class BasePubsubPublisher extends BasePubsubClient {
 		return 60;
 	}
 
+	protected void handleAsyncError(Throwable throwable, Message message) {
+		_log.error("Unable to publish message " + message, throwable);
+	}
+
 	protected void handleError(Exception exception, Message message)
 		throws Exception {
 
 		_log.error("Unable to publish message " + message, exception);
 
 		throw exception;
+	}
+
+	protected boolean isWaitForPublish() {
+		return true;
 	}
 
 	private Publisher _createPublisher(String topic) throws Exception {

@@ -18,10 +18,14 @@ public class WebConfiguration implements WebMvcConfigurer {
 
 	@Override
 	public void addInterceptors(InterceptorRegistry interceptorRegistry) {
+		interceptorRegistry.addInterceptor(_dxpManifestAPILogInterceptor);
 		interceptorRegistry.addInterceptor(_externalDXPPathInterceptor);
 		interceptorRegistry.addInterceptor(_impersonationInterceptor);
 		interceptorRegistry.addInterceptor(_releaseTeamPathInterceptor);
 	}
+
+	@Autowired
+	private DXPManifestAPILogInterceptor _dxpManifestAPILogInterceptor;
 
 	@Autowired
 	private ExternalDXPPathInterceptor _externalDXPPathInterceptor;
