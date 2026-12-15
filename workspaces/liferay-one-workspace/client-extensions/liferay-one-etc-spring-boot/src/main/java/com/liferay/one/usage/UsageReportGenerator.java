@@ -264,6 +264,15 @@ public class UsageReportGenerator {
 			consumptionRolesBySkuExternalReferenceCode, entitlements,
 			_getOverageBucketSize(usageDefinition), usageDefinition.getUnit());
 
+		if (!_isReportable(usageAllotment)) {
+			throw new InvalidUsageParameterException(
+				StringBundler.concat(
+					"Unable to recalculate the overage of usage report ",
+					externalReferenceCode, " because project ",
+					projectExternalReferenceCode, " is not reported for ",
+					usageDefinition.getExternalReferenceCode()));
+		}
+
 		Double aggregateQuantity = usageReport.getAggregateQuantity();
 
 		if (aggregateQuantity == null) {
