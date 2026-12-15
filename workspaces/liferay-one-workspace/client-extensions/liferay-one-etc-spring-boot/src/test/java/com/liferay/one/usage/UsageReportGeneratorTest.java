@@ -447,6 +447,24 @@ public class UsageReportGeneratorTest {
 	}
 
 	@Test
+	public void testRecalculateOverageRejectsCoveredUsage() throws Exception {
+		_setUpEntitlements(
+			_createAllotment(
+				_PROJECT_EXTERNAL_REFERENCE_CODE, 2000000D, _OVERAGE_RATE));
+
+		Assertions.assertThrows(
+			InvalidUsageParameterException.class,
+			() -> _usageReportGenerator.recalculateOverage(
+				_createUsageReport(0)));
+
+		Mockito.verify(
+			_usageReportService, Mockito.never()
+		).patchOverage(
+			Mockito.any(), Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
 	public void testRecalculateOverageRejectsOrderedUsageReport()
 		throws Exception {
 

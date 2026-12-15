@@ -622,11 +622,44 @@ public class AdminRestControllerTest {
 			usageReport
 		);
 
+		Mockito.verify(
+			_overageOrderGenerator
+		).releaseLock();
+
 		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
 
 		Assertions.assertEquals(
 			_USAGE_REPORT_EXTERNAL_REFERENCE_CODE,
 			jsonObject.getString("externalReferenceCode"));
+	}
+
+	@Test
+	public void testPostUsageReportsRecalculateOverageThrowsConflictWhenGenerating()
+		throws Exception {
+
+		AdminRestController adminRestController = _createController();
+
+		Mockito.when(
+			_overageOrderGenerator.acquireLock()
+		).thenReturn(
+			false
+		);
+
+		ResponseStatusException responseStatusException =
+			Assertions.assertThrows(
+				ResponseStatusException.class,
+				() -> adminRestController.postUsageReportsRecalculateOverage(
+					_USAGE_REPORT_EXTERNAL_REFERENCE_CODE, null));
+
+		Assertions.assertEquals(
+			HttpStatus.CONFLICT, responseStatusException.getStatusCode());
+
+		Mockito.verify(
+			_overageOrderGenerator, Mockito.never()
+		).releaseLock();
+
+		Mockito.verifyNoInteractions(
+			_usageReportGenerator, _usageReportService);
 	}
 
 	@Test
@@ -685,6 +718,13 @@ public class AdminRestControllerTest {
 		ReflectionTestUtils.setField(
 			adminRestController, "_overageOrderGenerator",
 			_overageOrderGenerator);
+
+		Mockito.when(
+			_overageOrderGenerator.acquireLock()
+		).thenReturn(
+			true
+		);
+
 		ReflectionTestUtils.setField(
 			adminRestController, "_usageReportGenerator",
 			_usageReportGenerator);
