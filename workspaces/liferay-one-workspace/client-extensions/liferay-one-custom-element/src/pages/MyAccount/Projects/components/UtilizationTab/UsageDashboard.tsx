@@ -5,10 +5,11 @@
 
 import {DetailedCard} from '~/components/DetailedCard/DetailedCard';
 import Loading from '~/components/Loading/Loading';
-import i18n from '~/i18n';
+import i18n, {Word} from '~/i18n';
 import {useProjectUsageDashboard} from '~/pages/MyAccount/Projects/hooks/useProjectUsageDashboard';
 import {
 	EXPERIENCE_RESOURCE_METRICS,
+	LEGACY_SAAS_SUPPORT_COVERAGE_URL,
 	SAAS_RESOURCE_METRICS,
 	SAAS_SITE_AND_USER_METRICS,
 } from '~/pages/MyAccount/Projects/utils/usageDashboardMetricsConstants';
@@ -45,6 +46,13 @@ function formatBillingPeriod(): string {
 	return dateTimeFormat.format(new Date());
 }
 
+function getLegacySaaSSupportCoverageTooltip(word: Word): string {
+	return i18n.sub(word, [
+		`<a href="${LEGACY_SAAS_SUPPORT_COVERAGE_URL}" rel="noopener noreferrer" target="_blank">`,
+		'</a>',
+	]);
+}
+
 function renderDonuts(
 	metricConfigs: UsageMetricConfig[],
 	usageDashboard: UsageDashboardType
@@ -54,6 +62,7 @@ function renderDonuts(
 			<UsageDonut
 				label={metricConfig.label}
 				metric={usageDashboard.metrics[metricConfig.metric]}
+				tooltip={metricConfig.tooltip}
 				totalLabel={metricConfig.totalLabel}
 			/>
 		</UsageMetricCard>
@@ -107,7 +116,12 @@ export default function UsageDashboard({
 			</p>
 
 			{!isExperience && (
-				<UsageSection title="sites-and-users">
+				<UsageSection
+					title="sites-and-users"
+					tooltip={getLegacySaaSSupportCoverageTooltip(
+						'consumption-metrics-and-limits-included-in-your-subscription-click-x-here-x-to-learn-more-about-quotas-and-limitations'
+					)}
+				>
 					{SAAS_SITE_AND_USER_METRICS.map((metricConfig) => (
 						<UsageMetricCard key={metricConfig.metric}>
 							<UsageProgressBar
@@ -115,13 +129,23 @@ export default function UsageDashboard({
 								metric={
 									usageDashboard.metrics[metricConfig.metric]
 								}
+								tooltip={metricConfig.tooltip}
 							/>
 						</UsageMetricCard>
 					))}
 				</UsageSection>
 			)}
 
-			<UsageSection title="resource-usage">
+			<UsageSection
+				title="resource-usage"
+				tooltip={
+					isExperience
+						? undefined
+						: getLegacySaaSSupportCoverageTooltip(
+								'current-allocation-and-usage-of-computing-resources-click-x-here-x-to-learn-more-about-the-resources-allocated-to-each-saas-plan'
+							)
+				}
+			>
 				{renderDonuts(
 					isExperience
 						? EXPERIENCE_RESOURCE_METRICS

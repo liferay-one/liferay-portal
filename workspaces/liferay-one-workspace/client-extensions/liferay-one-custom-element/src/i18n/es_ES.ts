@@ -83,6 +83,10 @@ export default {
 	'add-up-to-x-images': 'Añade hasta {0} imágenes',
 	'additional-admin': 'Administrador adicional',
 	'additional-apps-requested': 'Aplicaciones adicionales solicitadas',
+	'additional-ram-in-gb-allocated-to-customers-extension-environments-with-the-liferay-cloud-infrastructure-to-run-client-extensions':
+		'RAM adicional (en GB) asignada a entornos de extensión del Cliente con la infraestructura de Liferay Cloud necesaria para ejecutar Client Extensions.',
+	'additional-vcpus-allocated-to-customers-extension-environments-within-the-liferay-cloud-infrastructure-to-run-client-extensions-a-vcpu-means-a-virtual-machines-virtual-processor-to-which-a-physical-cpu-is-assigned-in-whole-or-in-part-for-the-avoidance-of-doubt-in-the-event-of-simultaneous-multithreading-in-the-same-physical-cpu-each-thread-will-be-considered-a-vcpu':
+		'vCPUs adicionales asignadas a entornos de extensión del Cliente con la infraestructura de Liferay Cloud necesaria para ejecutar Client Extensions. Una vCPU significa un procesador virtual de una máquina virtual asignado a una CPU física, de forma completa o parcial. Para evitar confusiones: en el caso de multithreading simultáneo en la misma CPU física, cada hilo se considerará una vCPU.',
 	'address': 'Dirección',
 	'address-name': 'Nombre de la dirección',
 	'admin': 'Administración',
@@ -124,6 +128,14 @@ export default {
 	'almost-there-setup-liferay-saas-by-finishing-the-activation-form':
 		'¡Casi listo! Configura Liferay SaaS completando el formulario de activación.',
 	'amount': 'Cantidad',
+	'amount-of-data-transferred-in-and-out-of-the-customer-applications-environment-by-load-balancer-response-to-end-users-external-integrations-and-services-in-different-zones-of-the-same-region':
+		'Cantidad de datos transferidos hacia y desde el entorno de la Aplicación del Cliente por respuesta del balanceador de carga a usuarios finales, integraciones externas y servicios en zonas diferentes de la misma región.',
+	'amount-of-ram-allocated-across-all-extension-environments':
+		'Cantidad de memoria RAM asignada en el conjunto de entornos de extensión.',
+	'amount-of-storage-space-available-for-your-projects':
+		'Cantidad de espacio de almacenaje disponible en tus proyectos.',
+	'amount-of-virtual-cpus-allocated-across-all-extension-environments':
+		'Cantidad de CPUs virtuales asignadas en el conjunto de entornos de extensión.',
 	'an-activation-key-for-the-entered-domain-already-exists':
 		'Ya existe una clave de activación para el dominio introducido.',
 	'an-administrator-of-the-marketplace-will-review-your-request-shortly-if-you-have-questions-regarding-your-submission-please-email':
@@ -366,6 +378,8 @@ export default {
 	'connection-date': 'Fecha de Conexión',
 	'connectors': 'Conectores',
 	'consumer-products': 'Productos de consumo',
+	'consumption-metrics-and-limits-included-in-your-subscription-click-x-here-x-to-learn-more-about-quotas-and-limitations':
+		'Métricas y límites de consumo incluidos en tu suscripción. Haz clic {0}aquí{1} para saber más sobre cuotas y limitaciones.',
 	'contact': 'Contacto',
 	'contact-publisher': 'Contactar al publicador',
 	'contact-sales': 'Contactar con ventas',
@@ -417,6 +431,8 @@ export default {
 	'critical-incident-contacts': 'Critical Incident Contacts',
 	'crm': 'CRM',
 	'currency-code': 'Código de divisa',
+	'current-allocation-and-usage-of-computing-resources-click-x-here-x-to-learn-more-about-the-resources-allocated-to-each-saas-plan':
+		'Asignación y Uso de Recursos Computacionales actuales. Haz clic {0}aquí{1} para saber más sobre recursos asignados a cada plan SaaS.',
 	'current-usage-could-not-be-loaded-the-limits-shown-come-from-your-entitlements':
 		'No se pudo cargar el uso actual. Los límites mostrados provienen de tus derechos contratados.',
 	'current-version': 'Versión Actual',
@@ -1617,6 +1633,10 @@ export default {
 	'the-activation-code-was-not-found':
 		'No se encontró el código de activación.',
 	'the-activation-token-is-not-valid': 'El token de activación no es válido.',
+	'the-amount-of-data-in-gbs-stored-in-the-backup-service-document-library-service-provided-through-liferay-cloud-infrastructure-and-the-customization-artifacts-built-from-the-customers-git-repository-client-extensions-and-osgi-modules':
+		'La cantidad de datos (en GB) almacenados en el servicio de Backup, en el servicio de Document Library provisto a través de la infraestructura de Liferay Cloud y en los artefactos personalizados construidos desde el repositorio de Git del cliente (client extensions y módulos de OSGi).',
+	'the-amount-of-data-in-gibs-used-by-the-sql-database-instance-provisioned-as-part-of-liferay-cloud-infrastructure-including-the-database-data-itself-and-any-other-database-storage-needed-in-a-high-availability-scenario':
+		'La cantidad de datos (en GiB) usados por la instancia de base de datos SQL provisionada como parte de la infraestructura de Liferay Cloud, incluyendo los propios datos de la base de datos y cualquier otro almacenamiento de base de datos necesario en un escenario de Alta Disponibilidad.',
 	'the-app-and-all-its-client-extensions-services-will-be-deleted-and-uninstalled-from-liferay-dxp':
 		'La aplicación y todos sus servicios de extensión de cliente se eliminarán y desinstalarán de Liferay DXP.',
 	'the-app-submission-is-compatible-with-liferay-experience-cloud-and':
@@ -1763,8 +1783,14 @@ export default {
 	'topic': 'Tema',
 	'topics': 'Temas',
 	'total': 'Total',
+	'total-count-of-anonymous-page-views-on-all-customer-sites':
+		'Total de Vistas de Páginas Anónimas en todos los sitios del cliente.',
+	'total-number-of-unique-liferay-dxp-sites-each-comprising-a-set-of-pages-and-their-related-content':
+		'Número total de sitios de Liferay DXP únicos, cada uno compuesto por un conjunto de páginas y su contenido relacionado.',
 	'total-ram': 'RAM Total',
 	'total-storage': 'Almacenamiento Total',
+	'total-unique-authenticated-users-who-visited-sites-on-this-account-at-least-once-per-month':
+		'Total de usuarios únicos autenticados que han visitado sitios en esta cuenta al menos una vez al mes.',
 	'total-vcpu': 'vCPU Total',
 	'total-volume': 'Volumen Total',
 	'traffic-networking': 'Tráfico de Red',
@@ -1897,6 +1923,8 @@ export default {
 	'virtual-cluster-keys-do-not-include-add-ons':
 		'Las claves de clúster virtual no incluyen complementos.',
 	'visit': 'Visitar',
+	'volume-of-logs-in-gib-pertaining-to-the-customer-application-ingested-by-liferays-cloud-infrastructure-this-can-include-logs-from-the-default-services-custom-services-or-liferays-cloud-platform-itself':
+		'Volumen de logs (en GiB) relativos a la Aplicación del Cliente consumidos por la infraestructura Cloud de Liferay. Puede incluir logs de servicios por defecto, servicios personalizados o de la propia Plataforma Cloud de Liferay.',
 	'vr': 'RV',
 	'warning': 'Advertencia',
 	'we-apologize-for-the-inconvenience-but-we-ve-detected-a-system-error-with-this-project':

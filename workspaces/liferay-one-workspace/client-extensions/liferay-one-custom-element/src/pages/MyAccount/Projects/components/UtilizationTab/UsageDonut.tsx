@@ -10,6 +10,8 @@ import {
 	formatUsageUsed,
 } from '~/pages/MyAccount/Projects/utils/usageMetricDisplayUtils';
 
+import UsageMetricLabel from './UsageMetricLabel';
+
 import type {UsageMetric} from '~/pages/MyAccount/Projects/hooks/useProjectUsageDashboard';
 
 const COLORS = ['var(--color-brand-primary)', 'var(--color-neutral-2)'];
@@ -17,12 +19,14 @@ const COLORS = ['var(--color-brand-primary)', 'var(--color-neutral-2)'];
 type UsageDonutProps = {
 	label: Word;
 	metric?: UsageMetric;
+	tooltip?: Word;
 	totalLabel: Word;
 };
 
 export default function UsageDonut({
 	label,
 	metric,
+	tooltip,
 	totalLabel,
 }: UsageDonutProps) {
 	const percentage = Math.min(Number(metric?.percentage ?? 0), 100);
@@ -64,9 +68,7 @@ export default function UsageDonut({
 			</div>
 
 			<div className="d-flex flex-column ml-3">
-				<span className="font-weight-bold">
-					{i18n.translate(label)}
-				</span>
+				<UsageMetricLabel label={label} tooltip={tooltip} />
 
 				<span className="text-neutral-7 text-small">
 					{i18n.translate(totalLabel)}
