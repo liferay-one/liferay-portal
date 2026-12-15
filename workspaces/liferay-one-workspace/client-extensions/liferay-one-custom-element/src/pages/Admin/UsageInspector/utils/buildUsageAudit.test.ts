@@ -250,4 +250,72 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-BUILDUSAGEAUDIT] buildUsageAudit', () => {
 			{findings: 2, key: 'overageOrder', status: 'danger'},
 		]);
 	});
+
+	it('has no incomplete collection when each collection loaded', () => {
+		expect(buildAudit([USAGE_REPORT]).incompleteCollections).toEqual([]);
+	});
+
+	it('names each catalog collection, and the overage orders, that did not load or is not complete', () => {
+		const emptyCollection = {items: [], totalCount: 0};
+
+		const {incompleteCollections} = buildUsageAudit(
+			{
+				catalogs: emptyCollection,
+				entitlementDefinitionSKUs: emptyCollection,
+				entitlementDefinitions: {
+					...emptyCollection,
+					error: '500 Internal Server Error',
+				},
+				loadedAt: 1,
+				products: {items: [], totalCount: 900, truncated: true},
+				specifications: {...emptyCollection, error: '403 Forbidden'},
+				usageDefinitions: {...emptyCollection, error: '404 Not Found'},
+			},
+			buildIndex(),
+			{
+				accountExternalReferenceCodesWithoutCurrency: [],
+				loadedAt: 1,
+				settings: SETTINGS,
+				usageReports: emptyCollection,
+			},
+			undefined,
+			{
+				loadedAt: 1,
+				overageOrders: {items: [], totalCount: 51, truncated: true},
+			}
+		);
+
+		expect(incompleteCollections).toEqual([
+			{
+				error: '500 Internal Server Error',
+				label: 'entitlement-definitions',
+				loadedCount: 0,
+				totalCount: 0,
+			},
+			{
+				error: undefined,
+				label: 'overage-orders',
+				loadedCount: 0,
+				totalCount: 51,
+			},
+			{
+				error: undefined,
+				label: 'products',
+				loadedCount: 0,
+				totalCount: 900,
+			},
+			{
+				error: '403 Forbidden',
+				label: 'specifications',
+				loadedCount: 0,
+				totalCount: 0,
+			},
+			{
+				error: '404 Not Found',
+				label: 'usage-definitions',
+				loadedCount: 0,
+				totalCount: 0,
+			},
+		]);
+	});
 });
