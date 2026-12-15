@@ -124,6 +124,10 @@ export default {
 	'add-up-to-x-images': 'Add up to {0} images',
 	'additional-admin': 'Additional Admin',
 	'additional-apps-requested': 'Additional Apps Requested',
+	'additional-ram-in-gb-allocated-to-customers-extension-environments-with-the-liferay-cloud-infrastructure-to-run-client-extensions':
+		"Additional RAM (in GB) allocated to Customer's extension environments with the Liferay Cloud Infrastructure to run Client Extensions.",
+	'additional-vcpus-allocated-to-customers-extension-environments-within-the-liferay-cloud-infrastructure-to-run-client-extensions-a-vcpu-means-a-virtual-machines-virtual-processor-to-which-a-physical-cpu-is-assigned-in-whole-or-in-part-for-the-avoidance-of-doubt-in-the-event-of-simultaneous-multithreading-in-the-same-physical-cpu-each-thread-will-be-considered-a-vcpu':
+		"Additional vCPUs allocated to Customer's extension environments within the Liferay Cloud Infrastructure to run Client Extensions. A vCPU means a virtual machine's virtual processor to which a physical CPU is assigned, in whole or in part. For the avoidance of doubt, in the event of simultaneous multithreading in the same physical CPU, each thread will be considered a vCPU.",
 	'address': 'Address',
 	'address-name': 'Address Name',
 	'addresses': 'Addresses',
@@ -222,6 +226,14 @@ export default {
 		'Almost there! Setup Liferay SaaS by finishing the activation form.',
 	'also-used-by-x': 'Also used by {0}.',
 	'amount': 'Amount',
+	'amount-of-data-transferred-in-and-out-of-the-customer-applications-environment-by-load-balancer-response-to-end-users-external-integrations-and-services-in-different-zones-of-the-same-region':
+		"Amount of data transferred in and out of the Customer Application's environment, by load balancer response to end users, external integrations and services in different zones of the same region.",
+	'amount-of-ram-allocated-across-all-extension-environments':
+		'Amount of RAM allocated across all extension environments.',
+	'amount-of-storage-space-available-for-your-projects':
+		'Amount of storage space available for your projects.',
+	'amount-of-virtual-cpus-allocated-across-all-extension-environments':
+		'Amount of virtual CPUs allocated across all extension environments.',
 	'an-activation-key-for-the-entered-domain-already-exists':
 		'An activation key for the entered domain already exists.',
 	'an-administrator-of-the-marketplace-will-review-your-request-shortly-if-you-have-questions-regarding-your-submission-please-email':
@@ -501,6 +513,8 @@ export default {
 	'connectors-to-external-systems-10-included':
 		'Connectors to External Systems (10 Included)',
 	'consumer-products': 'Consumer Products',
+	'consumption-metrics-and-limits-included-in-your-subscription-click-x-here-x-to-learn-more-about-quotas-and-limitations':
+		'Consumption metrics and limits included in your subscription. Click {0}here{1} to learn more about quotas and limitations.',
 	'consumption-role': 'Consumption Role',
 	'contact': 'Contact',
 	'contact-publisher': 'Contact Publisher',
@@ -570,6 +584,8 @@ export default {
 	'critical-incident-contacts': 'Critical Incident Contacts',
 	'crm': 'CRM',
 	'currency-code': 'Currency Code',
+	'current-allocation-and-usage-of-computing-resources-click-x-here-x-to-learn-more-about-the-resources-allocated-to-each-saas-plan':
+		'Current Allocation and Usage of Computing Resources. Click {0}here{1} to learn more about the resources allocated to each SaaS plan.',
 	'current-contract-ends-x-the-contract-end-date-remains-unchanged':
 		'Current contract ends {0}. The contract end date remains unchanged.',
 	'current-plan': 'Current Plan',
@@ -2196,6 +2212,10 @@ export default {
 	'the-activation-key-was-generated-but-could-not-be-downloaded-download-it-from-the-list':
 		'The activation key was generated but could not be downloaded. Download it from the activation key list.',
 	'the-activation-token-is-not-valid': 'The activation token is not valid.',
+	'the-amount-of-data-in-gbs-stored-in-the-backup-service-document-library-service-provided-through-liferay-cloud-infrastructure-and-the-customization-artifacts-built-from-the-customers-git-repository-client-extensions-and-osgi-modules':
+		"The amount of data (in GBs) stored in the Backup service, Document Library service provided through Liferay Cloud Infrastructure, and the customization artifacts built from the Customer's Git repository (client extensions and OSGi modules).",
+	'the-amount-of-data-in-gibs-used-by-the-sql-database-instance-provisioned-as-part-of-liferay-cloud-infrastructure-including-the-database-data-itself-and-any-other-database-storage-needed-in-a-high-availability-scenario':
+		'The amount of data (in GiBs) used by the SQL database instance provisioned as part of Liferay Cloud Infrastructure, including the database data itself, and any other database storage needed in a High Availability scenario.',
 	'the-app-and-all-its-client-extensions-services-will-be-deleted-and-uninstalled-from-liferay-dxp':
 		'The app and all its client extensions (services) will be deleted and uninstalled from Liferay DXP.',
 	'the-app-submission-is-compatible-with-liferay-experience-cloud-and':
@@ -2505,9 +2525,15 @@ export default {
 	'topic': 'Topic',
 	'topics': 'Topics',
 	'total': 'Total',
+	'total-count-of-anonymous-page-views-on-all-customer-sites':
+		'Total count of Anonymous Page Views on all customer sites.',
 	'total-excluding-taxes': 'Total Excluding Taxes',
+	'total-number-of-unique-liferay-dxp-sites-each-comprising-a-set-of-pages-and-their-related-content':
+		'Total number of unique Liferay DXP sites, each comprising a set of pages and their related content.',
 	'total-ram': 'Total RAM',
 	'total-storage': 'Total Storage',
+	'total-unique-authenticated-users-who-visited-sites-on-this-account-at-least-once-per-month':
+		'Total unique authenticated users who visited sites on this account at least once per month.',
 	'total-vcpu': 'Total vCPU',
 	'total-volume': 'Total Volume',
 	'traffic-networking': 'Traffic / Networking',
@@ -2720,6 +2746,8 @@ export default {
 	'visible': 'Visible',
 	'visit': 'Visit',
 	'vocabulary': 'Vocabulary',
+	'volume-of-logs-in-gib-pertaining-to-the-customer-application-ingested-by-liferays-cloud-infrastructure-this-can-include-logs-from-the-default-services-custom-services-or-liferays-cloud-platform-itself':
+		"Volume of Logs (in GiB) pertaining to the Customer Application ingested by Liferay's Cloud Infrastructure. This can include logs from the default services, custom services or Liferay's Cloud Platform itself.",
 	'vr': 'VR',
 	'warning': 'Warning',
 	'we-apologize-for-the-inconvenience-but-we-ve-detected-a-system-error-with-this-project':

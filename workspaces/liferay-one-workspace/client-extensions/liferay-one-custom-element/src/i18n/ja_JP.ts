@@ -82,6 +82,10 @@ export default {
 	'add-up-to-x-images': '最大{0}枚の画像を追加',
 	'additional-admin': '追加の管理者',
 	'additional-apps-requested': 'リクエストされた追加アプリ',
+	'additional-ram-in-gb-allocated-to-customers-extension-environments-with-the-liferay-cloud-infrastructure-to-run-client-extensions':
+		'クライアント拡張を実行するために、Liferay Cloudインフラストラクチャーでお客様の拡張機能の環境に割り当てられる追加のRAM（GB単位）。',
+	'additional-vcpus-allocated-to-customers-extension-environments-within-the-liferay-cloud-infrastructure-to-run-client-extensions-a-vcpu-means-a-virtual-machines-virtual-processor-to-which-a-physical-cpu-is-assigned-in-whole-or-in-part-for-the-avoidance-of-doubt-in-the-event-of-simultaneous-multithreading-in-the-same-physical-cpu-each-thread-will-be-considered-a-vcpu':
+		'クライアント拡張を実行するために、Liferay Cloudインフラストラクチャーでお客様の拡張機能の環境に割り当てられる追加のvCPU。vCPUとは、物理CPUの全体または一部が割り当てられている仮想マシンの仮想プロセッサをいいます。疑義を避けるために明記すれば、同一物理CPUで同時マルチスレッドが発生した場合、各スレッドはvCPUとみなされます。',
 	'address': '住所',
 	'address-name': '住所の名前',
 	'admin': '管理',
@@ -123,6 +127,14 @@ export default {
 	'almost-there-setup-liferay-saas-by-finishing-the-activation-form':
 		'あと少しです！アクティベーションフォームに入力して、Liferay SaaSを設定してください。',
 	'amount': '総量',
+	'amount-of-data-transferred-in-and-out-of-the-customer-applications-environment-by-load-balancer-response-to-end-users-external-integrations-and-services-in-different-zones-of-the-same-region':
+		'ロードバランサーによるエンドユーザーへのレスポンス、外部連携、および同一リージョン内の異なるゾーン間のサービスを介して、顧客アプリケーションの環境内外へ転送されたデータ量。',
+	'amount-of-ram-allocated-across-all-extension-environments':
+		'すべての拡張環境に割り当てられたRAMの量。',
+	'amount-of-storage-space-available-for-your-projects':
+		'プロジェクトに使用可能なストレージの容量。',
+	'amount-of-virtual-cpus-allocated-across-all-extension-environments':
+		'すべての拡張環境に割り当てられた仮想CPUの量。',
 	'an-activation-key-for-the-entered-domain-already-exists':
 		'入力されたドメインのアクティベーションキーは既に存在します。',
 	'an-administrator-of-the-marketplace-will-review-your-request-shortly-if-you-have-questions-regarding-your-submission-please-email':
@@ -360,6 +372,8 @@ export default {
 	'connection-date': '接続日',
 	'connectors': 'コネクタ',
 	'consumer-products': '消費財',
+	'consumption-metrics-and-limits-included-in-your-subscription-click-x-here-x-to-learn-more-about-quotas-and-limitations':
+		'サブスクリプションに含まれる消費メトリクスと制限。クォータと制限の詳細については、{0}こちら{1}をご参照ください。',
 	'contact': '連絡先',
 	'contact-publisher': 'パブリッシャーに問い合わせる',
 	'contact-sales': '営業担当者へのお問い合わせ',
@@ -411,6 +425,8 @@ export default {
 	'critical-incident-contacts': 'Critical Incident Contacts',
 	'crm': 'CRM',
 	'currency-code': '通貨コード',
+	'current-allocation-and-usage-of-computing-resources-click-x-here-x-to-learn-more-about-the-resources-allocated-to-each-saas-plan':
+		'コンピューティングリソースの現在の割り当てと使用状況。各SaaSプランに割り当てられたリソースの詳細については、{0}こちら{1}をクリックしてください。',
 	'current-usage-could-not-be-loaded-the-limits-shown-come-from-your-entitlements':
 		'現在の使用状況を読み込めませんでした。表示されている上限は契約内容に基づいています。',
 	'current-version': '現在のバージョン',
@@ -1588,6 +1604,10 @@ export default {
 		'アクティベーションコードが見つかりませんでした。',
 	'the-activation-token-is-not-valid':
 		'アクティベーション トークンが無効です。',
+	'the-amount-of-data-in-gbs-stored-in-the-backup-service-document-library-service-provided-through-liferay-cloud-infrastructure-and-the-customization-artifacts-built-from-the-customers-git-repository-client-extensions-and-osgi-modules':
+		'Liferay Cloudインフラストラクチャーを通じて提供されるバックアップサービス、ドキュメントライブラリサービス、および顧客のGitリポジトリから構築されたカスタマイズ成果物（クライアント拡張機能とOSGiモジュール）に保存されるデータ量（GB単位）。',
+	'the-amount-of-data-in-gibs-used-by-the-sql-database-instance-provisioned-as-part-of-liferay-cloud-infrastructure-including-the-database-data-itself-and-any-other-database-storage-needed-in-a-high-availability-scenario':
+		'Liferay Cloudインフラストラクチャーの一部としてプロビジョニングされたSQLデータベースインスタンスによって使用されるデータの量（GiB 単位）。これには、データベースデータ自体と、高可用性シナリオに必要なその他のデータベースストレージが含まれます。',
 	'the-app-and-all-its-client-extensions-services-will-be-deleted-and-uninstalled-from-liferay-dxp':
 		'アプリとそのすべてのクライアント拡張機能（サービス）は、Liferay DXPから削除およびアンインストールされます。',
 	'the-app-submission-is-compatible-with-liferay-experience-cloud-and':
@@ -1734,8 +1754,14 @@ export default {
 	'topic': 'トピック',
 	'topics': 'トピック',
 	'total': '合計',
+	'total-count-of-anonymous-page-views-on-all-customer-sites':
+		'すべての顧客サイトの匿名ページビューの合計数。',
+	'total-number-of-unique-liferay-dxp-sites-each-comprising-a-set-of-pages-and-their-related-content':
+		'ページとその関連コンテンツで構成されるユニークなLiferay DXP サイトの合計数。',
 	'total-ram': '合計RAM',
 	'total-storage': '合計ストレージ',
+	'total-unique-authenticated-users-who-visited-sites-on-this-account-at-least-once-per-month':
+		'このアカウントで月に1回以上サイトを訪問したユニークな認証ユーザーの合計。',
 	'total-vcpu': '総vCPU',
 	'total-volume': '総ボリューム',
 	'traffic-networking': 'トラフィック／ネットワーク',
@@ -1863,6 +1889,8 @@ export default {
 	'virtual-cluster-keys-do-not-include-add-ons':
 		'仮想クラスターキーにはアドオンが含まれません。',
 	'visit': '訪問回数',
+	'volume-of-logs-in-gib-pertaining-to-the-customer-application-ingested-by-liferays-cloud-infrastructure-this-can-include-logs-from-the-default-services-custom-services-or-liferays-cloud-platform-itself':
+		'Liferayのクラウドインフラストラクチャーが取り込んだ顧客アプリケーションに関連するログの量（GiB単位）。これにはデフォルトのサービス、カスタムサービス、Liferayのクラウドプラットフォーム自体からのログが含まれます。',
 	'vr': 'VR',
 	'warning': '警告',
 	'we-apologize-for-the-inconvenience-but-we-ve-detected-a-system-error-with-this-project':

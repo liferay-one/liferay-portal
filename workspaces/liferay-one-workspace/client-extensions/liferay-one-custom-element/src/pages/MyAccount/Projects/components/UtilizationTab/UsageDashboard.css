@@ -26,6 +26,20 @@
 	font-weight: 600;
 }
 
+.usage-metric-label,
+.usage-section-header {
+	gap: 0.5rem;
+
+	& .tooltip-base {
+		flex-shrink: 0;
+		height: 22px;
+	}
+
+	& .tooltip-base.tooltip-base-container {
+		width: 22px;
+	}
+}
+
 .usage-metric-progress-bar {
 	background-color: var(--color-neutral-2);
 	border-radius: 0.25rem;
