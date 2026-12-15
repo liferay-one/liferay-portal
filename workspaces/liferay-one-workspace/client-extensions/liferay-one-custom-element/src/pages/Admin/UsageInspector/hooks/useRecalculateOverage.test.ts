@@ -106,6 +106,26 @@ describe('[HOOK-ADMIN-USAGEINSPECTOR-USERECALCULATEOVERAGE] useRecalculateOverag
 		}
 	);
 
+	it('keeps the result and the error detail when the reload fails', async () => {
+		mocks.recalculateOverage.mockResolvedValue(RECALCULATION);
+		reload.mockRejectedValue(toError(500, 'The catalog did not load'));
+
+		const {result} = renderHook(() => useRecalculateOverage(reload));
+
+		await act(async () => {
+			await result.current.getRowActions(USAGE_REPORT)[0].onClick?.();
+		});
+
+		expect(result.current.outcome).toEqual({
+			externalReferenceCode: 'REPORT-1',
+			failed: false,
+			recalculation: RECALCULATION,
+			reloadErrorDetail: 'The catalog did not load',
+			reloadFailed: true,
+		});
+		expect(result.current.saving).toBe(false);
+	});
+
 	it('has no error detail when the answer has none, and clears the result', async () => {
 		mocks.recalculateOverage.mockRejectedValue(toError(500));
 

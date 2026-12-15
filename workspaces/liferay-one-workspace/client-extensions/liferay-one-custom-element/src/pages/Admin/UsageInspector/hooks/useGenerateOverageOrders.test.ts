@@ -95,6 +95,26 @@ describe('[HOOK-ADMIN-USAGEINSPECTOR-USEGENERATEOVERAGEORDERS] useGenerateOverag
 		expect(reload).toHaveBeenCalledTimes(1);
 	});
 
+	it('keeps the month and the error detail when the reload fails', async () => {
+		mocks.generateOverageOrders.mockResolvedValue({yearMonth: '2026-11'});
+		reload.mockRejectedValue(toError(500, 'The catalog did not load'));
+
+		const {result} = renderHook(() => useGenerateOverageOrders(reload));
+
+		await act(async () => {
+			await result.current.confirm();
+		});
+
+		expect(result.current.outcome).toEqual({
+			failed: false,
+			inProgress: false,
+			reloadErrorDetail: 'The catalog did not load',
+			reloadFailed: true,
+			yearMonth: '2026-11',
+		});
+		expect(result.current.saving).toBe(false);
+	});
+
 	it('keeps a different error as a failure, and clears the result', async () => {
 		mocks.generateOverageOrders.mockRejectedValue(toError(500));
 

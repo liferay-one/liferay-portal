@@ -268,6 +268,17 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 			'Set SKU External Reference Code to SKU-OWN and Overage SKU Quantity to 3. Set Overage Amount to 21.',
 		],
 		[
+			'an amount with no floating point error',
+			[
+				{
+					...ENTITLEMENT,
+					overageRate: 0.1,
+					overageSkuExternalReferenceCode: 'SKU-OWN',
+				},
+			],
+			'Set SKU External Reference Code to SKU-OWN and Overage SKU Quantity to 3. Set Overage Amount to 0.3.',
+		],
+		[
 			'no rate when the entitlement has an overage SKU and no overage rate',
 			[{...ENTITLEMENT, overageSkuExternalReferenceCode: 'SKU-OWN'}],
 			'Set SKU External Reference Code to SKU-OWN and Overage SKU Quantity to 3.',
