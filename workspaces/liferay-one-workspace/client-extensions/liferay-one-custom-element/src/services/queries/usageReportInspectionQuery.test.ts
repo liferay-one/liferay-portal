@@ -114,12 +114,12 @@ describe('[CLIENT-QUERIES-USAGEREPORTINSPECTIONQUERY] usageReportInspectionQuery
 			]),
 		});
 
-		const {accountExternalReferenceCodesWithoutCurrency} =
+		const {accountCurrencyInspection} =
 			await usageReportInspectionQuery().fetcher();
 
-		expect(accountExternalReferenceCodesWithoutCurrency).toEqual([
-			'ACCNT-001',
-		]);
+		expect(
+			accountCurrencyInspection?.accountExternalReferenceCodesWithoutCurrency
+		).toEqual(['ACCNT-001']);
 		expect(
 			getRequestedURLs()
 				.map(({pathname}) => pathname)
@@ -133,18 +133,19 @@ describe('[CLIENT-QUERIES-USAGEREPORTINSPECTIONQUERY] usageReportInspectionQuery
 		);
 	});
 
-	it('does not report an account whose read of the account channel currencies fails', async () => {
+	it('reports an account whose read of the account channel currencies fails as unchecked', async () => {
 		mockResponses({
 			[USAGE_REPORTS_PATH]: toPage(WAITING_USAGE_REPORTS),
 			[toCurrenciesPath('ACCNT-002')]: new FetcherError('Forbidden'),
 		});
 
-		const {accountExternalReferenceCodesWithoutCurrency, usageReports} =
+		const {accountCurrencyInspection, usageReports} =
 			await usageReportInspectionQuery().fetcher();
 
-		expect(accountExternalReferenceCodesWithoutCurrency).toEqual([
-			'ACCNT-001',
-		]);
+		expect(accountCurrencyInspection).toEqual({
+			accountExternalReferenceCodesWithUncheckedCurrency: ['ACCNT-002'],
+			accountExternalReferenceCodesWithoutCurrency: ['ACCNT-001'],
+		});
 		expect(usageReports.items).toHaveLength(3);
 	});
 
@@ -153,11 +154,14 @@ describe('[CLIENT-QUERIES-USAGEREPORTINSPECTIONQUERY] usageReportInspectionQuery
 			[USAGE_REPORTS_PATH]: new FetcherError('Forbidden'),
 		});
 
-		const {accountExternalReferenceCodesWithoutCurrency, usageReports} =
+		const {accountCurrencyInspection, usageReports} =
 			await usageReportInspectionQuery().fetcher();
 
 		expect(usageReports.error).toBeTruthy();
-		expect(accountExternalReferenceCodesWithoutCurrency).toEqual([]);
+		expect(accountCurrencyInspection).toEqual({
+			accountExternalReferenceCodesWithUncheckedCurrency: [],
+			accountExternalReferenceCodesWithoutCurrency: [],
+		});
 	});
 
 	it('reports an account whose currency is for a different channel', async () => {
@@ -171,12 +175,12 @@ describe('[CLIENT-QUERIES-USAGEREPORTINSPECTIONQUERY] usageReportInspectionQuery
 			]),
 		});
 
-		const {accountExternalReferenceCodesWithoutCurrency} =
+		const {accountCurrencyInspection} =
 			await usageReportInspectionQuery().fetcher();
 
-		expect(accountExternalReferenceCodesWithoutCurrency).toEqual([
-			'ACCNT-001',
-		]);
+		expect(
+			accountCurrencyInspection?.accountExternalReferenceCodesWithoutCurrency
+		).toEqual(['ACCNT-001']);
 	});
 
 	it('returns the settings of the sidecar, and fails when they do not load', async () => {
