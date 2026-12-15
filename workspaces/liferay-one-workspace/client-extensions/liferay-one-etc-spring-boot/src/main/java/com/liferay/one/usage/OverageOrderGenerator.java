@@ -45,11 +45,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class OverageOrderGenerator {
 
+	public boolean acquireLock() {
+		return _generating.compareAndSet(false, true);
+	}
+
 	public boolean generateOverageOrders(
 			Instant endInstant, YearMonth yearMonth)
 		throws Exception {
 
-		if (!_generating.compareAndSet(false, true)) {
+		if (!acquireLock()) {
 			if (_log.isInfoEnabled()) {
 				_log.info(
 					"Skipping overage order generation because another " +
@@ -63,10 +67,14 @@ public class OverageOrderGenerator {
 			_generateOverageOrders(endInstant, yearMonth);
 		}
 		finally {
-			_generating.set(false);
+			releaseLock();
 		}
 
 		return true;
+	}
+
+	public void releaseLock() {
+		_generating.set(false);
 	}
 
 	private boolean _generateOverageOrder(List<UsageReport> usageReports)
