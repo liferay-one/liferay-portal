@@ -168,6 +168,44 @@ public class TicketAttachmentServiceTest {
 	}
 
 	@Test
+	public void testFetchTicketAttachmentEscapesFilterValues()
+		throws Exception {
+
+		_testTicketAttachmentService.response = "{\"items\": []}";
+
+		Assertions.assertNull(
+			_testTicketAttachmentService.fetchTicketAttachment(
+				"Bearer user", "file.txt' or fileName ne '", "LRHC-1'",
+				"abc'"));
+		Assertions.assertEquals(
+			"fileName eq 'file.txt'' or fileName ne ''' and jiraIssueKey eq " +
+				"'LRHC-1''' and md5Checksum eq 'abc'''",
+			_getFilter());
+	}
+
+	@Test
+	public void testFetchTicketAttachmentIgnoresOtherJiraIssueKey()
+		throws Exception {
+
+		_testTicketAttachmentService.response = new JSONObject(
+		).put(
+			"items",
+			new JSONArray(
+			).put(
+				new JSONObject(
+					_createTicketAttachmentJSON(2)
+				).put(
+					"jiraIssueKey", "LRHC-2"
+				)
+			)
+		).toString();
+
+		Assertions.assertNull(
+			_testTicketAttachmentService.fetchTicketAttachment(
+				"Bearer user", "file.txt", "LRHC-1", "abc"));
+	}
+
+	@Test
 	public void testFetchTicketAttachmentOmitsBlankChecksum() throws Exception {
 		_testTicketAttachmentService.response = "{\"items\": []}";
 
@@ -342,6 +380,8 @@ public class TicketAttachmentServiceTest {
 			"gcsBucketName", "bucket"
 		).put(
 			"id", 7
+		).put(
+			"jiraIssueKey", "LRHC-1"
 		).put(
 			"status",
 			new JSONObject(

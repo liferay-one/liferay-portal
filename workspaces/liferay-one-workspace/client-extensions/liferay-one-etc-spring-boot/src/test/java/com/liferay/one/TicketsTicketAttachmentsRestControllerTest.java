@@ -9,6 +9,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.jira.constants.IssueConstants;
+import com.liferay.one.jira.exception.OrganizationNotFoundException;
 import com.liferay.one.jira.model.JiraOrganization;
 import com.liferay.one.jira.model.JiraSupportIssue;
 import com.liferay.one.jira.service.JiraIssueService;
@@ -74,8 +75,9 @@ public class TicketsTicketAttachmentsRestControllerTest {
 
 		Mockito.verify(
 			_projectPermission
-		).check(
-			ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
+		).contains(
+			ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_userAccount
 		);
 	}
 
@@ -164,6 +166,33 @@ public class TicketsTicketAttachmentsRestControllerTest {
 			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
 		Assertions.assertEquals("TICKET_IS_CLOSED", responseEntity.getBody());
 
+		Mockito.verify(
+			_projectPermission, Mockito.never()
+		).contains(
+			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_userAccount
+		);
+	}
+
+	@Test
+	public void testGetUploadAccessCheckReturnsNotFoundWhenOrganizationIsUnknown()
+		throws Exception {
+
+		Mockito.when(
+			_jiraIssueService.getJiraSupportIssue(_TICKET_ID)
+		).thenThrow(
+			new OrganizationNotFoundException()
+		);
+
+		ResponseEntity<String> responseEntity =
+			_ticketsTicketAttachmentsRestController.getUploadAccessCheck(
+				_jwt, _TICKET_ID);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+
 		Mockito.verifyNoInteractions(_projectPermission);
 	}
 
@@ -206,6 +235,23 @@ public class TicketsTicketAttachmentsRestControllerTest {
 	}
 
 	@Test
+	public void testGetUploadAccessCheckReturnsNotFoundWithoutViewPermission()
+		throws Exception {
+
+		_mockPermissionDenied(ActionKeys.VIEW);
+		_mockTicketStatus(IssueConstants.STATUS_CLOSED);
+
+		ResponseEntity<String> responseEntity =
+			_ticketsTicketAttachmentsRestController.getUploadAccessCheck(
+				_jwt, _TICKET_ID);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+	}
+
+	@Test
 	public void testGetUploadAccessCheckReturnsOKWithUpdatePermission()
 		throws Exception {
 
@@ -217,8 +263,9 @@ public class TicketsTicketAttachmentsRestControllerTest {
 
 		Mockito.verify(
 			_projectPermission
-		).check(
-			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
+		).contains(
+			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_userAccount
 		);
 	}
 
@@ -250,12 +297,11 @@ public class TicketsTicketAttachmentsRestControllerTest {
 	}
 
 	private void _mockPermissionDenied(String actionId) throws Exception {
-		Mockito.doThrow(
-			new PrincipalException()
-		).when(
-			_projectPermission
-		).check(
-			actionId, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
+		Mockito.when(
+			_projectPermission.contains(
+				actionId, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE, _userAccount)
+		).thenReturn(
+			false
 		);
 	}
 
@@ -270,14 +316,22 @@ public class TicketsTicketAttachmentsRestControllerTest {
 			roleBriefs[i] = roleBrief;
 		}
 
-		UserAccount userAccount = new UserAccount();
+		_userAccount = new UserAccount();
 
-		userAccount.setRoleBriefs(roleBriefs);
+		_userAccount.setRoleBriefs(roleBriefs);
 
 		Mockito.when(
 			_userAccountService.getMyUserAccount(_jwt)
 		).thenReturn(
-			userAccount
+			_userAccount
+		);
+
+		Mockito.when(
+			_projectPermission.contains(
+				Mockito.anyString(), Mockito.eq(_jwt), Mockito.anyString(),
+				Mockito.eq(_userAccount))
+		).thenReturn(
+			true
 		);
 	}
 
@@ -324,6 +378,7 @@ public class TicketsTicketAttachmentsRestControllerTest {
 		ProjectPermission.class);
 	private TicketsTicketAttachmentsRestController
 		_ticketsTicketAttachmentsRestController;
+	private UserAccount _userAccount;
 	private final UserAccountService _userAccountService = Mockito.mock(
 		UserAccountService.class);
 

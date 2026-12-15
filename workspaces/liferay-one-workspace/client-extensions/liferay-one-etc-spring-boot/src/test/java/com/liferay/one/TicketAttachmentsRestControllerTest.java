@@ -12,6 +12,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.exception.TicketAttachmentAlreadyApprovedException;
 import com.liferay.one.jira.constants.IssueConstants;
+import com.liferay.one.jira.exception.OrganizationNotFoundException;
 import com.liferay.one.jira.model.JiraOrganization;
 import com.liferay.one.jira.model.JiraSupportIssue;
 import com.liferay.one.jira.service.JiraIssueService;
@@ -67,6 +68,8 @@ public class TicketAttachmentsRestControllerTest {
 
 			};
 
+		ReflectionTestUtils.setField(
+			_ticketAttachmentsRestController, "_gcsBucketName", _BUCKET_NAME);
 		ReflectionTestUtils.setField(
 			_ticketAttachmentsRestController, "_googleCloudStorageService",
 			_googleCloudStorageService);
@@ -169,6 +172,31 @@ public class TicketAttachmentsRestControllerTest {
 	}
 
 	@Test
+	public void testDeleteReturnsNotFoundWhenTicketIsOfAnotherProject()
+		throws Exception {
+
+		_mockGetTicketAttachment();
+		_mockJiraSupportIssue("PRJCT-002", "Open");
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.delete(
+				_jwt, _TICKET_ATTACHMENT_ID);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+
+		Mockito.verify(
+			_ticketAttachmentService, Mockito.never()
+		).updateTicketAttachmentState(
+			Mockito.anyString(), Mockito.anyInt(), Mockito.anyLong()
+		);
+
+		Mockito.verifyNoInteractions(_googleCloudStorageService);
+	}
+
+	@Test
 	public void testDeleteThrowsForbiddenWithoutProjectPermission()
 		throws Exception {
 
@@ -205,8 +233,9 @@ public class TicketAttachmentsRestControllerTest {
 
 		inOrder.verify(
 			_projectPermission
-		).check(
-			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
+		).contains(
+			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_userAccount
 		);
 
 		inOrder.verify(
@@ -304,8 +333,29 @@ public class TicketAttachmentsRestControllerTest {
 
 		Mockito.verify(
 			_projectPermission
-		).check(
-			ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
+		).contains(
+			ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_userAccount
+		);
+	}
+
+	@Test
+	public void testGetByIdDownloadIgnoresStoredBucketName() throws Exception {
+		TicketAttachment ticketAttachment = _mockGetTicketAttachment();
+
+		_ticketAttachmentsRestController.getByIdDownload(
+			_jwt, _TICKET_ATTACHMENT_ID);
+
+		Mockito.verify(
+			_googleCloudStorageService
+		).getDownloadURL(
+			_BUCKET_NAME, ticketAttachment.getGCSObjectName()
+		);
+
+		Mockito.verify(
+			_googleCloudStorageService, Mockito.never()
+		).getDownloadURL(
+			Mockito.eq(_STORED_BUCKET_NAME), Mockito.anyString()
 		);
 	}
 
@@ -324,9 +374,51 @@ public class TicketAttachmentsRestControllerTest {
 
 		Mockito.verify(
 			_projectPermission
-		).check(
-			ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
+		).contains(
+			ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_userAccount
 		);
+	}
+
+	@Test
+	public void testGetByIdDownloadReturnsNotFoundWhenTicketIsOfAnotherProject()
+		throws Exception {
+
+		_mockGetTicketAttachment();
+		_mockJiraSupportIssue("PRJCT-002", "Open");
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.getByIdDownload(
+				_jwt, _TICKET_ATTACHMENT_ID);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+
+		Mockito.verifyNoInteractions(_googleCloudStorageService);
+	}
+
+	@Test
+	public void testGetByIdDownloadReturnsServiceUnavailableWhenJiraIssueIsUnavailable()
+		throws Exception {
+
+		_mockGetTicketAttachment();
+
+		Mockito.when(
+			_jiraIssueService.fetchJiraSupportIssue(_TICKET_ID)
+		).thenThrow(
+			new RuntimeException()
+		);
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.getByIdDownload(
+				_jwt, _TICKET_ATTACHMENT_ID);
+
+		Assertions.assertEquals(
+			HttpStatus.SERVICE_UNAVAILABLE, responseEntity.getStatusCode());
+
+		Mockito.verifyNoInteractions(_googleCloudStorageService);
 	}
 
 	@Test
@@ -579,8 +671,9 @@ public class TicketAttachmentsRestControllerTest {
 
 		Mockito.verify(
 			_projectPermission
-		).check(
-			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
+		).contains(
+			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_userAccount
 		);
 
 		Mockito.verify(
@@ -604,6 +697,35 @@ public class TicketAttachmentsRestControllerTest {
 		Assertions.assertEquals(
 			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
 		Assertions.assertEquals("TICKET_IS_CLOSED", responseEntity.getBody());
+
+		Mockito.verify(
+			_projectPermission, Mockito.never()
+		).contains(
+			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_userAccount
+		);
+
+		Mockito.verifyNoInteractions(_ticketAttachmentService);
+	}
+
+	@Test
+	public void testPostInitiateUploadReturnsNotFoundWhenOrganizationIsUnknown()
+		throws Exception {
+
+		Mockito.when(
+			_jiraIssueService.getJiraSupportIssue(_TICKET_ID)
+		).thenThrow(
+			new OrganizationNotFoundException()
+		);
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.postInitiateUpload(
+				_jwt, _createJSONObject().toString(), _ORIGIN);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
 
 		Mockito.verifyNoInteractions(
 			_projectPermission, _ticketAttachmentService);
@@ -658,6 +780,26 @@ public class TicketAttachmentsRestControllerTest {
 
 		Mockito.verifyNoInteractions(
 			_projectPermission, _ticketAttachmentService);
+	}
+
+	@Test
+	public void testPostInitiateUploadReturnsNotFoundWithoutViewPermission()
+		throws Exception {
+
+		_mockPermissionDenied(ActionKeys.VIEW);
+		_mockTicketStatus(IssueConstants.STATUS_CLOSED);
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.postInitiateUpload(
+				_jwt, _createJSONObject().toString(), _ORIGIN);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+
+		Mockito.verifyNoInteractions(
+			_googleCloudStorageService, _ticketAttachmentService);
 	}
 
 	@Test
@@ -734,13 +876,7 @@ public class TicketAttachmentsRestControllerTest {
 	public void testPostInitiateUploadThrowsForbiddenWithoutProjectPermission()
 		throws Exception {
 
-		Mockito.doThrow(
-			new PrincipalException()
-		).when(
-			_projectPermission
-		).check(
-			ActionKeys.UPDATE, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
-		);
+		_mockPermissionDenied(ActionKeys.UPDATE);
 
 		Assertions.assertThrows(
 			PrincipalException.class,
@@ -802,7 +938,7 @@ public class TicketAttachmentsRestControllerTest {
 			).put(
 				"fileSize", _FILE_SIZE
 			).put(
-				"gcsBucketName", _BUCKET_NAME
+				"gcsBucketName", _STORED_BUCKET_NAME
 			).put(
 				"id", _TICKET_ATTACHMENT_ID
 			).put(
@@ -906,12 +1042,11 @@ public class TicketAttachmentsRestControllerTest {
 	}
 
 	private void _mockPermissionDenied(String actionId) throws Exception {
-		Mockito.doThrow(
-			new PrincipalException()
-		).when(
-			_projectPermission
-		).check(
-			actionId, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE
+		Mockito.when(
+			_projectPermission.contains(
+				actionId, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE, _userAccount)
+		).thenReturn(
+			false
 		);
 	}
 
@@ -926,14 +1061,22 @@ public class TicketAttachmentsRestControllerTest {
 			roleBriefs[i] = roleBrief;
 		}
 
-		UserAccount userAccount = new UserAccount();
+		_userAccount = new UserAccount();
 
-		userAccount.setRoleBriefs(roleBriefs);
+		_userAccount.setRoleBriefs(roleBriefs);
 
 		Mockito.when(
 			_userAccountService.getMyUserAccount(_jwt)
 		).thenReturn(
-			userAccount
+			_userAccount
+		);
+
+		Mockito.when(
+			_projectPermission.contains(
+				Mockito.anyString(), Mockito.eq(_jwt), Mockito.anyString(),
+				Mockito.eq(_userAccount))
+		).thenReturn(
+			true
 		);
 	}
 
@@ -962,6 +1105,8 @@ public class TicketAttachmentsRestControllerTest {
 
 	private static final String _PROJECT_EXTERNAL_REFERENCE_CODE = "PRJCT-001";
 
+	private static final String _STORED_BUCKET_NAME = "stored-bucket";
+
 	private static final String _TICKET_ATTACHMENT_EXTERNAL_REFERENCE_CODE =
 		"TA-1";
 
@@ -984,6 +1129,7 @@ public class TicketAttachmentsRestControllerTest {
 	private final TicketAttachmentService _ticketAttachmentService =
 		Mockito.mock(TicketAttachmentService.class);
 	private TicketAttachmentsRestController _ticketAttachmentsRestController;
+	private UserAccount _userAccount;
 	private final UserAccountService _userAccountService = Mockito.mock(
 		UserAccountService.class);
 

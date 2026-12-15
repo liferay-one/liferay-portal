@@ -27,7 +27,6 @@ public class TicketAttachmentTest {
 			"Draft comment", ticketAttachment.getDraftCommentBody());
 		Assertions.assertEquals("logs.zip", ticketAttachment.getFileName());
 		Assertions.assertEquals("2048", ticketAttachment.getFileSize());
-		Assertions.assertEquals("bucket", ticketAttachment.getGCSBucketName());
 		Assertions.assertEquals("LRP-9", ticketAttachment.getJiraIssueKey());
 		Assertions.assertEquals("MD5", ticketAttachment.getMD5Checksum());
 		Assertions.assertEquals("PROJECT", ticketAttachment.getProjectKey());
