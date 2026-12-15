@@ -105,15 +105,10 @@ public class UsageReportService extends OneBaseService {
 	}
 
 	public void patchOverage(
-			double entitledQuantity, OveragePricing overagePricing,
-			UsageDefinition usageDefinition, UsageReport usageReport)
+			double aggregateQuantity, double entitledQuantity,
+			OveragePricing overagePricing, UsageDefinition usageDefinition,
+			UsageReport usageReport)
 		throws Exception {
-
-		Double aggregateQuantity = usageReport.getAggregateQuantity();
-
-		if (aggregateQuantity == null) {
-			aggregateQuantity = 0.0;
-		}
 
 		Overage overage = new Overage(
 			aggregateQuantity, entitledQuantity, overagePricing,

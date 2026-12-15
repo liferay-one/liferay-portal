@@ -34,11 +34,11 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 import org.apache.commons.logging.Log;
@@ -229,6 +229,16 @@ public class UsageReportGenerator {
 					externalReferenceCode, " because it has no dates"));
 		}
 
+		Double aggregateQuantity = usageReport.getAggregateQuantity();
+
+		if (aggregateQuantity == null) {
+			throw new InvalidUsageParameterException(
+				StringBundler.concat(
+					"Unable to recalculate the overage of usage report ",
+					externalReferenceCode,
+					" because it has no aggregate quantity"));
+		}
+
 		UsageDefinition usageDefinition =
 			_usageDefinitionService.fetchUsageDefinition(
 				usageReport.getUsageDefinitionExternalReferenceCode());
@@ -244,32 +254,15 @@ public class UsageReportGenerator {
 		String projectExternalReferenceCode =
 			usageReport.getProjectExternalReferenceCode();
 
-		List<Entitlement> entitlements = new ArrayList<>();
+		Map<String, List<Entitlement>> entitlementsByProject =
+			_getEntitlementsByProject(
+				dateToInstant.plusMillis(1), dateFromInstant, usageDefinition);
 
-		for (Entitlement entitlement :
-				_entitlementService.getUsageDefinitionEntitlements(
-					dateToInstant.plusMillis(1), dateFromInstant,
-					usageDefinition.getExternalReferenceCode())) {
-
-			if (!Objects.equals(
-					entitlement.getProjectExternalReferenceCode(),
-					projectExternalReferenceCode)) {
-
-				continue;
-			}
-
-			entitlements.add(entitlement);
-		}
-
-		Map<String, String> consumptionRolesBySkuExternalReferenceCode =
-			new HashMap<>();
-
-		_resolveConsumptionRoles(
-			consumptionRolesBySkuExternalReferenceCode, entitlements);
-
-		UsageAllotment usageAllotment = new UsageAllotment(
-			consumptionRolesBySkuExternalReferenceCode, entitlements,
-			_getOverageBucketSize(usageDefinition), usageDefinition.getUnit());
+		UsageAllotment usageAllotment = _getUsageAllotment(
+			new HashMap<>(),
+			entitlementsByProject.getOrDefault(
+				projectExternalReferenceCode, Collections.emptyList()),
+			usageDefinition);
 
 		if (!_isReportable(usageAllotment)) {
 			throw new InvalidUsageParameterException(
@@ -280,14 +273,8 @@ public class UsageReportGenerator {
 					usageDefinition.getExternalReferenceCode()));
 		}
 
-		Double aggregateQuantity = usageReport.getAggregateQuantity();
-
-		if (aggregateQuantity == null) {
-			aggregateQuantity = 0.0;
-		}
-
 		_usageReportService.patchOverage(
-			usageAllotment.getEntitledQuantity(),
+			aggregateQuantity, usageAllotment.getEntitledQuantity(),
 			_getOveragePricing(
 				aggregateQuantity, projectExternalReferenceCode, usageAllotment,
 				usageDefinition),
@@ -739,6 +726,19 @@ public class UsageReportGenerator {
 	 * see which projects would be reported. A project whose roll up fails is
 	 * logged and left out.
 	 */
+	private UsageAllotment _getUsageAllotment(
+			Map<String, String> consumptionRolesBySkuExternalReferenceCode,
+			List<Entitlement> entitlements, UsageDefinition usageDefinition)
+		throws Exception {
+
+		_resolveConsumptionRoles(
+			consumptionRolesBySkuExternalReferenceCode, entitlements);
+
+		return new UsageAllotment(
+			consumptionRolesBySkuExternalReferenceCode, entitlements,
+			_getOverageBucketSize(usageDefinition), usageDefinition.getUnit());
+	}
+
 	private Map<String, UsageAllotment> _getUsageAllotmentsByProject(
 		Map<String, String> consumptionRolesBySkuExternalReferenceCode,
 		Map<String, List<Entitlement>> entitlementsByProject,
@@ -753,17 +753,11 @@ public class UsageReportGenerator {
 			String projectExternalReferenceCode = entry.getKey();
 
 			try {
-				_resolveConsumptionRoles(
-					consumptionRolesBySkuExternalReferenceCode,
-					entry.getValue());
-
 				usageAllotmentsByProject.put(
 					projectExternalReferenceCode,
-					new UsageAllotment(
+					_getUsageAllotment(
 						consumptionRolesBySkuExternalReferenceCode,
-						entry.getValue(),
-						_getOverageBucketSize(usageDefinition),
-						usageDefinition.getUnit()));
+						entry.getValue(), usageDefinition));
 			}
 			catch (Exception exception) {
 				_log.error(
