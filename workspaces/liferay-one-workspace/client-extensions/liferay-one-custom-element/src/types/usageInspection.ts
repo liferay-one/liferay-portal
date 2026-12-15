@@ -104,8 +104,13 @@ export type UsageReportOverageRecalculation = {
 	skuExternalReferenceCode?: string | null;
 };
 
+export type AccountCurrencyInspection = {
+	accountExternalReferenceCodesWithUncheckedCurrency: string[];
+	accountExternalReferenceCodesWithoutCurrency: string[];
+};
+
 export type UsageReportInspection = {
-	accountExternalReferenceCodesWithoutCurrency: string[] | null;
+	accountCurrencyInspection: AccountCurrencyInspection | null;
 	loadedAt: number;
 	settings: UsageReportSettings;
 	usageReports: InspectedCollection<InspectedUsageReport>;

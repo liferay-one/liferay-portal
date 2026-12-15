@@ -6,9 +6,11 @@
 import SearchBuilder from '~/services/fetcher/SearchBuilder';
 import fetchInspectedCollection from '~/services/fetcher/fetchInspectedCollection';
 import UsageReports from '~/services/spring-boot/UsageReports';
+import isWaitingForOverageOrder from '~/utils/isWaitingForOverageOrder';
 
 import type {DataQuery} from '~/types/api';
 import type {
+	AccountCurrencyInspection,
 	InspectedUsageReport,
 	UsageReportInspection,
 } from '~/types/usageInspection';
@@ -37,17 +39,10 @@ const FIELDS = [
 
 const MAX_INSPECTED_ACCOUNTS = 50;
 
-export function isWaitingForOverageOrder({
-	commerceOrderId,
-	overageQuantity,
-}: InspectedUsageReport) {
-	return !Number(commerceOrderId) && Number(overageQuantity) > 0;
-}
-
-async function getAccountExternalReferenceCodesWithoutCurrency(
+async function getAccountCurrencyInspection(
 	usageReports: InspectedUsageReport[],
 	commerceChannelExternalReferenceCode: string
-) {
+): Promise<AccountCurrencyInspection | null> {
 	const accountExternalReferenceCodes = [
 		...new Set(
 			usageReports
@@ -77,18 +72,25 @@ async function getAccountExternalReferenceCodesWithoutCurrency(
 		)
 	);
 
-	return accountExternalReferenceCodes.filter((_, position) => {
-		const {error, items} = accountChannelCurrencies[position];
+	return {
+		accountExternalReferenceCodesWithUncheckedCurrency:
+			accountExternalReferenceCodes.filter(
+				(_, position) => accountChannelCurrencies[position].error
+			),
+		accountExternalReferenceCodesWithoutCurrency:
+			accountExternalReferenceCodes.filter((_, position) => {
+				const {error, items} = accountChannelCurrencies[position];
 
-		return (
-			!error &&
-			!items.some(
-				({channelExternalReferenceCode}) =>
-					channelExternalReferenceCode ===
-					commerceChannelExternalReferenceCode
-			)
-		);
-	});
+				return (
+					!error &&
+					!items.some(
+						({channelExternalReferenceCode}) =>
+							channelExternalReferenceCode ===
+							commerceChannelExternalReferenceCode
+					)
+				);
+			}),
+	};
 }
 
 async function getUsageReportInspection(): Promise<UsageReportInspection> {
@@ -109,11 +111,10 @@ async function getUsageReportInspection(): Promise<UsageReportInspection> {
 	);
 
 	return {
-		accountExternalReferenceCodesWithoutCurrency:
-			await getAccountExternalReferenceCodesWithoutCurrency(
-				usageReports.items,
-				settings.commerceChannelExternalReferenceCode
-			),
+		accountCurrencyInspection: await getAccountCurrencyInspection(
+			usageReports.items,
+			settings.commerceChannelExternalReferenceCode
+		),
 		loadedAt: Date.now(),
 		settings,
 		usageReports,

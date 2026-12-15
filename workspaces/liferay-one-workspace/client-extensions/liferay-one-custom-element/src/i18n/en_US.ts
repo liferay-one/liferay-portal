@@ -2605,6 +2605,12 @@ export default {
 	'usage-inspector': 'Usage Inspector',
 	'usage-report': 'Usage Report',
 	'usage-reports': 'Usage Reports',
+	'usage-reports-are-for-an-account-whose-currency-could-not-be-checked':
+		'The currency of the account in the channel {0} could not be checked for these usage reports.',
+	'usage-reports-are-for-an-account-whose-currency-could-not-be-checked-effect':
+		'If the account has no currency in the channel, the overage order uses the currency {0}.',
+	'usage-reports-are-for-an-account-whose-currency-could-not-be-checked-fix':
+		'Reload this page. If the check fails again, read the browser console for the failed request.',
 	'usage-reports-are-for-an-account-with-no-account-channel-currency':
 		'Usage reports are for an account with no currency in the channel {0}.',
 	'usage-reports-are-for-an-account-with-no-account-channel-currency-effect':

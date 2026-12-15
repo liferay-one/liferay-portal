@@ -4,7 +4,7 @@
  */
 
 import {sortFindings} from '~/pages/Admin/ProductInspector/utils/productCatalogUtils';
-import {isWaitingForOverageOrder} from '~/services/queries/usageReportInspectionQuery';
+import isWaitingForOverageOrder from '~/utils/isWaitingForOverageOrder';
 
 import getAllotmentEntitlementRows from './getAllotmentEntitlementRows';
 import getOverageOrderFindings from './getOverageOrderFindings';
@@ -40,11 +40,7 @@ function buildUsageAudit(
 		usageDefinitions,
 	}: ProductCatalogInspection,
 	index: CatalogIndex,
-	{
-		accountExternalReferenceCodesWithoutCurrency,
-		settings,
-		usageReports,
-	}: UsageReportInspection,
+	{accountCurrencyInspection, settings, usageReports}: UsageReportInspection,
 	entitlementInspection?: UsageEntitlementInspection,
 	overageOrderInspection?: UsageOverageOrderInspection
 ) {
@@ -123,7 +119,7 @@ function buildUsageAudit(
 						usageKind.usageDefinition.id
 					) ?? [],
 					waitingUsageReports,
-					accountExternalReferenceCodesWithoutCurrency
+					accountCurrencyInspection
 				),
 				...getOverageOrderFindings(
 					context,
