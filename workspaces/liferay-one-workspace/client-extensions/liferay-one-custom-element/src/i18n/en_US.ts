@@ -465,7 +465,6 @@ export default {
 		'Commerce is activated using a portal property.',
 	'commerce-is-activated-using-a-portal-property-see-the-documentation-for-details':
 		'Commerce is activated using a portal property. See the documentation for details.',
-	'commerce-order-id': 'Commerce Order ID',
 	'commerce-requires-an-activation-key':
 		'Commerce requires an activation key.',
 	'community-platform': 'Community Platform',
@@ -2277,7 +2276,7 @@ export default {
 	'the-overage-order-of-usage-reports-is-not-pending-effect':
 		'The generator does not add these usage reports to the order.',
 	'the-overage-order-of-usage-reports-is-not-pending-fix':
-		'Bill these usage reports in a different order, then set {0} on each usage report to the ID of that order.',
+		'The generator adds a usage report only to a pending order. Correct the cause that kept these usage reports off the order while it was pending.',
 	'the-overage-sku-matches-no-product':
 		'The overage SKU matches no product SKU.',
 	'the-pending-overage-order-has-the-overage-sku-of-usage-reports':
@@ -2285,7 +2284,7 @@ export default {
 	'the-pending-overage-order-has-the-overage-sku-of-usage-reports-effect':
 		'The generator does not add these usage reports to the order.',
 	'the-pending-overage-order-has-the-overage-sku-of-usage-reports-fix':
-		'Remove that line from the order, or change {0} on the usage report.',
+		'Correct the setup that gives two usage reports of one project, product, and month the same {0}. Then use Recalculate Overage on the usage report, and Generate Overage Orders.',
 	'the-price-of-this-upgrade-could-not-be-loaded':
 		'The price of this upgrade could not be loaded.',
 	'the-product-has-no-project-item-type-specification':
