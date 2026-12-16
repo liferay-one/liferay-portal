@@ -1535,11 +1535,6 @@ export default {
 	'overage-sku-in-use': 'Overage SKU in Use',
 	'overage-sku-of-the-entitlement': 'Overage SKU of the Entitlement',
 	'overage-sku-quantity': 'Overage SKU Quantity',
-	'overage-skus-are-not-published': 'Overage SKUs are not published.',
-	'overage-skus-are-not-published-effect':
-		'The generator makes no overage order if the order API refuses an unpublished SKU.',
-	'overage-skus-are-not-published-fix':
-		'Publish each SKU below only if the order API of this environment refuses an unpublished SKU.',
 	'overage-skus-match-no-product-sku': 'Values of {0} match no product SKU.',
 	'overage-skus-match-no-product-sku-effect':
 		'The generator makes no overage order.',
