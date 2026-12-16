@@ -80,6 +80,22 @@
 			"group": "staff",
 			"purpose": "Edits the web content articles of the site."
 		},
+		"CNE Continuous Delivery": {
+			"group": "integration",
+			"purpose": "Gives the user access to Argo CD, the Cloud Native continuous delivery application of the account. Assigning it adds the user to the cd Okta group of the account, and removing it removes the user."
+		},
+		"CNE Monitoring": {
+			"group": "integration",
+			"purpose": "Gives the user access to Grafana, the Cloud Native monitoring application of the account. Assigning it adds the user to the monitoring Okta group of the account, and removing it removes the user."
+		},
+		"CNE Tasks": {
+			"group": "integration",
+			"purpose": "Gives the user access to Argo Workflows, the Cloud Native tasks application of the account. Assigning it adds the user to the tasks Okta group of the account, and removing it removes the user."
+		},
+		"CNE Viewer": {
+			"group": "integration",
+			"purpose": "Gives the user read only access to Argo CD, Argo Workflows, and Grafana of the account. Assigning it adds the user to the viewer Okta group of the account, and removing it removes the user."
+		},
 		"Cloud Native Contact": {
 			"group": "integration",
 			"purpose": "Assigning it adds the user to the Cloud Native Okta application of the account, and removing it removes the user. The account has one Okta application, so the role applies to the whole account."
