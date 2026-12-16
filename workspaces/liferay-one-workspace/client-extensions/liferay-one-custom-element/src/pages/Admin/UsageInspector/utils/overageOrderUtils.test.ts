@@ -33,7 +33,7 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-OVERAGEORDERUTILS] overageOrderUtils', () =>
 	it('builds the external reference code of the overage order from the project, the product ID, and the month', () => {
 		expect(
 			getOverageOrderExternalReferenceCode(USAGE_REPORT, PRODUCT_IDS)
-		).toBe('OVERAGE_ORDER_PRJCT_028_100_2026_09');
+		).toBe('OVERAGE_PRJCT_028_100_2026_09');
 	});
 
 	it.each([
@@ -74,8 +74,8 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-OVERAGEORDERUTILS] overageOrderUtils', () =>
 				PRODUCT_IDS
 			)
 		).toEqual([
-			'OVERAGE_ORDER_PRJCT_028_100_2026_09',
-			'OVERAGE_ORDER_PRJCT_028_100_2026_10',
+			'OVERAGE_PRJCT_028_100_2026_09',
+			'OVERAGE_PRJCT_028_100_2026_10',
 		]);
 	});
 });

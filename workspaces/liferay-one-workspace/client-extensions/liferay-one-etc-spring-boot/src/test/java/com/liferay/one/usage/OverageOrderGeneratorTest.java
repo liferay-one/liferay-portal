@@ -201,7 +201,7 @@ public class OverageOrderGeneratorTest {
 				0, "2026-08-01T00:00:00Z", 2, _PROJECT_EXTERNAL_REFERENCE_CODE,
 				_PROJECT_ID, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS));
 
-		_setUpAddOverageOrder("OVERAGE_ORDER_PRJCT_001_44_2026_07", 54);
+		_setUpAddOverageOrder("OVERAGE_PRJCT_001_44_2026_07", 54);
 		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
 
 		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
@@ -261,7 +261,7 @@ public class OverageOrderGeneratorTest {
 				0, 1, _LOWER_CASE_PROJECT_EXTERNAL_REFERENCE_CODE,
 				_OTHER_PROJECT_ID, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS));
 
-		_setUpAddOverageOrder("OVERAGE_ORDER_PRJCT_002_44_2026_08", _ORDER_ID);
+		_setUpAddOverageOrder("OVERAGE_PRJCT_002_44_2026_08", _ORDER_ID);
 
 		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
 
@@ -518,7 +518,7 @@ public class OverageOrderGeneratorTest {
 		"2026-09-01T00:00:00Z");
 
 	private static final String _EXTERNAL_REFERENCE_CODE =
-		"OVERAGE_ORDER_PRJCT_001_44_2026_08";
+		"OVERAGE_PRJCT_001_44_2026_08";
 
 	private static final String _LOWER_CASE_PROJECT_EXTERNAL_REFERENCE_CODE =
 		"prjct-002";
@@ -526,7 +526,7 @@ public class OverageOrderGeneratorTest {
 	private static final long _ORDER_ID = 55;
 
 	private static final String _OTHER_EXTERNAL_REFERENCE_CODE =
-		"OVERAGE_ORDER_PRJCT_002_44_2026_08";
+		"OVERAGE_PRJCT_002_44_2026_08";
 
 	private static final String _OTHER_PROJECT_EXTERNAL_REFERENCE_CODE =
 		"PRJCT-002";
