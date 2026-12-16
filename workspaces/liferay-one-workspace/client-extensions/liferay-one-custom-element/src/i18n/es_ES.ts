@@ -335,6 +335,7 @@ export default {
 	'cluster-nodes-may-not-exceed-the-maximum-number-of-x':
 		'El número de nodos del clúster no puede superar el máximo de {0}.',
 	'cluster-size': 'Tamaño del clúster',
+	'cne-applications': 'Aplicaciones de CNE',
 	'collaboration': 'Colaboración',
 	'collaboration-knowledge-sharing':
 		'Colaboración e intercambio de conocimiento',
@@ -395,6 +396,7 @@ export default {
 	'continue': 'Continuar',
 	'continue-to-download': 'Continuar con la descarga',
 	'continue-to-install': 'Continuar con la instalación',
+	'continuous-delivery': 'Entrega continua',
 	'contract': 'Contratos',
 	'contract-selection': 'Selección de contrato',
 	'contract-term': 'Término del contrato',
@@ -991,6 +993,7 @@ export default {
 		'Aplicaciones basadas en módulos entregadas como archivos .lpkg que el usuario puede instalar para modificar el comportamiento nativo de Liferay.',
 	'monetize-your-apps-and-solutions':
 		'Monetiza tus aplicaciones y soluciones',
+	'monitoring': 'Monitorización',
 	'month': 'Mes',
 	'monthly': 'Mensualmente',
 	'monthly-inbound-and-outbound': 'Entrada y Salida Mensuales',
@@ -1599,6 +1602,7 @@ export default {
 		'Las etiquetas ayudan a describir tu aplicación en el Marketplace. Selecciona las etiquetas más relevantes. Se pueden cambiar si es necesario.',
 	'tags-help-to-describe-your-solution-in-the-marketplace-select-the-tags-most-relevant-to-your-solution-they-can-be-changed-if-needed':
 		'Las etiquetas ayudan a describir tu solución en el Marketplace. Selecciona las etiquetas más relevantes. Se pueden cambiar si es necesario.',
+	'tasks': 'Tareas',
 	'tax-id': 'Número de identificación fiscal',
 	'tax-vat-id': 'NIF/CIF',
 	'tax-vat-number': 'Número de IVA/identificación fiscal',
@@ -1919,6 +1923,7 @@ export default {
 	'view-license-details': 'Ver detalles de la licencia',
 	'view-request': 'Ver solicitud',
 	'view-the-documentation': 'Ver la documentación',
+	'viewer': 'Visor',
 	'virtual-cluster': 'Clúster virtual',
 	'virtual-cluster-keys-do-not-include-add-ons':
 		'Las claves de clúster virtual no incluyen complementos.',

@@ -18,7 +18,7 @@ import type {APIResponse} from '~/types/api';
 import type {PlacedOrder} from '~/types/orders';
 import type {DeliveryProduct} from '~/types/product';
 
-import type {AccountInvitation} from './types';
+import type {AccountInvitation, CloudNativeApplication} from './types';
 
 type InvitationBody = {
 	emailAddress: string;
@@ -45,6 +45,12 @@ class AccountsOAuth2 extends OneSpringBootOAuth2 {
 	) {
 		return this.delete(
 			`/${accountExternalReferenceCode}/user-accounts/${userId}`
+		);
+	}
+
+	async getCloudNativeApplications(accountExternalReferenceCode: string) {
+		return this.get<CloudNativeApplication[]>(
+			`/${accountExternalReferenceCode}/cloud-native/applications`
 		);
 	}
 

@@ -14,6 +14,11 @@ export type AccountInvitation = {
 	roleNames: string[];
 };
 
+export type CloudNativeApplication = {
+	accountRoleName: string;
+	key: string;
+};
+
 export type ConsoleProjectsUsage = {
 	userEmail: string;
 	userProjects: ConsoleUserProject[];

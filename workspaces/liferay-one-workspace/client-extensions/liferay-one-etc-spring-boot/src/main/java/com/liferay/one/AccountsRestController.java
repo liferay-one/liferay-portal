@@ -14,6 +14,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Sku;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.CloudNativeApplicationConstants;
 import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.jira.service.AccountAssetService;
@@ -30,6 +31,7 @@ import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.permission.LicenseKeyPermission;
 import com.liferay.one.permission.ProjectPermission;
 import com.liferay.one.salesforce.model.SalesforceRecordComparison;
+import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.AccountInvitationEmailService;
 import com.liferay.one.service.AccountInvitationService;
 import com.liferay.one.service.AccountRoleService;
@@ -139,6 +141,36 @@ public class AccountsRestController extends OneBaseRestController {
 			account, Collections.emptySet(), userAccount);
 
 		_userAssignmentService.unassignAccount(account, userId);
+	}
+
+	@GetMapping("/{externalReferenceCode}/cloud-native/applications")
+	public ResponseEntity<String> getCloudNativeApplications(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode)
+		throws Exception {
+
+		_accountPermission.check(externalReferenceCode, ActionKeys.VIEW, jwt);
+
+		Account account = _accountService.getAccount(
+			externalReferenceCode, jwt);
+
+		JSONArray jsonArray = new JSONArray();
+
+		for (String applicationKey :
+				_cloudNativeOktaService.getApplicationKeys(account)) {
+
+			jsonArray.put(
+				new JSONObject(
+				).put(
+					"accountRoleName",
+					CloudNativeApplicationConstants.accountRoleNames.get(
+						applicationKey)
+				).put(
+					"key", applicationKey
+				));
+		}
+
+		return new ResponseEntity<>(jsonArray.toString(), HttpStatus.OK);
 	}
 
 	@GetMapping("/{externalReferenceCode}/commerce-orders/order-dates")
@@ -1290,6 +1322,9 @@ public class AccountsRestController extends OneBaseRestController {
 
 	@Autowired
 	private AdminPermission _adminPermission;
+
+	@Autowired
+	private CloudNativeOktaService _cloudNativeOktaService;
 
 	@Autowired
 	private CommerceOrderService _commerceOrderService;

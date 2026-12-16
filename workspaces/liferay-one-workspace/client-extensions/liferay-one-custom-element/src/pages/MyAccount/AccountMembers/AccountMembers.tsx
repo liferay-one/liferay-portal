@@ -10,6 +10,7 @@ import ClayIcon from '@clayui/icon';
 import {ClayPaginationBarWithBasicItems} from '@clayui/pagination-bar';
 import ClayTable from '@clayui/table';
 import {useMemo, useState} from 'react';
+import useSWR from 'swr';
 import Button from '~/components/Button/Button';
 import EmptyState from '~/components/EmptyState/EmptyState';
 import Page from '~/components/Page/Page';
@@ -20,9 +21,13 @@ import {
 	canAccessAccountMembers,
 	canManageAccountMembers,
 } from '~/pages/MyAccount/AccountMembers/accountRoles';
+import getRoleLabel from '~/pages/MyAccount/AccountMembers/utils/getRoleLabel';
 import {useAccountMemberActions} from '~/pages/MyAccount/AccountMembers/hooks/useAccountMemberActions';
 import {useAccountMembers} from '~/pages/MyAccount/AccountMembers/hooks/useAccountMembers';
 import {useAccountType} from '~/pages/MyAccount/AccountMembers/hooks/useAccountType';
+
+import Accounts from '~/services/spring-boot/Accounts';
+import {CNE_APPLICATION_ROLES} from '~/utils/accountRoleConstants';
 
 import './AccountMembers.css';
 
@@ -96,6 +101,24 @@ export default function AccountMembers() {
 		rows: members,
 	} = useAccountMembers();
 
+	const {data: cloudNativeApplications} = useSWR(
+		account?.externalReferenceCode
+			? ['cloud-native-applications', account.externalReferenceCode]
+			: null,
+		([, externalReferenceCode]) =>
+			Accounts.getCloudNativeApplications(externalReferenceCode)
+	);
+
+	const cloudNativeRoleNames = useMemo(
+		() =>
+			CNE_APPLICATION_ROLES.filter((roleName) =>
+				cloudNativeApplications?.some(
+					({accountRoleName}) => accountRoleName === roleName
+				)
+			),
+		[cloudNativeApplications]
+	);
+
 	const adminCount = useMemo(
 		() => members.filter((member) => member.isAdministrator).length,
 		[members]
@@ -111,6 +134,7 @@ export default function AccountMembers() {
 		accountExternalReferenceCode: account?.externalReferenceCode ?? '',
 		accountId: account?.id ?? '',
 		adminCount,
+		cloudNativeRoleNames,
 		mutate,
 		projectNamesByExternalReferenceCode,
 		roleNames,
@@ -354,6 +378,9 @@ export default function AccountMembers() {
 												{[
 													member.projectRoleName,
 													...member.roleNames,
+													...member.cloudNativeRoleNames.map(
+														getRoleLabel
+													),
 												]
 													.filter(Boolean)
 													.join(', ')}

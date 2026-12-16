@@ -465,6 +465,7 @@ export default {
 	'cluster-nodes-may-not-exceed-the-maximum-number-of-x':
 		'Cluster nodes may not exceed the maximum number of {0}.',
 	'cluster-size': 'Cluster Size',
+	'cne-applications': 'CNE Applications',
 	'cne-environment-token': 'CNE Environment Token',
 	'collaboration': 'Collaboration',
 	'collaboration-knowledge-sharing': 'Collaboration and Knowledge Sharing',
@@ -533,6 +534,7 @@ export default {
 	'continue': 'Continue',
 	'continue-to-download': 'Continue to Download',
 	'continue-to-install': 'Continue to Install',
+	'continuous-delivery': 'Continuous Delivery',
 	'contract': 'Contract',
 	'contract-selection': 'Contract Selection',
 	'contract-term': 'Contract Term',
@@ -1284,6 +1286,7 @@ export default {
 	'module-based-apps-delivered-as-lpkg-files-that-the-user-can-install-to-modify-native-liferay-behavior':
 		'Module-based apps delivered as .lpkg files that the user can install to modify native Liferay behavior.',
 	'monetize-your-apps-and-solutions': 'Monetize Your Apps and Solutions',
+	'monitoring': 'Monitoring',
 	'month': 'Month',
 	'monthly': 'Monthly',
 	'monthly-inbound-and-outbound': 'Monthly Inbound and Outbound',
@@ -2167,6 +2170,7 @@ export default {
 		'Tags help to describe your solution in the Marketplace. Select the tags most relevant to your solution. They can be changed if needed.',
 	'take-full-control-of-your-ai-capabilities-build-custom-agents-and-connect-your-own-llm-models':
 		'Take full control of your AI capabilities. Build custom agents and connect your own LLM models.',
+	'tasks': 'Tasks',
 	'tax-id': 'Tax ID',
 	'tax-vat-id': 'Tax/VAT ID',
 	'tax-vat-number': 'Tax/VAT Number',
@@ -2740,6 +2744,7 @@ export default {
 	'view-request': 'View Request',
 	'view-source': 'View Source',
 	'view-the-documentation': 'View the documentation',
+	'viewer': 'Viewer',
 	'virtual-cluster': 'Virtual Cluster',
 	'virtual-cluster-keys-do-not-include-add-ons':
 		'Virtual cluster keys do not include add ons.',

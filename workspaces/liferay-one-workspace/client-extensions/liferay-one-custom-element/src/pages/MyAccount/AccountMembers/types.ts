@@ -8,6 +8,7 @@ import type {RoleBrief} from '~/types/accounts';
 export type AccountMemberStatus = 'active' | 'invited';
 
 export type AccountMemberRow = {
+	cloudNativeRoleNames: string[];
 	email: string;
 	id: number;
 	image?: string;

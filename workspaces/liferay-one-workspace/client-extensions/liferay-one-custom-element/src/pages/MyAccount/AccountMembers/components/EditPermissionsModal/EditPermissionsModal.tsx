@@ -15,6 +15,7 @@ import {
 	isAdministratorRole,
 	isPartnerRole,
 } from '~/pages/MyAccount/AccountMembers/accountRoles';
+import getRoleLabel from '~/pages/MyAccount/AccountMembers/utils/getRoleLabel';
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
 import {Liferay} from '~/services/liferay/liferay';
 import Accounts from '~/services/spring-boot/Accounts';
@@ -27,6 +28,7 @@ import type {RoleBrief} from '~/types/accounts';
 type EditPermissionsModalProps = {
 	accountExternalReferenceCode: string;
 	adminCount: number;
+	cloudNativeRoleNames: string[];
 	memberName: string;
 	memberRoleBriefs: RoleBrief[];
 	mutate: () => Promise<unknown>;
@@ -38,6 +40,7 @@ type EditPermissionsModalProps = {
 const EditPermissionsModal = ({
 	accountExternalReferenceCode,
 	adminCount,
+	cloudNativeRoleNames,
 	memberName,
 	memberRoleBriefs,
 	mutate,
@@ -45,7 +48,12 @@ const EditPermissionsModal = ({
 	roleNames,
 	userId,
 }: EditPermissionsModalProps) => {
-	const currentRoleNames = getMembershipRoleNames(memberRoleBriefs);
+	const currentRoleNames = [
+		...getMembershipRoleNames(memberRoleBriefs),
+		...cloudNativeRoleNames.filter((roleName) =>
+			memberRoleBriefs.some(({name}) => name === roleName)
+		),
+	];
 
 	const isLastAdmin =
 		hasAdministratorRole(memberRoleBriefs) && adminCount <= 1;
@@ -89,7 +97,7 @@ const EditPermissionsModal = ({
 		);
 
 	const triggerLabel = selectedRoles.length
-		? selectedRoles.join(', ')
+		? selectedRoles.map(getRoleLabel).join(', ')
 		: translate('none');
 
 	const onSubmit = async (event: React.FormEvent) => {
@@ -126,7 +134,8 @@ const EditPermissionsModal = ({
 						(memberRoleNameSet.has(accountRole.name) &&
 							!MANAGEABLE_ACCOUNT_ROLES.includes(
 								accountRole.name
-							))
+							) &&
+							!cloudNativeRoleNames.includes(accountRole.name))
 				)
 				.map(({id}) => id);
 
@@ -202,7 +211,7 @@ const EditPermissionsModal = ({
 											roleName
 										)}
 										disabled={isRoleLocked(roleName)}
-										label={roleName}
+										label={getRoleLabel(roleName)}
 										onChange={() => toggleRole(roleName)}
 									/>
 								</ClayDropDown.Item>
@@ -227,6 +236,20 @@ const EditPermissionsModal = ({
 											</li>
 
 											{partnerRoles.map(renderItem)}
+										</>
+									)}
+
+									{!!cloudNativeRoleNames.length && (
+										<>
+											<ClayDropDown.Divider />
+
+											<li className="dropdown-subheader">
+												{translate('cne-applications')}
+											</li>
+
+											{cloudNativeRoleNames.map(
+												renderItem
+											)}
 										</>
 									)}
 								</>

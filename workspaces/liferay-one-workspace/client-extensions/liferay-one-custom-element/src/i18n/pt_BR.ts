@@ -333,6 +333,7 @@ export default {
 	'cluster-nodes-may-not-exceed-the-maximum-number-of-x':
 		'Os nós de cluster não podem exceder o número máximo de {0}.',
 	'cluster-size': 'Tamanho de cluster',
+	'cne-applications': 'Aplicações do CNE',
 	'collaboration': 'Colaboração',
 	'collaboration-knowledge-sharing':
 		'Colaboração e compartilhamento de conhecimento',
@@ -391,6 +392,7 @@ export default {
 	'continue': 'Continuar',
 	'continue-to-download': 'Continuar para baixar',
 	'continue-to-install': 'Continuar para instalar',
+	'continuous-delivery': 'Entrega contínua',
 	'contract': 'Contrato',
 	'contract-selection': 'Seleção de contrato',
 	'contract-term': 'Prazo do contrato',
@@ -982,6 +984,7 @@ export default {
 	'module-based-apps-delivered-as-lpkg-files-that-the-user-can-install-to-modify-native-liferay-behavior':
 		'Aplicativos baseados em módulos fornecidos como arquivos .lpkg que o usuário pode instalar para modificar o comportamento nativo do Liferay.',
 	'monetize-your-apps-and-solutions': 'Monetize seus aplicativos e soluções',
+	'monitoring': 'Monitoramento',
 	'month': 'Mês',
 	'monthly': 'Mensal',
 	'monthly-inbound-and-outbound': 'Entradas e Saídas Mensais',
@@ -1586,6 +1589,7 @@ export default {
 		'As tags ajudam a descrever seu aplicativo no Marketplace. Selecione as tags mais relevantes para seu aplicativo. Elas podem ser alteradas se necessário.',
 	'tags-help-to-describe-your-solution-in-the-marketplace-select-the-tags-most-relevant-to-your-solution-they-can-be-changed-if-needed':
 		'As tags ajudam a descrever sua solução no Marketplace. Selecione as tags mais relevantes para sua solução. Elas podem ser alteradas se necessário.',
+	'tasks': 'Tarefas',
 	'tax-id': 'ID fiscal',
 	'tax-vat-id': 'CNPJ/NIF',
 	'tax-vat-number': 'Número fiscal/CNPJ',
@@ -1904,6 +1908,7 @@ export default {
 	'view-license-details': 'Ver detalhes da licença',
 	'view-request': 'Ver solicitação',
 	'view-the-documentation': 'Ver a documentação',
+	'viewer': 'Visualizador',
 	'virtual-cluster': 'Cluster virtual',
 	'virtual-cluster-keys-do-not-include-add-ons':
 		'As chaves de cluster virtual não incluem complementos.',
