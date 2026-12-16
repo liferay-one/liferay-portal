@@ -39,6 +39,7 @@ import com.liferay.one.service.ProvisioningSubdomainService;
 import com.liferay.one.service.UserAccountService;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.ContractUtil;
+import com.liferay.one.util.OverageOrderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -146,6 +147,53 @@ public class SalesforceOpportunityPubsubSubscriber
 		if (_log.isWarnEnabled()) {
 			_log.warn(warningMessage, exception);
 		}
+	}
+
+	private void _completeOverageOrder(
+			Order order, SalesforceOpportunity salesforceOpportunity)
+		throws Exception {
+
+		if (!Objects.equals(
+				salesforceOpportunity.getStageName(),
+				OpportunityConstants.STAGE_NAME_CLOSED_WON)) {
+
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					StringBundler.concat(
+						"Skipping overage order ",
+						order.getExternalReferenceCode(),
+						" because its opportunity is not closed won"));
+			}
+
+			return;
+		}
+
+		if (_isCompleted(order)) {
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					"Skipping completed overage order " +
+						order.getExternalReferenceCode());
+			}
+
+			return;
+		}
+
+		if (Objects.equals(
+				order.getOrderStatus(),
+				CommerceOrderConstants.ORDER_STATUS_CANCELLED)) {
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Skipping canceled overage order " +
+						order.getExternalReferenceCode());
+			}
+
+			return;
+		}
+
+		_commerceOrderService.updateOrder(
+			null, order.getId(), CommerceOrderConstants.ORDER_STATUS_COMPLETED,
+			CommerceOrderConstants.ORDER_PAYMENT_STATUS_NOT_REQUIRED);
 	}
 
 	private List<Contract> _getContracts(
@@ -399,21 +447,30 @@ public class SalesforceOpportunityPubsubSubscriber
 		SalesforceOpportunity salesforceOpportunity = new SalesforceOpportunity(
 			recordJSONObject.getJSONObject("opportunity"));
 
-		if (!_hasProductFamily(salesforceOpportunity)) {
-			if (_log.isInfoEnabled()) {
-				_log.info(
-					"Skipping opportunity " + salesforceOpportunity.getId() +
-						" without a valid product family");
-			}
-
-			return;
-		}
-
 		if (!_isValidOpportunity(salesforceOpportunity)) {
 			if (_log.isInfoEnabled()) {
 				_log.info(
 					"Skipping opportunity " + salesforceOpportunity.getId() +
 						" that is not closed won or a closed lost renewal");
+			}
+
+			return;
+		}
+
+		Order order = _commerceOrderService.fetchOrderByExternalReferenceCode(
+			salesforceOpportunity.getId());
+
+		if (OverageOrderUtil.isOverageOrder(order)) {
+			_completeOverageOrder(order, salesforceOpportunity);
+
+			return;
+		}
+
+		if (!_hasProductFamily(salesforceOpportunity)) {
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					"Skipping opportunity " + salesforceOpportunity.getId() +
+						" without a valid product family");
 			}
 
 			return;
@@ -431,9 +488,6 @@ public class SalesforceOpportunityPubsubSubscriber
 		SalesforceAccount salesforceAccount = new SalesforceAccount(
 			recordJSONObject.optJSONObject("account", new JSONObject()),
 			recordJSONObject.getJSONObject("opportunity"));
-
-		Order order = _commerceOrderService.fetchOrderByExternalReferenceCode(
-			salesforceOpportunity.getId());
 
 		if (salesforceOpportunityLineItems.isEmpty() &&
 			!hasProjectEntitlementLineItems) {
