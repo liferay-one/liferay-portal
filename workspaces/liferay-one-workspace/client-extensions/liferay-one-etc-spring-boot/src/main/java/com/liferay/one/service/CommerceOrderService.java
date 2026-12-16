@@ -609,6 +609,13 @@ public class CommerceOrderService extends OneBaseService {
 			}
 			else if (Objects.equals(
 						order.getOrderStatus(),
+						CommerceOrderConstants.ORDER_STATUS_COMPLETED)) {
+
+				_updateUsageReportsReviewStatus(
+					orderId, UsageReportService.REVIEW_STATUS_APPROVED);
+			}
+			else if (Objects.equals(
+						order.getOrderStatus(),
 						CommerceOrderConstants.ORDER_STATUS_PROCESSING)) {
 
 				try {
@@ -3559,7 +3566,11 @@ public class CommerceOrderService extends OneBaseService {
 				_usageReportService.getCommerceOrderUsageReports(
 					commerceOrderId)) {
 
-			if (Objects.equals(usageReport.getReviewStatus(), reviewStatus)) {
+			if (Objects.equals(
+					usageReport.getReviewStatus(),
+					UsageReportService.REVIEW_STATUS_COMPLETED) ||
+				Objects.equals(usageReport.getReviewStatus(), reviewStatus)) {
+
 				continue;
 			}
 
