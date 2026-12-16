@@ -616,6 +616,8 @@ export default {
 	'export-all-key-details-csv':
 		'Exportar los detalles de todos los códigos (csv)',
 	'export-csv': 'Exportar CSV',
+	'export-the-projects-subscribed-to-the-security-announcements-and-give-the-file-to-support-to-send-an-announcement':
+		'Exporte los proyectos suscritos a los anuncios de vulnerabilidades de seguridad y entregue el archivo a soporte para enviar un anuncio.',
 	'extend-trial': 'Extender prueba',
 	'extensibility-and-integration': 'Extensibilidad e integración',
 	'extension': 'Extensión',
@@ -1046,6 +1048,8 @@ export default {
 	'no-licenses-yet': 'Aún no hay licencias',
 	'no-orders-yet': 'Aún no hay pedidos',
 	'no-products-yet': 'Aún no hay productos',
+	'no-project-is-subscribed-to-the-security-announcements':
+		'Ningún proyecto está suscrito a los anuncios de seguridad.',
 	'no-project-linked': 'Ningún proyecto vinculado',
 	'no-projects-available-for-x': 'No hay proyectos disponibles para {0}',
 	'no-projects-were-found': 'No se encontraron proyectos.',
@@ -1056,6 +1060,7 @@ export default {
 		'No hay ningún perfil de publicador para actualizar',
 	'no-results-found': 'No se encontraron resultados',
 	'no-role': 'Sin rol',
+	'no-subscriptions': 'Sin suscripciones',
 	'no-ticket-attachments-were-found':
 		'No se encontraron archivos adjuntos del ticket.',
 	'no-tokens-available': 'No hay tokens disponibles',
@@ -1254,6 +1259,8 @@ export default {
 	'project-admin-email': 'Correo electrónico del administrador del proyecto',
 	'project-admin-name': 'Nombre del administrador del proyecto',
 	'project-admins': 'Administradores del Proyecto',
+	'project-external-reference-code':
+		'Código de referencia externo del proyecto',
 	'project-id': 'Identificador del proyecto',
 	'project-members': 'Miembros del proyecto',
 	'project-members-successfully-updated':
@@ -1416,6 +1423,8 @@ export default {
 		'Sección que muestra las últimas ventas realizadas.',
 	'section-that-shows-the-payments': 'Sección que muestra los pagos.',
 	'security': 'Seguridad',
+	'security-announcement-subscriptions':
+		'Suscripciones a anuncios de seguridad',
 	'security-announcements': 'Anuncios de seguridad',
 	'security-announcements-description':
 		'Elija la versión principal de cada proyecto y suscriba el proyecto a los anuncios de vulnerabilidades de seguridad de esa versión. Los anuncios son para el contacto de seguridad del proyecto.',
@@ -1797,6 +1806,8 @@ export default {
 		'No se pudo invitar al miembro del proyecto.',
 	'unable-to-load-the-activation-keys':
 		'No se pudieron cargar las claves de activación.',
+	'unable-to-load-the-security-announcement-subscriptions':
+		'No se pueden cargar las suscripciones a los anuncios de seguridad.',
 	'unable-to-remove-member': 'No se pudo eliminar al miembro.',
 	'unable-to-remove-roles': 'No se pudieron eliminar los roles',
 	'unable-to-resend-the-invitation': 'No se pudo reenviar la invitación.',
