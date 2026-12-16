@@ -10,6 +10,7 @@ import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.jira.exception.AccountNotFoundException;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.service.AccountService;
+import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.PropertyService;
 import com.liferay.one.service.UserAssignmentService;
 
@@ -41,6 +42,7 @@ public class OktaAppCreatedPubsubSubscriberTest {
 		_subscriber = new OktaAppCreatedPubsubSubscriber();
 
 		_accountService = Mockito.mock(AccountService.class);
+		_cloudNativeOktaService = Mockito.mock(CloudNativeOktaService.class);
 		_propertyService = Mockito.mock(PropertyService.class);
 		_userAssignmentService = Mockito.mock(UserAssignmentService.class);
 
@@ -56,6 +58,8 @@ public class OktaAppCreatedPubsubSubscriberTest {
 
 		ReflectionTestUtils.setField(
 			_subscriber, "_accountService", _accountService);
+		ReflectionTestUtils.setField(
+			_subscriber, "_cloudNativeOktaService", _cloudNativeOktaService);
 		ReflectionTestUtils.setField(_subscriber, "_projectId", "test-project");
 		ReflectionTestUtils.setField(
 			_subscriber, "_propertyService", _propertyService);
@@ -224,6 +228,7 @@ public class OktaAppCreatedPubsubSubscriberTest {
 
 	private Account _account;
 	private AccountService _accountService;
+	private CloudNativeOktaService _cloudNativeOktaService;
 	private PropertyService _propertyService;
 	private OktaAppCreatedPubsubSubscriber _subscriber;
 	private UserAssignmentService _userAssignmentService;

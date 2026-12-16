@@ -8,7 +8,6 @@ package com.liferay.one.service;
 import com.liferay.headless.admin.user.client.dto.v1_0.Account;
 import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.model.Property;
-import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.salesforce.model.SalesforceModelTestUtil;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 
@@ -37,7 +36,8 @@ public class ProvisioningSubdomainServiceTest {
 	public void setUp() {
 		_provisioningSubdomainService = new ProvisioningSubdomainService();
 
-		_oktaService = Mockito.mock(OktaService.class);
+		_cloudNativeOktaService = Mockito.mock(
+			CloudNativeOktaService.class);
 		_propertyService = Mockito.mock(PropertyService.class);
 
 		_account = new Account();
@@ -46,7 +46,8 @@ public class ProvisioningSubdomainServiceTest {
 		_account.setId(_ACCOUNT_ID);
 
 		ReflectionTestUtils.setField(
-			_provisioningSubdomainService, "_oktaService", _oktaService);
+			_provisioningSubdomainService, "_cloudNativeOktaService",
+			_cloudNativeOktaService);
 		ReflectionTestUtils.setField(
 			_provisioningSubdomainService, "_propertyService",
 			_propertyService);
@@ -103,9 +104,9 @@ public class ProvisioningSubdomainServiceTest {
 			));
 
 		Mockito.verify(
-			_oktaService
+			_cloudNativeOktaService
 		).createApplication(
-			_ACCOUNT_ERC, subdomain
+			_account, subdomain
 		);
 	}
 
@@ -185,9 +186,9 @@ public class ProvisioningSubdomainServiceTest {
 		);
 
 		Mockito.verify(
-			_oktaService
+			_cloudNativeOktaService
 		).createApplication(
-			_ACCOUNT_ERC, _EXISTING_SUBDOMAIN
+			_account, _EXISTING_SUBDOMAIN
 		);
 	}
 
@@ -205,7 +206,7 @@ public class ProvisioningSubdomainServiceTest {
 			_account, List.of(lineItem));
 
 		Mockito.verifyNoInteractions(_propertyService);
-		Mockito.verifyNoInteractions(_oktaService);
+		Mockito.verifyNoInteractions(_cloudNativeOktaService);
 	}
 
 	@Test
@@ -226,7 +227,7 @@ public class ProvisioningSubdomainServiceTest {
 			Mockito.anyLong(), Mockito.any(), Mockito.any()
 		);
 
-		Mockito.verifyNoInteractions(_oktaService);
+		Mockito.verifyNoInteractions(_cloudNativeOktaService);
 	}
 
 	@Test
@@ -260,7 +261,7 @@ public class ProvisioningSubdomainServiceTest {
 			Mockito.anyLong(), Mockito.any(), Mockito.any()
 		);
 
-		Mockito.verifyNoInteractions(_oktaService);
+		Mockito.verifyNoInteractions(_cloudNativeOktaService);
 	}
 
 	@Test
@@ -274,7 +275,7 @@ public class ProvisioningSubdomainServiceTest {
 		Mockito.doThrow(
 			new RuntimeException("Unable to create Okta application")
 		).when(
-			_oktaService
+			_cloudNativeOktaService
 		).createApplication(
 			Mockito.any(), Mockito.any()
 		);
@@ -316,7 +317,7 @@ public class ProvisioningSubdomainServiceTest {
 	private static final String _EXISTING_SUBDOMAIN = "existing-subdomain";
 
 	private Account _account;
-	private OktaService _oktaService;
+	private CloudNativeOktaService _cloudNativeOktaService;
 	private PropertyService _propertyService;
 	private ProvisioningSubdomainService _provisioningSubdomainService;
 

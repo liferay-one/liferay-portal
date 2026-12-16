@@ -13,6 +13,7 @@ import com.liferay.one.model.UsageReport;
 import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
+import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.UsageReportService;
 import com.liferay.one.usage.OverageOrderGenerator;
 import com.liferay.one.usage.UsageReportGenerator;
@@ -30,6 +31,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -183,6 +185,50 @@ public class AdminRestControllerTest {
 			"test-usage-source", usageSourceJSONObject.getString("key"));
 		Assertions.assertTrue(
 			usageSourceJSONObject.getBoolean("keyedByAccount"));
+	}
+
+	@Test
+	public void testPostCloudNativeOktaGroupsProvisionChecksAdminPermission()
+		throws Exception {
+
+		AdminRestController adminRestController = _createController();
+
+		_denyAdminPermission();
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> adminRestController.postCloudNativeOktaGroupsProvision(null));
+
+		Mockito.verifyNoInteractions(_cloudNativeOktaService);
+	}
+
+	@Test
+	public void testPostCloudNativeOktaGroupsProvisionReturnsTheAccountKeys()
+		throws Exception {
+
+		AdminRestController adminRestController = _createController();
+
+		List<String> accountKeys = List.of(
+			"ERC-" + UUID.randomUUID(), "ERC-" + UUID.randomUUID());
+
+		Mockito.when(
+			_cloudNativeOktaService.provisionAccounts()
+		).thenReturn(
+			accountKeys
+		);
+
+		ResponseEntity<String> responseEntity =
+			adminRestController.postCloudNativeOktaGroupsProvision(null);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
+
+		Assertions.assertEquals(
+			accountKeys,
+			jsonObject.getJSONArray(
+				"accountKeys"
+			).toList());
 	}
 
 	@Test
@@ -726,6 +772,9 @@ public class AdminRestControllerTest {
 		);
 
 		ReflectionTestUtils.setField(
+			adminRestController, "_cloudNativeOktaService",
+			_cloudNativeOktaService);
+		ReflectionTestUtils.setField(
 			adminRestController, "_usageReportGenerator",
 			_usageReportGenerator);
 		ReflectionTestUtils.setField(
@@ -784,6 +833,8 @@ public class AdminRestControllerTest {
 
 	private final AdminPermission _adminPermission = Mockito.mock(
 		AdminPermission.class);
+	private final CloudNativeOktaService _cloudNativeOktaService =
+		Mockito.mock(CloudNativeOktaService.class);
 	private final OverageOrderGenerator _overageOrderGenerator = Mockito.mock(
 		OverageOrderGenerator.class);
 	private final UsageReportGenerator _usageReportGenerator = Mockito.mock(
