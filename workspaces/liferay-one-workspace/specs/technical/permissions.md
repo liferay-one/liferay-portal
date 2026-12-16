@@ -85,10 +85,10 @@ All role sources in this table are in `client-extensions/liferay-one-batch/batch
 | Account Solution Publisher | `C_ACCOUNT_SOLUTION_PUBLISHER` | account | 23 | Manual. The Publisher Dashboard lets only this role start a solution submission. |
 | Account Supplier | `L_ACCOUNT_SUPPLIER` | account | 243 | Manual. Liferay shows the catalog of a supplier account only to this role, and gives the regular role Supplier with it. |
 | Article Administrator | `C_ARTICLE_ADMIN` | site | 28 | Manual |
-| CNE Continuous Delivery | `C_CNE_CONTINUOUS_DELIVERY` | account | 38 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Argo CD (`CloudNativeOktaService.java:232`). |
-| CNE Monitoring | `C_CNE_MONITORING` | account | 43 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Grafana (`CloudNativeOktaService.java:232`). |
-| CNE Tasks | `C_CNE_TASKS` | account | 48 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Argo Workflows (`CloudNativeOktaService.java:232`). |
-| CNE Viewer | `C_CNE_VIEWER` | account | 53 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for read-only access to all three Cloud Native applications (`CloudNativeOktaService.java:232`). |
+| CNE Continuous Delivery | `C_CNE_CONTINUOUS_DELIVERY` | account | 38 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Argo CD (`CloudNativeOktaService.java:255`). |
+| CNE Monitoring | `C_CNE_MONITORING` | account | 43 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Grafana (`CloudNativeOktaService.java:255`). |
+| CNE Tasks | `C_CNE_TASKS` | account | 48 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Argo Workflows (`CloudNativeOktaService.java:255`). |
+| CNE Viewer | `C_CNE_VIEWER` | account | 53 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for read-only access to all three Cloud Native applications (`CloudNativeOktaService.java:255`). |
 | Cloud Native Contact | `C_CLOUD_NATIVE_CONTACT` | account | 33 | A project contact designation (`ProjectRestController.java:397`). Its holders get the Okta Cloud Native app (`UserAssignmentService.java:122`). |
 | Critical Incident Contact | `C_CRITICAL_INCIDENT_CONTACT` | account | 58 | A project contact designation (`ProjectRestController.java:397`) or an invitation |
 | Customer | `C_CUSTOMER` | regular | 63 | Membership in the Customers user group (`16-user-group.batch-engine-data.json:13`). No code adds users to the group. |
