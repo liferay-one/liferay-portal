@@ -102,7 +102,7 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 	}
 
 	@Test
-	public void testPostDeletesEachOktaGroupPropertyBeforeItsGroup()
+	public void testPostDeletesEachOktaGroupBeforeItsProperty()
 		throws Exception {
 
 		_mockOrderItem(
@@ -121,12 +121,6 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		InOrder inOrder = Mockito.inOrder(_oktaService, _propertyService);
 
 		inOrder.verify(
-			_propertyService
-		).deleteProperty(
-			_PROPERTY_ID_CD
-		);
-
-		inOrder.verify(
 			_oktaService
 		).deleteGroup(
 			_OKTA_GROUP_ID_CD
@@ -135,13 +129,19 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		inOrder.verify(
 			_propertyService
 		).deleteProperty(
-			_PROPERTY_ID_TASKS
+			_PROPERTY_ID_CD
 		);
 
 		inOrder.verify(
 			_oktaService
 		).deleteGroup(
 			_OKTA_GROUP_ID_TASKS
+		);
+
+		inOrder.verify(
+			_propertyService
+		).deleteProperty(
+			_PROPERTY_ID_TASKS
 		);
 
 		Mockito.verify(
