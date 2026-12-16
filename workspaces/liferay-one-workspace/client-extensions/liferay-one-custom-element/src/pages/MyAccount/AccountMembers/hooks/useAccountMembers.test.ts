@@ -179,6 +179,7 @@ describe('[HOOK-MYACCOUNT-ACCOUNTMEMBERS-USEACCOUNTMEMBERS] useAccountMembers', 
 
 		expect(result.current.rows).toEqual([
 			{
+				cloudNativeRoleNames: [],
 				email: 'ann@x.com',
 				id: 1,
 				image: '/image/1',

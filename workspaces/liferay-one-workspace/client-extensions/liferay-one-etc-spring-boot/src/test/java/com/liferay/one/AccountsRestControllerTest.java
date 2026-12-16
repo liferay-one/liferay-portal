@@ -16,6 +16,7 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductSpecification;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Sku;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
+import com.liferay.one.constants.CloudNativeApplicationConstants;
 import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.exception.DuplicateAccountException;
@@ -37,6 +38,7 @@ import com.liferay.one.service.AccountInvitationEmailService;
 import com.liferay.one.service.AccountInvitationService;
 import com.liferay.one.service.AccountRoleService;
 import com.liferay.one.service.AccountService;
+import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.CommerceSkuService;
@@ -59,6 +61,7 @@ import java.lang.reflect.Field;
 
 import java.time.Instant;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -66,6 +69,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -350,6 +354,120 @@ public class AccountsRestControllerTest {
 			_userAssignmentService
 		).unassignAccount(
 			account, _USER_ID
+		);
+	}
+
+	@Test
+	public void testGetCloudNativeApplicationsChecksViewPermission()
+		throws Exception {
+
+		AccountsRestController accountsRestController = _createController();
+
+		Mockito.doThrow(
+			new PrincipalException()
+		).when(
+			_accountPermission
+		).check(
+			_EXTERNAL_REFERENCE_CODE, ActionKeys.VIEW, null
+		);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> accountsRestController.getCloudNativeApplications(
+				null, _EXTERNAL_REFERENCE_CODE));
+
+		Mockito.verifyNoInteractions(_cloudNativeOktaService);
+	}
+
+	@Test
+	public void testGetCloudNativeApplicationsReturnsEmptyArrayWithoutGroups()
+		throws Exception {
+
+		AccountsRestController accountsRestController = _createController();
+
+		Account account = _createAccount();
+
+		Mockito.when(
+			_accountService.getAccount(_EXTERNAL_REFERENCE_CODE, null)
+		).thenReturn(
+			account
+		);
+
+		Mockito.when(
+			_cloudNativeOktaService.getApplicationKeys(account)
+		).thenReturn(
+			Collections.emptyList()
+		);
+
+		ResponseEntity<String> responseEntity =
+			accountsRestController.getCloudNativeApplications(
+				null, _EXTERNAL_REFERENCE_CODE);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			0,
+			new JSONArray(
+				responseEntity.getBody()
+			).length());
+	}
+
+	@Test
+	public void testGetCloudNativeApplicationsReturnsKeysAndRoleNames()
+		throws Exception {
+
+		AccountsRestController accountsRestController = _createController();
+
+		Account account = _createAccount();
+
+		Mockito.when(
+			_accountService.getAccount(_EXTERNAL_REFERENCE_CODE, null)
+		).thenReturn(
+			account
+		);
+
+		List<String> applicationKeys = new ArrayList<>(
+			CloudNativeApplicationConstants.KEYS);
+
+		Collections.shuffle(applicationKeys);
+
+		applicationKeys = applicationKeys.subList(
+			0,
+			ThreadLocalRandom.current(
+			).nextInt(
+				1, applicationKeys.size() + 1
+			));
+
+		Mockito.when(
+			_cloudNativeOktaService.getApplicationKeys(account)
+		).thenReturn(
+			applicationKeys
+		);
+
+		ResponseEntity<String> responseEntity =
+			accountsRestController.getCloudNativeApplications(
+				null, _EXTERNAL_REFERENCE_CODE);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONArray jsonArray = new JSONArray(responseEntity.getBody());
+
+		Assertions.assertEquals(applicationKeys.size(), jsonArray.length());
+
+		for (int i = 0; i < jsonArray.length(); i++) {
+			JSONObject jsonObject = jsonArray.getJSONObject(i);
+
+			Assertions.assertEquals(
+				applicationKeys.get(i), jsonObject.getString("key"));
+			Assertions.assertEquals(
+				CloudNativeApplicationConstants.accountRoleNames.get(
+					applicationKeys.get(i)),
+				jsonObject.getString("accountRoleName"));
+		}
+
+		Mockito.verify(
+			_accountPermission
+		).check(
+			_EXTERNAL_REFERENCE_CODE, ActionKeys.VIEW, null
 		);
 	}
 
@@ -3000,6 +3118,9 @@ public class AccountsRestControllerTest {
 		ReflectionTestUtils.setField(
 			accountsRestController, "_adminPermission", _adminPermission);
 		ReflectionTestUtils.setField(
+			accountsRestController, "_cloudNativeOktaService",
+			_cloudNativeOktaService);
+		ReflectionTestUtils.setField(
 			accountsRestController, "_commerceOrderService",
 			_commerceOrderService);
 		ReflectionTestUtils.setField(
@@ -3256,6 +3377,8 @@ public class AccountsRestControllerTest {
 		AccountSynchronizer.class);
 	private final AdminPermission _adminPermission = Mockito.mock(
 		AdminPermission.class);
+	private final CloudNativeOktaService _cloudNativeOktaService = Mockito.mock(
+		CloudNativeOktaService.class);
 	private final CommerceOrderService _commerceOrderService = Mockito.mock(
 		CommerceOrderService.class);
 	private final CommerceProductService _commerceProductService = Mockito.mock(
