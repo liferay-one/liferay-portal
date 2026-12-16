@@ -27,3 +27,12 @@ export type ProjectSecurityAnnouncementsRow = ProjectSecurityAnnouncements & {
 	id: number;
 	name: string;
 };
+
+export type SecurityAnnouncementSubscription = {
+	accountExternalReferenceCode: string;
+	accountName: string;
+	contactEmailAddresses: string[];
+	externalReferenceCode: string;
+	majorVersion: string;
+	name: string;
+};
