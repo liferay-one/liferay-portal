@@ -11,6 +11,7 @@ import com.liferay.one.jira.exception.AccountNotFoundException;
 import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.service.AccountService;
+import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.PropertyService;
 import com.liferay.one.util.KeyedLock;
 
@@ -41,6 +42,7 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 		_subscriber = new OktaGroupCreatedPubsubSubscriber();
 
 		_accountService = Mockito.mock(AccountService.class);
+		_cloudNativeOktaService = Mockito.mock(CloudNativeOktaService.class);
 		_oktaService = Mockito.mock(OktaService.class);
 		_propertyService = Mockito.mock(PropertyService.class);
 
@@ -63,6 +65,8 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 
 		ReflectionTestUtils.setField(
 			_subscriber, "_accountService", _accountService);
+		ReflectionTestUtils.setField(
+			_subscriber, "_cloudNativeOktaService", _cloudNativeOktaService);
 		ReflectionTestUtils.setField(
 			_subscriber, "_keyedLock", new KeyedLock());
 		ReflectionTestUtils.setField(_subscriber, "_oktaService", _oktaService);
@@ -142,7 +146,7 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 	}
 
 	@Test
-	public void testReceiveSkipsOnRedelivery() throws Exception {
+	public void testReceiveAddsTheMembersAgainOnRedelivery() throws Exception {
 		Mockito.when(
 			_propertyService.getPropertyValue(
 				_ACCOUNT_ID, "cloud-native:okta-group:tasks")
@@ -162,6 +166,12 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 			_oktaService, Mockito.never()
 		).deleteGroup(
 			Mockito.any()
+		);
+
+		Mockito.verify(
+			_cloudNativeOktaService
+		).addGroupMembers(
+			Mockito.any(), Mockito.eq("tasks"), Mockito.eq(_GROUP_ID)
 		);
 	}
 
@@ -251,6 +261,7 @@ public class OktaGroupCreatedPubsubSubscriberTest {
 	private static final String _OKTA_APPLICATION_ID = "0oa-cloud-native";
 
 	private AccountService _accountService;
+	private CloudNativeOktaService _cloudNativeOktaService;
 	private OktaService _oktaService;
 	private PropertyService _propertyService;
 	private OktaGroupCreatedPubsubSubscriber _subscriber;
