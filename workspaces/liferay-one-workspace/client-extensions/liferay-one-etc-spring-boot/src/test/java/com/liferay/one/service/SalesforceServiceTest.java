@@ -19,8 +19,10 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.BillingAddress;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.exception.SalesforceOpportunityException;
+import com.liferay.one.model.Contract;
 import com.liferay.one.salesforce.model.SalesforceQuery;
 import com.liferay.one.util.CommerceOrderItemUtil;
+import com.liferay.petra.string.StringBundler;
 
 import java.math.BigDecimal;
 
@@ -577,7 +579,7 @@ public class SalesforceServiceTest {
 	}
 
 	@Test
-	public void testPostSalesforceOpportunityOrThrowPaysASubscriptionUpgradeOffline()
+	public void testPostSalesforceOpportunityOrThrowPaysAnInvoicedOrderOffline()
 		throws Exception {
 
 		SalesforceService salesforceService = _createSalesforceService(
@@ -588,11 +590,21 @@ public class SalesforceServiceTest {
 			_createOpportunityOrder("CMP"), LocalDate.of(2026, 12, 3),
 			new UserAccount());
 
+		Order order = _createOpportunityOrder("SALESFORCE");
+
+		order.setCustomFields(
+			() -> Map.of(
+				"marketplaceOrderType", "overage", "order-metadata",
+				"{\"salesforceProjectId\": \"PROJECT\"}"));
+
+		salesforceService.postSalesforceOpportunity(
+			_createCountry(), "Subscription", order, new UserAccount());
+
 		salesforceService.postSalesforceOpportunity(
 			_createCountry(), "Subscription",
 			_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount());
 
-		Assertions.assertEquals(2, _postBodies.size());
+		Assertions.assertEquals(3, _postBodies.size());
 
 		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
 
@@ -602,35 +614,12 @@ public class SalesforceServiceTest {
 		jsonObject = new JSONObject(_postBodies.get(1));
 
 		Assertions.assertEquals(
-			"Online", jsonObject.getString("paymentMethodType"));
-	}
+			"Offline", jsonObject.getString("paymentMethodType"));
 
-	@Test
-	public void testPostSalesforceOpportunityOrThrowProratesASubscriptionUpgrade()
-		throws Exception {
-
-		SalesforceService salesforceService = _createSalesforceService(
-			Map.of());
-
-		salesforceService.postSalesforceOpportunityOrThrow(
-			_createCountry(), LocalDate.of(2027, 10, 31), "Subscription",
-			_createOpportunityOrder("CMP"), LocalDate.of(2026, 12, 3),
-			new UserAccount());
-
-		salesforceService.postSalesforceOpportunity(
-			_createCountry(), "Subscription",
-			_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount());
-
-		Assertions.assertEquals(2, _postBodies.size());
-
-		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
-
-		Assertions.assertEquals("Prorated", jsonObject.getString("termType"));
-
-		jsonObject = new JSONObject(_postBodies.get(1));
+		jsonObject = new JSONObject(_postBodies.get(2));
 
 		Assertions.assertEquals(
-			"Single Year", jsonObject.getString("termType"));
+			"Online", jsonObject.getString("paymentMethodType"));
 	}
 
 	@Test
@@ -694,6 +683,76 @@ public class SalesforceServiceTest {
 		projectJSONObject = jsonObject.getJSONObject("project");
 
 		Assertions.assertFalse(projectJSONObject.has("contractId"));
+	}
+
+	@Test
+	public void testPostSalesforceOpportunityOrThrowSendsTheTermTypeOfTheContract()
+		throws Exception {
+
+		SalesforceService salesforceService = _createSalesforceService(
+			Map.of());
+
+		ContractService contractService = Mockito.mock(ContractService.class);
+
+		Mockito.when(
+			contractService.fetchContractByExternalReferenceCode("MULTI_YEAR")
+		).thenReturn(
+			new Contract(
+				new JSONObject(
+				).put(
+					"contractTerm", 36
+				))
+		);
+
+		Mockito.when(
+			contractService.fetchContractByExternalReferenceCode("SINGLE_YEAR")
+		).thenReturn(
+			new Contract(
+				new JSONObject(
+				).put(
+					"contractTerm", 12
+				))
+		);
+
+		ReflectionTestUtils.setField(
+			salesforceService, "_contractService", contractService);
+
+		for (String salesforceContractId :
+				List.of("MULTI_YEAR", "SINGLE_YEAR")) {
+
+			Order order = _createOpportunityOrder("CMP");
+
+			order.setCustomFields(
+				() -> Map.of(
+					"order-metadata",
+					StringBundler.concat(
+						"{\"salesforceContractId\": \"", salesforceContractId,
+						"\", \"salesforceProjectId\": \"PROJECT\"}")));
+
+			salesforceService.postSalesforceOpportunityOrThrow(
+				_createCountry(), LocalDate.of(2027, 10, 31), "Subscription",
+				order, LocalDate.of(2026, 12, 3), new UserAccount());
+		}
+
+		salesforceService.postSalesforceOpportunity(
+			_createCountry(), "Subscription",
+			_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount());
+
+		Assertions.assertEquals(3, _postBodies.size());
+
+		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
+
+		Assertions.assertEquals("Multi Year", jsonObject.getString("termType"));
+
+		jsonObject = new JSONObject(_postBodies.get(1));
+
+		Assertions.assertEquals(
+			"Single Year", jsonObject.getString("termType"));
+
+		jsonObject = new JSONObject(_postBodies.get(2));
+
+		Assertions.assertEquals(
+			"Single Year", jsonObject.getString("termType"));
 	}
 
 	@Test
@@ -828,6 +887,9 @@ public class SalesforceServiceTest {
 			new AccessToken("token", null)
 		);
 
+		ReflectionTestUtils.setField(
+			salesforceService, "_contractService",
+			Mockito.mock(ContractService.class));
 		ReflectionTestUtils.setField(
 			salesforceService, "_gcfBaseUrl", "https://gcf.liferay.com");
 		ReflectionTestUtils.setField(
