@@ -13,6 +13,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.OrganizationBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.Role;
 import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.one.constants.CloudNativeApplicationConstants;
 import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.jira.synchronizer.AccountSynchronizer;
@@ -31,6 +32,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.json.JSONObject;
 
@@ -68,6 +70,9 @@ public class UserAssignmentServiceTest {
 		ReflectionTestUtils.setField(
 			_userAssignmentService, "_accountUserAccountRoleSynchronizer",
 			_accountUserAccountRoleSynchronizer);
+		ReflectionTestUtils.setField(
+			_userAssignmentService, "_cloudNativeOktaService",
+			_cloudNativeOktaService);
 		ReflectionTestUtils.setField(
 			_userAssignmentService, "_accountUserAccountSynchronizer",
 			_accountUserAccountSynchronizer);
@@ -894,6 +899,31 @@ public class UserAssignmentServiceTest {
 	}
 
 	@Test
+	public void testUnassignAccountKeepsTheMembershipWhenTheGroupRemovalFails()
+		throws Exception {
+
+		String accountRoleName = _randomCNEAccountRoleName();
+
+		_addAccountBrief(accountRoleName);
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_cloudNativeOktaService
+		).syncAccountRole(
+			_account, accountRoleName, false, _userAccount
+		);
+
+		Assertions.assertThrows(
+			RuntimeException.class,
+			() -> _userAssignmentService.unassignAccount(_account, _USER_ID));
+
+		Mockito.verifyNoInteractions(
+			_accountService, _projectMembershipService,
+			_subscriptionEntryService);
+	}
+
+	@Test
 	public void testUnassignAccountQueuesSyncsAfterRemovingTheUser()
 		throws Exception {
 
@@ -1027,6 +1057,59 @@ public class UserAssignmentServiceTest {
 			_provisioningEmailService
 		).sendPartnerUserUpdateEmail(
 			_account, _userAccount, accountRoleName, "Unassigned"
+		);
+	}
+
+	@Test
+	public void testUnassignAccountRoleKeepsTheRoleWhenTheGroupRemovalFails()
+		throws Exception {
+
+		String accountRoleName = _randomCNEAccountRoleName();
+
+		_addAccountBrief(accountRoleName);
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_cloudNativeOktaService
+		).syncAccountRole(
+			_account, accountRoleName, false, _userAccount
+		);
+
+		Assertions.assertThrows(
+			RuntimeException.class,
+			() -> _userAssignmentService.unassignAccountRole(
+				_account, _createAccountRole(accountRoleName), _USER_ID));
+
+		Mockito.verifyNoInteractions(
+			_accountService, _accountUserAccountRoleSynchronizer,
+			_accountUserAccountSynchronizer);
+	}
+
+	@Test
+	public void testUnassignAccountRoleRemovesTheGroupMemberBeforeTheRole()
+		throws Exception {
+
+		String accountRoleName = _randomCNEAccountRoleName();
+
+		_addAccountBrief(accountRoleName);
+
+		_userAssignmentService.unassignAccountRole(
+			_account, _createAccountRole(accountRoleName), _USER_ID);
+
+		InOrder inOrder = Mockito.inOrder(
+			_accountService, _cloudNativeOktaService);
+
+		inOrder.verify(
+			_cloudNativeOktaService
+		).syncAccountRole(
+			_account, accountRoleName, false, _userAccount
+		);
+
+		inOrder.verify(
+			_accountService
+		).removeAccountUserAccountRole(
+			_ACCOUNT_ID, _ACCOUNT_ROLE_ID, _USER_ID
 		);
 	}
 
@@ -1440,6 +1523,17 @@ public class UserAssignmentServiceTest {
 		);
 	}
 
+	private String _randomCNEAccountRoleName() {
+		List<String> accountRoleNames = List.copyOf(
+			CloudNativeApplicationConstants.accountRoleNames.values());
+
+		return accountRoleNames.get(
+			ThreadLocalRandom.current(
+			).nextInt(
+				accountRoleNames.size()
+			));
+	}
+
 	private void _whenOktaGroupOrganization() throws Exception {
 		Mockito.when(
 			_organizationService.getOktaGroupIds()
@@ -1497,6 +1591,8 @@ public class UserAssignmentServiceTest {
 	private final AccountUserAccountSynchronizer
 		_accountUserAccountSynchronizer = Mockito.mock(
 			AccountUserAccountSynchronizer.class);
+	private final CloudNativeOktaService _cloudNativeOktaService =
+		Mockito.mock(CloudNativeOktaService.class);
 	private final ExecutorService _executorService = Mockito.mock(
 		ExecutorService.class);
 	private final OktaService _oktaService = Mockito.mock(OktaService.class);
