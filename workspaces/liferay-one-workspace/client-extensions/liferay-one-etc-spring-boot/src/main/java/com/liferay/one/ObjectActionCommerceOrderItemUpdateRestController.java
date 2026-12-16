@@ -107,11 +107,11 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 			accountId, propertyName);
 
 		for (Property property : properties) {
-			_propertyService.deleteProperty(property.getPropertyId());
-
 			if (Validator.isNotNull(property.getValue())) {
 				_oktaService.deleteGroup(property.getValue());
 			}
+
+			_propertyService.deleteProperty(property.getPropertyId());
 		}
 	}
 

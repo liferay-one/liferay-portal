@@ -8,7 +8,6 @@ package com.liferay.one.service;
 import com.liferay.headless.admin.user.client.dto.v1_0.Account;
 import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.model.Property;
-import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
@@ -85,8 +84,7 @@ public class ProvisioningSubdomainService {
 		}
 
 		try {
-			_oktaService.createApplication(
-				account.getExternalReferenceCode(), subdomain);
+			_cloudNativeOktaService.createApplication(account, subdomain);
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -141,7 +139,7 @@ public class ProvisioningSubdomainService {
 		ProvisioningSubdomainService.class);
 
 	@Autowired
-	private OktaService _oktaService;
+	private CloudNativeOktaService _cloudNativeOktaService;
 
 	@Autowired
 	private PropertyService _propertyService;
