@@ -767,6 +767,8 @@ export default {
 	'export': 'Export',
 	'export-all-key-details-csv': 'Export All Key Details (CSV)',
 	'export-csv': 'Export CSV',
+	'export-the-projects-subscribed-to-the-security-announcements-and-give-the-file-to-support-to-send-an-announcement':
+		'Export the projects that are subscribed to the security vulnerability announcements, and give the file to support to send an announcement.',
 	'extend-trial': 'Extend Trial',
 	'extensibility-and-integration': 'Extensibility and Integration',
 	'extension': 'Extension',
@@ -1268,6 +1270,8 @@ export default {
 	'no-product': 'No Product',
 	'no-products-yet': 'No Products Yet',
 	'no-project-account-level': 'No Project (Account Level)',
+	'no-project-is-subscribed-to-the-security-announcements':
+		'No project is subscribed to the security announcements.',
 	'no-project-linked': 'No Project Linked',
 	'no-projects-available-for-x': 'No projects available for {0}',
 	'no-projects-qualify-for-the-jsm-sync':
@@ -1279,6 +1283,7 @@ export default {
 	'no-records': 'No records.',
 	'no-results-found': 'No Results Found',
 	'no-role': 'No Role',
+	'no-subscriptions': 'No Subscriptions',
 	'no-ticket-attachments-were-found': 'No ticket attachments were found.',
 	'no-tokens-available': 'No tokens available',
 	'no-trials-yet': 'No Trials Yet',
@@ -1539,6 +1544,7 @@ export default {
 	'project-admin-email': 'Project Admin Email',
 	'project-admin-name': 'Project Admin Name',
 	'project-admins': 'Project Admins',
+	'project-external-reference-code': 'Project External Reference Code',
 	'project-id': 'Project ID',
 	'project-item-type': 'Project Item Type',
 	'project-members': 'Project Members',
@@ -1744,6 +1750,8 @@ export default {
 		'Section that shows the latest sales made.',
 	'section-that-shows-the-payments': 'Section that shows the payments.',
 	'security': 'Security',
+	'security-announcement-subscriptions':
+		'Security Announcement Subscriptions',
 	'security-announcements': 'Security Announcements',
 	'security-announcements-description':
 		'Choose the major version of each project, and subscribe the project to the security vulnerability announcements for that version. The announcements are for the security contact of the project.',
@@ -2261,6 +2269,8 @@ export default {
 		'Unable to download your activation key file. Please try again and/or contact support via the manage menu on the dashboard.',
 	'unable-to-invite-project-member': 'Unable to invite project member.',
 	'unable-to-load-the-activation-keys': 'Unable to load the activation keys.',
+	'unable-to-load-the-security-announcement-subscriptions':
+		'Unable to load the security announcement subscriptions.',
 	'unable-to-load-the-token': 'Unable to load the token.',
 	'unable-to-remove-member': 'Unable to remove member.',
 	'unable-to-remove-roles': 'Unable to remove roles',
