@@ -369,6 +369,7 @@ Each row is one endpoint of a `*RestController` in `liferay-one-etc-spring-boot`
 | `GET /activation-keys/subscriptions` | `ActivationKeysRestController.getSubscriptions` | none in the method | `my-account` `/:accountERC/project/:projectERC/activation/:licenseKeyERC` |
 | `PUT /activation-keys/subscriptions` | `ActivationKeysRestController.putSubscriptions` | none in the method | `my-account` `/:accountERC/project/:projectERC/activation/:licenseKeyERC`, `/:accountERC/project/:projectERC/activation/generate` |
 | `GET /activation-keys/summary` | `ActivationKeysRestController.getActivationKeysSummary` | `environmentActivationPermission.containsSelfProvisioning`, `adminPermission.contains`, `environmentActivationPermission.containsProvisioning` | `my-account` `/:accountERC/project/:projectERC/activation`, `/:accountERC/project/:projectERC/activation/:licenseKeyERC`, `/:accountERC/project/:projectERC/activation/generate` |
+| `POST /admin/cloud-native/okta-groups/provision` | `AdminRestController.postCloudNativeOktaGroupsProvision` | `adminPermission.check` | **No caller in the custom element** |
 | `POST /admin/jira/team-roles/sync` | `AdminRestController.postJiraTeamRolesSync` | `adminPermission.check` | **No caller in the custom element** |
 | `POST /admin/pubsub/dispatch` | `AdminRestController.postPubsubDispatch` | `adminPermission.check` | `admin` `/pub-sub` |
 | `GET /admin/pubsub/subscribers` | `AdminRestController.getPubsubSubscribers` | `adminPermission.check` | `admin` `/pub-sub` |
