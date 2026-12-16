@@ -81,12 +81,13 @@ Terms used in this file:
 | REQ-ACCESS-040 | When Okta reports a new Cloud Native application for an account, the system records the application on the account. An account keeps its first application. The system ignores a later report that names a different application. | P1 | LPD-107697 | `SUB-OKTAAPPCREATEDPUBSUBSUBSCRIBER` |
 | REQ-ACCESS-041 | The system refuses an application report without an account key or an application ID, and a report for an account that does not exist. | P1 | LPD-107697 | `SUB-OKTAAPPCREATEDPUBSUBSUBSCRIBER` |
 | REQ-ACCESS-042 | Each account user with the Cloud Native Contact role has access to the Cloud Native application of the account. The system grants the access when the user gets the role, and removes it when the user loses the role. A failure for one user does not stop the others. | P1 | LPD-107697 | `SUB-OKTAAPPCREATEDPUBSUBSUBSCRIBER`, `SVC-USERASSIGNMENTSERVICE` |
+| REQ-ACCESS-043 | Each Cloud Native application of an account has its own access role: CNE Continuous Delivery for Argo CD, CNE Tasks for Argo Workflows, CNE Monitoring for Grafana, and CNE Viewer for read-only access to all three. A user gets access to an application only through its role. A user with none of these roles cannot sign in to the applications, except the Liferay CNE DevOps team, which has administrator access to every account. The system keeps the Okta group of each application in step with the roles. | P1 | LPD-109307 | `SVC-CLOUDNATIVEOKTASERVICE` |
 
 ## Roles
 
 | ID | Requirement | Priority | Tickets | Verified By |
 | --- | --- | --- | --- | --- |
-| REQ-ACCESS-050 | The role catalog has 43 roles: 31 account roles, 9 regular roles, and 3 site roles. Every environment gets the same catalog. | P0 | LPD-91159 | — |
+| REQ-ACCESS-050 | The role catalog has 48 roles: 35 account roles, 10 regular roles, and 3 site roles. Every environment gets the same catalog. | P0 | LPD-91159 | — |
 | REQ-ACCESS-051 | The role import matches a role by its external reference code and updates only the fields that it sends. A built in Liferay role keeps its Liferay external reference code. One failed role does not stop the import of the other roles. | P0 | LPD-91159 | — |
 | REQ-ACCESS-052 | Administrator and Provisioning Administrator are the global administrators for the back office operations. The service refuses these operations to any other role and to a user without roles. | P0 | — | `PERM-ADMINPERMISSION`, `HOOK-USEHASADMINPERMISSIONS`, `HOOK-MYACCOUNT-PROJECTS-USEHASADMINPERMISSION` |
 | REQ-ACCESS-053 | Administrator passes every account, project, and order check. Liferay Staff can only view accounts, projects, and license keys, and passes no order check unless the user is a member of the account of the order. | P0 | LPD-111430 | `PERM-ACCOUNTPERMISSION`, `PERM-PROJECTPERMISSION`, `PERM-COMMERCEORDERPERMISSION`, `PERM-LICENSEKEYPERMISSION` |
