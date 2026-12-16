@@ -19,6 +19,7 @@ public class Contract {
 	public Contract(JSONObject jsonObject) {
 		_accountEntryId = jsonObject.optLong(
 			"r_accountEntryToContract_accountEntryId");
+		_contractTerm = jsonObject.optInt("contractTerm");
 		_externalReferenceCode = jsonObject.optString("externalReferenceCode");
 		_id = jsonObject.optLong("id");
 		_opportunityId = jsonObject.optString("opportunityId");
@@ -61,6 +62,10 @@ public class Contract {
 		return _accountEntryId;
 	}
 
+	public int getContractTerm() {
+		return _contractTerm;
+	}
+
 	public String getContractType() {
 		return _contractType;
 	}
@@ -98,6 +103,7 @@ public class Contract {
 	}
 
 	private final long _accountEntryId;
+	private final int _contractTerm;
 	private final String _contractType;
 	private final Instant _endDateInstant;
 	private final String _externalReferenceCode;
