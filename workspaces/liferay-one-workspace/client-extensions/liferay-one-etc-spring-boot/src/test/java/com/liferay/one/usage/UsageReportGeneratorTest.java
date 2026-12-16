@@ -317,6 +317,19 @@ public class UsageReportGeneratorTest {
 	}
 
 	@Test
+	public void testGetExternalReferenceCode() {
+		String externalReferenceCode =
+			UsageReportGenerator.getExternalReferenceCode(
+				"experience-traffic-networking-monthly", "a0B4u00000txXWgEAM",
+				YearMonth.of(2026, 11));
+
+		Assertions.assertEquals(
+			"A0B4U00000TXXWGEAM_EXPERIENCE_TRAFFIC_NETWORKING_MONTHLY_2026_11",
+			externalReferenceCode);
+		Assertions.assertTrue(externalReferenceCode.length() <= 75);
+	}
+
+	@Test
 	public void testLeavesProductEmptyWhenSkuHasNoProduct() throws Exception {
 		Mockito.when(
 			_commerceSkuService.fetchProductId(_SKU_ALLOTMENT)
@@ -981,7 +994,7 @@ public class UsageReportGeneratorTest {
 	private static final long _USAGE_DEFINITION_ID = 33;
 
 	private static final String _USAGE_REPORT_EXTERNAL_REFERENCE_CODE =
-		"C_USAGE_REPORT_PRJCT_001_EVENTS_MONTHLY_2026_08";
+		"PRJCT_001_EVENTS_MONTHLY_2026_08";
 
 	private static final String _USAGE_SOURCE = "ldp-event-summary";
 

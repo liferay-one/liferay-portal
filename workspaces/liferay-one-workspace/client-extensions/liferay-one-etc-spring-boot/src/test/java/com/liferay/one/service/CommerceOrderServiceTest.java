@@ -330,6 +330,8 @@ public class CommerceOrderServiceTest {
 			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
 			order.getExternalReferenceCode());
 		Assertions.assertEquals(
+			"Usage Overage 2026-08 PRJCT-001", order.getName());
+		Assertions.assertEquals(
 			CommerceOrderConstants.ORDER_STATUS_PENDING,
 			order.getOrderStatus());
 		Assertions.assertEquals(
@@ -6788,7 +6790,7 @@ public class CommerceOrderServiceTest {
 	private static final long _ORDER_ID = 1000L;
 
 	private static final String _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE =
-		"OVERAGE_ORDER_PRJCT_001_44_2026_08";
+		"OVERAGE_PRJCT_001_44_2026_08";
 
 	private static final int _PAYMENT_STATUS_PENDING = 1;
 
