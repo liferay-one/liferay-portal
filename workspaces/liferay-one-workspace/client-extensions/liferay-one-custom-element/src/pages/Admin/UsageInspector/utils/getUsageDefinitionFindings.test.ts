@@ -722,7 +722,7 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETOVERAGEPRICINGFINDINGS] getOveragePricing
 });
 
 describe('[MOD-ADMIN-USAGEINSPECTOR-GETOVERAGESKUFINDINGS] getOverageSKUFindings', () => {
-	it('reports an overage SKU that matches no product SKU, and one that is not published', () => {
+	it('reports an overage SKU that matches no product SKU', () => {
 		expect(
 			getFindings({
 				entitlementDefinitions: [
@@ -739,7 +739,9 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETOVERAGESKUFINDINGS] getOverageSKUFindings
 				severity: 'danger',
 			},
 		]);
+	});
 
+	it('does not report an overage SKU that is not published', () => {
 		expect(
 			getFindings({
 				index: buildIndex([
@@ -749,13 +751,7 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETOVERAGESKUFINDINGS] getOverageSKUFindings
 					]),
 				]),
 			})
-		).toEqual([
-			{
-				ids: ['SKU-OVERAGE'],
-				message: 'overage-skus-are-not-published',
-				severity: 'info',
-			},
-		]);
+		).toEqual([]);
 	});
 
 	it('reports an overage SKU that another usage definition of the same product uses', () => {
