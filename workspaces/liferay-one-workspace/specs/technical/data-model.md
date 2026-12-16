@@ -603,11 +603,13 @@ A customer project inside an account, such as one DXP or cloud workspace. Most c
 |---|---|---|
 | FK `accountEntryId` | long | `accountEntryToProject`, cascade. Account restricted |
 | FK `organizationId` | long | `organizationToProject`, disassociate. The first line support organization, if any |
+| FK `productVersionId` | long | `productVersionToProject`, disassociate. The major product version whose security announcements the project gets. A level `major` ProductVersion only |
 | `name` | string | Required. Commerce Orders link to a project by this value (`projectName` custom field), so a rename breaks that link |
 | `aiHubAccountName`, `allowedEmailDomains`, `dataCenterLocation`, `friendlyWorkspaceURL`, `liferayVersion`, `securityContactEmailAddress` | string | |
 | `allowComplimentary` | boolean | The project may generate one complimentary key. Set at create from the billing country of the account, and turned off when the project generates the key. A project without a value reads as false |
 | `allowPermanentLicenses` | boolean | Keys from a production entry do not expire. False at create, and no Salesforce event changes it. A Provisioning Administrator or a Provisioning Worker turns it on. A project without a value reads as false |
 | `allowSelfProvisioning` | boolean | The project's own users manage its keys. Set to true at create. A project without a value reads as true |
+| `subscribeToSecurityAnnouncements` | boolean | The security contact of the project gets the security vulnerability announcements for its major product version. False at create. An Account Administrator of the account of the project, or a user who manages the members of every account, sets it on the Account Details page, and only when the project has a major product version |
 
 Parent of ActivationKey, Contract, Entitlement, Environment, and LicenseKey (all `disassociate`), and of ProjectMembership and UsageReport (both `cascade`).
 
@@ -670,7 +672,7 @@ A license key file that Liferay uploads once and shares with every entitled cust
 
 **system:** `false`
 
-A released product version (`productGroup`, `productGroupVersion`, `productVersion`), with its `type`, `versionLevel`, `supported` flag, and `bundleURL` for the download. Reference data; it has no relationships.
+A released product version (`productGroup`, `productGroupVersion`, `productVersion`), with its `type`, `versionLevel`, `supported` flag, and `bundleURL` for the download. Reference data. Parent of the Projects that subscribe to the security announcements of a major version (`productVersionToProject`, disassociate).
 
 ---
 
