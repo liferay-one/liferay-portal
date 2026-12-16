@@ -13,6 +13,7 @@ import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
 import com.liferay.one.service.AccountService;
+import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.PropertyService;
 import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.string.StringBundler;
@@ -84,7 +85,7 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 			StringBundler.concat(
 				propertyName, StringPool.POUND, account.getId()),
 			() -> _addOktaGroup(
-				account.getId(), accountKey, applicationKey, groupId,
+				account, accountKey, applicationKey, groupId,
 				propertyName));
 	}
 
@@ -104,12 +105,12 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 	}
 
 	private void _addOktaGroup(
-			long accountId, String accountKey, String applicationKey,
+			Account account, String accountKey, String applicationKey,
 			String groupId, String propertyName)
 		throws Exception {
 
 		String oktaApplicationId = _propertyService.getPropertyValue(
-			accountId, PropertyConstants.NAME_OKTA_APPLICATION);
+			account.getId(), PropertyConstants.NAME_OKTA_APPLICATION);
 
 		if (Validator.isNull(oktaApplicationId)) {
 			if (_log.isWarnEnabled()) {
@@ -126,10 +127,10 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 		}
 
 		String oktaGroupId = _propertyService.getPropertyValue(
-			accountId, propertyName);
+			account.getId(), propertyName);
 
 		if (Validator.isNull(oktaGroupId)) {
-			_propertyService.addProperty(accountId, propertyName, groupId);
+			_propertyService.addProperty(account.getId(), propertyName, groupId);
 		}
 		else if (!Objects.equals(oktaGroupId, groupId)) {
 			if (_log.isWarnEnabled()) {
@@ -141,7 +142,12 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 			}
 
 			_oktaService.deleteGroup(groupId);
+
+			return;
 		}
+
+		_cloudNativeOktaService.addGroupMembers(
+			account, applicationKey, groupId);
 	}
 
 	private static final Log _log = LogFactory.getLog(
@@ -149,6 +155,9 @@ public class OktaGroupCreatedPubsubSubscriber extends BasePubsubSubscriber {
 
 	@Autowired
 	private AccountService _accountService;
+
+	@Autowired
+	private CloudNativeOktaService _cloudNativeOktaService;
 
 	@Autowired
 	private KeyedLock _keyedLock;

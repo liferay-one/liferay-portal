@@ -38,6 +38,15 @@ public class RoleConstants {
 	public static final String NAME_CLOUD_NATIVE_CONTACT =
 		"Cloud Native Contact";
 
+	public static final String NAME_CNE_CONTINUOUS_DELIVERY =
+		"CNE Continuous Delivery";
+
+	public static final String NAME_CNE_MONITORING = "CNE Monitoring";
+
+	public static final String NAME_CNE_TASKS = "CNE Tasks";
+
+	public static final String NAME_CNE_VIEWER = "CNE Viewer";
+
 	public static final String NAME_FINANCE_ADMINISTRATOR =
 		"Finance Administrator";
 

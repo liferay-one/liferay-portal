@@ -11,6 +11,7 @@ import com.liferay.one.jira.exception.AccountNotFoundException;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
 import com.liferay.one.service.AccountService;
+import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.PropertyService;
 import com.liferay.one.service.UserAssignmentService;
 import com.liferay.portal.kernel.util.Validator;
@@ -72,6 +73,8 @@ public class OktaAppCreatedPubsubSubscriber extends BasePubsubSubscriber {
 		}
 
 		_userAssignmentService.assignCloudNativeOktaApplication(account, appId);
+
+		_cloudNativeOktaService.provisionGroups(account, appId);
 	}
 
 	@Override
@@ -91,6 +94,9 @@ public class OktaAppCreatedPubsubSubscriber extends BasePubsubSubscriber {
 
 	@Autowired
 	private AccountService _accountService;
+
+	@Autowired
+	private CloudNativeOktaService _cloudNativeOktaService;
 
 	@Value("${liferay.one.okta.pubsub.project.id}")
 	private String _projectId;

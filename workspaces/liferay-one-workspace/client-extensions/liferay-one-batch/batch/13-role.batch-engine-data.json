@@ -36,6 +36,26 @@
 			"roleType": "account"
 		},
 		{
+			"externalReferenceCode": "C_CNE_CONTINUOUS_DELIVERY",
+			"name": "CNE Continuous Delivery",
+			"roleType": "account"
+		},
+		{
+			"externalReferenceCode": "C_CNE_MONITORING",
+			"name": "CNE Monitoring",
+			"roleType": "account"
+		},
+		{
+			"externalReferenceCode": "C_CNE_TASKS",
+			"name": "CNE Tasks",
+			"roleType": "account"
+		},
+		{
+			"externalReferenceCode": "C_CNE_VIEWER",
+			"name": "CNE Viewer",
+			"roleType": "account"
+		},
+		{
 			"externalReferenceCode": "C_CRITICAL_INCIDENT_CONTACT",
 			"name": "Critical Incident Contact",
 			"roleType": "account"

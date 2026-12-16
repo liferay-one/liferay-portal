@@ -107,6 +107,9 @@ public class UserAssignmentService {
 		_syncCloudNativeOktaApplication(
 			account, accountRole.getName(), true, userAccount);
 
+		_cloudNativeOktaService.syncAccountRole(
+			account, accountRole.getName(), true, userAccount);
+
 		_syncUserGroups(userId);
 	}
 
@@ -293,6 +296,15 @@ public class UserAssignmentService {
 			return;
 		}
 
+		RoleBrief[] roleBriefs = accountBrief.getRoleBriefs();
+
+		if (roleBriefs != null) {
+			for (RoleBrief roleBrief : roleBriefs) {
+				_cloudNativeOktaService.syncAccountRole(
+					account, roleBrief.getName(), false, userAccount);
+			}
+		}
+
 		List<Runnable> runnables = new ArrayList<>();
 
 		for (ProjectMembership projectMembership :
@@ -322,8 +334,6 @@ public class UserAssignmentService {
 		}
 
 		_accountService.removeAccountUserAccount(account.getId(), userId);
-
-		RoleBrief[] roleBriefs = accountBrief.getRoleBriefs();
 
 		if (roleBriefs != null) {
 			for (RoleBrief roleBrief : roleBriefs) {
@@ -361,6 +371,9 @@ public class UserAssignmentService {
 		if (!accountRoleNames.contains(accountRole.getName())) {
 			return;
 		}
+
+		_cloudNativeOktaService.syncAccountRole(
+			account, accountRole.getName(), false, userAccount);
 
 		_accountService.removeAccountUserAccountRole(
 			account.getId(), accountRole.getId(), userId);
@@ -750,6 +763,9 @@ public class UserAssignmentService {
 
 	@Autowired
 	private AccountUserAccountSynchronizer _accountUserAccountSynchronizer;
+
+	@Autowired
+	private CloudNativeOktaService _cloudNativeOktaService;
 
 	private final ExecutorService _executorService =
 		Executors.newSingleThreadExecutor(
