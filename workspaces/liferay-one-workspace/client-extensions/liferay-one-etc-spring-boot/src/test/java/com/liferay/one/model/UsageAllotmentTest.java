@@ -27,6 +27,25 @@ import org.junit.jupiter.api.Test;
 public class UsageAllotmentTest {
 
 	@Test
+	public void testAddsAddOnBucketsToAConvertedAllotment() {
+		UsageAllotment usageAllotment = _createUsageAllotment(
+			Arrays.asList(
+				new Entitlement(
+					_createEntitlementJSONObject(
+						"fixed", 1D, _SKU_ALLOTMENT, UsageUnitUtil.UNIT_TIB)),
+				new Entitlement(
+					_createEntitlementJSONObject(
+						"fixed", 500D, _SKU_ADD_ON, UsageUnitUtil.UNIT_GIB))),
+			1, UsageUnitUtil.UNIT_GIB);
+
+		Assertions.assertEquals(500, usageAllotment.getAddOnBucketCount());
+		Assertions.assertEquals(1024D, usageAllotment.getBaseQuantity());
+		Assertions.assertEquals(1524D, usageAllotment.getEntitledQuantity());
+		Assertions.assertTrue(usageAllotment.hasAllotment());
+		Assertions.assertTrue(usageAllotment.isEntitledQuantityKnown());
+	}
+
+	@Test
 	public void testAddsBaseAndAddOnBuckets() {
 		UsageAllotment usageAllotment = _createUsageAllotment(
 			Arrays.asList(

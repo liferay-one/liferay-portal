@@ -871,6 +871,31 @@ public class ProjectRestControllerTest {
 	}
 
 	@Test
+	public void testGetUsageExcludesEntitlementsOfInactiveEntitlementDefinitions()
+		throws Exception {
+
+		_setUpEntitlements(
+			_createEntitlement(1, null, "logs", 300.0),
+			_createEntitlement(
+				false, 2, null, "logs", 300.0, _SKU_EXTERNAL_REFERENCE_CODE,
+				null));
+
+		_setUpComposableUsage();
+
+		JSONObject metricsJSONObject = _getMetricsJSONObject(
+			_UTILIZATION_PROFILE_EXPERIENCE_DASHBOARD);
+
+		JSONObject logStorageJSONObject = metricsJSONObject.getJSONObject(
+			ExperienceUsageStrategy.METRIC_LOG_STORAGE);
+
+		Assertions.assertEquals(
+			300,
+			logStorageJSONObject.getBigDecimal(
+				"maxCount"
+			).intValue());
+	}
+
+	@Test
 	public void testGetUsageExperienceProfileExcludesEntitlementsOfAnotherDashboard()
 		throws Exception {
 
@@ -1918,22 +1943,16 @@ public class ProjectRestControllerTest {
 	}
 
 	private Entitlement _createEntitlement(
-		long entitlementDefinitionId, String grantType, String name,
-		Double quantity) {
-
-		return _createEntitlement(
-			entitlementDefinitionId, grantType, name, quantity,
-			_SKU_EXTERNAL_REFERENCE_CODE, null);
-	}
-
-	private Entitlement _createEntitlement(
-		long entitlementDefinitionId, String grantType, String name,
-		Double quantity, String skuExternalReferenceCode, String unit) {
+		boolean active, long entitlementDefinitionId, String grantType,
+		String name, Double quantity, String skuExternalReferenceCode,
+		String unit) {
 
 		JSONObject jsonObject = new JSONObject(
 		).put(
 			"entitlementDefinitionToEntitlement",
 			new JSONObject(
+			).put(
+				"active", active
 			).put(
 				"id", entitlementDefinitionId
 			).put(
@@ -1962,6 +1981,24 @@ public class ProjectRestControllerTest {
 		}
 
 		return new Entitlement(jsonObject);
+	}
+
+	private Entitlement _createEntitlement(
+		long entitlementDefinitionId, String grantType, String name,
+		Double quantity) {
+
+		return _createEntitlement(
+			entitlementDefinitionId, grantType, name, quantity,
+			_SKU_EXTERNAL_REFERENCE_CODE, null);
+	}
+
+	private Entitlement _createEntitlement(
+		long entitlementDefinitionId, String grantType, String name,
+		Double quantity, String skuExternalReferenceCode, String unit) {
+
+		return _createEntitlement(
+			true, entitlementDefinitionId, grantType, name, quantity,
+			skuExternalReferenceCode, unit);
 	}
 
 	private String _createLDPEventHistory() {
