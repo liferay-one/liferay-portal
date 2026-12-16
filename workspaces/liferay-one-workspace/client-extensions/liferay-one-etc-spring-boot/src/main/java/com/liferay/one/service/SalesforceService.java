@@ -325,24 +325,13 @@ public class SalesforceService extends BaseService {
 
 		JSONObject projectJSONObject = new JSONObject(
 		).put(
+			"projectContacts", new JSONArray()
+		).put(
 			"projectId",
 			orderMetadataJSONObject.getString("salesforceProjectId")
 		);
 
-		String salesforceContractId = orderMetadataJSONObject.optString(
-			"salesforceContractId");
-
-		if (Validator.isNotNull(salesforceContractId)) {
-			projectJSONObject.put("contractId", salesforceContractId);
-		}
-
 		if (subscriptionUpgrade) {
-			if (Objects.equals(
-					order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
-
-				projectJSONObject.put("projectContacts", new JSONArray());
-			}
-
 			return projectJSONObject;
 		}
 
@@ -373,7 +362,7 @@ public class SalesforceService extends BaseService {
 		if (Objects.equals(
 				order.getOrderTypeExternalReferenceCode(), "AI_HUB_TOKEN")) {
 
-			return projectJSONObject.put("projectContacts", new JSONArray());
+			return projectJSONObject;
 		}
 
 		JSONObject provisioningFormJSONObject =
@@ -466,6 +455,20 @@ public class SalesforceService extends BaseService {
 			"street",
 			billingAddress.getStreet1() + " " + billingAddress.getStreet2()
 		);
+	}
+
+	private String _getContractId(Order order) {
+		JSONObject orderMetadataJSONObject =
+			CommerceOrderUtil.getOrderMetadataJSONObject(order);
+
+		String salesforceContractId = orderMetadataJSONObject.optString(
+			"salesforceContractId");
+
+		if (Validator.isNull(salesforceContractId)) {
+			return null;
+		}
+
+		return salesforceContractId;
 	}
 
 	private GoogleCredentials _getGoogleCredentials() throws Exception {
@@ -574,6 +577,8 @@ public class SalesforceService extends BaseService {
 			"billingAddress", _getBillingAddressJSONObject(country, order)
 		).put(
 			"closeDate", _format(order.getCreateDate())
+		).put(
+			"contractId", _getContractId(order)
 		).put(
 			"lineItems",
 			getLineItemsJSONArray(
