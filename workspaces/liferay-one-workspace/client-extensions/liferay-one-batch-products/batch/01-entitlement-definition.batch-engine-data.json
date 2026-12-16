@@ -660,6 +660,50 @@
 		},
 		{
 			"active": true,
+			"defaultQuantity": 100,
+			"displayName": "Database",
+			"externalReferenceCode": "C_ENT_DEF_COMMITMENT_DATABASE",
+			"grantType": "fixed",
+			"maxQuantity": 100,
+			"name": "database",
+			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-database-monthly",
+			"unit": "GiB"
+		},
+		{
+			"active": true,
+			"defaultQuantity": 30,
+			"displayName": "Logs",
+			"externalReferenceCode": "C_ENT_DEF_COMMITMENT_LOGS",
+			"grantType": "fixed",
+			"maxQuantity": 30,
+			"name": "logs",
+			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-logs-monthly",
+			"unit": "GiB"
+		},
+		{
+			"active": true,
+			"defaultQuantity": 100,
+			"displayName": "Storage",
+			"externalReferenceCode": "C_ENT_DEF_COMMITMENT_STORAGE",
+			"grantType": "fixed",
+			"maxQuantity": 100,
+			"name": "storage",
+			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-storage-monthly",
+			"unit": "GiB"
+		},
+		{
+			"active": true,
+			"defaultQuantity": 100,
+			"displayName": "Traffic Networking",
+			"externalReferenceCode": "C_ENT_DEF_COMMITMENT_TRAFFIC_NETWORKING",
+			"grantType": "fixed",
+			"maxQuantity": 100,
+			"name": "traffic-networking",
+			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-traffic-networking-monthly",
+			"unit": "GiB"
+		},
+		{
+			"active": true,
 			"defaultQuantity": 1,
 			"displayName": "Consulting - Architect",
 			"externalReferenceCode": "C_ENT_DEF_CONSULTING_ARCHITECT",
@@ -1879,7 +1923,7 @@
 			"unit": "GiB"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 100,
 			"displayName": "Database",
 			"externalReferenceCode": "database_standard_100",
@@ -1913,7 +1957,7 @@
 			"name": "digital-sales-room"
 		},
 		{
-			"active": false,
+			"active": true,
 			"defaultQuantity": 100,
 			"displayName": "Document Library Size",
 			"externalReferenceCode": "document-library-size_100",
@@ -3198,7 +3242,7 @@
 			"unit": "TiB"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 1,
 			"displayName": "Storage",
 			"externalReferenceCode": "storage_standard",
@@ -3267,7 +3311,7 @@
 			"name": "uat-environments"
 		},
 		{
-			"active": false,
+			"active": true,
 			"defaultQuantity": 1,
 			"displayName": "VCPU",
 			"externalReferenceCode": "vcpu",

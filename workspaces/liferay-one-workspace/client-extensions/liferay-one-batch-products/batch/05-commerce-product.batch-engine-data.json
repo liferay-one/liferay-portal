@@ -21753,6 +21753,25 @@
 					],
 					"required": false,
 					"skuContributor": true
+				},
+				{
+					"fieldType": "radio",
+					"key": "consumption-role",
+					"name": {
+						"en_US": "Consumption Role"
+					},
+					"optionExternalReferenceCode": "LO_OPTION_CONSUMPTION_ROLE",
+					"productOptionValues": [
+						{
+							"key": "add-on",
+							"name": {
+								"en_US": "Add-On Bucket"
+							},
+							"priority": 1
+						}
+					],
+					"required": false,
+					"skuContributor": true
 				}
 			],
 			"productSpecifications": [
@@ -21775,6 +21794,10 @@
 					"sku": "01tVO00000QiCPtYAN",
 					"skuOptions": [
 						{
+							"key": "consumption-role",
+							"value": "add-on"
+						},
+						{
 							"key": "usage-commitments",
 							"value": "01tvo00000qicptyan"
 						}
@@ -21788,6 +21811,10 @@
 					"purchasable": false,
 					"sku": "01tVO00000QiCPuYAN",
 					"skuOptions": [
+						{
+							"key": "consumption-role",
+							"value": "add-on"
+						},
 						{
 							"key": "usage-commitments",
 							"value": "01tvo00000qicpuyan"
@@ -21803,6 +21830,10 @@
 					"sku": "01tVO00000QiCPvYAN",
 					"skuOptions": [
 						{
+							"key": "consumption-role",
+							"value": "add-on"
+						},
+						{
 							"key": "usage-commitments",
 							"value": "01tvo00000qicpvyan"
 						}
@@ -21816,6 +21847,10 @@
 					"purchasable": false,
 					"sku": "01tVO00000QiCPwYAN",
 					"skuOptions": [
+						{
+							"key": "consumption-role",
+							"value": "add-on"
+						},
 						{
 							"key": "usage-commitments",
 							"value": "01tvo00000qicpwyan"
@@ -21831,6 +21866,10 @@
 					"sku": "01tVO00000QiCPxYAN",
 					"skuOptions": [
 						{
+							"key": "consumption-role",
+							"value": "add-on"
+						},
+						{
 							"key": "usage-commitments",
 							"value": "01tvo00000qicpxyan"
 						}
@@ -21844,6 +21883,10 @@
 					"purchasable": false,
 					"sku": "01tVO00000QiCPyYAN",
 					"skuOptions": [
+						{
+							"key": "consumption-role",
+							"value": "add-on"
+						},
 						{
 							"key": "usage-commitments",
 							"value": "01tvo00000qicpyyan"
