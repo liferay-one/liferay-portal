@@ -29,6 +29,10 @@
 	gap: var(--spacer-4);
 }
 
+.account-details-full-width {
+	grid-column: 1 / -1;
+}
+
 .account-details-identity {
 	gap: var(--spacer-3);
 

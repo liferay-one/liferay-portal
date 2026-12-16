@@ -872,6 +872,7 @@ export default {
 	'mac-addresses': 'MAC アドレス',
 	'main': 'メイン',
 	'main-information': '主な情報',
+	'major-version': 'メジャーバージョン',
 	'make-sure-the-attachment-id-is-correct':
 		'添付ファイルIDが正しいことを確認してください。',
 	'make-sure-the-project-link-is-correct-and-that-you-have-access-to-this-project':
@@ -1389,6 +1390,9 @@ export default {
 		'最新の販売実績を表示するセクション。',
 	'section-that-shows-the-payments': '支払いを表示するセクション。',
 	'security': 'セキュリティ',
+	'security-announcements': 'セキュリティのお知らせ',
+	'security-announcements-description':
+		'各プロジェクトのメジャーバージョンを選択し、そのバージョンのセキュリティ脆弱性のお知らせにプロジェクトを登録します。お知らせはプロジェクトのセキュリティ担当者向けです。',
 	'security-breach-contacts': 'セキュリティ侵害の連絡先',
 	'security-incident-contact': 'セキュリティインシデントの連絡先',
 	'see-the-privacy-policy-for-details':
@@ -1398,6 +1402,7 @@ export default {
 	'select-a-local-file-to-upload': 'アップロードするローカルファイルを選択',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'アップロードするローカルファイルを選択します。一度に添付できるファイルは1つだけです。',
+	'select-a-major-version': 'メジャーバージョンを選択',
 	'select-a-member-and-a-role': 'メンバーとロールを選択してください。',
 	'select-a-role': 'ロールを選択',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -1508,6 +1513,7 @@ export default {
 		'AI Hubの利用を開始するためのリクエストを送信してください。送信後、署名用の注文書が記載されたDocuSignのメールが届きます。',
 	'submit-your-request-to-join-the-beta-program-all-submissions-will-be-reviewed-and-youll-receive-an-email-with-the-outcome':
 		'ベータプログラムへの参加リクエストを送信してください。すべての申請が審査され、結果がメールで届きます。',
+	'subscribed': '登録済み',
 	'subscription': 'サブスクリプション',
 	'subscription-id': 'サブスクリプションID',
 	'subscription-term': 'サブスクリプションの期間',
