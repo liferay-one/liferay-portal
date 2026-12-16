@@ -74,6 +74,10 @@ vi.mock('./PublisherRequests/PublisherRequests', () => ({
 	default: () => 'PublisherRequests page',
 }));
 vi.mock('./Publishers/Publishers', () => ({default: () => 'Publishers page'}));
+vi.mock(
+	'./SecurityAnnouncementSubscriptions/SecurityAnnouncementSubscriptions',
+	() => ({default: () => 'SecurityAnnouncementSubscriptions page'})
+);
 vi.mock('./SSADashboard/pages/TrialDetails/TrialDetails', () => ({
 	default: () => 'TrialDetails page',
 }));
@@ -233,6 +237,14 @@ const navRoutes = [
 		label: 'pub-sub',
 		page: 'PubSub page',
 		path: 'pub-sub',
+		users: ['adminUser', 'provisioningUser'],
+	},
+	{
+		icon: 'bell-on',
+		id: 'ROUTE-ADMIN-SECURITY-ANNOUNCEMENT-SUBSCRIPTIONS',
+		label: 'security-announcement-subscriptions',
+		page: 'SecurityAnnouncementSubscriptions page',
+		path: 'security-announcement-subscriptions',
 		users: ['adminUser', 'provisioningUser'],
 	},
 	{
