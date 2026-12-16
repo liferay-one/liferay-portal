@@ -151,7 +151,10 @@ public class OktaService {
 				"okta-app-user-update"));
 	}
 
-	public void createApplication(String accountKey, String subdomain)
+	public void createApplication(
+			String accountKey, List<String> groupNames,
+			List<String> groupsClaimNames, List<String> groupsClaimPrefixes,
+			String subdomain)
 		throws Exception {
 
 		_oktaPubsubPublisher.publish(
@@ -160,6 +163,16 @@ public class OktaService {
 				new JSONObject(
 				).put(
 					"accountKey", accountKey
+				).put(
+					"groupNames", new JSONArray(groupNames)
+				).put(
+					"groupsClaim",
+					new JSONObject(
+					).put(
+						"names", new JSONArray(groupsClaimNames)
+					).put(
+						"prefixes", new JSONArray(groupsClaimPrefixes)
+					)
 				).put(
 					"subdomain", subdomain
 				).toString(),
@@ -422,6 +435,31 @@ public class OktaService {
 					"login", emailAddress
 				).toString(),
 				"okta-user-group-update"));
+	}
+
+	public void setGroupsClaim(
+			String appId, List<String> groupsClaimNames,
+			List<String> groupsClaimPrefixes)
+		throws Exception {
+
+		_oktaPubsubPublisher.publish(
+			new Message(
+				null,
+				new JSONObject(
+				).put(
+					"action", "SET_GROUPS_CLAIM"
+				).put(
+					"appId", appId
+				).put(
+					"groupsClaim",
+					new JSONObject(
+					).put(
+						"names", new JSONArray(groupsClaimNames)
+					).put(
+						"prefixes", new JSONArray(groupsClaimPrefixes)
+					)
+				).toString(),
+				"okta-app-group-update"));
 	}
 
 	public OktaUser syncContact(UserAccount userAccount) throws Exception {
