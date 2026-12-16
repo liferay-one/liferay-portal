@@ -767,6 +767,30 @@ public class SalesforceServiceTest {
 				_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount()));
 	}
 
+	@Test
+	public void testPostSalesforceOpportunitySendsTheCurrencyOfTheOrder()
+		throws Exception {
+
+		SalesforceService salesforceService = _createSalesforceService(
+			Map.of());
+
+		Order order = _createOpportunityOrder("SALESFORCE");
+
+		order.setCurrencyCode(() -> "GBP");
+		order.setCustomFields(
+			() -> Map.of(
+				"marketplaceOrderType", "overage", "order-metadata",
+				"{\"salesforceProjectId\": \"PROJECT\"}"));
+
+		salesforceService.postSalesforceOpportunity(
+			_createCountry(), "Subscription", order, new UserAccount());
+
+		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
+
+		Assertions.assertEquals(
+			"GBP", jsonObject.getString("opportunityCurrency"));
+	}
+
 	private Country _createCountry() {
 		Country country = new Country();
 
