@@ -55,8 +55,9 @@ sequenceDiagram
 
     SF->>PS: opportunity record with line items, project, contact roles
     PS->>SB: message (records array)
-    SB->>SB: skip unless product family has E, P, or S
     SB->>SB: skip unless Closed Won, or Closed Lost when type is Renewal
+    SB->>LR: find the order by ERC = opportunity ID, and when it is an overage order, only complete it
+    SB->>SB: skip unless product family has E, P, or S
     SB->>LR: upsert account, account currency, project
     SB->>LR: upsert each contract named in the contracts array of the message, with no reconcile (a failed upsert adds a warning and the next contract continues)
     SB->>LR: find the contracts named in the contracts array of the message, and the amended contract
@@ -278,7 +279,7 @@ sequenceDiagram
 
 The report ERC is the project ERC, the usage definition ERC, and the year and month (`UsageReportGenerator.getExternalReferenceCode`). A second run for the same month skips the report.
 
-`scripts/seed/populate_overages.sh` shows the intended overage order: a separate order with `marketplaceOrderType` = `overage` and `salesforceProjectId`, one order item for the overage SKU with the `contractId` custom field, and the report's `commerceOrderId` set to the order ID. When such an order item is added, the shared tail runs like any other.
+`scripts/seed/populate_overages.sh` shows the intended overage order: a separate order with `marketplaceOrderType` = `overage` and `salesforceProjectId`, one order item for the overage SKU with the `contractId` custom field, and the report's `commerceOrderId` set to the order ID. When such an order item is added, the shared tail runs like any other. When the opportunity of the order is Closed Won, Source 1 only completes the order.
 
 ## The Shared Tail
 
