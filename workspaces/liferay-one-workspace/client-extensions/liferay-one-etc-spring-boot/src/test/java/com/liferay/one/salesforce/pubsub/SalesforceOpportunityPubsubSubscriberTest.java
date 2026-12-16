@@ -658,6 +658,64 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 	}
 
 	@Test
+	public void testReceiveCompletesOverageOrderOnce() throws Exception {
+		Order order = _stubOverageOrder(
+			CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		Mockito.doAnswer(
+			invocation -> {
+				order.setOrderStatus(
+					CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+				return null;
+			}
+		).when(
+			_commerceOrderService
+		).updateOrder(
+			Mockito.any(), Mockito.anyLong(), Mockito.anyInt(), Mockito.anyInt()
+		);
+
+		JSONObject recordJSONObject = _createOpportunityRecordJSONObject(
+			_OPPORTUNITY_ID, "O", _PROJECT_ID, "Closed Won",
+			OpportunityConstants.TYPE_EXISTING_BUSINESS);
+
+		_receiveOpportunityMessage(recordJSONObject);
+		_receiveOpportunityMessage(recordJSONObject);
+
+		Mockito.verify(
+			_commerceOrderService
+		).updateOrder(
+			null, _EXISTING_ORDER_ID,
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED,
+			CommerceOrderConstants.ORDER_PAYMENT_STATUS_NOT_REQUIRED
+		);
+
+		_verifyOnlyOrderReads(2);
+	}
+
+	@Test
+	public void testReceiveCompletesOverageOrderWithValidProductFamily()
+		throws Exception {
+
+		_stubOverageOrder(CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		_receiveOpportunityMessage(
+			_createOpportunityRecordJSONObject(
+				_OPPORTUNITY_ID, "E;O", _PROJECT_ID, "Closed Won",
+				OpportunityConstants.TYPE_EXISTING_BUSINESS));
+
+		Mockito.verify(
+			_commerceOrderService
+		).updateOrder(
+			null, _EXISTING_ORDER_ID,
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED,
+			CommerceOrderConstants.ORDER_PAYMENT_STATUS_NOT_REQUIRED
+		);
+
+		_verifyOnlyOrderReads(1);
+	}
+
+	@Test
 	public void testReceiveCompletesSubscriptionUpgradeOrderWithoutAIHubForm()
 		throws Exception {
 
@@ -2378,6 +2436,18 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 	}
 
 	@Test
+	public void testReceiveSkipsCanceledOverageOrder() throws Exception {
+		_stubOverageOrder(CommerceOrderConstants.ORDER_STATUS_CANCELLED);
+
+		_receiveOpportunityMessage(
+			_createOpportunityRecordJSONObject(
+				_OPPORTUNITY_ID, "O", _PROJECT_ID, "Closed Won",
+				OpportunityConstants.TYPE_EXISTING_BUSINESS));
+
+		_verifyOnlyOrderReads(1);
+	}
+
+	@Test
 	public void testReceiveSkipsLineItemWithoutMatchingSku() throws Exception {
 		Mockito.when(
 			_commerceSkuService.fetchSku(Mockito.anyString())
@@ -2474,12 +2544,12 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		throws Exception {
 
 		JSONObject recordJSONObject = _createOpportunityRecordJSONObject(
-			_OPPORTUNITY_ID, "X", "", "Closed Won",
+			_OPPORTUNITY_ID, "O", "", "Closed Won",
 			OpportunityConstants.TYPE_NEW_BUSINESS);
 
 		_receiveOpportunityMessage(recordJSONObject);
 
-		_verifyNoProvisioningInteractions();
+		_verifyOnlyOrderReads(1);
 	}
 
 	@Test
@@ -2514,6 +2584,34 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 			OpportunityConstants.TYPE_NEW_BUSINESS);
 
 		_receiveOpportunityMessage(recordJSONObject);
+
+		_verifyOnlyOrderReads(1);
+	}
+
+	@Test
+	public void testReceiveSkipsOverageOrderOfClosedLostRenewal()
+		throws Exception {
+
+		_stubOverageOrder(CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		_receiveOpportunityMessage(
+			_createOpportunityRecordJSONObject(
+				_OPPORTUNITY_ID, "O", _PROJECT_ID, "Closed Lost",
+				OpportunityConstants.TYPE_RENEWAL));
+
+		_verifyOnlyOrderReads(1);
+	}
+
+	@Test
+	public void testReceiveSkipsOverageOrderThatIsNotClosedWon()
+		throws Exception {
+
+		_stubOverageOrder(CommerceOrderConstants.ORDER_STATUS_PROCESSING);
+
+		_receiveOpportunityMessage(
+			_createOpportunityRecordJSONObject(
+				_OPPORTUNITY_ID, "O", _PROJECT_ID, "Negotiation",
+				OpportunityConstants.TYPE_EXISTING_BUSINESS));
 
 		_verifyNoProvisioningInteractions();
 	}
@@ -4449,6 +4547,26 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		);
 	}
 
+	private Order _stubOverageOrder(int orderStatus) throws Exception {
+		Order order = _createExistingOrder();
+
+		order.setCustomFields(
+			Map.of(
+				"marketplaceOrderType",
+				CommerceOrderConstants.MARKETPLACE_ORDER_TYPE_OVERAGE));
+		order.setId(_EXISTING_ORDER_ID);
+		order.setOrderStatus(orderStatus);
+
+		Mockito.when(
+			_commerceOrderService.fetchOrderByExternalReferenceCode(
+				_OPPORTUNITY_ID)
+		).thenReturn(
+			order
+		);
+
+		return order;
+	}
+
 	private void _stubTrimRemovedOrderItemsWarning(String warningMessage)
 		throws Exception {
 
@@ -4579,9 +4697,30 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 			_provisioningSubdomainService);
 	}
 
+	private void _verifyOnlyOrderReads(int count) throws Exception {
+		Mockito.verify(
+			_commerceOrderService, Mockito.times(count)
+		).fetchOrderByExternalReferenceCode(
+			_OPPORTUNITY_ID
+		);
+
+		Mockito.verifyNoMoreInteractions(_commerceOrderService);
+
+		Mockito.verifyNoInteractions(
+			_accountService, _commerceAccountCurrencyService,
+			_commerceOrderItemService, _commerceSkuService, _contractService,
+			_projectService, _provisioningAnalyticsCloudService,
+			_provisioningContactService, _provisioningEmailService,
+			_provisioningEnvironmentService, _provisioningIssueService,
+			_provisioningOrderService, _provisioningSubdomainService,
+			_userAccountService);
+	}
+
 	private static final long _ACCOUNT_ID = 1000L;
 
 	private static final String _ACCOUNT_ID_SF = "SF-ACCOUNT-1";
+
+	private static final long _EXISTING_ORDER_ID = 3000L;
 
 	private static final long _EXISTING_ORDER_ITEM_ID = 555L;
 
