@@ -64,6 +64,7 @@ vi.mock('~/services/spring-boot/Accounts', () => ({
 }));
 
 const member = {
+	cloudNativeRoleNames: [],
 	email: 'ann@x.com',
 	id: 7,
 	invitationIds: [31, 32],
@@ -84,6 +85,7 @@ function getActions({
 			accountExternalReferenceCode: 'ACCNT-1',
 			accountId: 10,
 			adminCount,
+			cloudNativeRoleNames: [],
 			mutate,
 			projectNamesByExternalReferenceCode: {
 				'PRJCT-1': 'Alpha',
