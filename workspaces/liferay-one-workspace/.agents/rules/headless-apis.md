@@ -76,6 +76,8 @@ On 2026.Q3.2 this module holds only three resources — `StructuredContent`, `Di
 
 Object entries (after publish): `/o/c/<pluralLabel>` — GET, POST, PUT, PATCH, DELETE by ID.
 
+**A `PUT` of an object entry resets each custom field that the body leaves out.** A Boolean field returns to its default and loses the value a user set. A relationship field that the body leaves out keeps its value. Verified on `C_PROJECT`: a `PUT` with only `externalReferenceCode`, `name`, and the account FK set `allowComplimentary`, `allowSelfProvisioning`, and `subscribeToSecurityAnnouncements` to `false`, and kept `r_productVersionToProject_c_productVersionId`. Use `PATCH` to update an entry that exists. A loader that writes with `PUT` resets every field that a user sets in the UI.
+
 **OAuth scope:** `Liferay.Object.Admin.REST.everything` for the admin endpoints above (definitions, fields, etc.). The dynamic `/o/c/<plural>` entry endpoints take one scope per object, `c_<name>.everything[.read|.write]`. `Liferay.Headless.Object.everything` does not grant them. See `rules/oauth-scopes.md`.
 
 ## headless-admin-fragment
