@@ -4,7 +4,6 @@
  */
 
 import {describe, expect, it} from 'vitest';
-
 import {translate} from '~/i18n';
 import {
 	CNE_APPLICATION_LANGUAGE_KEYS,
