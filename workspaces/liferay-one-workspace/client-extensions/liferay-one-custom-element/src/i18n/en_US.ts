@@ -2649,13 +2649,13 @@ export default {
 	'usage-reports-are-for-an-account-whose-currency-could-not-be-checked':
 		'The currency of the account in the channel {0} could not be checked for these usage reports.',
 	'usage-reports-are-for-an-account-whose-currency-could-not-be-checked-effect':
-		'If the account has no currency in the channel, the overage order uses the currency {0}.',
+		'If the contract and the account have no currency, the overage order uses the currency {0}.',
 	'usage-reports-are-for-an-account-whose-currency-could-not-be-checked-fix':
 		'Reload this page. If the check fails again, read the browser console for the failed request.',
 	'usage-reports-are-for-an-account-with-no-account-channel-currency':
 		'Usage reports are for an account with no currency in the channel {0}.',
 	'usage-reports-are-for-an-account-with-no-account-channel-currency-effect':
-		'The overage order uses the currency {0}.',
+		'The overage order uses the currency {0} when the contract has no currency.',
 	'usage-reports-are-for-an-account-with-no-account-channel-currency-fix':
 		'Set the currency of the account in the channel {1} only if {0} is not correct.',
 	'usage-reports-have-no-account-or-no-product':
