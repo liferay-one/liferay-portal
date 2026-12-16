@@ -9,6 +9,7 @@ import Loading from '~/components/Loading/Loading';
 import Page from '~/components/Page/Page';
 import useAccountDetails from '~/hooks/useAccountDetails';
 import i18n from '~/i18n';
+import SecurityAnnouncements from '~/pages/MyAccount/AccountDetails/components/SecurityAnnouncements/SecurityAnnouncements';
 import usePrimaryContact from '~/pages/MyAccount/AccountDetails/hooks/usePrimaryContact';
 
 import './AccountDetails.css';
@@ -185,6 +186,10 @@ export default function AccountDetails() {
 							/>
 						)}
 					</DetailedCard>
+				</div>
+
+				<div className="account-details-full-width">
+					<SecurityAnnouncements />
 				</div>
 			</div>
 		</Page>

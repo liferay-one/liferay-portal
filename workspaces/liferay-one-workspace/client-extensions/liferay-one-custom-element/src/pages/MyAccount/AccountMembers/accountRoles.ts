@@ -115,6 +115,22 @@ export function canEditAccountDetails(
 	return isAccountManager(userAccountModel);
 }
 
+export function canEditSecurityAnnouncements(
+	accountId?: number,
+	userAccountModel?: UserAccountModel | null
+) {
+	return Boolean(
+		userAccountModel?.canManageAllAccountMembers ||
+			userAccountModel?.accountBriefs.some(
+				(accountBrief) =>
+					accountBrief.id === accountId &&
+					accountBrief.roleBriefs.some(
+						(roleBrief) => roleBrief.name === ACCOUNT_ADMINISTRATOR
+					)
+			)
+	);
+}
+
 export function canManageAccountMembers(
 	userAccountModel?: UserAccountModel | null
 ) {

@@ -1179,6 +1179,7 @@ export default {
 	'mac-addresses': 'MAC Addresses',
 	'main': 'Main',
 	'main-information': 'Main Information',
+	'major-version': 'Major Version',
 	'make-sure-the-attachment-id-is-correct':
 		'Make sure the attachment ID is correct.',
 	'make-sure-the-project-link-is-correct-and-that-you-have-access-to-this-project':
@@ -1894,6 +1895,9 @@ export default {
 		'Section that shows the latest sales made.',
 	'section-that-shows-the-payments': 'Section that shows the payments.',
 	'security': 'Security',
+	'security-announcements': 'Security Announcements',
+	'security-announcements-description':
+		'Choose the major version of each project, and subscribe the project to the security vulnerability announcements for that version. The announcements are for the security contact of the project.',
 	'security-breach-contacts': 'Security Breach Contacts',
 	'security-contact-email-address': 'Security Contact Email Address',
 	'security-incident-contact': 'Security Incident Contact',
@@ -1903,6 +1907,7 @@ export default {
 	'select-a-local-file-to-upload': 'Select a Local File to Upload',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'Select a local file to upload. Only one file can be attached at a time.',
+	'select-a-major-version': 'Select a Major Version',
 	'select-a-member-and-a-role': 'Select a member and a role.',
 	'select-a-role': 'Select a role',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -2103,6 +2108,7 @@ export default {
 		'Submit your request to getting started with AI Hub. After submission you will receive a DocuSign email with an order form to be signed.',
 	'submit-your-request-to-join-the-beta-program-all-submissions-will-be-reviewed-and-youll-receive-an-email-with-the-outcome':
 		'Submit your request to join the beta program. All submissions will be reviewed, and you’ll receive an email with the outcome.',
+	'subscribed': 'Subscribed',
 	'subscription': 'Subscription',
 	'subscription-id': 'Subscription ID',
 	'subscription-term': 'Subscription Term',

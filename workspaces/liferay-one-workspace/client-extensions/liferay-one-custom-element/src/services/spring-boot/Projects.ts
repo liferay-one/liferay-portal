@@ -11,6 +11,7 @@ import {OneSpringBootOAuth2} from './OAuth2Client';
 import type {
 	ProjectLicensingSetting,
 	ProjectLicensingSettings,
+	ProjectSecurityAnnouncements,
 } from '~/types/projects';
 import type {
 	SubscriptionUpgrade,
@@ -174,6 +175,18 @@ class ProjectsOAuth2 extends OneSpringBootOAuth2 {
 		>(
 			`/${projectExternalReferenceCode}/licensing-settings`,
 			licensingSettings
+		);
+	}
+
+	async patchSecurityAnnouncements(
+		projectExternalReferenceCode: string,
+		securityAnnouncements: Partial<
+			Omit<ProjectSecurityAnnouncements, 'externalReferenceCode'>
+		>
+	) {
+		return this.patch<ProjectSecurityAnnouncements>(
+			`/${projectExternalReferenceCode}/security-announcements`,
+			securityAnnouncements
 		);
 	}
 
