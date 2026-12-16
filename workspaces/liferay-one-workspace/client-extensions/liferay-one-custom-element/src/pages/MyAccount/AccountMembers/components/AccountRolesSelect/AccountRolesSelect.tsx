@@ -10,10 +10,12 @@ import {useState} from 'react';
 import {useMeasuredWidth} from '~/hooks/useMeasuredWidth';
 import {translate} from '~/i18n';
 import {isPartnerRole} from '~/pages/MyAccount/AccountMembers/accountRoles';
+import getRoleLabel from '~/pages/MyAccount/AccountMembers/utils/getRoleLabel';
 
 import '../../AccountMembers.css';
 
 type AccountRolesSelectProps = {
+	cloudNativeRoleNames: string[];
 	onClearRoles: () => void;
 	onToggleRole: (roleName: string) => void;
 	roleNames: string[];
@@ -21,6 +23,7 @@ type AccountRolesSelectProps = {
 };
 
 const AccountRolesSelect = ({
+	cloudNativeRoleNames,
 	onClearRoles,
 	onToggleRole,
 	roleNames,
@@ -47,7 +50,7 @@ const AccountRolesSelect = ({
 		>
 			<ClayCheckbox
 				checked={selectedRoleNames.includes(roleName)}
-				label={roleName}
+				label={getRoleLabel(roleName)}
 				onChange={() => onToggleRole(roleName)}
 			/>
 		</ClayDropDown.Item>
@@ -71,7 +74,7 @@ const AccountRolesSelect = ({
 					>
 						<span>
 							{selectedRoleNames.length
-								? selectedRoleNames.join(', ')
+								? selectedRoleNames.map(getRoleLabel).join(', ')
 								: translate('none')}
 						</span>
 
@@ -97,6 +100,18 @@ const AccountRolesSelect = ({
 							</li>
 
 							{partnerRoleNames.map(renderItem)}
+						</>
+					)}
+
+					{!!cloudNativeRoleNames.length && (
+						<>
+							<ClayDropDown.Divider />
+
+							<li className="dropdown-subheader">
+								{translate('cne-applications')}
+							</li>
+
+							{cloudNativeRoleNames.map(renderItem)}
 						</>
 					)}
 

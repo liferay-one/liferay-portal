@@ -10,6 +10,7 @@ import {useFetch} from '~/hooks/useFetch';
 import useObjectItems from '~/hooks/useObjectItems';
 import {
 	canViewAllAccountProjects,
+	getCloudNativeRoleNames,
 	getMembershipRoleNames,
 	hasAdministratorRole,
 	sortRoleNames,
@@ -155,6 +156,9 @@ export function useAccountMembers() {
 					)?.roleBriefs ?? [];
 
 				return {
+					cloudNativeRoleNames: getCloudNativeRoleNames(
+						accountRoleBriefs.map(({name}) => name)
+					),
 					email: userAccount.emailAddress,
 					id: userAccount.id,
 					image: userAccount.image,
@@ -198,6 +202,9 @@ export function useAccountMembers() {
 			}
 
 			invitationRows.push({
+				cloudNativeRoleNames: getCloudNativeRoleNames(
+					invitation.roleNames ?? []
+				),
 				email: invitation.emailAddress,
 				id: invitation.id,
 				invitationIds: [invitation.id],

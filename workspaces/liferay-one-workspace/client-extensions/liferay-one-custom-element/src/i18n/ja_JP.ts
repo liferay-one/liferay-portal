@@ -332,6 +332,7 @@ export default {
 	'cluster-nodes-may-not-exceed-the-maximum-number-of-x':
 		'クラスターノードは最大数 {0} を超えてはなりません。',
 	'cluster-size': 'クラスターサイズ',
+	'cne-applications': 'CNE アプリケーション',
 	'collaboration': 'コラボレーション',
 	'collaboration-knowledge-sharing': 'コラボレーションとナレッジ共有',
 	'columns': '列',
@@ -389,6 +390,7 @@ export default {
 	'continue': '続行',
 	'continue-to-download': 'ダウンロードに進む',
 	'continue-to-install': 'インストールに進む',
+	'continuous-delivery': '継続的デリバリー',
 	'contract': '契約',
 	'contract-selection': '契約の選択',
 	'contract-term': '契約期間',
@@ -967,6 +969,7 @@ export default {
 	'module-based-apps-delivered-as-lpkg-files-that-the-user-can-install-to-modify-native-liferay-behavior':
 		'ユーザーがネイティブのLiferayの動作を変更するためにインストールできる、.lpkgファイルとして提供されるモジュールベースのアプリ。',
 	'monetize-your-apps-and-solutions': 'アプリとソリューションを収益化',
+	'monitoring': 'モニタリング',
 	'month': '月',
 	'monthly': '毎月',
 	'monthly-inbound-and-outbound': '月間インバウンドおよびアウトバウンド',
@@ -1568,6 +1571,7 @@ export default {
 		'タグはMarketplaceでアプリを説明するのに役立ちます。アプリに最も関連性の高いタグを選択してください。必要に応じて後で変更できます。',
 	'tags-help-to-describe-your-solution-in-the-marketplace-select-the-tags-most-relevant-to-your-solution-they-can-be-changed-if-needed':
 		'タグはMarketplaceでソリューションを説明するのに役立ちます。ソリューションに最も関連性の高いタグを選択してください。必要に応じて後で変更できます。',
+	'tasks': 'タスク',
 	'tax-id': '税ID',
 	'tax-vat-id': 'VAT ID',
 	'tax-vat-number': 'VAT/納税者番号',
@@ -1885,6 +1889,7 @@ export default {
 	'view-license-details': 'ライセンスの詳細を表示',
 	'view-request': 'リクエストを表示',
 	'view-the-documentation': 'ドキュメントを表示',
+	'viewer': '閲覧者',
 	'virtual-cluster': '仮想クラスター',
 	'virtual-cluster-keys-do-not-include-add-ons':
 		'仮想クラスターキーにはアドオンが含まれません。',
