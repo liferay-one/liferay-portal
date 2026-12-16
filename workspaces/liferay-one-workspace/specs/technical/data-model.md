@@ -432,7 +432,7 @@ Aggregated periodic report over UsageEvents. The report target is polymorphic �
 | `overageQuantity` | double | `max(aggregateQuantity − entitledQuantity, 0)`, in the metric's unit |
 | `overageSkuQuantity` | double | Order line quantity: `ceil(overageQuantity ÷ overageBucketSize)`, also when unpriced. 0 when the usage definition has no overage bucket size |
 | `overageAmount` | double | `overageSkuQuantity` × `overageRate`. Empty when unpriced, or when the overage SKU has no rate |
-| `overageCurrency` | string | Not populated; the order's Commerce channel sets the currency |
+| `overageCurrency` | string | Not populated; the overage order takes its currency from the order of the original opportunity of the contract |
 | `productExternalReferenceCode` | string | Denormalized; the product whose SKU granted the allotment the report measures against, e.g. `salesforce-product-liferay-saas-experience`. Downstream consumers read it rather than re-deriving which product a project's overage belongs to |
 | `productName` | string | Denormalized; the product's name at generation time, e.g. `SaaS Experience`, for the reviewer |
 | `targetType` | string | `project` · `contract` · `order` · `environment` |
