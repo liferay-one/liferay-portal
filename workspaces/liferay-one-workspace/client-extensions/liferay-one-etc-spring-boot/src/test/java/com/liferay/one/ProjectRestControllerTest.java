@@ -1017,6 +1017,33 @@ public class ProjectRestControllerTest {
 	}
 
 	@Test
+	public void testGetUsageExperienceProfileSumsTebibyteAndGibibyteLimits()
+		throws Exception {
+
+		_setUpEntitlements(
+			_createEntitlement(
+				1, null, "storage", 1.0, _SKU_EXTERNAL_REFERENCE_CODE,
+				BaseUsageStrategy.UNIT_TIB),
+			_createEntitlement(
+				2, null, "storage", 1500.0, _SKU_EXTERNAL_REFERENCE_CODE,
+				BaseUsageStrategy.UNIT_GIB));
+
+		_setUpComposableUsage();
+
+		JSONObject storageJSONObject = _getMetricsJSONObject(
+			_UTILIZATION_PROFILE_EXPERIENCE_DASHBOARD
+		).getJSONObject(
+			ExperienceUsageStrategy.METRIC_DOCUMENT_LIBRARY_AND_BACKUP_STORAGE
+		);
+
+		Assertions.assertEquals(
+			new BigDecimal("2.46"),
+			storageJSONObject.getBigDecimal("maxCount"));
+		Assertions.assertEquals(
+			BaseUsageStrategy.UNIT_TIB, storageJSONObject.get("maxCountUnits"));
+	}
+
+	@Test
 	public void testGetUsageLDPProfileIgnoresEntitlementsItDoesNotRead()
 		throws Exception {
 
