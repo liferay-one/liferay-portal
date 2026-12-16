@@ -276,7 +276,7 @@ sequenceDiagram
     Note over LR: no overage order is created at runtime. Seed data creates them with populate_overages.sh.
 ```
 
-The report ERC is the prefix plus the project ERC, the usage definition ERC, and the year and month (`…/one/usage/UsageReportGenerator.java:462`). A second run for the same month skips the report.
+The report ERC is the project ERC, the usage definition ERC, and the year and month (`UsageReportGenerator.getExternalReferenceCode`). A second run for the same month skips the report.
 
 `scripts/seed/populate_overages.sh` shows the intended overage order: a separate order with `marketplaceOrderType` = `overage` and `salesforceProjectId`, one order item for the overage SKU with the `contractId` custom field, and the report's `commerceOrderId` set to the order ID. When such an order item is added, the shared tail runs like any other.
 
