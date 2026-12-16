@@ -6,6 +6,8 @@
 package com.liferay.one.service;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.Account;
+import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
+import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.model.Property;
 import com.liferay.one.salesforce.model.SalesforceModelTestUtil;
@@ -13,6 +15,7 @@ import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import org.json.JSONObject;
 
@@ -33,11 +36,13 @@ import org.springframework.test.util.ReflectionTestUtils;
 public class ProvisioningSubdomainServiceTest {
 
 	@BeforeEach
-	public void setUp() {
+	public void setUp() throws Exception {
 		_provisioningSubdomainService = new ProvisioningSubdomainService();
 
 		_cloudNativeOktaService = Mockito.mock(
 			CloudNativeOktaService.class);
+		_commerceProductService = Mockito.mock(CommerceProductService.class);
+		_commerceSkuService = Mockito.mock(CommerceSkuService.class);
 		_propertyService = Mockito.mock(PropertyService.class);
 
 		_account = new Account();
@@ -49,8 +54,21 @@ public class ProvisioningSubdomainServiceTest {
 			_provisioningSubdomainService, "_cloudNativeOktaService",
 			_cloudNativeOktaService);
 		ReflectionTestUtils.setField(
+			_provisioningSubdomainService, "_commerceProductService",
+			_commerceProductService);
+		ReflectionTestUtils.setField(
+			_provisioningSubdomainService, "_commerceSkuService",
+			_commerceSkuService);
+		ReflectionTestUtils.setField(
 			_provisioningSubdomainService, "_propertyService",
 			_propertyService);
+
+		_mockProduct(
+			_PRODUCT_2_ID_PAAS_EXPERIENCE, 5000L,
+			CommerceProductConstants.EXTERNAL_REFERENCE_CODE_PAAS_EXPERIENCE);
+		_mockProduct(
+			_PRODUCT_2_ID_OTHER, 5001L,
+			"salesforce-product-" + UUID.randomUUID());
 	}
 
 	@Test
@@ -199,8 +217,25 @@ public class ProvisioningSubdomainServiceTest {
 		SalesforceOpportunityLineItem lineItem =
 			new SalesforceOpportunityLineItem(
 				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
-					"USD", null, "LINE-1", "PROD-1", "Other Product",
-					"Subscription", 5, null));
+					"USD", null, "LINE-1", _PRODUCT_2_ID_OTHER,
+					"PaaS Experience", "Subscription", 5, null));
+
+		_provisioningSubdomainService.provisionSubdomain(
+			_account, List.of(lineItem));
+
+		Mockito.verifyNoInteractions(_propertyService);
+		Mockito.verifyNoInteractions(_cloudNativeOktaService);
+	}
+
+	@Test
+	public void testProvisionSubdomainSkipsWhenTheProductHasNoSku()
+		throws Exception {
+
+		SalesforceOpportunityLineItem lineItem =
+			new SalesforceOpportunityLineItem(
+				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
+					"USD", null, "LINE-1", "01t" + UUID.randomUUID(),
+					"PaaS Experience", "Subscription", 1, null));
 
 		_provisioningSubdomainService.provisionSubdomain(
 			_account, List.of(lineItem));
@@ -296,8 +331,30 @@ public class ProvisioningSubdomainServiceTest {
 	private SalesforceOpportunityLineItem _createPaasExperienceLineItem() {
 		return new SalesforceOpportunityLineItem(
 			SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
-				"USD", null, "LINE-1", "PROD-1", "PaaS Experience",
-				"Subscription", 1, null));
+				"USD", null, "LINE-1", _PRODUCT_2_ID_PAAS_EXPERIENCE,
+				"Product " + UUID.randomUUID(), "Subscription", 1, null));
+	}
+
+	private void _mockProduct(
+			String product2Id, long productId, String externalReferenceCode)
+		throws Exception {
+
+		Mockito.when(
+			_commerceSkuService.fetchProductId(product2Id)
+		).thenReturn(
+			productId
+		);
+
+		Product product = new Product();
+
+		product.setExternalReferenceCode(externalReferenceCode);
+		product.setProductId(productId);
+
+		Mockito.when(
+			_commerceProductService.fetchProduct(productId)
+		).thenReturn(
+			product
+		);
 	}
 
 	private void _mockPropertyValue(String name, String value)
@@ -316,8 +373,14 @@ public class ProvisioningSubdomainServiceTest {
 
 	private static final String _EXISTING_SUBDOMAIN = "existing-subdomain";
 
+	private static final String _PRODUCT_2_ID_OTHER = "01t-other";
+
+	private static final String _PRODUCT_2_ID_PAAS_EXPERIENCE = "01t-paas";
+
 	private Account _account;
 	private CloudNativeOktaService _cloudNativeOktaService;
+	private CommerceProductService _commerceProductService;
+	private CommerceSkuService _commerceSkuService;
 	private PropertyService _propertyService;
 	private ProvisioningSubdomainService _provisioningSubdomainService;
 
