@@ -2689,6 +2689,36 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testDispatchOrderUpdateApprovesUsageReportsOfCompletedOverageOrder()
+		throws Exception {
+
+		_setUpCommerceOrderUsageReports(
+			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
+			UsageReportService.REVIEW_STATUS_COMPLETED);
+
+		_whenFetchCommerceOrder(
+			_createOverageOrder(
+				"{\"salesforceProjectId\": \"a1tTEST\"}",
+				CommerceOrderConstants.ORDER_STATUS_COMPLETED));
+
+		_commerceOrderService.dispatchOrderUpdate(_ORDER_ID);
+
+		Mockito.verify(
+			_usageReportService
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 1
+		);
+
+		Mockito.verify(
+			_usageReportService, Mockito.never()
+		).patchReviewStatus(
+			UsageReportService.REVIEW_STATUS_APPROVED, 2
+		);
+
+		_verifyNeverPostedOpportunity();
+	}
+
+	@Test
 	public void testDispatchOrderUpdateAssignsCurrencyBasedOnPostalAddress()
 		throws Exception {
 
