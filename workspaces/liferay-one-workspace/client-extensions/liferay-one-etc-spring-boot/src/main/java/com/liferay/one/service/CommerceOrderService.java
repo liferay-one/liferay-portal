@@ -193,16 +193,11 @@ public class CommerceOrderService extends OneBaseService {
 
 		order.setChannelId(channel::getId);
 
-		String currencyCode =
-			_commerceAccountCurrencyService.getAccountCurrencyCode(
-				account.getExternalReferenceCode());
+		String currencyCode = _getOverageOrderCurrencyCode(
+			account.getExternalReferenceCode(), contract,
+			externalReferenceCode);
 
-		if (Validator.isNull(currencyCode)) {
-			order.setCurrencyCode(() -> CommerceCurrencyConstants.CODE_DEFAULT);
-		}
-		else {
-			order.setCurrencyCode(() -> currencyCode);
-		}
+		order.setCurrencyCode(() -> currencyCode);
 
 		order.setCustomFields(
 			() -> _getOverageOrderCustomFields(contract, project));
@@ -2530,6 +2525,47 @@ public class CommerceOrderService extends OneBaseService {
 		}
 
 		return ordersList;
+	}
+
+	private String _getOverageOrderCurrencyCode(
+			String accountExternalReferenceCode, Contract contract,
+			String externalReferenceCode)
+		throws Exception {
+
+		String opportunityId = null;
+
+		if (contract != null) {
+			opportunityId = contract.getOpportunityId();
+		}
+
+		if (Validator.isNotNull(opportunityId)) {
+			Order order = fetchOrderByExternalReferenceCode(opportunityId);
+
+			if ((order != null) &&
+				Validator.isNotNull(order.getCurrencyCode())) {
+
+				return order.getCurrencyCode();
+			}
+		}
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"Unable to find the contract currency of overage order ",
+					externalReferenceCode, " in opportunity order \"",
+					opportunityId, "\". The overage order uses the currency ",
+					"of account ", accountExternalReferenceCode, "."));
+		}
+
+		String currencyCode =
+			_commerceAccountCurrencyService.getAccountCurrencyCode(
+				accountExternalReferenceCode);
+
+		if (Validator.isNotNull(currencyCode)) {
+			return currencyCode;
+		}
+
+		return CommerceCurrencyConstants.CODE_DEFAULT;
 	}
 
 	private Map<String, Object> _getOverageOrderCustomFields(
