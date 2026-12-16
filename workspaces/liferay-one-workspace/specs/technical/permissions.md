@@ -78,7 +78,7 @@ All role sources in this table are in `client-extensions/liferay-one-batch/batch
 
 | Role | ERC | Type | Line | Assigned By |
 | --- | --- | --- | --- | --- |
-| Account Administrator | `L_ACCOUNT_ADMINISTRATOR` | account | 233 | The creator of an account (`AccountsRestController.java:311`). The first Salesforce contact of an account that has no designated administrator (`ProvisioningContactService.java:136`). An accepted invitation (`AccountInvitationAcceptanceService.java:93`). An account manager (`AccountsRestController.java:538`). |
+| Account Administrator | `L_ACCOUNT_ADMINISTRATOR` | account | 233 | The creator of an account (`AccountsRestController.java:343`). The first Salesforce contact of an account that has no designated administrator (`ProvisioningContactService.java:136`). An accepted invitation (`AccountInvitationAcceptanceService.java:93`). An account manager (`AccountsRestController.java:570`). |
 | Account App Publisher | `C_ACCOUNT_APP_PUBLISHER` | account | 13 | Manual. The Publisher Dashboard lets only this role start an app submission. |
 | Account Buyer | `C_ACCOUNT_BUYER` | account | 18 | An account manager or an invitation |
 | Account Member | `L_ACCOUNT_MEMBER` | account | 238 | An account manager or an invitation |
@@ -340,11 +340,11 @@ All paths in this table are in `client-extensions/liferay-one-custom-element/src
 | Admin routes (`pages/Admin/adminRoutes.tsx:42`, applied by `AdminRouter.tsx:35`) | Admin pages: Administrator. Finance pages: Administrator or Finance Administrator. Provisioning pages: Administrator or Provisioning Administrator. SSA pages: SSA Administrator or SSA User. | `roleBriefs`, `accountBriefs` |
 | `isAccountManager` (`pages/MyAccount/AccountMembers/accountRoles.ts`) | Account Administrator, Partner Account Admin, or Partner Manager in the current account, or `canManageAllAccounts` | `accountBriefs`, `roleBriefs` |
 | `canEditAccountDetails` (`accountRoles.ts`) | `isAccountManager` | — |
-| `canAccessAccountMembers` (`accountRoles.ts`), used by `AccountMembers.tsx:166` and `AccountTabsLayout.tsx:39` | An account manager, or any user who is not an Account Buyer without Account Member | `accountBriefs` |
+| `canAccessAccountMembers` (`accountRoles.ts`), used by `AccountMembers.tsx:190` and `AccountTabsLayout.tsx:39` | An account manager, or any user who is not an Account Buyer without Account Member | `accountBriefs` |
 | `canAccessOrders` (`accountRoles.ts`), used by `Orders.tsx:322` | An account manager, a user with one of the 9 manageable account roles, or `canViewAllOrders`. The order detail and order history routes have no gate. | `accountBriefs`, `roleBriefs` |
-| `canViewAllAccountProjects` (`accountRoles.ts`), used by `useUserProjects.ts:84`, `useAccountMembers.ts:58`, and `useProjectMembers.ts:54` | Account Administrator, Account Member, a partner role, or `canManageAllAccounts`. `useUserProjects` also accepts organization access (`useOrganizationAccess`). Other users see only the projects where they have a membership, and on the Account Members page only the members and the invitations of those projects. The Account Members page filters in the browser: the user accounts and invitations APIs still return every member and every invitation of the account. | `accountBriefs`, `/o/c/projectmemberships` |
+| `canViewAllAccountProjects` (`accountRoles.ts`), used by `useUserProjects.ts:84`, `useAccountMembers.ts:59`, and `useProjectMembers.ts:54` | Account Administrator, Account Member, a partner role, or `canManageAllAccounts`. `useUserProjects` also accepts organization access (`useOrganizationAccess`). Other users see only the projects where they have a membership, and on the Account Members page only the members and the invitations of those projects. The Account Members page filters in the browser: the user accounts and invitations APIs still return every member and every invitation of the account. | `accountBriefs`, `/o/c/projectmemberships` |
 | `useHasProject` (`pages/MyAccount/Projects/hooks/useHasProject.ts:15`), used by `useAccountType` | The current account has at least one project. The query counts the account's projects, not the user's memberships. | `/o/c/projects` read as the user |
-| `useAccountType` `isRestricted` (`pages/MyAccount/AccountMembers/hooks/useAccountType.ts:26`), used by `AccountMembers.tsx:184` | The current account has no project and no partner product, and no request that the check reads failed. A partner product is a product of the account's entitlements with the `partner-product` specification. | `/o/c/projects`, the account's contracts, `/accounts/{erc}/products` |
+| `useAccountType` `isRestricted` (`pages/MyAccount/AccountMembers/hooks/useAccountType.ts:26`), used by `AccountMembers.tsx:208` | The current account has no project and no partner product, and no request that the check reads failed. A partner product is a product of the account's entitlements with the `partner-product` specification. | `/o/c/projects`, the account's contracts, `/accounts/{erc}/products` |
 | `useProjectsWithOrders` `hasAccountProjects` (`pages/MyAccount/Projects/hooks/useProjectsWithOrders.ts:12`), used by `ProjectMembers.tsx:90` | The current account has at least one project with a placed order. The check counts the account's projects, not the user's memberships. When the orders cannot be read, it counts every project of the account. | `/o/c/projects`, placed orders |
 | `useProjectsWithOrders` with no projects, used by `BusinessEvents.tsx:437` and `TicketAttachmentsList.tsx:140` | The user sees no project with a placed order, after the membership filter | `/o/c/projects`, `/o/c/projectmemberships`, placed orders |
 | `useUserProjects` with no projects, used by `TicketAttachmentsUploaderOutlet.tsx:65` | The user sees no project, after the membership filter | `/o/c/projects`, `/o/c/projectmemberships` |
@@ -383,22 +383,23 @@ All classes are in `client-extensions/liferay-one-etc-spring-boot/src/main/java/
 
 | Endpoint | Check | Reads User | Source |
 | --- | --- | --- | --- |
-| `GET /accounts/{accountKey}/products/{productExternalReferenceCode}/usage` | LicenseKeyPermission (VIEW) | yes | `AccountsRestController.java:205` |
-| `GET /accounts/{externalReferenceCode}/invitations` | AccountPermission (VIEW) | yes | `AccountsRestController.java:131` |
-| `POST /accounts/{externalReferenceCode}/invitations` | AccountPermission or ProjectPermission (UPDATE) | yes | `AccountsRestController.java:328` |
-| `DELETE /accounts/{externalReferenceCode}/invitations/{accountInvitationId}` | AccountPermission or ProjectPermission (UPDATE) | yes | `AccountsRestController.java:96` |
-| `POST /accounts/{externalReferenceCode}/invitations/{accountInvitationId}/resend` | AccountPermission or ProjectPermission (UPDATE) | yes | `AccountsRestController.java:411` |
-| `GET /accounts/{externalReferenceCode}/jira/object-key` | AccountPermission (VIEW) | yes | `AccountsRestController.java:152` |
-| `GET /accounts/{externalReferenceCode}/license-keys` | LicenseKeyPermission (VIEW) | yes | `AccountsRestController.java:165` |
-| `GET /accounts/{externalReferenceCode}/license-keys/export` | LicenseKeyPermission (VIEW) | yes | `AccountsRestController.java:180` |
-| `GET /accounts/{externalReferenceCode}/placed-orders` | AccountPermission (`checkViewOrders`) | yes | `AccountsRestController.java:248` |
-| `GET /accounts/{externalReferenceCode}/placed-orders/{placedOrderId}` | AccountPermission (`checkViewOrders`) | yes | `AccountsRestController.java:296` |
-| `GET /accounts/{externalReferenceCode}/products` | AccountPermission (VIEW) | yes | `AccountsRestController.java:257` |
-| `POST /accounts/{externalReferenceCode}/sync-to-jsm` | AccountPermission (`checkSyncToJSM`: Administrator, Provisioning Administrator, or Provisioning Worker) | yes | `AccountsRestController.java:670` |
-| `POST /accounts/{externalReferenceCode}/user-accounts/by-email-address` | AdminPermission | yes | `AccountsRestController.java:461` |
-| `DELETE /accounts/{externalReferenceCode}/user-accounts/{userId}` | AccountPermission (ASSIGN_MEMBERS) | yes | `AccountsRestController.java:110` |
-| `PUT /accounts/{externalReferenceCode}/user-accounts/{userId}/account-roles` | AccountPermission (ASSIGN_MEMBERS) | yes | `AccountsRestController.java:538` |
-| `POST /accounts` | None. Any signed in user creates an account and becomes its Account Administrator. | yes | `AccountsRestController.java:247` |
+| `GET /accounts/{accountKey}/products/{productExternalReferenceCode}/usage` | LicenseKeyPermission (VIEW) | yes | `AccountsRestController.java:237` |
+| `GET /accounts/{externalReferenceCode}/cloud-native/applications` | AccountPermission (VIEW) | yes | `AccountsRestController.java:147` |
+| `GET /accounts/{externalReferenceCode}/invitations` | AccountPermission (VIEW) | yes | `AccountsRestController.java:133` |
+| `POST /accounts/{externalReferenceCode}/invitations` | AccountPermission or ProjectPermission (UPDATE) | yes | `AccountsRestController.java:360` |
+| `DELETE /accounts/{externalReferenceCode}/invitations/{accountInvitationId}` | AccountPermission or ProjectPermission (UPDATE) | yes | `AccountsRestController.java:98` |
+| `POST /accounts/{externalReferenceCode}/invitations/{accountInvitationId}/resend` | AccountPermission or ProjectPermission (UPDATE) | yes | `AccountsRestController.java:443` |
+| `GET /accounts/{externalReferenceCode}/jira/object-key` | AccountPermission (VIEW) | yes | `AccountsRestController.java:184` |
+| `GET /accounts/{externalReferenceCode}/license-keys` | LicenseKeyPermission (VIEW) | yes | `AccountsRestController.java:197` |
+| `GET /accounts/{externalReferenceCode}/license-keys/export` | LicenseKeyPermission (VIEW) | yes | `AccountsRestController.java:212` |
+| `GET /accounts/{externalReferenceCode}/placed-orders` | AccountPermission (`checkViewOrders`) | yes | `AccountsRestController.java:280` |
+| `GET /accounts/{externalReferenceCode}/placed-orders/{placedOrderId}` | AccountPermission (`checkViewOrders`) | yes | `AccountsRestController.java:328` |
+| `GET /accounts/{externalReferenceCode}/products` | AccountPermission (VIEW) | yes | `AccountsRestController.java:289` |
+| `POST /accounts/{externalReferenceCode}/sync-to-jsm` | AccountPermission (`checkSyncToJSM`: Administrator, Provisioning Administrator, or Provisioning Worker) | yes | `AccountsRestController.java:702` |
+| `POST /accounts/{externalReferenceCode}/user-accounts/by-email-address` | AdminPermission | yes | `AccountsRestController.java:493` |
+| `DELETE /accounts/{externalReferenceCode}/user-accounts/{userId}` | AccountPermission (ASSIGN_MEMBERS) | yes | `AccountsRestController.java:112` |
+| `PUT /accounts/{externalReferenceCode}/user-accounts/{userId}/account-roles` | AccountPermission (ASSIGN_MEMBERS) | yes | `AccountsRestController.java:570` |
+| `POST /accounts` | None. Any signed in user creates an account and becomes its Account Administrator. | yes | `AccountsRestController.java:279` |
 | `POST /activation-keys/generate` | AdminPermission, EnvironmentActivationPermission, LicenseKeyPermission (VIEW) | yes | `ActivationKeysRestController.java:275` |
 | `GET /activation-keys/generate-form` | AdminPermission, EnvironmentActivationPermission, LicenseKeyPermission, ProjectPermission (VIEW) | yes | `ActivationKeysRestController.java:128` |
 | `DELETE /activation-keys/subscriptions` | LicenseKeyPermission (VIEW) | yes | `ActivationKeysRestController.java:73` |
@@ -535,7 +536,7 @@ Each finding names the file and line. The findings are ordered by risk.
 
 ### High
 
-1. **A user who can change an account or a project can invite an Account Administrator.** `POST /accounts/{erc}/invitations` checks `UPDATE`, not `ASSIGN_MEMBERS` (`AccountsRestController.java:356` and `:367`). The invitation can carry any account role ERC, including `L_ACCOUNT_ADMINISTRATOR` (`AccountsRestController.java:753`), and the acceptance assigns every role in it (`AccountInvitationAcceptanceService.java:93`). `UPDATE` passes for a Project Admin and a Project Requester on a project (`ProjectPermission.java:128`), and for every member of a linked organization (`AccountPermission.java:129`). This breaks REQ-ACCESS-061. Check `ASSIGN_MEMBERS` when the invitation carries account roles. The resend and delete paths have the same check (`AccountsRestController.java:411`, `:666`).
+1. **A user who can change an account or a project can invite an Account Administrator.** `POST /accounts/{erc}/invitations` checks `UPDATE`, not `ASSIGN_MEMBERS` (`AccountsRestController.java:388` and `:367`). The invitation can carry any account role ERC, including `L_ACCOUNT_ADMINISTRATOR` (`AccountsRestController.java:785`), and the acceptance assigns every role in it (`AccountInvitationAcceptanceService.java:93`). `UPDATE` passes for a Project Admin and a Project Requester on a project (`ProjectPermission.java:128`), and for every member of a linked organization (`AccountPermission.java:129`). This breaks REQ-ACCESS-061. Check `ASSIGN_MEMBERS` when the invitation carries account roles. The resend and delete paths have the same check (`AccountsRestController.java:443`, `:666`).
 
 1. **The trial, provisioning, free key, and entitlement endpoints trust the caller.** Any signed in user can call them from the browser, and the pages do (`services/spring-boot/Trial.ts:21`, `LicenseKeys.ts:32`, `LiferayDataPlatform.ts:10`, `DigitalSalesRoom.ts:10`). With the service token, they:
 
@@ -558,7 +559,7 @@ Each finding names the file and line. The findings are ordered by risk.
 
 1. **SSA users cannot open the SSA pages.** The SSA routes live under `/admin` (`adminRoutes.tsx:142`), but the `/admin` page grants `VIEW` only to Finance Administrator and Provisioning Administrator (`05_admin/page.json`). An SSA Administrator or SSA User without one of those roles gets no page.
 
-1. **The restricted pages use two conditions.** REQ-ACCESS-091 asks for one shared condition, the account's projects. Account Members uses `useAccountType` `isRestricted` (`AccountMembers.tsx:184`), which adds a partner exception to `useHasProject` (LPD-117497), and Project Members counts the account's projects with a placed order (`ProjectMembers.tsx:90`). Business Events and Ticket Attachments use the membership filtered `useProjectsWithOrders` (`BusinessEvents.tsx:437`, `TicketAttachmentsList.tsx:140`), and the attachment uploader uses the membership filtered `useUserProjects` (`TicketAttachmentsUploaderOutlet.tsx:65`). A user in an account with projects and no membership sees "not included in your current plan" on those pages.
+1. **The restricted pages use two conditions.** REQ-ACCESS-091 asks for one shared condition, the account's projects. Account Members uses `useAccountType` `isRestricted` (`AccountMembers.tsx:208`), which adds a partner exception to `useHasProject` (LPD-117497), and Project Members counts the account's projects with a placed order (`ProjectMembers.tsx:90`). Business Events and Ticket Attachments use the membership filtered `useProjectsWithOrders` (`BusinessEvents.tsx:437`, `TicketAttachmentsList.tsx:140`), and the attachment uploader uses the membership filtered `useUserProjects` (`TicketAttachmentsUploaderOutlet.tsx:65`). A user in an account with projects and no membership sees "not included in your current plan" on those pages.
 
 1. **The account manager differs between the pages and the service.** The pages count Partner Manager and Provisioning Administrator as account managers (`accountRoles.ts`), with no partner entitlement check. The service counts Account Administrator and SSA Administrator, and partner managers only with the partner entitlement (`AccountPermission.java:87`). REQ-ACCESS-070 names Account Administrator, Partner Account Admin, and Administrator. A Partner Manager in an account without the entitlement sees the member actions and gets 403.
 
@@ -568,7 +569,7 @@ Each finding names the file and line. The findings are ordered by risk.
 
 1. **9 custom objects have no grant.** AIHubBetaPrivateAccessRequest, EntitlementDefinitionSku, EnvironmentAdmin, GetAppInformation, ProductFeedback, PublisherAssetAttachment, Report, and SalesRequest are readable only by the owner and an administrator. PublisherAsset is restricted to the account, so the members of its account can read it. Confirm that only the service reads the other 8.
 
-1. **`POST /accounts` has no limit.** Any signed in user can create any number of accounts and becomes the Account Administrator of each (`AccountsRestController.java:247`).
+1. **`POST /accounts` has no limit.** Any signed in user can create any number of accounts and becomes the Account Administrator of each (`AccountsRestController.java:279`).
 
 1. **The guest access card named the wrong entry resource.** `.agents/rules/guest-access.md` said that `[$OBJECT_DEFINITION_CLASS_NAME:<Name>$]` resolves to `com.liferay.object.model.ObjectEntry#<id>`. The portal prefix is `com.liferay.object.model.ObjectDefinition#` (`ObjectDefinitionConstants.java:14` in `modules/apps/object/object-api`). Fixed on 2026-10-20 (Go-Live Tasks T6.3). `.agents/rules/site-initializer-format.md` presents scope 3 as a trap in general. It is a trap only for a regular role.
 

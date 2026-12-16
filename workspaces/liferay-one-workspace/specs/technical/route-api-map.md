@@ -350,6 +350,7 @@ Each row is one endpoint of a `*RestController` in `liferay-one-etc-spring-boot`
 | `GET /accounts/{accountKey}/products/{productExternalReferenceCode}/usage` | `AccountsRestController.getProductUsage` | `licenseKeyPermission.check` | **No caller in the custom element** |
 | `POST /accounts/{externalReferenceCode}/invitations/{accountInvitationId}/resend` | `AccountsRestController.postInvitationsResend` | none in the method | `my-account` `/:accountERC/account-members` |
 | `DELETE /accounts/{externalReferenceCode}/invitations/{accountInvitationId}` | `AccountsRestController.deleteInvitations` | none in the method | `my-account` `/:accountERC/account-members` |
+| `GET /accounts/{externalReferenceCode}/cloud-native/applications` | `AccountsRestController.getCloudNativeApplications` | `accountPermission.check` | `my-account` `/:accountERC/account-members` |
 | `GET /accounts/{externalReferenceCode}/invitations` | `AccountsRestController.getInvitations` | `accountPermission.check` | `my-account` `/:accountERC/account-members` |
 | `POST /accounts/{externalReferenceCode}/invitations` | `AccountsRestController.postInvitations` | `projectPermission.check`, `accountPermission.check` | `my-account` `/:accountERC/account-members`, `/:accountERC/project-members` |
 | `GET /accounts/{externalReferenceCode}/jira/object-key` | `AccountsRestController.getJiraObjectKey` | `accountPermission.check` | **No caller in the custom element** |
@@ -517,7 +518,7 @@ These calls send `pageSize` `-1` on a collection that grows with customer data:
 - `pages/Admin/MPSummary/hooks/useOrderMetrics.ts:113` reads the `totalAmount` of every order to compute one sum.
 - `pages/Admin/MPSummary/hooks/useKPI.tsx:112`, `:116`, `:123`, and `:136` read every matching product, every catalog, and every report.
 - `pages/Admin/SSADashboard/hooks/useSSATrialsExtend.ts:21` reads every trial extension request.
-- `pages/MyAccount/AccountMembers/hooks/useAccountMembers.ts:69` and `:91`, and `pages/MyAccount/ProjectMembers/hooks/useProjectMembers.ts:56`, `:71`, `:84`, and `:98` read every user, project, project membership, and account role of the account.
+- `pages/MyAccount/AccountMembers/hooks/useAccountMembers.ts:70` and `:91`, and `pages/MyAccount/ProjectMembers/hooks/useProjectMembers.ts:56`, `:71`, `:84`, and `:98` read every user, project, project membership, and account role of the account.
 - `pages/MyAccount/AccountDetails/hooks/usePrimaryContact.ts:19`, `pages/OAuth2Authorize/AccountSelection/AccountSelection.tsx:53`, `pages/ProductPurchase/LiferayProduct/SEOStudio/SEOStudioForm.tsx:112`, `hooks/useDXPProductVersions.ts:59`, `services/headless/HeadlessAdminAddress.ts:27`, `services/actions/AppPublish.ts:604`, and `types/filters.ts:247`.
 
 12 product reads also send `productSpecifications.pageSize` `-1`. The number of specifications on one product bounds those reads, so the risk is low.
