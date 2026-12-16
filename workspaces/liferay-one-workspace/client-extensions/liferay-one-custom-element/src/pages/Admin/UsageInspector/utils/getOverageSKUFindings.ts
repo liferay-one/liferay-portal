@@ -68,17 +68,6 @@ function getOverageSKUFindings(
 	const getProduct = (skuExternalReferenceCode: string) =>
 		productsBySKU.get(skuExternalReferenceCode)?.[0];
 
-	const isPublished = (skuExternalReferenceCode: string) =>
-		productsBySKU
-			.get(skuExternalReferenceCode)
-			?.some(({skus}) =>
-				skus.some(
-					({externalReferenceCode, published}) =>
-						externalReferenceCode === skuExternalReferenceCode &&
-						published
-				)
-			);
-
 	return [
 		...toUsageFinding(
 			'overageOrder',
@@ -105,24 +94,6 @@ function getOverageSKUFindings(
 			'overage-skus-match-no-product-sku',
 			'danger',
 			{fixValues: [overageSKUField], messageValues: [overageSKUField]}
-		),
-		...toUsageFinding(
-			'overageOrder',
-			'skus',
-			overageSKUExternalReferenceCodes
-				.filter(
-					(skuExternalReferenceCode) =>
-						productsBySKU.has(skuExternalReferenceCode) &&
-						!isPublished(skuExternalReferenceCode)
-				)
-				.map((skuExternalReferenceCode) =>
-					toSKURecord(
-						skuExternalReferenceCode,
-						getProduct(skuExternalReferenceCode)
-					)
-				),
-			'overage-skus-are-not-published',
-			'info'
 		),
 		...toUsageFinding(
 			'overageOrder',
