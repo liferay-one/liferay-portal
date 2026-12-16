@@ -362,7 +362,7 @@ public class SalesforceServiceTest {
 			order, true, new UserAccount());
 
 		Assertions.assertFalse(jsonObject.has("aiHubAccountName"));
-		Assertions.assertEquals("CONTRACT", jsonObject.getString("contractId"));
+		Assertions.assertFalse(jsonObject.has("contractId"));
 		Assertions.assertEquals("PROJECT", jsonObject.getString("projectId"));
 
 		JSONArray projectContactsJSONArray = jsonObject.getJSONArray(
@@ -375,7 +375,28 @@ public class SalesforceServiceTest {
 		jsonObject = _salesforceService.getProjectJSONObject(
 			order, true, new UserAccount());
 
-		Assertions.assertFalse(jsonObject.has("projectContacts"));
+		projectContactsJSONArray = jsonObject.getJSONArray("projectContacts");
+
+		Assertions.assertTrue(projectContactsJSONArray.isEmpty());
+	}
+
+	@Test
+	public void testGetProjectJSONObjectOfAnOrderWithNoFormSendsEmptyProjectContacts() {
+		Order order = new Order();
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata", "{\"salesforceProjectId\": \"PROJECT\"}"));
+
+		JSONObject jsonObject = _salesforceService.getProjectJSONObject(
+			order, false, new UserAccount());
+
+		Assertions.assertEquals("PROJECT", jsonObject.getString("projectId"));
+
+		JSONArray projectContactsJSONArray = jsonObject.getJSONArray(
+			"projectContacts");
+
+		Assertions.assertTrue(projectContactsJSONArray.isEmpty());
 	}
 
 	@Test
@@ -610,6 +631,69 @@ public class SalesforceServiceTest {
 
 		Assertions.assertEquals(
 			"Single Year", jsonObject.getString("termType"));
+	}
+
+	@Test
+	public void testPostSalesforceOpportunityOrThrowSendsTheContractOutsideTheProject()
+		throws Exception {
+
+		SalesforceService salesforceService = _createSalesforceService(
+			Map.of());
+
+		Order order = _createOpportunityOrder("CMP");
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				"{\"salesforceContractId\": \"CONTRACT\", " +
+					"\"salesforceProjectId\": \"PROJECT\"}"));
+
+		salesforceService.postSalesforceOpportunityOrThrow(
+			_createCountry(), LocalDate.of(2027, 10, 31), "Subscription", order,
+			LocalDate.of(2026, 12, 3), new UserAccount());
+
+		salesforceService.postSalesforceOpportunity(
+			_createCountry(), "Subscription",
+			_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount());
+
+		order = _createOpportunityOrder("AI_HUB_TOKEN");
+
+		order.setCustomFields(
+			() -> Map.of(
+				"order-metadata",
+				"{\"salesforceContractId\": \"TOKEN_CONTRACT\", " +
+					"\"salesforceProjectId\": \"PROJECT\"}"));
+
+		salesforceService.postSalesforceOpportunity(
+			_createCountry(), "Subscription", order, new UserAccount());
+
+		Assertions.assertEquals(3, _postBodies.size());
+
+		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
+
+		Assertions.assertEquals("CONTRACT", jsonObject.getString("contractId"));
+
+		JSONObject projectJSONObject = jsonObject.getJSONObject("project");
+
+		Assertions.assertFalse(projectJSONObject.has("contractId"));
+
+		JSONArray projectContactsJSONArray = projectJSONObject.getJSONArray(
+			"projectContacts");
+
+		Assertions.assertTrue(projectContactsJSONArray.isEmpty());
+
+		jsonObject = new JSONObject(_postBodies.get(1));
+
+		Assertions.assertFalse(jsonObject.has("contractId"));
+
+		jsonObject = new JSONObject(_postBodies.get(2));
+
+		Assertions.assertEquals(
+			"TOKEN_CONTRACT", jsonObject.getString("contractId"));
+
+		projectJSONObject = jsonObject.getJSONObject("project");
+
+		Assertions.assertFalse(projectJSONObject.has("contractId"));
 	}
 
 	@Test
