@@ -307,6 +307,20 @@ public class CloudNativeOktaServiceTest {
 	}
 
 	@Test
+	public void testProvisionAccountsDoesNothingWhenTheSubscriberIsDisabled()
+		throws Exception {
+
+		ReflectionTestUtils.setField(
+			_cloudNativeOktaService, "_groupCreatedPubsubSubscriberEnabled",
+			false);
+
+		Assertions.assertEquals(
+			List.of(), _cloudNativeOktaService.provisionAccounts());
+
+		Mockito.verifyNoInteractions(_oktaService, _propertyService);
+	}
+
+	@Test
 	public void testProvisionAccountsWithoutDevOpsGroupIDStillCreatesGroups()
 		throws Exception {
 
@@ -332,6 +346,19 @@ public class CloudNativeOktaServiceTest {
 			Mockito.eq(_oktaApplicationId), Mockito.anyString(),
 			Mockito.anyString(), Mockito.anyString()
 		);
+	}
+
+	@Test
+	public void testProvisionGroupsDoesNothingWhenTheSubscriberIsDisabled()
+		throws Exception {
+
+		ReflectionTestUtils.setField(
+			_cloudNativeOktaService, "_groupCreatedPubsubSubscriberEnabled",
+			false);
+
+		_cloudNativeOktaService.provisionGroups(_account, _oktaApplicationId);
+
+		Mockito.verifyNoInteractions(_oktaService, _propertyService);
 	}
 
 	@Test
