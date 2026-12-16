@@ -5,6 +5,7 @@
 
 package com.liferay.one;
 
+import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.constants.CloudNativeApplicationConstants;
@@ -14,6 +15,7 @@ import com.liferay.one.model.Property;
 import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.service.CommerceOrderItemService;
 import com.liferay.one.service.CommerceOrderService;
+import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.PropertyService;
 import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.KeyedLock;
@@ -24,7 +26,6 @@ import com.liferay.portal.kernel.util.Validator;
 import java.time.Instant;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import org.json.JSONObject;
@@ -54,17 +55,8 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 			return;
 		}
 
-		Map<String, String> nameMap = orderItem.getName();
-
-		String name = null;
-
-		if (nameMap != null) {
-			name = nameMap.get("en_US");
-		}
-
 		if (!CommerceOrderItemUtil.isCanceled(orderItem) ||
-			!Objects.equals(
-				name, CommerceProductConstants.NAME_PAAS_EXPERIENCE)) {
+			!_isPaasExperience(orderItem)) {
 
 			return;
 		}
@@ -129,24 +121,14 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 			}
 
 			for (OrderItem orderItem : orderItems) {
-				if (Objects.equals(orderItem.getId(), commerceOrderItemId)) {
+				if (Objects.equals(orderItem.getId(), commerceOrderItemId) ||
+					!_isActiveOrderItem(orderItem, now) ||
+					!_isPaasExperience(orderItem)) {
+
 					continue;
 				}
 
-				Map<String, String> nameMap = orderItem.getName();
-
-				String name = null;
-
-				if (nameMap != null) {
-					name = nameMap.get("en_US");
-				}
-
-				if (Objects.equals(
-						name, CommerceProductConstants.NAME_PAAS_EXPERIENCE) &&
-					_isActiveOrderItem(orderItem, now)) {
-
-					return true;
-				}
+				return true;
 			}
 		}
 
@@ -172,11 +154,35 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 		return false;
 	}
 
+	private boolean _isPaasExperience(OrderItem orderItem) throws Exception {
+		Long productId = orderItem.getProductId();
+
+		if (productId == null) {
+			return false;
+		}
+
+		Product product = _commerceProductService.fetchProduct(productId);
+
+		if ((product != null) &&
+			Objects.equals(
+				product.getExternalReferenceCode(),
+				CommerceProductConstants.
+					EXTERNAL_REFERENCE_CODE_PAAS_EXPERIENCE)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	@Autowired
 	private CommerceOrderItemService _commerceOrderItemService;
 
 	@Autowired
 	private CommerceOrderService _commerceOrderService;
+
+	@Autowired
+	private CommerceProductService _commerceProductService;
 
 	@Autowired
 	private KeyedLock _keyedLock;
