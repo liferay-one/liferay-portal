@@ -330,7 +330,10 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 				messageValues: ['Overage Bucket Size'],
 			},
 			{message: 'allotment-entitlement-definitions-have-no-overage-sku'},
-			{message: 'overage-skus-are-not-published'},
+			{
+				message:
+					'allotment-entitlement-definitions-have-no-overage-rate',
+			},
 		] as UsageFinding[];
 
 		const findings = getAllFindings(
