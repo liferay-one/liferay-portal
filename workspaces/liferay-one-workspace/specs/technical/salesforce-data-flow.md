@@ -497,13 +497,14 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 | `accountId` | Account ERC (the Salesforce account ID) | `service/SalesforceService.java:140` |
 | `billingAddress` | Order billing address. Country and state as default locale names. Street is `street1 + " " + street2`. | `service/SalesforceService.java:151` |
 | `closeDate` | Order create date, `yyyy-MM-dd` UTC | `service/SalesforceService.java:342` |
+| `contractId` | `salesforceContractId` of the order metadata, when it has one | `SalesforceService._getContractId` |
 | `lineItems[]` | SKU ERC as `productId`, `quantity`, `unitPrice`, `orderType` `New`, or `Renewal Upgrade` for an AI Hub subscription upgrade. Start and end dates except for `AI_HUB_TOKEN`. A subscription upgrade gives the term that was priced. An AI Hub subscription upgrade also gives a line for the current SKU from `order-metadata.subscriptionUpgradeCurrentSkuExternalReferenceCode`, with `quantity` -1 and a positive `unitPrice`: the credit from `order-metadata.subscriptionUpgradeCredit` with its sign changed. The first line then gives the prorated cost of the target plan, and the two lines give the price of the upgrade. | `service/SalesforceService.java:89` |
 | `marketplaceDealId` | Order ID | `service/SalesforceService.java:346` |
 | `opportunityCurrency` | Order currency | `service/SalesforceService.java:348` |
 | `opportunityOwner`, `termType`, `typeOfBusiness` | `Marketplace Integration`, `Single Year` (`Prorated` for a subscription upgrade), `Existing Business` | `service/SalesforceService.java:350` |
 | `paymentMethodType` | `Offline` for `money-order` and for a subscription upgrade, else `Online` | `service/SalesforceService.java:213` |
 | `primaryContact` | Administrator or owner email of the metadata form, user names, role `Opportunity Owner` | `service/SalesforceService.java:244` |
-| `project` | `salesforceProjectId`, `salesforceContractId`, and the AI Hub or provisioning form. A subscription upgrade gives no form. | `service/SalesforceService.java:259` |
+| `project` | `salesforceProjectId`, and the AI Hub or provisioning form. A subscription upgrade, and an order with no form such as an overage order, give an empty `projectContacts`. | `SalesforceService.getProjectJSONObject` |
 
 When Salesforce later publishes the new opportunity as closed won, the inbound path finds the order by the opportunity ID, and the items by the line item IDs, and updates them.
 
