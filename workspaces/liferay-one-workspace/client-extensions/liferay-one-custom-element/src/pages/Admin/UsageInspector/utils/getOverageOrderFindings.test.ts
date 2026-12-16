@@ -13,7 +13,7 @@ import type {
 	UsageReportSettings,
 } from '~/types/usageInspection';
 
-const ORDER_EXTERNAL_REFERENCE_CODE = 'OVERAGE_ORDER_PROJECT_1_100_2026_09';
+const ORDER_EXTERNAL_REFERENCE_CODE = 'OVERAGE_PROJECT_1_100_2026_09';
 
 const USAGE_REPORT: InspectedUsageReport = {
 	accountExternalReferenceCode: 'ACCNT-001',
