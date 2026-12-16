@@ -146,13 +146,17 @@ The seed data uses `ACCNT-` and `PRJCT-` for accounts and projects, and `C_` pre
 
 The handler runs these steps for each record in `records`, in this order. A step that throws ends the record. The catch at `salesforce/pubsub/SalesforceOpportunityPubsubSubscriber.java:87` opens a Jira error issue, and the handler goes to the next record.
 
-1. Skip the record when `Product_Family__c` contains none of `E`, `P`, or `S` (`:281`).
-
 1. Skip the record unless it is `Closed Won`, or it is a `Renewal` that is `Closed Lost` (`:291`, `:259`).
+
+1. Fetch the order whose ERC is the opportunity ID.
+
+1. When that order is an overage order, complete it and stop. The run stops with no change when the order is completed or canceled, or when the stage is not `Closed Won`. See An Overage Opportunity Comes Back.
+
+1. Skip the record when `Product_Family__c` contains none of `E`, `P`, or `S` (`:281`).
 
 1. Skip the record when it has no `opportunityLineItems` and no `projectEntitlementLineItems` that match a `projectEntitlements` entry (`:308`).
 
-1. Fetch the order whose ERC is the opportunity ID. The run is a reprocessing when that order has order items, or when it exists and the record has project entitlement line items (`:326`).
+1. Decide if the run is a reprocessing. It is one when the order has order items, or when it exists and the record has project entitlement line items (`:326`).
 
 1. Split the line items. A line item with a quantity of zero or less is a realignment. Every other line item is provisionable (`:347`, `salesforce/model/SalesforceOpportunityLineItem.java:127`).
 
@@ -509,6 +513,20 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 
 When Salesforce later publishes the new opportunity as closed won, the inbound path finds the order by the opportunity ID, and the items by the line item IDs, and updates them.
 
+### An Overage Opportunity Comes Back
+
+An overage order does not use the rest of the inbound path. `SalesforceOpportunityPubsubSubscriber._completeOverageOrder` only completes the order, for these reasons:
+
+- The check of removed line items ends each order item whose ERC is not a line item ID. An overage item keeps the ERC of its usage report when the SKU stamp after the outbound opportunity fails (see finding 8). The order would then get a second item for each line.
+- The upsert of the order items replaces the contract of each item with the contract that matches the dates of the line. An overage line covers one month, so no contract matches it, and the item would lose its contract.
+- The project contacts, the environments, the workspace, and the emails belong to a purchase. An overage is usage that the customer already had.
+
+The order moves from processing to completed in one request. It does not go through pending, because pending is the status of an overage order that waits for a reviewer. The update of the completed order approves each usage report that the creation of the opportunity did not approve.
+
+The message changes no quantity and no price of the order.
+
+`_createOverageOpportunity` writes the opportunity ID to the order after the marketplace function answers. A closed won message that comes before that write finds no order. The subscriber skips it when the product family is `O`, and the order stays in processing until Salesforce publishes the opportunity again.
+
 ## Example: A Closed Won Opportunity Becomes an Order
 
 The example is a `New Business` opportunity `006A` for account `001A`, project `a0PA`, and one line item `00kA` for the Product2 `01tA`. The contract `800A` arrived before it. Each arrow is one REST call to Liferay unless it is labeled otherwise.
@@ -525,8 +543,9 @@ sequenceDiagram
 
     SF->>PS: publish {records: [{opportunity, account, project, opportunityLineItems, projectContactRoles}]}
     PS->>Sub: deliver message
-    Sub->>Sub: check family E/P/S, stage Closed Won, one or more line items
-    Sub->>LR: GET order by ERC 006A (404, so not reprocessing)
+    Sub->>Sub: check stage Closed Won
+    Sub->>LR: GET order by ERC 006A (404, so no overage order and not reprocessing)
+    Sub->>Sub: check family E/P/S, one or more line items
     Sub->>LR: PATCH account 001A (404), then PUT account 001A
     Sub->>LR: PATCH licensing custom fields of the new account
     Sub->>LR: GET account 001A, check duplicate names
@@ -604,7 +623,7 @@ The audit checked the Salesforce path against this change. Salesforce contact ro
 
 1. `Number_of_Pods__c` is a decimal in Salesforce and `sizing` is an integer custom field. Does Liferay round, cut, or reject a fraction?
 
-1. Which Salesforce product families does the marketplace function give to the opportunities it creates? When the family has none of `E`, `P`, or `S`, the inbound path skips that opportunity, and the order keeps the values that Liferay One sent.
+1. Which Salesforce product families does the marketplace function give to the opportunities it creates? An overage opportunity comes back with `O`, and the inbound path finds it by its order. For any other order, when the family has none of `E`, `P`, or `S`, the inbound path skips that opportunity, and the order keeps the values that Liferay One sent.
 
 1. Should a Salesforce account with `Active_Subscription__c` set to false change the Liferay account? Today the handler skips it, so Liferay never learns that the subscription ended.
 
