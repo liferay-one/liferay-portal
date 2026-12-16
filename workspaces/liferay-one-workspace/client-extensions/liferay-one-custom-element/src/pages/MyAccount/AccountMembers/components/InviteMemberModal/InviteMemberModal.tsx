@@ -33,6 +33,7 @@ const createEmptyInvite = () => ({
 
 type InviteMemberModalProps = {
 	accountExternalReferenceCode: string;
+	cloudNativeRoleNames: string[];
 	mutate: () => Promise<unknown>;
 	onClose: () => void;
 	roleNames: string[];
@@ -40,6 +41,7 @@ type InviteMemberModalProps = {
 
 const InviteMemberModal = ({
 	accountExternalReferenceCode,
+	cloudNativeRoleNames,
 	mutate,
 	onClose,
 	roleNames: availableRoleNames,
@@ -258,6 +260,7 @@ const InviteMemberModal = ({
 
 					<FieldBase label={i18n.translate('roles')}>
 						<AccountRolesSelect
+							cloudNativeRoleNames={cloudNativeRoleNames}
 							onClearRoles={() =>
 								setValue(`invites.${index}.roleNames`, [])
 							}

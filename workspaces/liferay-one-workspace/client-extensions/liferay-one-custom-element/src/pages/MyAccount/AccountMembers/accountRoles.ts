@@ -8,6 +8,7 @@ import {
 	ACCOUNT_ADMINISTRATOR,
 	ACCOUNT_BUYER,
 	ACCOUNT_MEMBER,
+	CNE_APPLICATION_ROLES,
 	MANAGEABLE_ACCOUNT_ROLES,
 	PARTNER_ACCOUNT_ADMIN,
 	PARTNER_ACCOUNT_ROLES,
@@ -17,6 +18,14 @@ import {
 
 import type {UserAccountModel} from '~/services/models/UserAccountModel';
 import type {RoleBrief, UserAccount} from '~/types/accounts';
+
+export function getCloudNativeRoleNames(roleNames: string[] = []) {
+	const uniqueRoleNames = new Set(roleNames);
+
+	return CNE_APPLICATION_ROLES.filter((roleName) =>
+		uniqueRoleNames.has(roleName)
+	);
+}
 
 export function isAdministratorRole(roleName: string) {
 	return (
