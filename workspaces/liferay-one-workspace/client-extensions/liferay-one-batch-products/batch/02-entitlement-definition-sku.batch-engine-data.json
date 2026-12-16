@@ -442,6 +442,26 @@
 			"skuExternalReferenceCode": "01t4u00000dchPtAAI"
 		},
 		{
+			"externalReferenceCode": "C_ENT_DEF_COMMITMENT_DATABASE_01tVO00000QiCPwYAN",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_COMMITMENT_DATABASE",
+			"skuExternalReferenceCode": "01tVO00000QiCPwYAN"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_COMMITMENT_LOGS_01tVO00000QiCPyYAN",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_COMMITMENT_LOGS",
+			"skuExternalReferenceCode": "01tVO00000QiCPyYAN"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_COMMITMENT_STORAGE_01tVO00000QiCPvYAN",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_COMMITMENT_STORAGE",
+			"skuExternalReferenceCode": "01tVO00000QiCPvYAN"
+		},
+		{
+			"externalReferenceCode": "C_ENT_DEF_COMMITMENT_TRAFFIC_NETWORKING_01tVO00000QiCPxYAN",
+			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_COMMITMENT_TRAFFIC_NETWORKING",
+			"skuExternalReferenceCode": "01tVO00000QiCPxYAN"
+		},
+		{
 			"externalReferenceCode": "C_ENT_DEF_CONSULTING_ARCHITECT_01t0g00000OM9MlAAL",
 			"r_entitlementDefinitionToSku_c_entitlementDefinitionERC": "C_ENT_DEF_CONSULTING_ARCHITECT",
 			"skuExternalReferenceCode": "01t0g00000OM9MlAAL"
