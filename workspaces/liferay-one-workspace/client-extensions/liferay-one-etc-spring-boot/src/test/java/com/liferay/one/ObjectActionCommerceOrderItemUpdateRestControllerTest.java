@@ -5,6 +5,7 @@
 
 package com.liferay.one;
 
+import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.order.client.custom.field.CustomField;
 import com.liferay.headless.commerce.admin.order.client.custom.field.CustomValue;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
@@ -17,11 +18,13 @@ import com.liferay.one.model.Property;
 import com.liferay.one.okta.service.OktaService;
 import com.liferay.one.service.CommerceOrderItemService;
 import com.liferay.one.service.CommerceOrderService;
+import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.PropertyService;
 import com.liferay.one.util.KeyedLock;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.json.JSONObject;
 
@@ -50,6 +53,9 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 			_objectActionCommerceOrderItemUpdateRestController,
 			"_commerceOrderService", _commerceOrderService);
 		ReflectionTestUtils.setField(
+			_objectActionCommerceOrderItemUpdateRestController,
+			"_commerceProductService", _commerceProductService);
+		ReflectionTestUtils.setField(
 			_objectActionCommerceOrderItemUpdateRestController, "_keyedLock",
 			new KeyedLock());
 		ReflectionTestUtils.setField(
@@ -76,6 +82,11 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		).thenReturn(
 			_OKTA_APPLICATION_ID
 		);
+
+		_mockProduct(
+			_PRODUCT_ID,
+			CommerceProductConstants.EXTERNAL_REFERENCE_CODE_PAAS_EXPERIENCE);
+		_mockProduct(_OTHER_PRODUCT_ID, "salesforce-product-" + UUID.randomUUID());
 	}
 
 	@Test
@@ -228,6 +239,20 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 	}
 
 	@Test
+	public void testPostSkipsOrderItemOfAnotherProduct() throws Exception {
+		OrderItem orderItem = _createOrderItem(
+			CommerceOrderItemConstants.STATUS_CANCELED, _ORDER_ITEM_ID);
+
+		orderItem.setProductId(_OTHER_PRODUCT_ID);
+
+		_mockOrderItem(orderItem);
+
+		_objectActionCommerceOrderItemUpdateRestController.post(_createJSON());
+
+		Mockito.verifyNoInteractions(_oktaService, _propertyService);
+	}
+
+	@Test
 	public void testPostSkipsOrderItemThatIsNotCanceled() throws Exception {
 		_mockOrderItem(
 			_createOrderItem(
@@ -260,9 +285,9 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		orderItem.setCustomFields(new CustomField[] {customField});
 
 		orderItem.setId(orderItemId);
-		orderItem.setName(
-			Map.of("en_US", CommerceProductConstants.NAME_PAAS_EXPERIENCE));
+		orderItem.setName(Map.of("en_US", "Product " + UUID.randomUUID()));
 		orderItem.setOrderId(_ORDER_ID);
+		orderItem.setProductId(_PRODUCT_ID);
 
 		return orderItem;
 	}
@@ -299,6 +324,21 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		);
 	}
 
+	private void _mockProduct(long productId, String externalReferenceCode)
+		throws Exception {
+
+		Product product = new Product();
+
+		product.setExternalReferenceCode(externalReferenceCode);
+		product.setProductId(productId);
+
+		Mockito.when(
+			_commerceProductService.fetchProduct(productId)
+		).thenReturn(
+			product
+		);
+	}
+
 	private static final long _ACCOUNT_ID = 1000L;
 
 	private static final String _OKTA_APPLICATION_ID = "0oa-cloud-native";
@@ -313,6 +353,10 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 
 	private static final long _OTHER_ORDER_ITEM_ID = 3001L;
 
+	private static final long _OTHER_PRODUCT_ID = 5001L;
+
+	private static final long _PRODUCT_ID = 5000L;
+
 	private static final long _PROPERTY_ID_CD = 4000L;
 
 	private static final long _PROPERTY_ID_TASKS = 4001L;
@@ -321,6 +365,8 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		Mockito.mock(CommerceOrderItemService.class);
 	private final CommerceOrderService _commerceOrderService = Mockito.mock(
 		CommerceOrderService.class);
+	private final CommerceProductService _commerceProductService =
+		Mockito.mock(CommerceProductService.class);
 	private ObjectActionCommerceOrderItemUpdateRestController
 		_objectActionCommerceOrderItemUpdateRestController;
 	private final OktaService _oktaService = Mockito.mock(OktaService.class);
