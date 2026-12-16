@@ -58,6 +58,25 @@ import reactor.util.retry.Retry;
 @Component
 public class ProductVersionService extends OneBaseService {
 
+	public ProductVersion fetchProductVersion(String externalReferenceCode)
+		throws Exception {
+
+		String response = fetch(
+			getAuthorization(),
+			UriComponentsBuilder.fromPath(
+				"/o/c/productversions/by-external-reference-code" +
+					"/{externalReferenceCode}"
+			).buildAndExpand(
+				externalReferenceCode
+			).toUri());
+
+		if (Validator.isNull(response)) {
+			return null;
+		}
+
+		return new ProductVersion(new JSONObject(response));
+	}
+
 	public String getFreeTierProductVersion() {
 		String productGroupVersion = null;
 

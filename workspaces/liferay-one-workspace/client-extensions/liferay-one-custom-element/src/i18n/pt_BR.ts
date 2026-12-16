@@ -885,6 +885,7 @@ export default {
 	'mac-addresses': 'Endereços MAC',
 	'main': 'Principal',
 	'main-information': 'Informações principais',
+	'major-version': 'Versão principal',
 	'make-sure-the-attachment-id-is-correct':
 		'Certifique-se de que o ID do anexo esteja correto.',
 	'make-sure-the-project-link-is-correct-and-that-you-have-access-to-this-project':
@@ -1403,6 +1404,9 @@ export default {
 		'Seção que mostra as últimas vendas realizadas.',
 	'section-that-shows-the-payments': 'Seção que mostra os pagamentos.',
 	'security': 'Segurança',
+	'security-announcements': 'Anúncios de segurança',
+	'security-announcements-description':
+		'Escolha a versão principal de cada projeto e inscreva o projeto nos anúncios de vulnerabilidades de segurança dessa versão. Os anúncios são para o contato de segurança do projeto.',
 	'security-breach-contacts': 'Contatos para violações de segurança',
 	'security-incident-contact': 'Contato para incidentes de segurança',
 	'see-the-privacy-policy-for-details':
@@ -1412,6 +1416,7 @@ export default {
 	'select-a-local-file-to-upload': 'Selecione um arquivo local para carregar',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'Selecione um arquivo local para fazer upload. Apenas um arquivo pode ser anexado por vez',
+	'select-a-major-version': 'Selecione uma versão principal',
 	'select-a-member-and-a-role': 'Selecione um membro e uma função.',
 	'select-a-role': 'Selecione uma função',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -1524,6 +1529,7 @@ export default {
 		'Envie sua solicitação para começar a usar o AI Hub. Após o envio, você receberá um e-mail do DocuSign com um formulário de pedido para ser assinado.',
 	'submit-your-request-to-join-the-beta-program-all-submissions-will-be-reviewed-and-youll-receive-an-email-with-the-outcome':
 		'Envie sua solicitação para participar do programa beta. Todos os envios serão revisados e você receberá um e-mail com o resultado.',
+	'subscribed': 'Inscrito',
 	'subscription': 'Assinatura',
 	'subscription-id': 'ID da subscrição',
 	'subscription-term': 'Termo de assinatura',

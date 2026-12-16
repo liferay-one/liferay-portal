@@ -16,3 +16,14 @@ export type ProjectLicensingSettings = Record<
 	id: number;
 	name: string;
 };
+
+export type ProjectSecurityAnnouncements = {
+	externalReferenceCode: string;
+	productVersionExternalReferenceCode: string;
+	subscribeToSecurityAnnouncements: boolean;
+};
+
+export type ProjectSecurityAnnouncementsRow = ProjectSecurityAnnouncements & {
+	id: number;
+	name: string;
+};

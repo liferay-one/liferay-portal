@@ -187,6 +187,17 @@
 		},
 		{
 			"deletionType": "disassociate",
+			"externalReferenceCode": "R_PRODUCT_VERSION_TO_PROJECT",
+			"label": {
+				"en_US": "Product Version to Project"
+			},
+			"name": "productVersionToProject",
+			"objectDefinitionExternalReferenceCode1": "C_PRODUCT_VERSION",
+			"objectDefinitionExternalReferenceCode2": "C_PROJECT",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
 			"externalReferenceCode": "R_PROJECT_TO_ACTIVATION_KEY",
 			"label": {
 				"en_US": "Project to Activation Key"
