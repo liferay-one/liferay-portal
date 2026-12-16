@@ -13,6 +13,7 @@ import com.liferay.one.model.UsageReport;
 import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.pubsub.Message;
 import com.liferay.one.pubsub.subscriber.BasePubsubSubscriber;
+import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.UsageReportService;
 import com.liferay.one.usage.OverageOrderGenerator;
 import com.liferay.one.usage.UsageReportGenerator;
@@ -135,6 +136,22 @@ public class AdminRestController extends OneBaseRestController {
 			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW
 		).put(
 			"usageSources", usageSourcesJSONArray
+		);
+
+		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
+	}
+
+	@PostMapping("/cloud-native/okta-groups/provision")
+	public ResponseEntity<String> postCloudNativeOktaGroupsProvision(
+			@AuthenticationPrincipal Jwt jwt)
+		throws Exception {
+
+		_adminPermission.check(jwt);
+
+		JSONObject jsonObject = new JSONObject(
+		).put(
+			"accountKeys",
+			new JSONArray(_cloudNativeOktaService.provisionAccounts())
 		);
 
 		return new ResponseEntity<>(jsonObject.toString(), HttpStatus.OK);
@@ -398,6 +415,9 @@ public class AdminRestController extends OneBaseRestController {
 	@Autowired(required = false)
 	private List<BasePubsubSubscriber> _basePubsubSubscribers =
 		Collections.emptyList();
+
+	@Autowired
+	private CloudNativeOktaService _cloudNativeOktaService;
 
 	@Value("${liferay.one.commerce.channel.external.reference.code}")
 	private String _commerceChannelExternalReferenceCode;

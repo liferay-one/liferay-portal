@@ -813,6 +813,9 @@ public class SalesforceOpportunityPubsubSubscriber
 			}
 		}
 
+		_provisioningSubdomainService.provisionSubdomain(
+			account, provisionableSalesforceOpportunityLineItems);
+
 		_provisioningEnvironmentService.provisionCloudNativeEnvironments(
 			account, contracts, provisionableSalesforceOpportunityLineItems);
 
@@ -822,9 +825,6 @@ public class SalesforceOpportunityPubsubSubscriber
 				provisionableSalesforceOpportunityLineItems, salesforceProject,
 				salesforceProjectContactRoles, warningMessages);
 		}
-
-		_provisioningSubdomainService.provisionSubdomain(
-			account, provisionableSalesforceOpportunityLineItems);
 
 		_provisioningProjectEntitlementService.processProjectEntitlements(
 			account, contracts, currencyCode, recordJSONObject, renewal,
