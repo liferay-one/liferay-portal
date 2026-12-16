@@ -21,11 +21,10 @@ import {
 	canAccessAccountMembers,
 	canManageAccountMembers,
 } from '~/pages/MyAccount/AccountMembers/accountRoles';
-import getRoleLabel from '~/pages/MyAccount/AccountMembers/utils/getRoleLabel';
 import {useAccountMemberActions} from '~/pages/MyAccount/AccountMembers/hooks/useAccountMemberActions';
 import {useAccountMembers} from '~/pages/MyAccount/AccountMembers/hooks/useAccountMembers';
 import {useAccountType} from '~/pages/MyAccount/AccountMembers/hooks/useAccountType';
-
+import getRoleLabel from '~/pages/MyAccount/AccountMembers/utils/getRoleLabel';
 import Accounts from '~/services/spring-boot/Accounts';
 import {CNE_APPLICATION_ROLES} from '~/utils/accountRoleConstants';
 
