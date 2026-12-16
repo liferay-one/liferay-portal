@@ -78,49 +78,53 @@ All role sources in this table are in `client-extensions/liferay-one-batch/batch
 
 | Role | ERC | Type | Line | Assigned By |
 | --- | --- | --- | --- | --- |
-| Account Administrator | `L_ACCOUNT_ADMINISTRATOR` | account | 208 | The creator of an account (`AccountsRestController.java:311`). The first Salesforce contact of an account that has no designated administrator (`ProvisioningContactService.java:136`). An accepted invitation (`AccountInvitationAcceptanceService.java:93`). An account manager (`AccountsRestController.java:538`). |
+| Account Administrator | `L_ACCOUNT_ADMINISTRATOR` | account | 233 | The creator of an account (`AccountsRestController.java:311`). The first Salesforce contact of an account that has no designated administrator (`ProvisioningContactService.java:136`). An accepted invitation (`AccountInvitationAcceptanceService.java:93`). An account manager (`AccountsRestController.java:538`). |
 | Account App Publisher | `C_ACCOUNT_APP_PUBLISHER` | account | 13 | Manual. The Publisher Dashboard lets only this role start an app submission. |
 | Account Buyer | `C_ACCOUNT_BUYER` | account | 18 | An account manager or an invitation |
-| Account Member | `L_ACCOUNT_MEMBER` | account | 213 | An account manager or an invitation |
+| Account Member | `L_ACCOUNT_MEMBER` | account | 238 | An account manager or an invitation |
 | Account Solution Publisher | `C_ACCOUNT_SOLUTION_PUBLISHER` | account | 23 | Manual. The Publisher Dashboard lets only this role start a solution submission. |
-| Account Supplier | `L_ACCOUNT_SUPPLIER` | account | 218 | Manual. Liferay shows the catalog of a supplier account only to this role, and gives the regular role Supplier with it. |
+| Account Supplier | `L_ACCOUNT_SUPPLIER` | account | 243 | Manual. Liferay shows the catalog of a supplier account only to this role, and gives the regular role Supplier with it. |
 | Article Administrator | `C_ARTICLE_ADMIN` | site | 28 | Manual |
-| Cloud Native Contact | `C_CLOUD_NATIVE_CONTACT` | account | 33 | A project contact designation (`ProjectRestController.java:397`). Its holders get the Okta Cloud Native app (`UserAssignmentService.java:119`). |
-| Critical Incident Contact | `C_CRITICAL_INCIDENT_CONTACT` | account | 38 | A project contact designation (`ProjectRestController.java:397`) or an invitation |
-| Customer | `C_CUSTOMER` | regular | 43 | Membership in the Customers user group (`16-user-group.batch-engine-data.json:13`). No code adds users to the group. |
-| Customer Experience Manager | `C_CUSTOMER_EXPERIENCE_MANAGER` | account | 48 | A Salesforce contact role (`ProvisioningContactService.java:118`) |
-| Dashboard Viewer | `C_DASHBOARD_VIEWER` | regular | 53 | Manual. No code reads it. |
-| Data Breach Contact | `C_DATA_BREACH_CONTACT` | account | 58 | A project contact designation |
-| Documentation Administrator | `C_DOCUMENTATION_ADMIN` | site | 63 | Manual |
-| Finance Administrator | `C_FINANCE_ADMIN` | regular | 68 | Manual |
-| LDP Administrator | `C_LDP_ADMIN` | account | 73 | A project contact designation |
-| Liferay Sales | `C_LIFERAY_SALES` | account | 78 | A Salesforce contact role |
-| Liferay Staff | `C_LIFERAY_STAFF` | regular | 83 | Membership in the Employees organization (`organizations.json`), which holds the role (`roles-assignments.json`). The Okta group Employees fills the organization through its `oktaGroupId` link (`OktaUsersPubsubSubscriber`, `POST /organizations/{organizationId}/sync-from-okta`). |
-| Marketplace Account Administrator | `C_MARKETPLACE_ACCOUNT_ADMIN` | account | 88 | Outside the workspace: the marketplace data migration gave it to members of the business accounts it created. No workspace code assigns or reads it. Its grants let the holder buy for the account. |
-| Marketplace Publisher | `C_MARKETPLACE_PUBLISHER` | regular | 93 | Manual |
-| PaaS User | `C_PAAS_USER` | account | 98 | A project contact designation |
-| Partner | `C_PARTNER` | regular | 103 | Membership in the Partners user group (`16-user-group.batch-engine-data.json:39`). No code adds users to the group. |
-| Partner Account Admin | `C_PARTNER_ACCOUNT_ADMIN` | account | 108 | An account manager or an invitation |
-| Partner Manager | `C_PARTNER_MANAGER` | account | 113 | An account manager or an invitation |
-| Partner Marketing User | `C_PARTNER_MARKETING_USER` | account | 118 | An account manager or an invitation |
-| Partner Member | `C_PARTNER_MEMBER` | account | 123 | An account manager or an invitation |
-| Partner Sales User | `C_PARTNER_SALES_USER` | account | 128 | An account manager or an invitation |
-| Partner Technical User | `C_PARTNER_TECHNICAL_USER` | account | 133 | An account manager or an invitation |
-| Primary Contact | `C_PRIMARY_CONTACT` | account | 138 | A Salesforce contact role |
-| Privacy Breach Contact | `C_PRIVACY_BREACH_CONTACT` | account | 143 | A project contact designation |
-| Project Admin | `C_PROJECT_ADMIN` | account | 148 | A project membership (`ProjectRestController.java:362`) or an invitation. The ERC is stored on the `ProjectMembership` entry. It is not assigned as a Liferay account role. |
-| Project Requester | `C_PROJECT_REQUESTER` | account | 153 | The same as Project Admin |
-| Project User | `C_PROJECT_USER` | account | 158 | The same as Project Admin. Every Salesforce project contact gets it (`ProvisioningContactService.java:197`). |
-| Provisioning Administrator | `C_PROVISIONING_ADMIN` | regular | 163 | Manual |
-| Provisioning Worker | `C_PROVISIONING_WORKER` | regular | 168 | Manual |
-| SSA | `C_SSA` | regular | 193 | Manual. No code reads it. |
-| SSA Administrator | `C_SSA_ADMIN` | account | 198 | The SSA dashboard, in the SSA account (`ManageUserRolesModal.tsx`) |
-| SSA User | `C_SSA_USER` | account | 203 | The SSA dashboard, in the SSA account |
-| Secondary Contact | `C_SECONDARY_CONTACT` | account | 173 | A Salesforce contact role |
-| Security Breach Contact | `C_SECURITY_BREACH_CONTACT` | account | 178 | A project contact designation |
-| Security Incident Contact | `C_SECURITY_INCIDENT_CONTACT` | account | 183 | A project contact designation, or the Salesforce contact role Security Incident Contact on the project of the record (`ProvisioningContactService.java:166`). It is never an account role. |
-| Site Content Reviewer | `L_SITE_CONTENT_REVIEWER` | site | 223 | Manual |
-| Solution Architect | `C_SOLUTION_ARCHITECT` | account | 188 | A Salesforce contact role |
+| CNE Continuous Delivery | `C_CNE_CONTINUOUS_DELIVERY` | account | 38 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Argo CD (`CloudNativeOktaService.java:232`). |
+| CNE Monitoring | `C_CNE_MONITORING` | account | 43 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Grafana (`CloudNativeOktaService.java:232`). |
+| CNE Tasks | `C_CNE_TASKS` | account | 48 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for Argo Workflows (`CloudNativeOktaService.java:232`). |
+| CNE Viewer | `C_CNE_VIEWER` | account | 53 | An account manager in Edit Permissions or an invitation. Its holders are members of the Okta group for read-only access to all three Cloud Native applications (`CloudNativeOktaService.java:232`). |
+| Cloud Native Contact | `C_CLOUD_NATIVE_CONTACT` | account | 33 | A project contact designation (`ProjectRestController.java:397`). Its holders get the Okta Cloud Native app (`UserAssignmentService.java:122`). |
+| Critical Incident Contact | `C_CRITICAL_INCIDENT_CONTACT` | account | 58 | A project contact designation (`ProjectRestController.java:397`) or an invitation |
+| Customer | `C_CUSTOMER` | regular | 63 | Membership in the Customers user group (`16-user-group.batch-engine-data.json:13`). No code adds users to the group. |
+| Customer Experience Manager | `C_CUSTOMER_EXPERIENCE_MANAGER` | account | 68 | A Salesforce contact role (`ProvisioningContactService.java:118`) |
+| Dashboard Viewer | `C_DASHBOARD_VIEWER` | regular | 73 | Manual. No code reads it. |
+| Data Breach Contact | `C_DATA_BREACH_CONTACT` | account | 78 | A project contact designation |
+| Documentation Administrator | `C_DOCUMENTATION_ADMIN` | site | 83 | Manual |
+| Finance Administrator | `C_FINANCE_ADMIN` | regular | 88 | Manual |
+| LDP Administrator | `C_LDP_ADMIN` | account | 93 | A project contact designation |
+| Liferay Sales | `C_LIFERAY_SALES` | account | 98 | A Salesforce contact role |
+| Liferay Staff | `C_LIFERAY_STAFF` | regular | 103 | Membership in the Employees organization (`organizations.json`), which holds the role (`roles-assignments.json`). The Okta group Employees fills the organization through its `oktaGroupId` link (`OktaUsersPubsubSubscriber`, `POST /organizations/{organizationId}/sync-from-okta`). |
+| Marketplace Account Administrator | `C_MARKETPLACE_ACCOUNT_ADMIN` | account | 108 | Outside the workspace: the marketplace data migration gave it to members of the business accounts it created. No workspace code assigns or reads it. Its grants let the holder buy for the account. |
+| Marketplace Publisher | `C_MARKETPLACE_PUBLISHER` | regular | 113 | Manual |
+| PaaS User | `C_PAAS_USER` | account | 118 | A project contact designation |
+| Partner | `C_PARTNER` | regular | 123 | Membership in the Partners user group (`16-user-group.batch-engine-data.json:39`). No code adds users to the group. |
+| Partner Account Admin | `C_PARTNER_ACCOUNT_ADMIN` | account | 128 | An account manager or an invitation |
+| Partner Manager | `C_PARTNER_MANAGER` | account | 133 | An account manager or an invitation |
+| Partner Marketing User | `C_PARTNER_MARKETING_USER` | account | 138 | An account manager or an invitation |
+| Partner Member | `C_PARTNER_MEMBER` | account | 143 | An account manager or an invitation |
+| Partner Sales User | `C_PARTNER_SALES_USER` | account | 148 | An account manager or an invitation |
+| Partner Technical User | `C_PARTNER_TECHNICAL_USER` | account | 153 | An account manager or an invitation |
+| Primary Contact | `C_PRIMARY_CONTACT` | account | 158 | A Salesforce contact role |
+| Privacy Breach Contact | `C_PRIVACY_BREACH_CONTACT` | account | 163 | A project contact designation |
+| Project Admin | `C_PROJECT_ADMIN` | account | 168 | A project membership (`ProjectRestController.java:362`) or an invitation. The ERC is stored on the `ProjectMembership` entry. It is not assigned as a Liferay account role. |
+| Project Requester | `C_PROJECT_REQUESTER` | account | 173 | The same as Project Admin |
+| Project User | `C_PROJECT_USER` | account | 178 | The same as Project Admin. Every Salesforce project contact gets it (`ProvisioningContactService.java:197`). |
+| Provisioning Administrator | `C_PROVISIONING_ADMIN` | regular | 183 | Manual |
+| Provisioning Worker | `C_PROVISIONING_WORKER` | regular | 193 | Manual |
+| SSA | `C_SSA` | regular | 218 | Manual. No code reads it. |
+| SSA Administrator | `C_SSA_ADMIN` | account | 223 | The SSA dashboard, in the SSA account (`ManageUserRolesModal.tsx`) |
+| SSA User | `C_SSA_USER` | account | 228 | The SSA dashboard, in the SSA account |
+| Secondary Contact | `C_SECONDARY_CONTACT` | account | 198 | A Salesforce contact role |
+| Security Breach Contact | `C_SECURITY_BREACH_CONTACT` | account | 203 | A project contact designation |
+| Security Incident Contact | `C_SECURITY_INCIDENT_CONTACT` | account | 208 | A project contact designation, or the Salesforce contact role Security Incident Contact on the project of the record (`ProvisioningContactService.java:166`). It is never an account role. |
+| Site Content Reviewer | `L_SITE_CONTENT_REVIEWER` | site | 248 | Manual |
+| Solution Architect | `C_SOLUTION_ARCHITECT` | account | 213 | A Salesforce contact role |
 
 The Salesforce contact role is the `Contact_Role__c` value, matched to an account role by name (`ProvisioningContactService.java:114`). Security Incident Contact is the exception: it becomes a project membership, not an account role. The table lists the 5 roles that `EmployeeRoles.java:19` names as Liferay workers; Salesforce can send any account role name.
 
@@ -404,13 +408,14 @@ All classes are in `client-extensions/liferay-one-etc-spring-boot/src/main/java/
 | `GET /activation-keys/{activationKeyId}` | LicenseKeyPermission (VIEW) | yes | `ActivationKeysRestController.java:92` |
 | `PATCH /activation-keys/{activationKeyId}/active` | AdminPermission, EnvironmentActivationPermission | yes | `ActivationKeysRestController.java:236` |
 | `GET /activation-keys/{activationKeyId}/download` | LicenseKeyPermission (VIEW) | yes | `ActivationKeysRestController.java:101` |
-| `POST /admin/jira/team-roles/sync` | AdminPermission | yes | `AdminRestController.java:143` |
-| `POST /admin/pubsub/dispatch` | AdminPermission | yes | `AdminRestController.java:161` |
-| `GET /admin/pubsub/subscribers` | AdminPermission | yes | `AdminRestController.java:63` |
-| `POST /admin/usage-reports/generate` | AdminPermission | yes | `AdminRestController.java:212` |
-| `GET /admin/usage-reports/settings` | AdminPermission | yes | `AdminRestController.java:95` |
-| `POST /admin/usage-reports/generate-overage-orders` | AdminPermission | yes | `AdminRestController.java:250` |
-| `POST /admin/usage-reports/{externalReferenceCode}/recalculate-overage` | AdminPermission | yes | `AdminRestController.java:283` |
+| `POST /admin/cloud-native/okta-groups/provision` | AdminPermission | yes | `AdminRestController.java:145` |
+| `POST /admin/jira/team-roles/sync` | AdminPermission | yes | `AdminRestController.java:160` |
+| `POST /admin/pubsub/dispatch` | AdminPermission | yes | `AdminRestController.java:178` |
+| `GET /admin/pubsub/subscribers` | AdminPermission | yes | `AdminRestController.java:64` |
+| `POST /admin/usage-reports/generate` | AdminPermission | yes | `AdminRestController.java:229` |
+| `GET /admin/usage-reports/settings` | AdminPermission | yes | `AdminRestController.java:96` |
+| `POST /admin/usage-reports/generate-overage-orders` | AdminPermission | yes | `AdminRestController.java:267` |
+| `POST /admin/usage-reports/{externalReferenceCode}/recalculate-overage` | AdminPermission | yes | `AdminRestController.java:300` |
 | `POST /app-license-keys` | AdminPermission | yes | `AppLicenseKeysRestController.java:93` |
 | `PUT /app-license-keys/activate` | AdminPermission | yes | `AppLicenseKeysRestController.java:144` |
 | `PUT /app-license-keys/deactivate` | AdminPermission | yes | `AppLicenseKeysRestController.java:155` |
@@ -513,7 +518,7 @@ Liferay calls the 17 handlers under `/object/action/**` when an object action fi
 | `POST /object/action/account/update` | Syncs the account | `ObjectActionAccountUpdateRestController.java:32` |
 | `POST /object/action/commerce/order/item/entitlement/generation` | Generates entitlements for the order item | `ObjectActionCommerceOrderItemEntitlementGenerationRestController.java:28` |
 | `POST /object/action/commerce/order/item/entitlement/update` | Updates the order item's entitlements | `ObjectActionCommerceOrderItemEntitlementUpdateRestController.java:28` |
-| `POST /object/action/commerce/order/item/update` | Handles an order item update | `ObjectActionCommerceOrderItemUpdateRestController.java:46` |
+| `POST /object/action/commerce/order/item/update` | Handles an order item update | `ObjectActionCommerceOrderItemUpdateRestController.java:52` |
 | `POST /object/action/commerce/order/update` | Dispatches an order update | `ObjectActionCommerceOrderUpdateRestController.java:26` |
 | `POST /object/action/commerce/product/definition/update` | Handles a product update | `ObjectActionCommerceProductDefinitionUpdateRestController.java:30` |
 | `POST /object/action/organization/create` | Syncs the organization | `ObjectActionOrganizationCreateRestController.java:30` |
@@ -547,7 +552,7 @@ Each finding names the file and line. The findings are ordered by risk.
 
 ### Medium
 
-1. **The project role grants are inert.** The 4 scope 3 grants to Project Admin and Project Requester (`L1000`, `L1009`, `L1036`, `L1045`) and the account grant to Project Admin (`L391`) apply only to a user who holds the role as a Liferay account role. The code stores project roles on `ProjectMembership` and never assigns them as account roles (`UserAssignmentService.java:194`). So a Project Admin or a Project Requester with no account role cannot record a DXP authorization (`Congratulations.tsx:47`), against REQ-ACCESS-027. TicketAttachment does not depend on these grants. Account Member holds `ADD_OBJECT_ENTRY` on it (`L1407`), so Liferay accepts the create in the user's own account, and `ProjectPermission` (`UPDATE`) in etc-spring-boot decides who can upload. Because a member can also create an entry directly, etc-spring-boot does not trust the entry's ticket: `complete-upload` and the hourly comment retry post a comment only when the ticket belongs to the entry's project and that project belongs to the entry's account. The hourly retry also checks that the entry's creator has `UPDATE` on the project, as `complete-upload` checks the caller, and clears the draft when the creator does not or no longer exists. A Jira issue that does not exist fails this check. The draft holds only the comment text that the user wrote, and the retry builds the comment again with the entry's creator as the author, so a member who writes the draft directly cannot change the author line or the link to the attachment. When Jira cannot answer, the comment stays as a draft for the next retry.
+1. **The project role grants are inert.** The 4 scope 3 grants to Project Admin and Project Requester (`L1000`, `L1009`, `L1036`, `L1045`) and the account grant to Project Admin (`L391`) apply only to a user who holds the role as a Liferay account role. The code stores project roles on `ProjectMembership` and never assigns them as account roles (`UserAssignmentService.java:197`). So a Project Admin or a Project Requester with no account role cannot record a DXP authorization (`Congratulations.tsx:47`), against REQ-ACCESS-027. TicketAttachment does not depend on these grants. Account Member holds `ADD_OBJECT_ENTRY` on it (`L1407`), so Liferay accepts the create in the user's own account, and `ProjectPermission` (`UPDATE`) in etc-spring-boot decides who can upload. Because a member can also create an entry directly, etc-spring-boot does not trust the entry's ticket: `complete-upload` and the hourly comment retry post a comment only when the ticket belongs to the entry's project and that project belongs to the entry's account. The hourly retry also checks that the entry's creator has `UPDATE` on the project, as `complete-upload` checks the caller, and clears the draft when the creator does not or no longer exists. A Jira issue that does not exist fails this check. The draft holds only the comment text that the user wrote, and the retry builds the comment again with the entry's creator as the author, so a member who writes the draft directly cannot change the author line or the link to the attachment. When Jira cannot answer, the comment stays as a draft for the next retry.
 
 1. **Pages write to objects that the user cannot add to.** `POST /o/c/trialextensionrequests` (`ExtendSSATrialModal.tsx:106`) and its `PATCH` (`ExtendRequestModal.tsx:239`) have no `ADD_OBJECT_ENTRY` or `UPDATE` grant for the SSA roles. `POST /o/c/getappinformations` (`GetAppInformations.ts:20`) has no grant. Each call works only for an administrator.
 
