@@ -163,7 +163,7 @@ Terms used in this file:
 
 | ID | Requirement | Priority | Tickets | Verified By |
 | --- | --- | --- | --- | --- |
-| REQ-ORDERS-140 | When a PaaS Experience order item is canceled, the system deletes the Okta application of the account. It keeps the application when the account has another approved PaaS Experience item that has not ended. | P1 | LPD-89439, LPD-107697 | `REST-POST-OBJECT-ACTION-COMMERCE-ORDER-ITEM-UPDATE` |
+| REQ-ORDERS-140 | When a PaaS Experience order item is canceled, the system deletes the Okta application of the account. It keeps the application when the account has another approved PaaS Experience item that has not ended. An item is a PaaS Experience item when its product has the external reference code `salesforce-product-liferay-paas-experience`, whatever the item's name: an order item keeps the product name it had when it was ordered, so older items are named Liferay PaaS Experience. | P1 | LPD-89439, LPD-107697, LPD-109307 | `REST-POST-OBJECT-ACTION-COMMERCE-ORDER-ITEM-UPDATE` |
 
 ## Subscription Upgrades
 
