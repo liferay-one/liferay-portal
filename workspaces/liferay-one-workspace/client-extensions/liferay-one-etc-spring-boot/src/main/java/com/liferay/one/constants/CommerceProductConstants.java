@@ -17,6 +17,9 @@ public class CommerceProductConstants {
 	public static final String EXTERNAL_REFERENCE_CODE_LIFERAY_PLATFORM =
 		"salesforce-product-liferay-platform";
 
+	public static final String EXTERNAL_REFERENCE_CODE_PAAS_EXPERIENCE =
+		"salesforce-product-liferay-paas-experience";
+
 	public static final String
 		NAME_LIFERAY_CLOUD_NATIVE_DIGITAL_ACCELERATOR_BUNDLE =
 			"Liferay Cloud Native - Digital Accelerator Bundle";
@@ -32,8 +35,6 @@ public class CommerceProductConstants {
 	public static final String
 		NAME_LIFERAY_CLOUD_NATIVE_STANDARD_OPERATIONS_BUNDLE =
 			"Liferay Cloud Native - Standard Operations Bundle";
-
-	public static final String NAME_PAAS_EXPERIENCE = "PaaS Experience";
 
 	public static final String
 		OPTION_EXTERNAL_REFERENCE_CODE_SALESFORCE_PRODUCT =

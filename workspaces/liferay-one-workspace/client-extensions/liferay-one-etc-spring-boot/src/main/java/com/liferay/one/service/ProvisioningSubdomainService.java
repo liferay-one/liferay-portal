@@ -6,6 +6,8 @@
 package com.liferay.one.service;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.Account;
+import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
+import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.model.Property;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
@@ -38,10 +40,7 @@ public class ProvisioningSubdomainService {
 		for (SalesforceOpportunityLineItem salesforceOpportunityLineItem :
 				salesforceOpportunityLineItems) {
 
-			if (Objects.equals(
-					salesforceOpportunityLineItem.getProductName(),
-					_PRODUCT_NAME_PAAS_EXPERIENCE)) {
-
+			if (_isPaasExperience(salesforceOpportunityLineItem)) {
 				paasExperience = true;
 
 				break;
@@ -125,8 +124,35 @@ public class ProvisioningSubdomainService {
 		return null;
 	}
 
-	private static final String _PRODUCT_NAME_PAAS_EXPERIENCE =
-		"PaaS Experience";
+	private boolean _isPaasExperience(
+			SalesforceOpportunityLineItem salesforceOpportunityLineItem)
+		throws Exception {
+
+		String product2Id = salesforceOpportunityLineItem.getProduct2Id();
+
+		if (Validator.isNull(product2Id)) {
+			return false;
+		}
+
+		Long productId = _commerceSkuService.fetchProductId(product2Id);
+
+		if (productId == null) {
+			return false;
+		}
+
+		Product product = _commerceProductService.fetchProduct(productId);
+
+		if ((product != null) &&
+			Objects.equals(
+				product.getExternalReferenceCode(),
+				CommerceProductConstants.
+					EXTERNAL_REFERENCE_CODE_PAAS_EXPERIENCE)) {
+
+			return true;
+		}
+
+		return false;
+	}
 
 	private static final String _SUBDOMAIN_CHARACTERS =
 		"abcdefghijklmnopqrstuvwxyz";
@@ -140,6 +166,12 @@ public class ProvisioningSubdomainService {
 
 	@Autowired
 	private CloudNativeOktaService _cloudNativeOktaService;
+
+	@Autowired
+	private CommerceProductService _commerceProductService;
+
+	@Autowired
+	private CommerceSkuService _commerceSkuService;
 
 	@Autowired
 	private PropertyService _propertyService;
