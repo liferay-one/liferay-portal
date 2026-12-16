@@ -110,7 +110,7 @@ The run happens on the cron in `liferay.one.usage.report.cron` (UTC) for the pre
 
 1. Read consumption through the adapter and convert it to the metric's unit. No data means skip with a warning, not a zero.
 
-1. Write the report. The ERC is `C_USAGE_REPORT_<PROJECT>_<USAGE_DEFINITION>_<yyyy_MM>`, with hyphens turned to underscores and uppercased. The product recorded on it is the one whose SKU granted the allotment.
+1. Write the report. The ERC is `<PROJECT>_<USAGE_DEFINITION>_<yyyy_MM>`, with hyphens turned to underscores and uppercased. The product recorded on it is the one whose SKU granted the allotment.
 
 Delta at or below zero gives a `completed` report; anything over gives `readyForReview`. One project failing never stops the others; every skip is logged with the project and metric.
 
