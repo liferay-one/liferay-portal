@@ -200,7 +200,7 @@ export default {
 	'allotment-entitlements-have-no-overage-pricing-of-their-own-effect':
 		'A change to the entitlement definition also changes the pricing of these entitlements.',
 	'allotment-entitlements-have-no-overage-pricing-of-their-own-fix':
-		'No fix is necessary, because the LPD-120830 backfill copies the pricing to these entitlements.',
+		'No fix is necessary. A data backfill copies the pricing to these entitlements.',
 	'allotment-entitlements-have-overage-pricing-that-is-different-from-their-entitlement-definition':
 		'Allotment entitlements have overage pricing that differs from their entitlement definition.',
 	'allotment-entitlements-have-overage-pricing-that-is-different-from-their-entitlement-definition-effect':
