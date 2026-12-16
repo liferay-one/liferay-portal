@@ -24,6 +24,7 @@ type UseAccountMemberActionsProps = {
 	accountExternalReferenceCode: string;
 	accountId: number | string;
 	adminCount: number;
+	cloudNativeRoleNames: string[];
 	mutate: () => Promise<unknown>;
 	projectNamesByExternalReferenceCode: Record<string, string>;
 	roleNames: string[];
@@ -33,6 +34,7 @@ export function useAccountMemberActions({
 	accountExternalReferenceCode,
 	accountId,
 	adminCount,
+	cloudNativeRoleNames,
 	mutate,
 	projectNamesByExternalReferenceCode,
 	roleNames,
@@ -55,6 +57,7 @@ export function useAccountMemberActions({
 			body: (
 				<InviteMemberModal
 					accountExternalReferenceCode={accountExternalReferenceCode}
+					cloudNativeRoleNames={cloudNativeRoleNames}
 					mutate={mutate}
 					onClose={modalContext.onClose}
 					roleNames={roleNames}
@@ -70,6 +73,7 @@ export function useAccountMemberActions({
 				<EditPermissionsModal
 					accountExternalReferenceCode={accountExternalReferenceCode}
 					adminCount={adminCount}
+					cloudNativeRoleNames={cloudNativeRoleNames}
 					memberName={member.name}
 					memberRoleBriefs={member.roleBriefs}
 					mutate={mutate}
