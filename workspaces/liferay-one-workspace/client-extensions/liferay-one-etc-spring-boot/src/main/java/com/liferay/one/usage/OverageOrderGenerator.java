@@ -142,13 +142,15 @@ public class OverageOrderGenerator {
 				usageReport.getContractExternalReferenceCode());
 		}
 
-		Order order = _commerceOrderService.addOverageOrder(
-			account, contract,
+		String externalReferenceCode =
 			UsageReportGenerator.getExternalReferenceCode(
 				String.valueOf(product.getProductId()),
-				_EXTERNAL_REFERENCE_CODE_PREFIX,
-				project.getExternalReferenceCode(), yearMonth),
-			project, usageReports);
+				project.getExternalReferenceCode(), yearMonth);
+
+		Order order = _commerceOrderService.addOverageOrder(
+			account, contract,
+			_EXTERNAL_REFERENCE_CODE_PREFIX + externalReferenceCode, project,
+			usageReports);
 
 		if (order == null) {
 			return false;
@@ -296,8 +298,7 @@ public class OverageOrderGenerator {
 		return true;
 	}
 
-	private static final String _EXTERNAL_REFERENCE_CODE_PREFIX =
-		"OVERAGE_ORDER_";
+	private static final String _EXTERNAL_REFERENCE_CODE_PREFIX = "OVERAGE_";
 
 	private static final Log _log = LogFactory.getLog(
 		OverageOrderGenerator.class);

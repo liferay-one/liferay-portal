@@ -6,7 +6,7 @@
 import type {InspectedProduct} from '~/types/productInspection';
 import type {InspectedUsageReport} from '~/types/usageInspection';
 
-const OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE_PREFIX = 'OVERAGE_ORDER_';
+const OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE_PREFIX = 'OVERAGE_';
 
 const YEAR_MONTH_LENGTH = 7;
 
