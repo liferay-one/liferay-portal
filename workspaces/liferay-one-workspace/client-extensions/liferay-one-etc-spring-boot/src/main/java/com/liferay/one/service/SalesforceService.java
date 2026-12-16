@@ -21,6 +21,7 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.constants.OpportunityConstants;
 import com.liferay.one.exception.SalesforceOpportunityException;
+import com.liferay.one.model.Contract;
 import com.liferay.one.salesforce.model.SalesforceQuery;
 import com.liferay.one.salesforce.util.SalesforceCSVUtil;
 import com.liferay.one.util.CommerceOrderItemUtil;
@@ -51,7 +52,9 @@ import org.apache.commons.logging.LogFactory;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -513,7 +516,7 @@ public class SalesforceService extends BaseService {
 	private String _getPaymentMethodType(
 		Order order, boolean subscriptionUpgrade) {
 
-		if (subscriptionUpgrade ||
+		if (subscriptionUpgrade || OverageOrderUtil.isOverageOrder(order) ||
 			Objects.equals(order.getPaymentMethod(), "money-order")) {
 
 			return "Offline";
@@ -561,14 +564,17 @@ public class SalesforceService extends BaseService {
 	}
 
 	private JSONObject _getSalesforceOpportunityJSONObject(
-		Country country, LocalDate endLocalDate, String licenseType,
-		Order order, LocalDate startLocalDate, UserAccount userAccount) {
+			Country country, LocalDate endLocalDate, String licenseType,
+			Order order, LocalDate startLocalDate, UserAccount userAccount)
+		throws Exception {
 
 		boolean subscriptionUpgrade = false;
 
 		if ((endLocalDate != null) && (startLocalDate != null)) {
 			subscriptionUpgrade = true;
 		}
+
+		String salesforceContractId = _getContractId(order);
 
 		return new JSONObject(
 		).put(
@@ -578,7 +584,7 @@ public class SalesforceService extends BaseService {
 		).put(
 			"closeDate", _format(order.getCreateDate())
 		).put(
-			"contractId", _getContractId(order)
+			"contractId", salesforceContractId
 		).put(
 			"lineItems",
 			getLineItemsJSONArray(
@@ -598,7 +604,7 @@ public class SalesforceService extends BaseService {
 			"project",
 			getProjectJSONObject(order, subscriptionUpgrade, userAccount)
 		).put(
-			"termType", _getTermType(subscriptionUpgrade)
+			"termType", _getTermType(salesforceContractId)
 		).put(
 			"typeOfBusiness", "Existing Business"
 		);
@@ -620,12 +626,20 @@ public class SalesforceService extends BaseService {
 		return null;
 	}
 
-	private String _getTermType(boolean subscriptionUpgrade) {
-		if (subscriptionUpgrade) {
-			return "Prorated";
+	private String _getTermType(String salesforceContractId) throws Exception {
+		if (salesforceContractId == null) {
+			return OpportunityConstants.TERM_TYPE_SINGLE_YEAR;
 		}
 
-		return "Single Year";
+		Contract contract =
+			_contractService.fetchContractByExternalReferenceCode(
+				salesforceContractId);
+
+		if ((contract != null) && (contract.getContractTerm() > 12)) {
+			return OpportunityConstants.TERM_TYPE_MULTI_YEAR;
+		}
+
+		return OpportunityConstants.TERM_TYPE_SINGLE_YEAR;
 	}
 
 	private URI _getURI(String path) {
@@ -641,6 +655,10 @@ public class SalesforceService extends BaseService {
 
 	private static final List<String> _scopes = Collections.singletonList(
 		"https://www.googleapis.com/auth/cloud-platform");
+
+	@Autowired
+	@Lazy
+	private ContractService _contractService;
 
 	@Value("${liferay.one.salesforce.gcf.audience}")
 	private String _gcfAudience;
