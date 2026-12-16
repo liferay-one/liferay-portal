@@ -208,6 +208,9 @@ public class CommerceOrderService extends OneBaseService {
 			() -> _getOverageOrderCustomFields(contract, project));
 
 		order.setExternalReferenceCode(() -> externalReferenceCode);
+		order.setName(
+			() -> OverageOrderUtil.getOrderName(
+				project.getExternalReferenceCode(), usageReports.get(0)));
 
 		OrderItem[] orderItems = new OrderItem[usageReports.size()];
 
