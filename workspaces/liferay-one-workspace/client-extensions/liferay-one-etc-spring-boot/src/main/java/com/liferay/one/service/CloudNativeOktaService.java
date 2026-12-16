@@ -153,6 +153,16 @@ public class CloudNativeOktaService {
 	public List<String> provisionAccounts() throws Exception {
 		List<String> accountKeys = new ArrayList<>();
 
+		if (!_groupCreatedPubsubSubscriberEnabled) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to provision Cloud Native Okta groups because " +
+						"the Okta group created subscriber is disabled");
+			}
+
+			return accountKeys;
+		}
+
 		for (Property property :
 				_propertyService.getProperties(
 					StringBundler.concat(
@@ -192,6 +202,19 @@ public class CloudNativeOktaService {
 
 	public void provisionGroups(Account account, String oktaApplicationId)
 		throws Exception {
+
+		if (!_groupCreatedPubsubSubscriberEnabled) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to provision Cloud Native Okta groups for ",
+						"account ", account.getExternalReferenceCode(),
+						" because the Okta group created subscriber is ",
+						"disabled"));
+			}
+
+			return;
+		}
 
 		String subdomain = _propertyService.getPropertyValue(
 			account.getId(), PropertyConstants.NAME_CLOUD_NATIVE_SUBDOMAIN);
