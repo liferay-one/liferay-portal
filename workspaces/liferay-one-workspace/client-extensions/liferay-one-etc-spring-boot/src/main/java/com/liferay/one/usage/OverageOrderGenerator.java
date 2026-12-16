@@ -25,8 +25,10 @@ import java.time.YearMonth;
 import java.time.ZoneOffset;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -75,6 +77,58 @@ public class OverageOrderGenerator {
 
 	public void releaseLock() {
 		_generating.set(false);
+	}
+
+	private Contract _fetchContract(List<UsageReport> usageReports)
+		throws Exception {
+
+		List<UsageReport> sortedUsageReports = new ArrayList<>(usageReports);
+
+		sortedUsageReports.sort(
+			Comparator.comparingLong(UsageReport::getUsageReportId));
+
+		Set<String> contractExternalReferenceCodes = new LinkedHashSet<>();
+
+		for (UsageReport usageReport : sortedUsageReports) {
+			String contractExternalReferenceCode =
+				usageReport.getContractExternalReferenceCode();
+
+			if (Validator.isNull(contractExternalReferenceCode)) {
+				continue;
+			}
+
+			contractExternalReferenceCodes.add(contractExternalReferenceCode);
+		}
+
+		if ((contractExternalReferenceCodes.size() > 1) &&
+			_log.isWarnEnabled()) {
+
+			UsageReport usageReport = sortedUsageReports.get(0);
+
+			_log.warn(
+				StringBundler.concat(
+					"The usage reports of project ",
+					usageReport.getProjectExternalReferenceCode(),
+					" and product ",
+					usageReport.getProductExternalReferenceCode(), " for ",
+					_getYearMonth(usageReport), " have different contracts ",
+					contractExternalReferenceCodes, ". The overage order uses ",
+					"the first contract that exists."));
+		}
+
+		for (String contractExternalReferenceCode :
+				contractExternalReferenceCodes) {
+
+			Contract contract =
+				_contractService.fetchContractByExternalReferenceCode(
+					contractExternalReferenceCode);
+
+			if (contract != null) {
+				return contract;
+			}
+		}
+
+		return null;
 	}
 
 	private boolean _generateOverageOrder(List<UsageReport> usageReports)
@@ -133,14 +187,7 @@ public class OverageOrderGenerator {
 			return false;
 		}
 
-		Contract contract = null;
-
-		if (Validator.isNotNull(
-				usageReport.getContractExternalReferenceCode())) {
-
-			contract = _contractService.fetchContractByExternalReferenceCode(
-				usageReport.getContractExternalReferenceCode());
-		}
+		Contract contract = _fetchContract(usageReports);
 
 		String externalReferenceCode =
 			UsageReportGenerator.getExternalReferenceCode(
