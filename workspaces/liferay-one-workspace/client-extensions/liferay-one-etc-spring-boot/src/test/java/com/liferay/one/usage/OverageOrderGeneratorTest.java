@@ -17,6 +17,7 @@ import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.ContractService;
 import com.liferay.one.service.ProjectService;
 import com.liferay.one.service.UsageReportService;
+import com.liferay.petra.string.StringBundler;
 
 import java.time.Instant;
 import java.time.YearMonth;
@@ -31,10 +32,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /**
@@ -420,6 +424,56 @@ public class OverageOrderGeneratorTest {
 		Mockito.verifyNoInteractions(_usageReportService);
 	}
 
+	@ExtendWith(OutputCaptureExtension.class)
+	@Test
+	public void testGenerateOverageOrdersUsesFirstContractByUsageReportId(
+			CapturedOutput capturedOutput)
+		throws Exception {
+
+		_testGenerateOverageOrdersContract(
+			_contract,
+			_createUsageReport(
+				_OTHER_CONTRACT_EXTERNAL_REFERENCE_CODE, 2,
+				_SKU_EXTERNAL_REFERENCE_CODE_EVENTS),
+			_createUsageReport(
+				_CONTRACT_EXTERNAL_REFERENCE_CODE, 1,
+				_SKU_EXTERNAL_REFERENCE_CODE_STORAGE));
+
+		String output = capturedOutput.toString();
+
+		Assertions.assertTrue(
+			output.contains(
+				StringBundler.concat(
+					"The usage reports of project ",
+					_PROJECT_EXTERNAL_REFERENCE_CODE, " and product ",
+					_PRODUCT_EXTERNAL_REFERENCE_CODE, " for ", _YEAR_MONTH,
+					" have different contracts [",
+					_CONTRACT_EXTERNAL_REFERENCE_CODE, ", ",
+					_OTHER_CONTRACT_EXTERNAL_REFERENCE_CODE, "]")));
+	}
+
+	@Test
+	public void testGenerateOverageOrdersUsesNoContractWhenNoUsageReportHasOne()
+		throws Exception {
+
+		_testGenerateOverageOrdersContract(
+			null,
+			_createUsageReport(null, 1, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS),
+			_createUsageReport(null, 2, _SKU_EXTERNAL_REFERENCE_CODE_STORAGE));
+	}
+
+	@Test
+	public void testGenerateOverageOrdersUsesTheContractOfALaterUsageReport()
+		throws Exception {
+
+		_testGenerateOverageOrdersContract(
+			_contract,
+			_createUsageReport(null, 1, _SKU_EXTERNAL_REFERENCE_CODE_EVENTS),
+			_createUsageReport(
+				_CONTRACT_EXTERNAL_REFERENCE_CODE, 2,
+				_SKU_EXTERNAL_REFERENCE_CODE_STORAGE));
+	}
+
 	private UsageReport _createUsageReport(
 		long commerceOrderId, long id, String skuExternalReferenceCode) {
 
@@ -442,6 +496,16 @@ public class OverageOrderGeneratorTest {
 		String projectExternalReferenceCode, long projectId,
 		String skuExternalReferenceCode) {
 
+		return _createUsageReport(
+			commerceOrderId, _CONTRACT_EXTERNAL_REFERENCE_CODE, dateFrom, id,
+			projectExternalReferenceCode, projectId, skuExternalReferenceCode);
+	}
+
+	private UsageReport _createUsageReport(
+		long commerceOrderId, String contractExternalReferenceCode,
+		String dateFrom, long id, String projectExternalReferenceCode,
+		long projectId, String skuExternalReferenceCode) {
+
 		return new UsageReport(
 			new JSONObject(
 			).put(
@@ -449,8 +513,7 @@ public class OverageOrderGeneratorTest {
 			).put(
 				"commerceOrderId", commerceOrderId
 			).put(
-				"contractExternalReferenceCode",
-				_CONTRACT_EXTERNAL_REFERENCE_CODE
+				"contractExternalReferenceCode", contractExternalReferenceCode
 			).put(
 				"dateFrom", dateFrom
 			).put(
@@ -471,6 +534,16 @@ public class OverageOrderGeneratorTest {
 			));
 	}
 
+	private UsageReport _createUsageReport(
+		String contractExternalReferenceCode, long id,
+		String skuExternalReferenceCode) {
+
+		return _createUsageReport(
+			0, contractExternalReferenceCode, "2026-08-01T00:00:00Z", id,
+			_PROJECT_EXTERNAL_REFERENCE_CODE, _PROJECT_ID,
+			skuExternalReferenceCode);
+	}
+
 	private void _setUpAddOverageOrder(String externalReferenceCode, long id)
 		throws Exception {
 
@@ -488,14 +561,16 @@ public class OverageOrderGeneratorTest {
 	}
 
 	private void _setUpProject(String externalReferenceCode) throws Exception {
+		_project = new Project(
+			new JSONObject(
+			).put(
+				"externalReferenceCode", externalReferenceCode
+			));
+
 		Mockito.when(
 			_projectService.fetchProject(externalReferenceCode)
 		).thenReturn(
-			new Project(
-				new JSONObject(
-				).put(
-					"externalReferenceCode", externalReferenceCode
-				))
+			_project
 		);
 	}
 
@@ -505,6 +580,24 @@ public class OverageOrderGeneratorTest {
 		Mockito.when(
 			_usageReportService.getUsageReports(Mockito.anyString())
 		).thenReturn(
+			Arrays.asList(usageReports)
+		);
+	}
+
+	private void _testGenerateOverageOrdersContract(
+			Contract expectedContract, UsageReport... usageReports)
+		throws Exception {
+
+		_setUpUsageReports(usageReports);
+
+		_setUpAddOverageOrder(_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
+
+		_overageOrderGenerator.generateOverageOrders(_END_INSTANT, _YEAR_MONTH);
+
+		Mockito.verify(
+			_commerceOrderService
+		).addOverageOrder(
+			_account, expectedContract, _EXTERNAL_REFERENCE_CODE, _project,
 			Arrays.asList(usageReports)
 		);
 	}
@@ -524,6 +617,9 @@ public class OverageOrderGeneratorTest {
 		"prjct-002";
 
 	private static final long _ORDER_ID = 55;
+
+	private static final String _OTHER_CONTRACT_EXTERNAL_REFERENCE_CODE =
+		"C_CONTRACT_002";
 
 	private static final String _OTHER_EXTERNAL_REFERENCE_CODE =
 		"OVERAGE_PRJCT_002_44_2026_08";
@@ -570,6 +666,7 @@ public class OverageOrderGeneratorTest {
 	private final ContractService _contractService = Mockito.mock(
 		ContractService.class);
 	private OverageOrderGenerator _overageOrderGenerator;
+	private Project _project;
 	private final ProjectService _projectService = Mockito.mock(
 		ProjectService.class);
 	private final UsageReportService _usageReportService = Mockito.mock(

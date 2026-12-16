@@ -34,6 +34,7 @@ import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.salesforce.model.SalesforceProjectContactRole;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.math.BigDecimal;
@@ -628,6 +629,53 @@ public class CommerceOrderServiceTest {
 
 		Assertions.assertEquals("EUR", order.getCurrencyCode());
 		Assertions.assertNull(order.getCurrencyId());
+	}
+
+	@Test
+	public void
+			testAddOverageOrderSetsTheAccountCurrencyCodeWithoutAContractCurrencyCode(
+				CapturedOutput capturedOutput)
+		throws Exception {
+
+		_setUpCommerceChannelService();
+
+		Mockito.doReturn(
+			"EUR"
+		).when(
+			_commerceAccountCurrencyService
+		).getAccountCurrencyCode(
+			_ACCOUNT_EXTERNAL_REFERENCE_CODE
+		);
+
+		_testAddOverageOrderCurrencyCode(
+			_createContract(""), "EUR", _createCurrencyOrder("GBP"));
+		_testAddOverageOrderCurrencyCode(
+			_createContract(_OPPORTUNITY_ID), "EUR", null);
+		_testAddOverageOrderCurrencyCode(
+			_createContract(_OPPORTUNITY_ID), "EUR",
+			_createCurrencyOrder(null));
+
+		String out = capturedOutput.getOut();
+
+		Assertions.assertTrue(
+			out.contains(
+				StringBundler.concat(
+					"Unable to find the contract currency of overage order ",
+					_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+					" in opportunity order \"", _OPPORTUNITY_ID, "\"")));
+	}
+
+	@Test
+	public void testAddOverageOrderSetsTheContractCurrencyCode()
+		throws Exception {
+
+		_setUpCommerceChannelService();
+
+		_testAddOverageOrderCurrencyCode(
+			_createContract(_OPPORTUNITY_ID), "GBP",
+			_createCurrencyOrder("GBP"));
+
+		Mockito.verifyNoInteractions(_commerceAccountCurrencyService);
 	}
 
 	@Test
@@ -5832,6 +5880,26 @@ public class CommerceOrderServiceTest {
 			));
 	}
 
+	private Contract _createContract(String opportunityId) {
+		return new Contract(
+			new JSONObject(
+			).put(
+				"externalReferenceCode", "C_CONTRACT_001"
+			).put(
+				"id", 11
+			).put(
+				"opportunityId", opportunityId
+			));
+	}
+
+	private Order _createCurrencyOrder(String currencyCode) {
+		Order order = new Order();
+
+		order.setCurrencyCode(currencyCode);
+
+		return order;
+	}
+
 	private Order _createOrder(
 		int orderStatus, String orderTypeExternalReferenceCode,
 		int paymentStatus) {
@@ -6276,6 +6344,67 @@ public class CommerceOrderServiceTest {
 		);
 
 		_setUpAIHubSku("01tVO00000TVrljYAD", "activate");
+	}
+
+	private void _testAddOverageOrderCurrencyCode(
+			Contract contract, String expectedCurrencyCode,
+			Order opportunityOrder)
+		throws Exception {
+
+		Mockito.doReturn(
+			null
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		Mockito.doReturn(
+			opportunityOrder
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OPPORTUNITY_ID
+		);
+
+		Account account = new Account();
+
+		account.setExternalReferenceCode(_ACCOUNT_EXTERNAL_REFERENCE_CODE);
+		account.setId(_ACCOUNT_ID);
+
+		OrderResource orderResource = _mockOrderResource(
+			() -> _commerceOrderService.addOverageOrder(
+				account, contract, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+				new Project(
+					new JSONObject(
+					).put(
+						"externalReferenceCode", "PRJCT-001"
+					)),
+				List.of(
+					new UsageReport(
+						new JSONObject(
+						).put(
+							"dateFrom", "2026-02-01T00:00:00Z"
+						).put(
+							"dateTo", "2026-02-28T23:59:59Z"
+						).put(
+							"id", 7
+						).put(
+							"overageSkuQuantity", 1
+						)))));
+
+		ArgumentCaptor<Order> orderArgumentCaptor = ArgumentCaptor.forClass(
+			Order.class);
+
+		Mockito.verify(
+			orderResource
+		).postOrder(
+			orderArgumentCaptor.capture()
+		);
+
+		Order order = orderArgumentCaptor.getValue();
+
+		Assertions.assertEquals(expectedCurrencyCode, order.getCurrencyCode());
 	}
 
 	private Order _upsertOrder(Order existingOrder) throws Exception {
@@ -6786,6 +6915,8 @@ public class CommerceOrderServiceTest {
 	private static final String _AI_HUB_EU_URL = "https://eu.aihub.example.com";
 
 	private static final String _AI_HUB_URL = "https://aihub.example.com";
+
+	private static final String _OPPORTUNITY_ID = "006-OPPORTUNITY";
 
 	private static final long _ORDER_ID = 1000L;
 
