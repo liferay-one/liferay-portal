@@ -1913,7 +1913,7 @@
 			"name": "digital-sales-room"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 100,
 			"displayName": "Document Library Size",
 			"externalReferenceCode": "document-library-size_100",
@@ -2046,7 +2046,7 @@
 			"productOptions": "{\"machineType\": \"high\"}"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 2,
 			"displayName": "Extensions RAM",
 			"externalReferenceCode": "extensions-ram_standard_2",
@@ -2072,7 +2072,7 @@
 			"productOptions": "{\"machineType\": \"high\"}"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 3,
 			"displayName": "Extensions VCPUs",
 			"externalReferenceCode": "extensions-vcpus_standard_3",
@@ -2774,7 +2774,7 @@
 			"unit": "TiB"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 300,
 			"displayName": "Logs",
 			"externalReferenceCode": "logs_standard_300",
@@ -3234,7 +3234,7 @@
 			"unit": "TiB"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 1,
 			"displayName": "Traffic Networking",
 			"externalReferenceCode": "traffic-networking_standard",
@@ -3267,7 +3267,7 @@
 			"name": "uat-environments"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 1,
 			"displayName": "VCPU",
 			"externalReferenceCode": "vcpu",
