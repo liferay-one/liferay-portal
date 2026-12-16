@@ -305,11 +305,9 @@ public class UsageReportGenerator {
 	}
 
 	protected static String getExternalReferenceCode(
-		String key, String prefix, String projectExternalReferenceCode,
-		YearMonth yearMonth) {
+		String key, String projectExternalReferenceCode, YearMonth yearMonth) {
 
 		return StringBundler.concat(
-			prefix,
 			_toExternalReferenceCodeSegment(projectExternalReferenceCode), "_",
 			_toExternalReferenceCodeSegment(key), "_",
 			yearMonth.format(_yearMonthDateTimeFormatter));
@@ -445,8 +443,9 @@ public class UsageReportGenerator {
 			return false;
 		}
 
-		String externalReferenceCode = _getExternalReferenceCode(
-			projectExternalReferenceCode, usageDefinition, yearMonth);
+		String externalReferenceCode = getExternalReferenceCode(
+			usageDefinition.getExternalReferenceCode(),
+			projectExternalReferenceCode, yearMonth);
 
 		UsageReport existingUsageReport = _usageReportService.fetchUsageReport(
 			externalReferenceCode);
@@ -564,16 +563,6 @@ public class UsageReportGenerator {
 		}
 
 		return entitlementsByProject;
-	}
-
-	private String _getExternalReferenceCode(
-		String projectExternalReferenceCode, UsageDefinition usageDefinition,
-		YearMonth yearMonth) {
-
-		return getExternalReferenceCode(
-			usageDefinition.getExternalReferenceCode(),
-			_EXTERNAL_REFERENCE_CODE_PREFIX, projectExternalReferenceCode,
-			yearMonth);
 	}
 
 	private long _getOverageBucketSize(UsageDefinition usageDefinition) {
@@ -825,9 +814,6 @@ public class UsageReportGenerator {
 
 		return value.longValue();
 	}
-
-	private static final String _EXTERNAL_REFERENCE_CODE_PREFIX =
-		"C_USAGE_REPORT_";
 
 	private static final Log _log = LogFactory.getLog(
 		UsageReportGenerator.class);
