@@ -24,7 +24,11 @@ public class Project {
 			"allowSelfProvisioning", true);
 		_externalReferenceCode = jsonObject.optString("externalReferenceCode");
 		_name = jsonObject.optString("name");
+		_productVersionExternalReferenceCode = jsonObject.optString(
+			"r_productVersionToProject_c_productVersionERC");
 		_projectId = jsonObject.optLong("id");
+		_subscribeToSecurityAnnouncements = jsonObject.optBoolean(
+			"subscribeToSecurityAnnouncements");
 	}
 
 	public String getAccountExternalReferenceCode() {
@@ -43,6 +47,10 @@ public class Project {
 		return _name;
 	}
 
+	public String getProductVersionExternalReferenceCode() {
+		return _productVersionExternalReferenceCode;
+	}
+
 	public long getProjectId() {
 		return _projectId;
 	}
@@ -59,6 +67,10 @@ public class Project {
 		return _allowSelfProvisioning;
 	}
 
+	public boolean isSubscribeToSecurityAnnouncements() {
+		return _subscribeToSecurityAnnouncements;
+	}
+
 	private final String _accountExternalReferenceCode;
 	private final long _accountId;
 	private final boolean _allowComplimentary;
@@ -66,6 +78,8 @@ public class Project {
 	private final boolean _allowSelfProvisioning;
 	private final String _externalReferenceCode;
 	private final String _name;
+	private final String _productVersionExternalReferenceCode;
 	private final long _projectId;
+	private final boolean _subscribeToSecurityAnnouncements;
 
 }
