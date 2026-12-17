@@ -30,6 +30,7 @@ import java.time.temporal.ChronoUnit;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.json.JSONObject;
 
@@ -142,6 +143,7 @@ public class SubscriptionUpgradeServiceTest {
 		Mockito.verify(
 			_subscriptionUpgradeChecker1
 		).getSubscriptionUpgradePrice(
+			ArgumentMatchers.eq(new BigDecimal("500")),
 			ArgumentMatchers.eq(localDate),
 			ArgumentMatchers.same(_subscriptionUpgrade1),
 			ArgumentMatchers.eq(new BigDecimal("1380"))
@@ -171,6 +173,7 @@ public class SubscriptionUpgradeServiceTest {
 
 		Mockito.when(
 			_subscriptionUpgradeChecker1.getSubscriptionUpgradePrice(
+				ArgumentMatchers.eq(new BigDecimal("500")),
 				ArgumentMatchers.any(LocalDate.class),
 				ArgumentMatchers.same(_subscriptionUpgrade1),
 				ArgumentMatchers.eq(new BigDecimal("1380")))
@@ -212,10 +215,9 @@ public class SubscriptionUpgradeServiceTest {
 		_setUpSubscriptionUpgradePrice();
 
 		Mockito.when(
-			_commerceSkuService.fetchPrice(
-				_ACCOUNT_ID, "EUR", 100, "SKU_STUDIO")
+			_commerceSkuService.getPrices(_ACCOUNT_ID, "EUR", 100)
 		).thenReturn(
-			null
+			Map.of("SKU_ACTIVATE", new BigDecimal("500"))
 		);
 
 		_assertNotFound(AIHubStudioSubscriptionUpgradeChecker.KEY);
@@ -228,10 +230,11 @@ public class SubscriptionUpgradeServiceTest {
 		_setUpSubscriptionUpgradePrice();
 
 		Mockito.when(
-			_commerceSkuService.fetchPrice(
-				_ACCOUNT_ID, "EUR", 100, "SKU_STUDIO")
+			_commerceSkuService.getPrices(_ACCOUNT_ID, "EUR", 100)
 		).thenReturn(
-			BigDecimal.ZERO
+			Map.of(
+				"SKU_ACTIVATE", new BigDecimal("500"), "SKU_STUDIO",
+				BigDecimal.ZERO)
 		);
 
 		_assertNotFound(AIHubStudioSubscriptionUpgradeChecker.KEY);
@@ -399,14 +402,16 @@ public class SubscriptionUpgradeServiceTest {
 		_order.setCurrencyCode("EUR");
 
 		Mockito.when(
-			_commerceSkuService.fetchPrice(
-				_ACCOUNT_ID, "EUR", 100, "SKU_STUDIO")
+			_commerceSkuService.getPrices(_ACCOUNT_ID, "EUR", 100)
 		).thenReturn(
-			new BigDecimal("1380")
+			Map.of(
+				"SKU_ACTIVATE", new BigDecimal("500"), "SKU_STUDIO",
+				new BigDecimal("1380"))
 		);
 
 		Mockito.when(
 			_subscriptionUpgradeChecker1.getSubscriptionUpgradePrice(
+				ArgumentMatchers.eq(new BigDecimal("500")),
 				ArgumentMatchers.any(LocalDate.class),
 				ArgumentMatchers.same(_subscriptionUpgrade1),
 				ArgumentMatchers.eq(new BigDecimal("1380")))
