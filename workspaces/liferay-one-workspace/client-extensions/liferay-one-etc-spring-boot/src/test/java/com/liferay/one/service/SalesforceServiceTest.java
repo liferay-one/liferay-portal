@@ -47,9 +47,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.Mockito;
 
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -58,6 +61,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
  * @author Felipe Veloso
  */
 @DisplayName("[SVC-SALESFORCESERVICE] SalesforceService")
+@ExtendWith(OutputCaptureExtension.class)
 public class SalesforceServiceTest {
 
 	@BeforeEach
@@ -686,7 +690,9 @@ public class SalesforceServiceTest {
 	}
 
 	@Test
-	public void testPostSalesforceOpportunityOrThrowSendsTheTermTypeOfTheContract()
+	public void
+			testPostSalesforceOpportunityOrThrowSendsTheTermTypeOfTheContract(
+				CapturedOutput capturedOutput)
 		throws Exception {
 
 		SalesforceService salesforceService = _createSalesforceService(
@@ -700,8 +706,14 @@ public class SalesforceServiceTest {
 			new Contract(
 				new JSONObject(
 				).put(
-					"contractTerm", 36
+					"contractTerm", 13
 				))
+		);
+
+		Mockito.when(
+			contractService.fetchContractByExternalReferenceCode("NO_TERM")
+		).thenReturn(
+			new Contract(new JSONObject())
 		);
 
 		Mockito.when(
@@ -718,7 +730,7 @@ public class SalesforceServiceTest {
 			salesforceService, "_contractService", contractService);
 
 		for (String salesforceContractId :
-				List.of("MULTI_YEAR", "SINGLE_YEAR")) {
+				List.of("MISSING", "MULTI_YEAR", "NO_TERM", "SINGLE_YEAR")) {
 
 			Order order = _createOpportunityOrder("CMP");
 
@@ -738,21 +750,25 @@ public class SalesforceServiceTest {
 			_createCountry(), "Subscription",
 			_createOpportunityOrder("AI_HUB_TOKEN"), new UserAccount());
 
-		Assertions.assertEquals(3, _postBodies.size());
+		Assertions.assertEquals(5, _postBodies.size());
 
-		JSONObject jsonObject = new JSONObject(_postBodies.get(0));
+		_assertPostBodyContains("\"termType\":null", 0);
+		_assertPostBodyContains("\"termType\":null", 1);
+		_assertPostBodyContains("\"termType\":null", 2);
+		_assertPostBodyContains("\"termType\":\"Single Year\"", 3);
+		_assertPostBodyContains("\"termType\":\"Single Year\"", 4);
 
-		Assertions.assertEquals("Multi Year", jsonObject.getString("termType"));
+		String output = capturedOutput.getOut();
 
-		jsonObject = new JSONObject(_postBodies.get(1));
-
-		Assertions.assertEquals(
-			"Single Year", jsonObject.getString("termType"));
-
-		jsonObject = new JSONObject(_postBodies.get(2));
-
-		Assertions.assertEquals(
-			"Single Year", jsonObject.getString("termType"));
+		Assertions.assertTrue(
+			output.contains(
+				"Unable to get the term of Salesforce contract MISSING"));
+		Assertions.assertFalse(
+			output.contains(
+				"Unable to get the term of Salesforce contract MULTI_YEAR"));
+		Assertions.assertTrue(
+			output.contains(
+				"Unable to get the term of Salesforce contract NO_TERM"));
 	}
 
 	@Test
@@ -789,6 +805,12 @@ public class SalesforceServiceTest {
 
 		Assertions.assertEquals(
 			"GBP", jsonObject.getString("opportunityCurrency"));
+	}
+
+	private void _assertPostBodyContains(String expected, int index) {
+		String postBody = _postBodies.get(index);
+
+		Assertions.assertTrue(postBody.contains(expected), postBody);
 	}
 
 	private Country _createCountry() {
