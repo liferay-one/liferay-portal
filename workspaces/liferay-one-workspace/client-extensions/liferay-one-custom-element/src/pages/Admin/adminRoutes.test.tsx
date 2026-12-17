@@ -74,10 +74,9 @@ vi.mock('./PublisherRequests/PublisherRequests', () => ({
 	default: () => 'PublisherRequests page',
 }));
 vi.mock('./Publishers/Publishers', () => ({default: () => 'Publishers page'}));
-vi.mock(
-	'./SecurityAnnouncementSubscriptions/SecurityAnnouncementSubscriptions',
-	() => ({default: () => 'SecurityAnnouncementSubscriptions page'})
-);
+vi.mock('./SecurityReportSubscriptions/SecurityReportSubscriptions', () => ({
+	default: () => 'SecurityReportSubscriptions page',
+}));
 vi.mock('./SSADashboard/pages/TrialDetails/TrialDetails', () => ({
 	default: () => 'TrialDetails page',
 }));
@@ -240,14 +239,6 @@ const navRoutes = [
 		users: ['adminUser', 'provisioningUser'],
 	},
 	{
-		icon: 'bell-on',
-		id: 'ROUTE-ADMIN-SECURITY-ANNOUNCEMENT-SUBSCRIPTIONS',
-		label: 'security-announcement-subscriptions',
-		page: 'SecurityAnnouncementSubscriptions page',
-		path: 'security-announcement-subscriptions',
-		users: ['adminUser', 'provisioningUser'],
-	},
-	{
 		icon: 'order-form',
 		id: 'ROUTE-ADMIN-PUBLISHER-REQUESTS',
 		label: 'publisher-requests',
@@ -262,6 +253,14 @@ const navRoutes = [
 		page: 'Publishers page',
 		path: 'publishers',
 		users: ['adminUser'],
+	},
+	{
+		icon: 'bell-on',
+		id: 'ROUTE-ADMIN-SECURITY-REPORT-SUBSCRIPTIONS',
+		label: 'security-report-subscriptions',
+		page: 'SecurityReportSubscriptions page',
+		path: 'security-report-subscriptions',
+		users: ['adminUser', 'provisioningUser'],
 	},
 	{
 		icon: 'squares-clock',
