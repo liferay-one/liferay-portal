@@ -522,6 +522,11 @@
 			"externalReferenceCode": "LT_SECURITY_REPORT_VERSION",
 			"listTypeEntries": [
 				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_ALL_FUTURE_VERSIONS",
+					"key": "allFutureVersions",
+					"name": "All Future Versions"
+				},
+				{
 					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2026_Q4",
 					"key": "2026Q4",
 					"name": "2026.Q4"
