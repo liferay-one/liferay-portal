@@ -15,7 +15,6 @@ import com.liferay.one.exception.ExpiredActivationTokenException;
 import com.liferay.one.exception.InvalidDXPRequestException;
 import com.liferay.one.exception.InvalidSignatureException;
 import com.liferay.one.license.LicenseKeyExporter;
-import com.liferay.one.license.LicenseKeyGenerator;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.Environment;
 import com.liferay.one.model.EnvironmentQuota;
@@ -844,23 +843,56 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			String sizing, Date startDate)
 		throws Exception {
 
-		String productName = _productNames.get(environmentType);
+		Map<String, String> properties = HashMapBuilder.put(
+			"accountEntryName", accountName
+		).put(
+			"description", "DXP Self-Hosted"
+		).put(
+			"expirationDate", String.valueOf(expirationDate.getTime())
+		).put(
+			"productEntryName", _productNames.get(environmentType)
+		).put(
+			"productVersion", productVersion
+		).put(
+			"startDate", String.valueOf(startDate.getTime())
+		).put(
+			"status", licenseStatus
+		).put(
+			"version",
+			String.valueOf(LicenseVersion.getInstallationLicenseVersion())
+		).build();
 
-		Map<String, String> properties = _licenseKeyGenerator.getProperties(
-			accountName, LicenseVersion.getInstallationLicenseVersion(),
-			productName, LicenseConstants.PRODUCT_ID_PORTAL, productVersion,
-			false, maxClusterNodes, 0, sizing, "DXP Self-Hosted",
-			installationId, startDate, expirationDate, licenseStatus);
+		if (Validator.isNotNull(installationId)) {
+			properties.put("installationId", installationId);
+		}
 
-		return _licenseKeyExporter.toXMLVersion7(
-			_licenseKeyGenerator.encrypt(properties), properties,
-			appsProperties);
+		if (Validator.isNotNull(sizing)) {
+			properties.put("instanceSize", sizing);
+		}
+
+		if (maxClusterNodes > 0) {
+			properties.put("maxClusterNodes", String.valueOf(maxClusterNodes));
+		}
+
+		return _licenseKeyExporter.toXMLVersion7(properties, appsProperties);
 	}
 
 	private String _getActivationCodeLockKey(String activationCode) {
 		return StringBundler.concat(
 			EnvironmentConstants.OFFERING_DXP, StringPool.POUND,
 			activationCode);
+	}
+
+	private String _getAdditionalData(JWTClaimsSet jwtClaimsSet) {
+		Object additionalData = jwtClaimsSet.getClaim("additionalData");
+
+		if (!(additionalData instanceof Map)) {
+			return null;
+		}
+
+		JSONObject jsonObject = new JSONObject((Map<?, ?>)additionalData);
+
+		return jsonObject.toString();
 	}
 
 	private Map<String, String> _getAppProperties(
@@ -978,18 +1010,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 
 		return jsonArray;
-	}
-
-	private String _getAdditionalData(JWTClaimsSet jwtClaimsSet) {
-		Object additionalData = jwtClaimsSet.getClaim("additionalData");
-
-		if (!(additionalData instanceof Map)) {
-			return null;
-		}
-
-		JSONObject jsonObject = new JSONObject((Map<?, ?>)additionalData);
-
-		return jsonObject.toString();
 	}
 
 	private Entitlement _getDXPEntitlement(
@@ -1528,9 +1548,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 	@Autowired
 	private LicenseKeyExporter _licenseKeyExporter;
-
-	@Autowired
-	private LicenseKeyGenerator _licenseKeyGenerator;
 
 	@Autowired
 	private ProjectService _projectService;

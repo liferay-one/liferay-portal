@@ -33,7 +33,6 @@ import com.liferay.one.util.JWTSignatureValidator;
 import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.KeyGenerator;
-import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -57,9 +56,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
@@ -68,7 +64,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -131,10 +126,10 @@ public class DXPEnvironmentsRestControllerTest {
 			_environmentService);
 
 		_licenseKeyExporter = new LicenseKeyExporter();
-		_licenseKeyGenerator = new LicenseKeyGenerator();
 
 		ReflectionTestUtils.setField(
-			_licenseKeyExporter, "_licenseKeyGenerator", _licenseKeyGenerator);
+			_licenseKeyExporter, "_licenseKeyGenerator",
+			new LicenseKeyGenerator());
 
 		Project project = new Project(
 			new JSONObject(
@@ -200,9 +195,6 @@ public class DXPEnvironmentsRestControllerTest {
 		ReflectionTestUtils.setField(
 			_dxpEnvironmentsRestController, "_licenseKeyExporter",
 			_licenseKeyExporter);
-		ReflectionTestUtils.setField(
-			_dxpEnvironmentsRestController, "_licenseKeyGenerator",
-			_licenseKeyGenerator);
 		ReflectionTestUtils.setField(
 			_dxpEnvironmentsRestController, "_projectService", _projectService);
 
@@ -824,22 +816,19 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertFalse(portalLicenseXML.contains("<mac-addresses>"));
 		Assertions.assertFalse(portalLicenseXML.contains("<max-servers>"));
 
-		String key = _getPortalLicenseKey(licenseXML);
+		String key = _getLicenseKey(licenseXML);
 
-		Assertions.assertEquals(
-			_encryptPortalLicenseKey(
-				licenseXML, _installationId,
-				EnvironmentConstants.LICENSE_STATUS_ACTIVE),
+		Assertions.assertEquals(KeyGenerator.encrypt(licenseXML), key);
+		Assertions.assertNotEquals(
+			KeyGenerator.encrypt(
+				StringUtil.replace(
+					licenseXML, _installationId, "ANOTHER-INSTALLATION")),
 			key);
 		Assertions.assertNotEquals(
-			_encryptPortalLicenseKey(
-				licenseXML, "ANOTHER-INSTALLATION",
-				EnvironmentConstants.LICENSE_STATUS_ACTIVE),
-			key);
-		Assertions.assertNotEquals(
-			_encryptPortalLicenseKey(
-				licenseXML, _installationId,
-				EnvironmentConstants.LICENSE_STATUS_DEACTIVATED),
+			KeyGenerator.encrypt(
+				StringUtil.replace(
+					licenseXML, "<status>active</status>",
+					"<status>deactivated</status>")),
 			key);
 
 		Mockito.verify(
@@ -1089,10 +1078,7 @@ public class DXPEnvironmentsRestControllerTest {
 				"<status>deactivated</status>"
 			));
 		Assertions.assertEquals(
-			_encryptPortalLicenseKey(
-				licenseXML, _installationId,
-				EnvironmentConstants.LICENSE_STATUS_DEACTIVATED),
-			_getPortalLicenseKey(licenseXML));
+			KeyGenerator.encrypt(licenseXML), _getLicenseKey(licenseXML));
 
 		Mockito.verify(
 			_environmentService
@@ -1878,19 +1864,6 @@ public class DXPEnvironmentsRestControllerTest {
 		).toString();
 	}
 
-	private String _encryptPortalLicenseKey(
-			String licenseXML, String installationId, String status)
-		throws Exception {
-
-		return KeyGenerator.encrypt(
-			KeyGenerator.getProperties(
-				_PROJECT_NAME, "DXP Self-Hosted",
-				_getLicenseDate(licenseXML, "expiration-date"), false,
-				installationId, "Sizing 3", "7", 1, 0, "DXP Production",
-				LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1",
-				_getLicenseDate(licenseXML, "start-date"), status));
-	}
-
 	private KeyPair _generateKeyPair() throws Exception {
 		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
 
@@ -1922,21 +1895,12 @@ public class DXPEnvironmentsRestControllerTest {
 		return StringUtil.toUpperCase(uuid.toString());
 	}
 
-	private Date _getLicenseDate(String licenseXML, String elementName)
-		throws Exception {
-
-		Matcher matcher = Pattern.compile(
-			"<" + elementName + ">(.*?)</" + elementName + ">"
-		).matcher(
-			_getPortalLicenseXML(licenseXML)
-		);
+	private String _getLicenseKey(String licenseXML) {
+		Matcher matcher = _keyPattern.matcher(licenseXML);
 
 		Assertions.assertTrue(matcher.find());
 
-		DateFormat dateFormat = new SimpleDateFormat(
-			"EEEE, MMMM d, yyyy h:mm:ss a z", Locale.US);
-
-		return dateFormat.parse(matcher.group(1));
+		return matcher.group(1);
 	}
 
 	private String _getLicenseStatus(String licenseXML) {
@@ -1969,14 +1933,6 @@ public class DXPEnvironmentsRestControllerTest {
 				jsonObject.getString("licenseXML")
 			),
 			StandardCharsets.UTF_8);
-	}
-
-	private String _getPortalLicenseKey(String licenseXML) {
-		Matcher matcher = _keyPattern.matcher(_getPortalLicenseXML(licenseXML));
-
-		Assertions.assertTrue(matcher.find());
-
-		return matcher.group(1);
 	}
 
 	private String _getPortalLicenseStatus(Entitlement... entitlements)
@@ -2270,7 +2226,6 @@ public class DXPEnvironmentsRestControllerTest {
 	private String _installationId;
 	private KeyPair _keyPair;
 	private LicenseKeyExporter _licenseKeyExporter;
-	private LicenseKeyGenerator _licenseKeyGenerator;
 	private final MockHttpServletRequest _mockHttpServletRequest =
 		new MockHttpServletRequest();
 	private ProjectService _projectService;

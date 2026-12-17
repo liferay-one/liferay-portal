@@ -21,6 +21,21 @@ import org.junit.jupiter.api.Test;
 public class LicenseKeyGeneratorTest {
 
 	@Test
+	public void testEncryptBindsAVersion7LicenseXMLToTheInstallation()
+		throws Exception {
+
+		String key = _licenseKeyGenerator.encrypt(
+			_getLicenseXML("INSTALLATION-1"));
+
+		Assertions.assertEquals(
+			key,
+			_licenseKeyGenerator.encrypt(_getLicenseXML("INSTALLATION-1")));
+		Assertions.assertNotEquals(
+			key,
+			_licenseKeyGenerator.encrypt(_getLicenseXML("INSTALLATION-2")));
+	}
+
+	@Test
 	public void testGenerateKeyIsDeterministic() throws Exception {
 		String key1 = _generateKey();
 		String key2 = _generateKey();
@@ -52,30 +67,6 @@ public class LicenseKeyGeneratorTest {
 		Assertions.assertEquals(
 			"host.example.com", properties.get("hostNames"));
 		Assertions.assertEquals("2", properties.get("maxServers"));
-	}
-
-	@Test
-	public void testGetPropertiesBindsAVersion7ProductionLicenseToTheInstallation() {
-		Map<String, String> properties = _licenseKeyGenerator.getProperties(
-			"Acme Corp", 7, "DXP Production",
-			LicenseConstants.PRODUCT_ID_PORTAL, "2027.Q1", false, 3, 0,
-			"Sizing 4", "Test license", "BB86A2E5-5E43-37C8-9B3F-0A4D2D9DF3C1",
-			new Date(1000000000000L), new Date(2000000000000L), "active");
-
-		Assertions.assertEquals(
-			"BB86A2E5-5E43-37C8-9B3F-0A4D2D9DF3C1",
-			properties.get("installationId"));
-		Assertions.assertEquals("false", properties.get("freeTier"));
-		Assertions.assertEquals("3", properties.get("maxClusterNodes"));
-		Assertions.assertEquals("active", properties.get("status"));
-		Assertions.assertFalse(properties.containsKey("hostNames"));
-		Assertions.assertFalse(properties.containsKey("ipAddresses"));
-		Assertions.assertFalse(properties.containsKey("licenseEntryName"));
-		Assertions.assertFalse(properties.containsKey("macAddresses"));
-		Assertions.assertFalse(properties.containsKey("maxServers"));
-		Assertions.assertFalse(properties.containsKey("owner"));
-		Assertions.assertFalse(properties.containsKey("serverIds"));
-		Assertions.assertFalse(properties.containsKey("type"));
 	}
 
 	@Test
@@ -115,6 +106,14 @@ public class LicenseKeyGeneratorTest {
 			"Acme Corp", 0, 0, 0, 0L, 0L, "", "Test license", "",
 			"host.example.com", "127.0.0.1", "00:11:22:33:44:55", "srv-1",
 			new Date(1000000000000L), new Date(2000000000000L));
+	}
+
+	private String _getLicenseXML(String installationId) {
+		return "<license><account-name>Acme Corp</account-name>" +
+			"<installation-id>" + installationId + "</installation-id>" +
+				"<license-version>7</license-version>" +
+					"<product-id>DXP</product-id><status>active</status>" +
+						"</license>";
 	}
 
 	private Map<String, String> _getProperties(

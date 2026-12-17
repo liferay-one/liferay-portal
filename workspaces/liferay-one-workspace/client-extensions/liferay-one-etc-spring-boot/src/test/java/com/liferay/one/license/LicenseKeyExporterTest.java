@@ -6,6 +6,7 @@
 package com.liferay.one.license;
 
 import com.liferay.one.model.LicenseKey;
+import com.liferay.portal.ee.license.shared.KeyGenerator;
 import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
@@ -261,7 +262,6 @@ public class LicenseKeyExporterTest {
 	public void testToXMLVersion7OmitsTheOptionalElements() throws Exception {
 		JSONObject jsonObject = XML.toJSONObject(
 			_licenseKeyExporter.toXMLVersion7(
-				"TESTKEY",
 				HashMapBuilder.put(
 					"accountEntryName", "Acme Corp"
 				).put(
@@ -297,7 +297,7 @@ public class LicenseKeyExporterTest {
 	public void testToXMLVersion7WritesApps() throws Exception {
 		JSONObject jsonObject = XML.toJSONObject(
 			_licenseKeyExporter.toXMLVersion7(
-				"TESTKEY", _getVersion7Properties(),
+				_getVersion7Properties(),
 				List.of(
 					HashMapBuilder.put(
 						"expirationDate", "2000000000000"
@@ -356,7 +356,7 @@ public class LicenseKeyExporterTest {
 	@Test
 	public void testToXMLVersion7WritesTheLicenseElements() throws Exception {
 		String xml = _licenseKeyExporter.toXMLVersion7(
-			"TESTKEY", _getVersion7Properties());
+			_getVersion7Properties());
 
 		List<String> elementNames = new ArrayList<>();
 
@@ -370,10 +370,15 @@ public class LicenseKeyExporterTest {
 			List.of(
 				"license", "account-name", "description", "installation-id",
 				"license-version", "product-id", "product-name",
-				"product-version", "status", "key", "start-date",
-				"product-category", "expiration-date", "max-cluster-nodes",
-				"max-http-sessions", "instance-size"),
+				"product-version", "status", "start-date", "product-category",
+				"expiration-date", "max-cluster-nodes", "max-http-sessions",
+				"instance-size", "key"),
 			elementNames);
+
+		Matcher keyMatcher = _keyPattern.matcher(xml);
+
+		Assertions.assertTrue(keyMatcher.find());
+		Assertions.assertEquals(KeyGenerator.encrypt(xml), keyMatcher.group(1));
 
 		JSONObject jsonObject = XML.toJSONObject(xml);
 
@@ -390,7 +395,6 @@ public class LicenseKeyExporterTest {
 			"INSTALLATION-ID", licenseJSONObject.getString("installation-id"));
 		Assertions.assertEquals(
 			"Sizing 4", licenseJSONObject.getString("instance-size"));
-		Assertions.assertEquals("TESTKEY", licenseJSONObject.getString("key"));
 		Assertions.assertEquals(7, licenseJSONObject.getInt("license-version"));
 		Assertions.assertEquals(
 			3, licenseJSONObject.getInt("max-cluster-nodes"));
@@ -419,7 +423,7 @@ public class LicenseKeyExporterTest {
 
 		Assertions.assertTrue(
 			_licenseKeyExporter.toXMLVersion7(
-				"TESTKEY", properties
+				properties
 			).contains(
 				"<product-id>DXP</product-id>"
 			));
@@ -428,7 +432,7 @@ public class LicenseKeyExporterTest {
 
 		Assertions.assertTrue(
 			_licenseKeyExporter.toXMLVersion7(
-				"TESTKEY", properties
+				properties
 			).contains(
 				"<product-id>CMS</product-id>"
 			));
@@ -539,6 +543,8 @@ public class LicenseKeyExporterTest {
 
 	private static final Pattern _elementPattern = Pattern.compile(
 		"<([a-z-]+)>");
+	private static final Pattern _keyPattern = Pattern.compile(
+		"<key>(.*?)</key>");
 
 	private LicenseKeyExporter _licenseKeyExporter;
 
