@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 
 import java.net.URI;
 
+import java.util.Map;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -146,7 +148,7 @@ public class CommerceSkuServiceTest {
 	}
 
 	@Test
-	public void testFetchPrice() throws Exception {
+	public void testGetPrices() throws Exception {
 		_setUpChannel(_createChannel());
 
 		Mockito.doReturn(
@@ -167,9 +169,10 @@ public class CommerceSkuServiceTest {
 		);
 
 		Assertions.assertEquals(
-			new BigDecimal("1336.35"),
-			_commerceSkuService.fetchPrice(
-				200, "EUR", 300, _SKU_EXTERNAL_REFERENCE_CODE));
+			Map.of(
+				"OTHER_SKU", new BigDecimal("500"),
+				_SKU_EXTERNAL_REFERENCE_CODE, new BigDecimal("1336.35")),
+			_commerceSkuService.getPrices(200, "EUR", 300));
 
 		ArgumentCaptor<URI> uriArgumentCaptor = ArgumentCaptor.forClass(
 			URI.class);
@@ -191,7 +194,7 @@ public class CommerceSkuServiceTest {
 	}
 
 	@Test
-	public void testFetchPriceWithClientError() throws Exception {
+	public void testGetPricesWithClientError() throws Exception {
 		_setUpChannel(_createChannel());
 
 		Mockito.doThrow(
@@ -203,13 +206,12 @@ public class CommerceSkuServiceTest {
 			ArgumentMatchers.anyString(), ArgumentMatchers.any(URI.class)
 		);
 
-		Assertions.assertNull(
-			_commerceSkuService.fetchPrice(
-				200, "EUR", 300, _SKU_EXTERNAL_REFERENCE_CODE));
+		Assertions.assertEquals(
+			Map.of(), _commerceSkuService.getPrices(200, "EUR", 300));
 	}
 
 	@Test
-	public void testFetchPriceWithForbiddenError() throws Exception {
+	public void testGetPricesWithForbiddenError() throws Exception {
 		_setUpChannel(_createChannel());
 
 		Mockito.doThrow(
@@ -223,12 +225,11 @@ public class CommerceSkuServiceTest {
 
 		Assertions.assertThrows(
 			WebClientResponseException.class,
-			() -> _commerceSkuService.fetchPrice(
-				200, "EUR", 300, _SKU_EXTERNAL_REFERENCE_CODE));
+			() -> _commerceSkuService.getPrices(200, "EUR", 300));
 	}
 
 	@Test
-	public void testFetchPriceWithServerError() throws Exception {
+	public void testGetPricesWithServerError() throws Exception {
 		_setUpChannel(_createChannel());
 
 		Mockito.doThrow(
@@ -242,17 +243,15 @@ public class CommerceSkuServiceTest {
 
 		Assertions.assertThrows(
 			WebClientResponseException.class,
-			() -> _commerceSkuService.fetchPrice(
-				200, "EUR", 300, _SKU_EXTERNAL_REFERENCE_CODE));
+			() -> _commerceSkuService.getPrices(200, "EUR", 300));
 	}
 
 	@Test
-	public void testFetchPriceWithoutChannel() throws Exception {
+	public void testGetPricesWithoutChannel() throws Exception {
 		_setUpChannel(null);
 
-		Assertions.assertNull(
-			_commerceSkuService.fetchPrice(
-				200, "EUR", 300, _SKU_EXTERNAL_REFERENCE_CODE));
+		Assertions.assertEquals(
+			Map.of(), _commerceSkuService.getPrices(200, "EUR", 300));
 
 		Mockito.verify(
 			_commerceSkuService, Mockito.never()
@@ -262,7 +261,7 @@ public class CommerceSkuServiceTest {
 	}
 
 	@Test
-	public void testFetchPriceWithoutSku() throws Exception {
+	public void testGetPricesWithoutPrice() throws Exception {
 		_setUpChannel(_createChannel());
 
 		Mockito.doReturn(
@@ -271,7 +270,10 @@ public class CommerceSkuServiceTest {
 				"items",
 				new JSONArray(
 				).put(
-					_createSkuJSONObject("OTHER_SKU", 500)
+					new JSONObject(
+					).put(
+						"externalReferenceCode", _SKU_EXTERNAL_REFERENCE_CODE
+					)
 				)
 			).toString()
 		).when(
@@ -280,9 +282,8 @@ public class CommerceSkuServiceTest {
 			ArgumentMatchers.anyString(), ArgumentMatchers.any(URI.class)
 		);
 
-		Assertions.assertNull(
-			_commerceSkuService.fetchPrice(
-				200, "EUR", 300, _SKU_EXTERNAL_REFERENCE_CODE));
+		Assertions.assertEquals(
+			Map.of(), _commerceSkuService.getPrices(200, "EUR", 300));
 	}
 
 	private Channel _createChannel() {

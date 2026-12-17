@@ -141,7 +141,7 @@ public class SalesforceServiceTest {
 	}
 
 	@Test
-	public void testGetLineItemsJSONArraySendsAnAIHubUpgradeAsARenewalUpgrade() {
+	public void testGetLineItemsJSONArraySendsAnAIHubUpgradeAsProrated() {
 		Order order = new Order();
 
 		order.setOrderItems(
@@ -154,8 +154,7 @@ public class SalesforceServiceTest {
 
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
-		Assertions.assertEquals(
-			"Renewal Upgrade", jsonObject.getString("orderType"));
+		Assertions.assertEquals("Prorated", jsonObject.getString("orderType"));
 	}
 
 	@Test
@@ -203,13 +202,11 @@ public class SalesforceServiceTest {
 			LocalDate.of(2026, 12, 3));
 
 		Assertions.assertEquals(1, jsonArray.length());
-		Assertions.assertEquals(
-			"SKU_CMP",
-			jsonArray.getJSONObject(
-				0
-			).getString(
-				"productId"
-			));
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assertions.assertEquals("Prorated", jsonObject.getString("orderType"));
+		Assertions.assertEquals("SKU_CMP", jsonObject.getString("productId"));
 	}
 
 	@Test
@@ -234,6 +231,7 @@ public class SalesforceServiceTest {
 
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
+		Assertions.assertEquals("Prorated", jsonObject.getString("orderType"));
 		Assertions.assertEquals(
 			"SKU_STUDIO", jsonObject.getString("productId"));
 		Assertions.assertEquals(1, jsonObject.getInt("quantity"));
@@ -248,8 +246,7 @@ public class SalesforceServiceTest {
 		jsonObject = jsonArray.getJSONObject(1);
 
 		Assertions.assertEquals("2027-10-31", jsonObject.getString("endDate"));
-		Assertions.assertEquals(
-			"Renewal Upgrade", jsonObject.getString("orderType"));
+		Assertions.assertEquals("Prorated", jsonObject.getString("orderType"));
 		Assertions.assertEquals(
 			"SKU_ACTIVATE", jsonObject.getString("productId"));
 		Assertions.assertEquals(-1, jsonObject.getInt("quantity"));
@@ -296,7 +293,7 @@ public class SalesforceServiceTest {
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assertions.assertEquals("2027-10-31", jsonObject.getString("endDate"));
-		Assertions.assertEquals("New", jsonObject.getString("orderType"));
+		Assertions.assertEquals("Prorated", jsonObject.getString("orderType"));
 		Assertions.assertEquals(
 			"2026-12-03", jsonObject.getString("startDate"));
 	}

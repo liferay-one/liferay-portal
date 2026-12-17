@@ -360,7 +360,7 @@ public class CMPSubscriptionUpgradeCheckerTest {
 
 		SubscriptionUpgradePrice subscriptionUpgradePrice =
 			_cmpSubscriptionUpgradeChecker.getSubscriptionUpgradePrice(
-				LocalDate.parse("2027-01-01"),
+				null, LocalDate.parse("2027-01-01"),
 				new SubscriptionUpgrade(
 					SubscriptionUpgradeCheckerTestUtil.createEntitlement(
 						1, 1, _SKU_LIFERAY_PLATFORM),
