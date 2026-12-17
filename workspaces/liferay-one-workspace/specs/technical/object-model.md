@@ -86,7 +86,6 @@ erDiagram
     Contract ||--o{ Contract : "originalContractToContract (disassociate)"
     CPDefinition ||--o{ ProductFeedback : "productEntryToProductFeedback (cascade)"
     CPDefinition ||--o{ PublisherAsset : "productEntryToPublisherAsset (cascade)"
-    ProductVersion ||--o{ Project : "productVersionToProject (disassociate)"
     Project ||--o{ ActivationKey : "projectToActivationKey (disassociate)"
     Project ||--o{ Contract : "projectToContract (disassociate)"
     Project ||--o{ Entitlement : "projectToEntitlement (disassociate)"
@@ -168,7 +167,6 @@ The parent is side 1 and the child is side 2. Every relationship is one to many.
 | `originalContractToContract` | Contract | Contract | disassociate |
 | `productEntryToProductFeedback` | CPDefinition | ProductFeedback | cascade |
 | `productEntryToPublisherAsset` | CPDefinition | PublisherAsset | cascade |
-| `productVersionToProject` | ProductVersion | Project | disassociate |
 | `projectToActivationKey` | Project | ActivationKey | disassociate |
 | `projectToContract` | Project | Contract | disassociate |
 | `projectToEntitlement` | Project | Entitlement | disassociate |
@@ -642,13 +640,11 @@ Object name `Project`. REST `/o/c/projects`. Title field `name`. Account restric
 | `liferayVersion` | Text | |
 | `name` | Text | required |
 | `securityContactEmailAddress` | Text | |
-| `subscribeToSecurityAnnouncements` | Boolean | the security contact gets the security announcements of the major version |
 
 | Relationship | Direction | Other side | Deletion |
 | --- | --- | --- | --- |
 | `accountEntryToProject` | child of one | `L_ACCOUNT` | cascade |
 | `organizationToProject` | child of one | `L_ORGANIZATION` | disassociate |
-| `productVersionToProject` | child of one | `C_PRODUCT_VERSION` | disassociate |
 | `projectToActivationKey` | parent of many | `C_ACTIVATION_KEY` | disassociate |
 | `projectToContract` | parent of many | `C_CONTRACT` | disassociate |
 | `projectToEntitlement` | parent of many | `C_ENTITLEMENT` | disassociate |
@@ -1098,10 +1094,6 @@ Object name `ProductVersion`. REST `/o/c/productversions`. Title field `productV
 | `supported` | Boolean | |
 | `type` | Picklist | picklist `LT_PRODUCT_VERSION_TYPE` |
 | `versionLevel` | Picklist | picklist `LT_PRODUCT_VERSION_LEVEL` |
-
-| Relationship | Direction | Other side | Deletion |
-| --- | --- | --- | --- |
-| `productVersionToProject` | parent of many | `C_PROJECT` | disassociate |
 
 ### Marketplace and Publishers
 
