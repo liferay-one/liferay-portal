@@ -6,11 +6,8 @@
 package com.liferay.one.util;
 
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
-import com.liferay.one.model.UsageReport;
 
 import java.util.Map;
-
-import org.json.JSONObject;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -24,17 +21,9 @@ public class OverageOrderUtilTest {
 
 	@Test
 	public void testGetOrderName() {
-		UsageReport usageReport = new UsageReport(
-			new JSONObject(
-			).put(
-				"dateFrom", "2026-02-01T00:00:00Z"
-			).put(
-				"id", 7
-			));
-
 		Assertions.assertEquals(
 			"Usage Overage 2026-02 a0B4u00000txXWgEAM",
-			OverageOrderUtil.getOrderName("a0B4u00000txXWgEAM", usageReport));
+			OverageOrderUtil.getOrderName("2026-02", "a0B4u00000txXWgEAM"));
 
 		String projectExternalReferenceCode = "a".repeat(75);
 
@@ -42,7 +31,7 @@ public class OverageOrderUtilTest {
 			"Usage Overage 2026-02 " +
 				projectExternalReferenceCode.substring(0, 53),
 			OverageOrderUtil.getOrderName(
-				projectExternalReferenceCode, usageReport));
+				"2026-02", projectExternalReferenceCode));
 	}
 
 	@Test
