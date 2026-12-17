@@ -1795,8 +1795,6 @@ public class CommerceOrderService extends OneBaseService {
 
 			_patchOrderExternalReferenceCode(order, salesforceOpportunityId);
 
-			_patchOrderItemExternalReferenceCodes(dataJSONObject, order);
-
 			_updateUsageReportsReviewStatus(
 				orderId, UsageReportService.REVIEW_STATUS_APPROVED);
 		}
