@@ -6,10 +6,11 @@
 		"pageElements": [
 			{
 				"definition": {
+					"fragmentStyle": {
+						"paddingBottom": "7"
+					},
 					"indexed": true,
 					"layout": {
-						"paddingBottom": 5,
-						"paddingTop": 5,
 						"widthType": "Fixed"
 					},
 					"name": "Security Reports"
@@ -17,350 +18,218 @@
 				"pageElements": [
 					{
 						"definition": {
-							"gutters": true,
-							"indexed": true,
-							"modulesPerRow": 3,
-							"numberOfColumns": 3,
-							"reverseOrder": false,
-							"rowViewports": [
+							"cssClasses": [
+								"font-weight-bold",
+								"small",
+								"text-primary",
+								"text-uppercase"
+							],
+							"fragment": {
+								"key": "BASIC_COMPONENT-paragraph"
+							},
+							"fragmentFields": [
 								{
-									"id": "landscapeMobile",
-									"rowViewportDefinition": {
-										"modulesPerRow": 1
-									}
-								},
-								{
-									"id": "portraitMobile",
-									"rowViewportDefinition": {
-										"modulesPerRow": 1
+									"id": "element-text",
+									"value": {
+										"fragmentLink": {
+										},
+										"text": {
+											"value_i18n": {
+												"en_US": "Notifications"
+											}
+										}
 									}
 								}
 							],
-							"verticalAlignment": "top"
+							"fragmentStyle": {
+								"marginBottom": "1"
+							},
+							"indexed": true
+						},
+						"type": "Fragment"
+					},
+					{
+						"definition": {
+							"fragment": {
+								"key": "BASIC_COMPONENT-heading"
+							},
+							"fragmentConfig": {
+								"headingLevel": "h1"
+							},
+							"fragmentFields": [
+								{
+									"id": "element-text",
+									"value": {
+										"fragmentLink": {
+										},
+										"text": {
+											"value_i18n": {
+												"en_US": "Security Reports"
+											}
+										}
+									}
+								}
+							],
+							"fragmentStyle": {
+								"marginBottom": "2",
+								"marginTop": "0"
+							},
+							"indexed": true
+						},
+						"type": "Fragment"
+					},
+					{
+						"definition": {
+							"formConfig": {
+								"formReference": {
+									"className": "[$OBJECT_DEFINITION_CLASS_NAME:SecurityReportSubscription$]"
+								},
+								"formSuccessSubmissionResult": {
+									"message": {
+										"value_i18n": {
+											"en_US": "You will receive security reports for the versions that you selected."
+										}
+									},
+									"messageType": "Embedded"
+								}
+							},
+							"indexed": true
 						},
 						"pageElements": [
 							{
 								"definition": {
-									"columnViewports": [
+									"fragment": {
+										"key": "BASIC_COMPONENT-paragraph"
+									},
+									"fragmentFields": [
 										{
-											"columnViewportDefinition": {
-												"size": 12
-											},
-											"id": "landscapeMobile"
-										},
-										{
-											"columnViewportDefinition": {
-												"size": 12
-											},
-											"id": "portraitMobile"
+											"id": "element-text",
+											"value": {
+												"fragmentLink": {
+												},
+												"text": {
+													"value_i18n": {
+														"en_US": "Subscribe to receive notifications on the latest vulnerabilities."
+													}
+												}
+											}
 										}
 									],
-									"size": 3
+									"fragmentStyle": {
+										"marginBottom": "5"
+									},
+									"indexed": true
 								},
-								"pageElements": [
-								],
-								"type": "Column"
+								"type": "Fragment"
 							},
 							{
 								"definition": {
-									"columnViewports": [
+									"fragment": {
+										"key": "BASIC_COMPONENT-paragraph"
+									},
+									"fragmentFields": [
 										{
-											"columnViewportDefinition": {
-												"size": 12
-											},
-											"id": "landscapeMobile"
-										},
-										{
-											"columnViewportDefinition": {
-												"size": 12
-											},
-											"id": "portraitMobile"
+											"id": "element-text",
+											"value": {
+												"fragmentLink": {
+												},
+												"text": {
+													"value_i18n": {
+														"en_US": "Select the major versions that you want to receive notifications for. Your selection replaces any earlier selection. To stop all notifications, <a href=\"/support/security-reports/unsubscribe\">unsubscribe</a>."
+													}
+												}
+											}
 										}
 									],
-									"size": 6
+									"fragmentStyle": {
+										"marginBottom": "2"
+									},
+									"indexed": true
+								},
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"fragment": {
+										"key": "BASIC_COMPONENT-html"
+									},
+									"fragmentFields": [
+										{
+											"id": "element-html",
+											"value": {
+												"html": {
+													"value_i18n": {
+														"en_US": "<button class=\"btn btn-link btn-sm font-weight-semi-bold p-0 security-reports-select-all\" type=\"button\">Select All</button>\n\n<script>\n\t(function () {\n\t\tdocument.querySelectorAll('.security-reports-select-all').forEach((button) => {\n\t\t\tif (button.dataset.bound) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tbutton.dataset.bound = 'true';\n\n\t\t\tbutton.addEventListener('click', () => {\n\t\t\t\tconst checkboxes = button\n\t\t\t\t\t.closest('form')\n\t\t\t\t\t.querySelectorAll('input[type=\"checkbox\"][name=\"ObjectField_productVersions\"]');\n\n\t\t\t\tconst checked = !Array.from(checkboxes).every((checkbox) => checkbox.checked);\n\n\t\t\t\tcheckboxes.forEach((checkbox) => {\n\t\t\t\t\tif (checkbox.checked !== checked) {\n\t\t\t\t\t\tcheckbox.click();\n\t\t\t\t\t}\n\t\t\t\t});\n\n\t\t\t\tbutton.textContent = checked ? 'Deselect All' : 'Select All';\n\t\t\t});\n\t\t});\n\t})();\n</script>"
+													}
+												}
+											}
+										}
+									],
+									"fragmentStyle": {
+										"marginBottom": "2"
+									},
+									"indexed": true
+								},
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"fragment": {
+										"key": "INPUTS-multiselect-list"
+									},
+									"fragmentConfig": {
+										"inputFieldId": "ObjectField_productVersions",
+										"inputShowHelpText": false,
+										"inputShowLabel": false,
+										"numberOfOptions": "100",
+										"showAllOptions": true
+									},
+									"indexed": true
+								},
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"indexed": true,
+									"layout": {
+										"contentDisplay": "FlexRow",
+										"paddingTop": 4,
+										"widthType": "Fluid"
+									}
 								},
 								"pageElements": [
 									{
 										"definition": {
-											"cssClasses": [
-												"font-weight-bold",
-												"small",
-												"text-primary",
-												"text-uppercase"
-											],
 											"fragment": {
-												"key": "BASIC_COMPONENT-paragraph"
-											},
-											"fragmentFields": [
-												{
-													"id": "element-text",
-													"value": {
-														"fragmentLink": {
-														},
-														"text": {
-															"value_i18n": {
-																"en_US": "Notifications"
-															}
-														}
-													}
-												}
-											],
-											"fragmentStyle": {
-												"marginBottom": "1"
-											},
-											"indexed": true
-										},
-										"type": "Fragment"
-									},
-									{
-										"definition": {
-											"fragment": {
-												"key": "BASIC_COMPONENT-heading"
+												"key": "INPUTS-submit-button"
 											},
 											"fragmentConfig": {
-												"headingLevel": "h1"
+												"buttonSize": "nm",
+												"buttonType": "primary",
+												"submittedEntryStatus": "0",
+												"type": "submit"
 											},
 											"fragmentFields": [
 												{
-													"id": "element-text",
+													"id": "submit-button-text",
 													"value": {
-														"fragmentLink": {
-														},
 														"text": {
 															"value_i18n": {
-																"en_US": "Security Reports"
+																"en_US": "Subscribe"
 															}
 														}
 													}
 												}
 											],
-											"fragmentStyle": {
-												"marginBottom": "2",
-												"marginTop": "0"
-											},
 											"indexed": true
 										},
 										"type": "Fragment"
-									},
-									{
-										"definition": {
-											"fragment": {
-												"key": "BASIC_COMPONENT-paragraph"
-											},
-											"fragmentFields": [
-												{
-													"id": "element-text",
-													"value": {
-														"fragmentLink": {
-														},
-														"text": {
-															"value_i18n": {
-																"en_US": "Subscribe to receive notifications on the latest <strong>critical</strong> or <strong>high severity</strong> vulnerabilities."
-															}
-														}
-													}
-												}
-											],
-											"fragmentStyle": {
-												"marginBottom": "5"
-											},
-											"indexed": true
-										},
-										"type": "Fragment"
-									},
-									{
-										"definition": {
-											"formConfig": {
-												"formReference": {
-													"className": "[$OBJECT_DEFINITION_CLASS_NAME:SecurityReportSubscription$]"
-												},
-												"formSuccessSubmissionResult": {
-													"message": {
-														"value_i18n": {
-															"en_US": "You will receive security reports for the versions that you selected."
-														}
-													},
-													"messageType": "Embedded"
-												}
-											},
-											"indexed": true
-										},
-										"pageElements": [
-											{
-												"definition": {
-													"fragment": {
-														"key": "BASIC_COMPONENT-paragraph"
-													},
-													"fragmentFields": [
-														{
-															"id": "element-text",
-															"value": {
-																"fragmentLink": {
-																},
-																"text": {
-																	"value_i18n": {
-																		"en_US": "Select the major versions that you want to receive notifications for. Your selection replaces any earlier selection. To stop all notifications, <a href=\"/support/security-reports/unsubscribe\">unsubscribe</a>."
-																	}
-																}
-															}
-														}
-													],
-													"fragmentStyle": {
-														"marginBottom": "2"
-													},
-													"indexed": true
-												},
-												"type": "Fragment"
-											},
-											{
-												"definition": {
-													"fragment": {
-														"key": "BASIC_COMPONENT-html"
-													},
-													"fragmentFields": [
-														{
-															"id": "element-html",
-															"value": {
-																"html": {
-																	"value_i18n": {
-																		"en_US": "<button class=\"btn btn-link btn-sm font-weight-semi-bold p-0 security-reports-select-all\" type=\"button\">Select All</button>\n\n<script>\n\t(function () {\n\t\tdocument.querySelectorAll('.security-reports-select-all').forEach((button) => {\n\t\t\tif (button.dataset.bound) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tbutton.dataset.bound = 'true';\n\n\t\t\tbutton.addEventListener('click', () => {\n\t\t\t\tconst checkboxes = button\n\t\t\t\t\t.closest('form')\n\t\t\t\t\t.querySelectorAll('input[type=\"checkbox\"][name=\"ObjectField_productVersions\"]');\n\n\t\t\t\tconst checked = !Array.from(checkboxes).every((checkbox) => checkbox.checked);\n\n\t\t\t\tcheckboxes.forEach((checkbox) => {\n\t\t\t\t\tif (checkbox.checked !== checked) {\n\t\t\t\t\t\tcheckbox.click();\n\t\t\t\t\t}\n\t\t\t\t});\n\n\t\t\t\tbutton.textContent = checked ? 'Deselect All' : 'Select All';\n\t\t\t});\n\t\t});\n\t})();\n</script>"
-																	}
-																}
-															}
-														}
-													],
-													"fragmentStyle": {
-														"marginBottom": "2"
-													},
-													"indexed": true
-												},
-												"type": "Fragment"
-											},
-											{
-												"definition": {
-													"fragment": {
-														"key": "INPUTS-multiselect-list"
-													},
-													"fragmentConfig": {
-														"inputFieldId": "ObjectField_productVersions",
-														"inputShowHelpText": false,
-														"inputShowLabel": false,
-														"numberOfOptions": "100",
-														"showAllOptions": true
-													},
-													"indexed": true
-												},
-												"type": "Fragment"
-											},
-											{
-												"definition": {
-													"indexed": true,
-													"layout": {
-														"contentDisplay": "FlexRow",
-														"justify": "End",
-														"paddingTop": 4,
-														"widthType": "Fluid"
-													}
-												},
-												"pageElements": [
-													{
-														"definition": {
-															"fragment": {
-																"key": "BASIC_COMPONENT-button"
-															},
-															"fragmentConfig": {
-																"buttonSize": "nm",
-																"buttonType": "outline-secondary",
-																"type": "link"
-															},
-															"fragmentFields": [
-																{
-																	"id": "link",
-																	"value": {
-																		"fragmentLink": {
-																			"value": {
-																				"href": {
-																					"value_i18n": {
-																						"en_US": "/home"
-																					}
-																				}
-																			}
-																		},
-																		"text": {
-																			"value_i18n": {
-																				"en_US": "Cancel"
-																			}
-																		}
-																	}
-																}
-															],
-															"fragmentStyle": {
-																"marginRight": "2"
-															},
-															"indexed": true
-														},
-														"type": "Fragment"
-													},
-													{
-														"definition": {
-															"fragment": {
-																"key": "INPUTS-submit-button"
-															},
-															"fragmentConfig": {
-																"buttonSize": "nm",
-																"buttonType": "primary",
-																"submittedEntryStatus": "0",
-																"type": "submit"
-															},
-															"fragmentFields": [
-																{
-																	"id": "submit-button-text",
-																	"value": {
-																		"text": {
-																			"value_i18n": {
-																				"en_US": "Subscribe"
-																			}
-																		}
-																	}
-																}
-															],
-															"indexed": true
-														},
-														"type": "Fragment"
-													}
-												],
-												"type": "Section"
-											}
-										],
-										"type": "Form"
 									}
 								],
-								"type": "Column"
-							},
-							{
-								"definition": {
-									"columnViewports": [
-										{
-											"columnViewportDefinition": {
-												"size": 12
-											},
-											"id": "landscapeMobile"
-										},
-										{
-											"columnViewportDefinition": {
-												"size": 12
-											},
-											"id": "portraitMobile"
-										}
-									],
-									"size": 3
-								},
-								"pageElements": [
-								],
-								"type": "Column"
+								"type": "Section"
 							}
 						],
-						"type": "Row"
+						"type": "Form"
 					}
 				],
 				"type": "Section"
