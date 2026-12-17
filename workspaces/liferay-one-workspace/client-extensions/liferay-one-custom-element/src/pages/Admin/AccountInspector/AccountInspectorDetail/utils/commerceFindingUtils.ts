@@ -20,6 +20,8 @@ import type {
 	AccountInspection,
 } from '~/types/accountInspection';
 
+const MARKETPLACE_ORDER_TYPE_OVERAGE = 'overage';
+
 const ORDER_STATUS_COMPLETED = 0;
 
 export function getOrderChecks({
@@ -45,7 +47,10 @@ export function getOrderChecks({
 	);
 
 	const completedOrders = orders.items.filter(
-		({orderStatus}) => orderStatus === ORDER_STATUS_COMPLETED
+		({customFields, orderStatus}) =>
+			customFields?.marketplaceOrderType !==
+				MARKETPLACE_ORDER_TYPE_OVERAGE &&
+			orderStatus === ORDER_STATUS_COMPLETED
 	);
 
 	return [
