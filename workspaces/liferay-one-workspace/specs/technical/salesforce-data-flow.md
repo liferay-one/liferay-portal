@@ -492,7 +492,7 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 
 1. It sends the `POST` through `SalesforceService` with a Google identity token for `liferay.one.salesforce.gcf.audience` (`service/SalesforceService.java:51`, `:146`). An HTTP error returns null, and the caller throws (`service/CommerceOrderService.java:919`). The order of a subscription upgrade goes through `postSalesforceOpportunityOrThrow`, which throws a `SalesforceOpportunityException` with the status (see "Order of an Upgrade" in `order-to-entitlement.md`).
 
-1. It sets the order ERC to `data.opportunityId` (`:950`), and each order item ERC to the `data.opportunityLineItems[].id` of the same SKU (`_patchOrderItemExternalReferenceCodes`). The line of the current SKU of an AI Hub subscription upgrade has no order item, so it is ignored.
+1. It sets the order ERC to `data.opportunityId` (`:950`), and each order item ERC to the `data.opportunityLineItems[].id` of the same SKU (`_patchOrderItemExternalReferenceCodes`). The line of the current SKU of an AI Hub subscription upgrade has no order item, so it is ignored. The items of an overage order keep the ERCs of their usage reports.
 
 1. It writes `salesforceOpportunityId` into the order metadata and moves the order to processing (`:331`).
 
@@ -504,7 +504,7 @@ Liferay One sends one kind of request to Salesforce: a new opportunity for an AI
 | `contractId` | `salesforceContractId` of the order metadata, when it has one | `SalesforceService._getContractId` |
 | `lineItems[]` | SKU ERC as `productId`, `quantity`, `unitPrice`, `orderType` `New`, or `Renewal Upgrade` for each line of an AI Hub subscription upgrade. Start and end dates except for `AI_HUB_TOKEN`. A subscription upgrade gives the term that was priced. An AI Hub subscription upgrade also gives a line for the current SKU from `order-metadata.subscriptionUpgradeCurrentSkuExternalReferenceCode`, with `quantity` -1 and a positive `unitPrice`: the credit from `order-metadata.subscriptionUpgradeCredit` with its sign changed. The first line then gives the prorated cost of the target plan, and the two lines give the price of the upgrade. | `service/SalesforceService.java:89` |
 | `marketplaceDealId` | Order ID | `service/SalesforceService.java:346` |
-| `opportunityCurrency` | Order currency. An overage order takes it from the order whose ERC is the `opportunityId` of the contract that `OverageOrderGenerator._fetchContract` finds, else from the account channel currency, else `USD`. | `SalesforceService._getSalesforceOpportunityJSONObject`, `CommerceOrderService._getOverageOrderCurrencyCode` |
+| `opportunityCurrency` | Order currency. An overage order takes it from the order whose ERC is the `opportunityId` of the contract that `OverageOrderGenerator._fetchContract` finds, else from the account channel currency, else `USD`. | `SalesforceService._getSalesforceOpportunityJSONObject`, `CommerceOrderService.getOverageOrderCurrencyCode` |
 | `opportunityOwner`, `typeOfBusiness` | `Marketplace Integration`, `Existing Business` | `SalesforceService._getSalesforceOpportunityJSONObject` |
 | `termType` | `Single Year` when the order has no contract, or when the `contractTerm` of the contract in `order-metadata.salesforceContractId` is 1 to 12 months. JSON `null` when the `contractTerm` is more than 12 months, because Liferay One does not know whether the contract is commit or prepaid. A person enters the term type in Salesforce until Salesforce reads it from the contract (SFDC-2103). Also `null`, with a warning in the log, when Liferay One does not have the contract or the contract has no `contractTerm`. | `SalesforceService._getTermType` |
 | `paymentMethodType` | `Offline` for `money-order`, for a subscription upgrade, and for an overage order, because Salesforce invoices them, else `Online` | `SalesforceService._getPaymentMethodType` |
@@ -517,7 +517,7 @@ When Salesforce later publishes the new opportunity as closed won, the inbound p
 
 An overage order does not use the rest of the inbound path. `SalesforceOpportunityPubsubSubscriber._completeOverageOrder` only completes the order, for these reasons:
 
-- The check of removed line items ends each order item whose ERC is not a line item ID. An overage item keeps the ERC of its usage report when the SKU stamp after the outbound opportunity fails (see finding 8). The order would then get a second item for each line.
+- The check of removed line items ends each order item whose ERC is not a line item ID. An overage item keeps the ERC of its usage report, because the outbound opportunity does not change the item ERCs of an overage order. The order would then get a second item for each line.
 - The upsert of the order items replaces the contract of each item with the contract that matches the dates of the line. An overage line covers one month, so no contract matches it, and the item would lose its contract.
 - The project contacts, the environments, the workspace, and the emails belong to a purchase. An overage is usage that the customer already had.
 
