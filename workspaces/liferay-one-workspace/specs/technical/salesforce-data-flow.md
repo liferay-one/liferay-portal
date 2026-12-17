@@ -523,7 +523,7 @@ An overage order does not use the rest of the inbound path. `SalesforceOpportuni
 
 The order moves from processing to completed in one request. It does not go through pending, because pending is the status of an overage order that waits for a reviewer. The update of the completed order approves each usage report that the creation of the opportunity did not approve.
 
-The message changes no quantity and no price of the order.
+The message changes no quantity and no price of the order. `EntitlementService._generateEntitlements` skips each item of an overage order, because the `EntitlementGeneration` action runs when the order is completed and the overage SKUs have an active entitlement definition.
 
 `_createOverageOpportunity` writes the opportunity ID to the order after the marketplace function answers. A closed won message that comes before that write finds no order. The subscriber skips it when the product family is `O`, and the order stays in processing until Salesforce publishes the opportunity again.
 
