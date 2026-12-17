@@ -14,12 +14,16 @@ import {useSubscriptionUpgrades} from '~/hooks/useSubscriptionUpgrades';
 import i18n from '~/i18n';
 import UpgradeUnavailable from '~/pages/ProductPurchase/SubscriptionUpgrade/components/UpgradeUnavailable/UpgradeUnavailable';
 import useAccountProject from '~/pages/ProductPurchase/SubscriptionUpgrade/hooks/useAccountProject';
+import useSubscriptionUpgradePricing from '~/pages/ProductPurchase/SubscriptionUpgrade/hooks/useSubscriptionUpgradePricing';
 import ProductPurchaseHeader from '~/pages/ProductPurchase/components/ProductPurchaseHeader/ProductPurchaseHeader';
 import ProductPurchaseSteps from '~/pages/ProductPurchase/components/ProductPurchaseSteps/ProductPurchaseSteps';
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
 import {Liferay} from '~/services/liferay/liferay';
+import {formatCurrency} from '~/utils/formatCurrency';
+import isAIHubStudioUpgrade from '~/utils/isAIHubStudioUpgrade';
 import {getLicenseTagText} from '~/utils/productUtils';
 import {getSiteURL} from '~/utils/siteUtils';
+import {isAIHubSubscriptionUpgradePricing} from '~/utils/subscriptionUpgradePricingUtils';
 
 import type {ProductPurchaseStepItem} from '~/pages/ProductPurchase/productPurchaseRoutes';
 import type {SubscriptionUpgradeType} from '~/types/SubscriptionUpgradeType';
@@ -43,6 +47,61 @@ export type SubscriptionUpgradeLayoutContext = {
 	product: DeliveryProduct;
 	projectExternalReferenceCode: string;
 	subscriptionUpgrade: SubscriptionUpgrade;
+};
+
+type HeaderPriceProps = {
+	licenseTagText: string;
+	price: string;
+};
+
+const HeaderPrice = ({licenseTagText, price}: HeaderPriceProps) => (
+	<div className="text-right">
+		<small className="d-block text-muted text-nowrap">
+			{i18n.translate('price')}
+		</small>
+
+		<div className="align-items-end d-flex flex-column">
+			<span className="font-weight-semi-bold text-nowrap">{price}</span>
+
+			{licenseTagText && (
+				<span className="badge badge-primary m-0">
+					{licenseTagText}
+				</span>
+			)}
+		</div>
+	</div>
+);
+
+type AIHubStudioHeaderPriceProps = {
+	licenseTagText: string;
+	projectExternalReferenceCode: string;
+	subscriptionUpgradeKey: string;
+};
+
+const AIHubStudioHeaderPrice = ({
+	licenseTagText,
+	projectExternalReferenceCode,
+	subscriptionUpgradeKey,
+}: AIHubStudioHeaderPriceProps) => {
+	const {data: pricing} = useSubscriptionUpgradePricing(
+		projectExternalReferenceCode,
+		subscriptionUpgradeKey
+	);
+
+	if (!isAIHubSubscriptionUpgradePricing(pricing)) {
+		return null;
+	}
+
+	return (
+		<HeaderPrice
+			licenseTagText={licenseTagText}
+			price={formatCurrency(
+				pricing.targetMonthlyPrice,
+				pricing.currencyCode,
+				Liferay.ThemeDisplay.getBCP47LanguageId()
+			)}
+		/>
+	);
 };
 
 const SubscriptionUpgradeLayout = ({
@@ -222,24 +281,21 @@ const SubscriptionUpgradeLayout = ({
 			<ProductPurchaseHeader
 				product={product}
 				rightNode={
-					sku.price?.priceFormatted && (
-						<div className="text-right">
-							<small className="d-block text-muted text-nowrap">
-								{i18n.translate('price')}
-							</small>
-
-							<div className="d-flex flex-column">
-								<span className="font-weight-semi-bold text-nowrap">
-									{sku.price.priceFormatted}
-								</span>
-
-								{licenseTagText && (
-									<span className="badge badge-primary m-0">
-										{licenseTagText}
-									</span>
-								)}
-							</div>
-						</div>
+					isAIHubStudioUpgrade(subscriptionUpgrade) ? (
+						<AIHubStudioHeaderPrice
+							licenseTagText={licenseTagText}
+							projectExternalReferenceCode={
+								projectExternalReferenceCode
+							}
+							subscriptionUpgradeKey={subscriptionUpgrade.key}
+						/>
+					) : (
+						sku.price?.priceFormatted && (
+							<HeaderPrice
+								licenseTagText={licenseTagText}
+								price={sku.price.priceFormatted}
+							/>
+						)
 					)
 				}
 			>
