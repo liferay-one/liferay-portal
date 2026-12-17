@@ -18,6 +18,7 @@ import com.liferay.one.model.OveragePricing;
 import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.one.util.KeyedLock;
+import com.liferay.one.util.OverageOrderUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -1018,6 +1019,16 @@ public class EntitlementService extends OneBaseService {
 		throws Exception {
 
 		long commerceOrderItemId = orderItem.getId();
+
+		if (OverageOrderUtil.isOverageOrder(order)) {
+			if (_log.isInfoEnabled()) {
+				_log.info(
+					"Skipping entitlement generation for overage order item " +
+						commerceOrderItemId);
+			}
+
+			return;
+		}
 
 		if (CommerceOrderItemUtil.isCanceled(orderItem)) {
 			if (_log.isInfoEnabled()) {
