@@ -929,6 +929,37 @@ public class EntitlementServiceTest {
 	}
 
 	@Test
+	public void testGenerateEntitlementsSkipsOrderItemOfOverageOrder()
+		throws Exception {
+
+		Order order = new Order();
+
+		order.setCustomFields(
+			Map.of(
+				"marketplaceOrderType",
+				CommerceOrderConstants.MARKETPLACE_ORDER_TYPE_OVERAGE));
+		order.setId(_ORDER_ID);
+		order.setOrderStatus(CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+
+		Mockito.when(
+			_commerceOrderService.fetchCommerceOrder(_ORDER_ID, "customFields")
+		).thenReturn(
+			order
+		);
+
+		_setUpOrderItem(_createOrderItem());
+
+		_entitlementService.generateEntitlements(_ORDER_ITEM_ID);
+
+		Mockito.verifyNoInteractions(_entitlementDefinitionService);
+		Mockito.verify(
+			_entitlementService, Mockito.never()
+		).getEntitlements(
+			Mockito.anyString()
+		);
+	}
+
+	@Test
 	public void testGenerateEntitlementsSkipsOrderItemOfPendingOrder()
 		throws Exception {
 
