@@ -263,6 +263,44 @@ describe('[MOD-ADMIN-ACCOUNTINSPECTOR-ACCOUNTINSPECTORDETAIL-GETACCOUNTFINDINGS]
 		).toEqual([51]);
 	});
 
+	it('does not report a completed overage order with unentitled items', () => {
+		const inspection = buildInspection(
+			{},
+			{
+				orders: toCollection([
+					{
+						customFields: {marketplaceOrderType: 'overage'},
+						id: 50,
+						orderItems: [{id: 501}],
+						orderStatus: 0,
+					},
+				]),
+			}
+		);
+
+		expect(findMessages(inspection)).toEqual([]);
+	});
+
+	it('reports a completed order of another marketplace type with unentitled items', () => {
+		const inspection = buildInspection(
+			{},
+			{
+				orders: toCollection([
+					{
+						customFields: {marketplaceOrderType: 'trial'},
+						id: 51,
+						orderItems: [{id: 511}],
+						orderStatus: 0,
+					},
+				]),
+			}
+		);
+
+		expect(findMessages(inspection)).toEqual([
+			'completed-orders-have-items-with-no-entitlements',
+		]);
+	});
+
 	it('reports entitlements with missing links, foreign references, and inverted dates', () => {
 		const inspection = buildInspection(
 			{
