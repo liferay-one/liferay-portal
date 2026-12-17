@@ -205,12 +205,8 @@ public class SalesforceService extends BaseService {
 
 		String orderType = "New";
 
-		if ((endLocalDate != null) && (startLocalDate != null) &&
-			Objects.equals(
-				order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
-
-			orderType =
-				OpportunityConstants.LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE;
+		if ((endLocalDate != null) && (startLocalDate != null)) {
+			orderType = OpportunityConstants.LINE_ITEM_ORDER_TYPE_PRORATED;
 		}
 
 		BigDecimal credit = BigDecimal.ZERO;
@@ -218,7 +214,9 @@ public class SalesforceService extends BaseService {
 
 		if (Objects.equals(
 				orderType,
-				OpportunityConstants.LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE)) {
+				OpportunityConstants.LINE_ITEM_ORDER_TYPE_PRORATED) &&
+			Objects.equals(
+				order.getOrderTypeExternalReferenceCode(), "AI_HUB")) {
 
 			JSONObject orderMetadataJSONObject =
 				CommerceOrderUtil.getOrderMetadataJSONObject(order);

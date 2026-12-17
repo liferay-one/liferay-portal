@@ -27,6 +27,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.apache.commons.logging.Log;
@@ -191,9 +192,11 @@ public class SubscriptionUpgradeService {
 
 		Order baseOrder = subscriptionUpgrade.getBaseOrder();
 
-		BigDecimal targetPrice = _commerceSkuService.fetchPrice(
+		Map<String, BigDecimal> prices = _commerceSkuService.getPrices(
 			project.getAccountId(), baseOrder.getCurrencyCode(),
-			subscriptionUpgrade.getTargetProductId(),
+			subscriptionUpgrade.getTargetProductId());
+
+		BigDecimal targetPrice = prices.get(
 			subscriptionUpgrade.getTargetSkuExternalReferenceCode());
 
 		if ((targetPrice == null) || (targetPrice.signum() <= 0)) {
@@ -211,6 +214,8 @@ public class SubscriptionUpgradeService {
 
 		SubscriptionUpgradePrice subscriptionUpgradePrice =
 			subscriptionUpgradeChecker.getSubscriptionUpgradePrice(
+				prices.get(
+					subscriptionUpgrade.getCurrentSkuExternalReferenceCode()),
 				localDate, subscriptionUpgrade, targetPrice);
 
 		if (subscriptionUpgradePrice == null) {
