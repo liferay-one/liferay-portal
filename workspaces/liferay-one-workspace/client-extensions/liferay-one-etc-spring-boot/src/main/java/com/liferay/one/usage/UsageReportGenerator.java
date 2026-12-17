@@ -308,12 +308,12 @@ public class UsageReportGenerator {
 		String key, String projectExternalReferenceCode, YearMonth yearMonth) {
 
 		return StringBundler.concat(
-			_toExternalReferenceCodeSegment(projectExternalReferenceCode), "_",
-			_toExternalReferenceCodeSegment(key), "_",
+			toExternalReferenceCodeSegment(projectExternalReferenceCode), "_",
+			toExternalReferenceCodeSegment(key), "_",
 			yearMonth.format(_yearMonthDateTimeFormatter));
 	}
 
-	private static String _toExternalReferenceCodeSegment(String value) {
+	protected static String toExternalReferenceCodeSegment(String value) {
 		return StringUtil.toUpperCase(StringUtil.replace(value, '-', '_'));
 	}
 

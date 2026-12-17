@@ -104,8 +104,8 @@ public class CommerceOrderService extends OneBaseService {
 
 	public Order addOverageOrder(
 			com.liferay.headless.admin.user.client.dto.v1_0.Account account,
-			Contract contract, String externalReferenceCode, Project project,
-			List<UsageReport> usageReports)
+			Contract contract, String externalReferenceCode, String name,
+			Project project, List<UsageReport> usageReports)
 		throws Exception {
 
 		Order existingOrder = fetchOrderByExternalReferenceCode(
@@ -113,16 +113,14 @@ public class CommerceOrderService extends OneBaseService {
 
 		if (existingOrder != null) {
 			Set<String> orderItemExternalReferenceCodes = new HashSet<>();
-			Set<String> orderItemSkuExternalReferenceCodes = new HashSet<>();
 
-			for (OrderItem orderItem :
-					_commerceOrderItemService.getCommerceOrderItems(
-						existingOrder.getId())) {
+			List<OrderItem> orderItems =
+				_commerceOrderItemService.getCommerceOrderItems(
+					existingOrder.getId());
 
+			for (OrderItem orderItem : orderItems) {
 				orderItemExternalReferenceCodes.add(
 					orderItem.getExternalReferenceCode());
-				orderItemSkuExternalReferenceCodes.add(
-					orderItem.getSkuExternalReferenceCode());
 			}
 
 			List<UsageReport> newUsageReports = new ArrayList<>();
@@ -154,16 +152,15 @@ public class CommerceOrderService extends OneBaseService {
 			}
 
 			for (UsageReport usageReport : newUsageReports) {
-				if (orderItemSkuExternalReferenceCodes.contains(
-						usageReport.getSkuExternalReferenceCode())) {
-
+				if (_hasOverageOrderItem(orderItems, usageReport)) {
 					_log.error(
 						StringBundler.concat(
 							"Unable to add usage report ",
 							usageReport.getExternalReferenceCode(),
 							" to overage order ", existingOrder.getId(),
 							" because the order already has SKU ",
-							usageReport.getSkuExternalReferenceCode()));
+							usageReport.getSkuExternalReferenceCode(),
+							" for the same month"));
 
 					return null;
 				}
@@ -193,7 +190,7 @@ public class CommerceOrderService extends OneBaseService {
 
 		order.setChannelId(channel::getId);
 
-		String currencyCode = _getOverageOrderCurrencyCode(
+		String currencyCode = getOverageOrderCurrencyCode(
 			account.getExternalReferenceCode(), contract,
 			externalReferenceCode);
 
@@ -203,9 +200,7 @@ public class CommerceOrderService extends OneBaseService {
 			() -> _getOverageOrderCustomFields(contract, project));
 
 		order.setExternalReferenceCode(() -> externalReferenceCode);
-		order.setName(
-			() -> OverageOrderUtil.getOrderName(
-				project.getExternalReferenceCode(), usageReports.get(0)));
+		order.setName(() -> name);
 
 		OrderItem[] orderItems = new OrderItem[usageReports.size()];
 
@@ -934,6 +929,47 @@ public class CommerceOrderService extends OneBaseService {
 		throws Exception {
 
 		return _getOrders(filterString, Integer.MAX_VALUE, nestedFields, null);
+	}
+
+	public String getOverageOrderCurrencyCode(
+			String accountExternalReferenceCode, Contract contract,
+			String externalReferenceCode)
+		throws Exception {
+
+		String opportunityId = null;
+
+		if (contract != null) {
+			opportunityId = contract.getOpportunityId();
+		}
+
+		if (Validator.isNotNull(opportunityId)) {
+			Order order = fetchOrderByExternalReferenceCode(opportunityId);
+
+			if ((order != null) &&
+				Validator.isNotNull(order.getCurrencyCode())) {
+
+				return order.getCurrencyCode();
+			}
+		}
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"Unable to find the contract currency of overage order ",
+					externalReferenceCode, " in opportunity order \"",
+					opportunityId, "\". The overage order uses the currency ",
+					"of account ", accountExternalReferenceCode, "."));
+		}
+
+		String currencyCode =
+			_commerceAccountCurrencyService.getAccountCurrencyCode(
+				accountExternalReferenceCode);
+
+		if (Validator.isNotNull(currencyCode)) {
+			return currencyCode;
+		}
+
+		return CommerceCurrencyConstants.CODE_DEFAULT;
 	}
 
 	@Async
@@ -2534,47 +2570,6 @@ public class CommerceOrderService extends OneBaseService {
 		return ordersList;
 	}
 
-	private String _getOverageOrderCurrencyCode(
-			String accountExternalReferenceCode, Contract contract,
-			String externalReferenceCode)
-		throws Exception {
-
-		String opportunityId = null;
-
-		if (contract != null) {
-			opportunityId = contract.getOpportunityId();
-		}
-
-		if (Validator.isNotNull(opportunityId)) {
-			Order order = fetchOrderByExternalReferenceCode(opportunityId);
-
-			if ((order != null) &&
-				Validator.isNotNull(order.getCurrencyCode())) {
-
-				return order.getCurrencyCode();
-			}
-		}
-
-		if (_log.isWarnEnabled()) {
-			_log.warn(
-				StringBundler.concat(
-					"Unable to find the contract currency of overage order ",
-					externalReferenceCode, " in opportunity order \"",
-					opportunityId, "\". The overage order uses the currency ",
-					"of account ", accountExternalReferenceCode, "."));
-		}
-
-		String currencyCode =
-			_commerceAccountCurrencyService.getAccountCurrencyCode(
-				accountExternalReferenceCode);
-
-		if (Validator.isNotNull(currencyCode)) {
-			return currencyCode;
-		}
-
-		return CommerceCurrencyConstants.CODE_DEFAULT;
-	}
-
 	private Map<String, Object> _getOverageOrderCustomFields(
 		Contract contract, Project project) {
 
@@ -2881,6 +2876,36 @@ public class CommerceOrderService extends OneBaseService {
 		).put(
 			"lastName", lastName
 		);
+	}
+
+	private boolean _hasOverageOrderItem(
+		List<OrderItem> orderItems, UsageReport usageReport) {
+
+		for (OrderItem orderItem : orderItems) {
+			if (!Objects.equals(
+					orderItem.getSkuExternalReferenceCode(),
+					usageReport.getSkuExternalReferenceCode())) {
+
+				continue;
+			}
+
+			Instant startDateInstant =
+				CommerceOrderItemUtil.getStartDateInstant(orderItem);
+
+			if ((startDateInstant == null) ||
+				Objects.equals(
+					YearMonth.from(startDateInstant.atZone(ZoneOffset.UTC)),
+					YearMonth.from(
+						usageReport.getDateFromInstant(
+						).atZone(
+							ZoneOffset.UTC
+						)))) {
+
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private boolean _isCompletableOrderStatus(Order order) {

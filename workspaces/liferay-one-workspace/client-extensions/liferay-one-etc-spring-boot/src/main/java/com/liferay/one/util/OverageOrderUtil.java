@@ -7,11 +7,7 @@ package com.liferay.one.util;
 
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.one.constants.CommerceOrderConstants;
-import com.liferay.one.model.UsageReport;
 import com.liferay.petra.string.StringBundler;
-
-import java.time.YearMonth;
-import java.time.ZoneOffset;
 
 import java.util.Map;
 import java.util.Objects;
@@ -22,16 +18,10 @@ import java.util.Objects;
 public class OverageOrderUtil {
 
 	public static String getOrderName(
-		String projectExternalReferenceCode, UsageReport usageReport) {
-
-		YearMonth yearMonth = YearMonth.from(
-			usageReport.getDateFromInstant(
-			).atZone(
-				ZoneOffset.UTC
-			));
+		String period, String projectExternalReferenceCode) {
 
 		String name = StringBundler.concat(
-			"Usage Overage ", yearMonth, " ", projectExternalReferenceCode);
+			"Usage Overage ", period, " ", projectExternalReferenceCode);
 
 		return name.substring(0, Math.min(name.length(), 75));
 	}
