@@ -32,6 +32,7 @@ import com.liferay.one.model.UsageReport;
 import com.liferay.one.salesforce.model.SalesforceOpportunity;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 import com.liferay.one.salesforce.model.SalesforceProjectContactRole;
+import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.CommerceOrderUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringBundler;
@@ -271,7 +272,7 @@ public class CommerceOrderServiceTest {
 					).put(
 						"id", 11
 					)),
-				_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+				_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE, _OVERAGE_ORDER_NAME,
 				new Project(
 					new JSONObject(
 					).put(
@@ -330,8 +331,7 @@ public class CommerceOrderServiceTest {
 		Assertions.assertEquals(
 			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
 			order.getExternalReferenceCode());
-		Assertions.assertEquals(
-			"Usage Overage 2026-08 PRJCT-001", order.getName());
+		Assertions.assertEquals(_OVERAGE_ORDER_NAME, order.getName());
 		Assertions.assertEquals(
 			CommerceOrderConstants.ORDER_STATUS_PENDING,
 			order.getOrderStatus());
@@ -403,6 +403,14 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testAddOverageOrderAddsTheSkuOfAnotherMonthToPendingOrder()
+		throws Exception {
+
+		_testAddOverageOrderRepeatedSku(true, "2026-01-01T00:00:00Z");
+		_testAddOverageOrderRepeatedSku(false, "2026-02-01T00:00:00Z");
+	}
+
+	@Test
 	public void testAddOverageOrderAddsUsageReportsToPendingOrder()
 		throws Exception {
 
@@ -433,7 +441,7 @@ public class CommerceOrderServiceTest {
 				existingOrder,
 				_commerceOrderService.addOverageOrder(
 					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					new Project(new JSONObject()),
+					_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
 					List.of(
 						_createUsageReport("C_USAGE_REPORT_ORDERED", "SKU-1"),
 						_createUsageReport(
@@ -477,6 +485,7 @@ public class CommerceOrderServiceTest {
 		OrderResource orderResource = _mockOrderResource(
 			() -> _commerceOrderService.addOverageOrder(
 				account, null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+				_OVERAGE_ORDER_NAME,
 				new Project(
 					new JSONObject(
 					).put(
@@ -554,7 +563,7 @@ public class CommerceOrderServiceTest {
 				existingOrder,
 				_commerceOrderService.addOverageOrder(
 					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					new Project(new JSONObject()),
+					_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
 					List.of(
 						_createUsageReport(
 							"C_USAGE_REPORT_ORDERED", "SKU-1")))));
@@ -598,6 +607,7 @@ public class CommerceOrderServiceTest {
 		OrderResource orderResource = _mockOrderResource(
 			() -> _commerceOrderService.addOverageOrder(
 				account, null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+				_OVERAGE_ORDER_NAME,
 				new Project(
 					new JSONObject(
 					).put(
@@ -708,7 +718,7 @@ public class CommerceOrderServiceTest {
 			() -> Assertions.assertNull(
 				_commerceOrderService.addOverageOrder(
 					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					new Project(new JSONObject()),
+					_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
 					List.of(
 						_createUsageReport("C_USAGE_REPORT_ORDERED", "SKU-1"),
 						_createUsageReport(
@@ -753,7 +763,7 @@ public class CommerceOrderServiceTest {
 			() -> Assertions.assertNull(
 				_commerceOrderService.addOverageOrder(
 					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					new Project(new JSONObject()),
+					_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
 					List.of(
 						_createUsageReport(
 							"C_USAGE_REPORT_UNORDERED_SKU_2", "SKU-2"),
@@ -3067,6 +3077,12 @@ public class CommerceOrderServiceTest {
 			_usageReportService, Mockito.never()
 		).patchReviewStatus(
 			UsageReportService.REVIEW_STATUS_APPROVED, 2
+		);
+
+		Mockito.verify(
+			_commerceOrderItemService, Mockito.never()
+		).patchOrderItems(
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 
 		Mockito.verify(
@@ -6405,6 +6421,7 @@ public class CommerceOrderServiceTest {
 		OrderResource orderResource = _mockOrderResource(
 			() -> _commerceOrderService.addOverageOrder(
 				account, contract, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+				_OVERAGE_ORDER_NAME,
 				new Project(
 					new JSONObject(
 					).put(
@@ -6435,6 +6452,60 @@ public class CommerceOrderServiceTest {
 		Order order = orderArgumentCaptor.getValue();
 
 		Assertions.assertEquals(expectedCurrencyCode, order.getCurrencyCode());
+	}
+
+	private void _testAddOverageOrderRepeatedSku(
+			boolean expectedAdded, String startDate)
+		throws Exception {
+
+		Order existingOrder = new Order();
+
+		existingOrder.setId(_ORDER_ID);
+		existingOrder.setOrderStatus(
+			CommerceOrderConstants.ORDER_STATUS_PENDING);
+
+		Mockito.doReturn(
+			existingOrder
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		OrderItem orderItem = _createOrderItem(
+			"C_USAGE_REPORT_ORDERED", 1L, "SKU-1");
+
+		orderItem.setCustomFields(
+			CommerceOrderItemUtil.toCustomFields(
+				Map.of("startDate", startDate)));
+
+		Mockito.doReturn(
+			List.of(orderItem)
+		).when(
+			_commerceOrderItemService
+		).getCommerceOrderItems(
+			_ORDER_ID
+		);
+
+		Mockito.clearInvocations(_commerceOrderItemService);
+
+		Order order = _commerceOrderService.addOverageOrder(
+			new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+			_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
+			List.of(_createUsageReport("C_USAGE_REPORT_UNORDERED", "SKU-1")));
+
+		if (expectedAdded) {
+			Assertions.assertSame(existingOrder, order);
+		}
+		else {
+			Assertions.assertNull(order);
+		}
+
+		Mockito.verify(
+			_commerceOrderItemService, Mockito.times(expectedAdded ? 1 : 0)
+		).addOrderItem(
+			ArgumentMatchers.eq(_ORDER_ID), ArgumentMatchers.any()
+		);
 	}
 
 	private Order _upsertOrder(Order existingOrder) throws Exception {
@@ -6952,6 +7023,9 @@ public class CommerceOrderServiceTest {
 
 	private static final String _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE =
 		"OVERAGE_PRJCT_001_44_2026_08";
+
+	private static final String _OVERAGE_ORDER_NAME =
+		"Usage Overage 2026-08 PRJCT-001";
 
 	private static final int _PAYMENT_STATUS_PENDING = 1;
 

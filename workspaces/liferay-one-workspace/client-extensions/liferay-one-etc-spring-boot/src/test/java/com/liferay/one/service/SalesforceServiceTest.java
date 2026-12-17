@@ -30,6 +30,7 @@ import java.net.URI;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -156,6 +157,44 @@ public class SalesforceServiceTest {
 
 		Assertions.assertEquals(
 			"Renewal Upgrade", jsonObject.getString("orderType"));
+	}
+
+	@Test
+	public void testGetLineItemsJSONArraySendsEachMonthOfAQuarterlyOverageOrder() {
+		Order order = new Order();
+
+		order.setCustomFields(Map.of("marketplaceOrderType", "overage"));
+
+		OrderItem[] orderItems = {
+			_createOrderItem(2, "01tVO00000QiCQ2YAN"),
+			_createOrderItem(5, "01tVO00000QiCQ2YAN"),
+			_createOrderItem(3, "01tVO00000QiCQ2YAN")
+		};
+
+		for (int i = 0; i < orderItems.length; i++) {
+			YearMonth yearMonth = YearMonth.of(2026, 10 + i);
+
+			YearMonth nextYearMonth = yearMonth.plusMonths(1);
+
+			orderItems[i].setCustomFields(
+				CommerceOrderItemUtil.toCustomFields(
+					Map.of(
+						"endDate", nextYearMonth.atDay(1) + "T00:00:00Z",
+						"startDate", yearMonth.atDay(1) + "T00:00:00Z")));
+
+			orderItems[i].setUnitPrice(() -> BigDecimal.ZERO);
+		}
+
+		order.setOrderItems(() -> orderItems);
+
+		JSONArray jsonArray = _salesforceService.getLineItemsJSONArray(
+			null, "Subscription", order, null);
+
+		Assertions.assertEquals(3, jsonArray.length());
+
+		_assertLineItem("2026-10-31", jsonArray.getJSONObject(0), 2);
+		_assertLineItem("2026-11-30", jsonArray.getJSONObject(1), 5);
+		_assertLineItem("2026-12-31", jsonArray.getJSONObject(2), 3);
 	}
 
 	@Test
@@ -805,6 +844,20 @@ public class SalesforceServiceTest {
 
 		Assertions.assertEquals(
 			"GBP", jsonObject.getString("opportunityCurrency"));
+	}
+
+	private void _assertLineItem(
+		String expectedEndDate, JSONObject jsonObject, int expectedQuantity) {
+
+		Assertions.assertEquals(
+			expectedEndDate, jsonObject.getString("endDate"));
+		Assertions.assertEquals(
+			"01tVO00000QiCQ2YAN", jsonObject.getString("productId"));
+		Assertions.assertEquals(
+			expectedQuantity, jsonObject.getInt("quantity"));
+		Assertions.assertEquals(
+			expectedEndDate.substring(0, 8) + "01",
+			jsonObject.getString("startDate"));
 	}
 
 	private void _assertPostBodyContains(String expected, int index) {

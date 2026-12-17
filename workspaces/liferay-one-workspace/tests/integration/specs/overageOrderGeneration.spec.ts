@@ -35,21 +35,28 @@ interface IUsageReport {
 }
 
 test.describe('[REST-POST-ADMIN-USAGE-REPORTS-GENERATE-OVERAGE-ORDERS] overage order generation', () => {
-	test('[REST-POST-ADMIN-USAGE-REPORTS-GENERATE-OVERAGE-ORDERS] generates the order of a project with an 18 character external reference code', async ({
+	test('[REST-POST-ADMIN-USAGE-REPORTS-GENERATE-OVERAGE-ORDERS] generates the quarterly order of a project with an 18 character external reference code', async ({
 		api,
 	}) => {
 		const projectERC = `ERCTS${Date.now()}`;
 
 		expect(projectERC).toHaveLength(18);
 
-		const now = new Date();
+		const orderableDate = new Date();
+
+		orderableDate.setUTCDate(orderableDate.getUTCDate() - 4);
+
+		const quarterEndMonth = Math.floor(orderableDate.getUTCMonth() / 3) * 3;
 
 		const dateFrom = new Date(
-			Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)
+			Date.UTC(orderableDate.getUTCFullYear(), quarterEndMonth - 1, 1)
 		).toISOString();
 		const dateTo = new Date(
-			Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - 1
+			Date.UTC(orderableDate.getUTCFullYear(), quarterEndMonth, 1) - 1
 		).toISOString();
+
+		const quarter = Math.ceil(Number(dateFrom.slice(5, 7)) / 3);
+		const year = dateFrom.slice(0, 4);
 
 		const usageReportERC =
 			`${projectERC}_${USAGE_DEFINITION_ERC}_${dateFrom.slice(0, 7)}`
@@ -114,13 +121,11 @@ test.describe('[REST-POST-ADMIN-USAGE-REPORTS-GENERATE-OVERAGE-ORDERS] overage o
 				`${ORDERS_PATH}/${commerceOrderId}?nestedFields=orderItems`
 			);
 
-			expect(order.externalReferenceCode).toMatch(
-				new RegExp(
-					`^OVERAGE_${projectERC}_\\d+_${dateFrom.slice(0, 7).replace('-', '_')}$`
-				)
+			expect(order.externalReferenceCode).toBe(
+				`OVERAGE_${projectERC}_${year}_Q${quarter}`
 			);
 
-			const searchText = `Usage Overage ${dateFrom.slice(0, 7)}`;
+			const searchText = `Usage Overage ${year}-Q${quarter}`;
 
 			expect(order.name).toBe(`${searchText} ${projectERC}`);
 
