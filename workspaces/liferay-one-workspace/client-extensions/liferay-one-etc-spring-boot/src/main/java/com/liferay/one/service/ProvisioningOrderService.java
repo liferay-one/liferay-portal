@@ -91,14 +91,21 @@ public class ProvisioningOrderService {
 
 					boolean aiHubUpgrade = false;
 
+					String productType =
+						realignmentSalesforceOpportunityLineItem.
+							getProductType();
+
 					if (Objects.equals(
 							order.getOrderTypeExternalReferenceCode(),
 							"AI_HUB") &&
-						Objects.equals(
-							realignmentSalesforceOpportunityLineItem.
-								getProductType(),
+						(Objects.equals(
+							productType,
 							OpportunityConstants.
-								LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE)) {
+								LINE_ITEM_ORDER_TYPE_PRORATED) ||
+						 Objects.equals(
+							 productType,
+							 OpportunityConstants.
+								 LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE))) {
 
 						aiHubUpgrade = true;
 					}

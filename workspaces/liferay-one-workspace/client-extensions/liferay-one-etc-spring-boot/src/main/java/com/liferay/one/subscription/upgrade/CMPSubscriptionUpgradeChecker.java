@@ -89,8 +89,8 @@ public class CMPSubscriptionUpgradeChecker
 
 	@Override
 	public SubscriptionUpgradePrice getSubscriptionUpgradePrice(
-		LocalDate startLocalDate, SubscriptionUpgrade subscriptionUpgrade,
-		BigDecimal targetPrice) {
+		BigDecimal currentPrice, LocalDate startLocalDate,
+		SubscriptionUpgrade subscriptionUpgrade, BigDecimal targetPrice) {
 
 		Order baseOrder = subscriptionUpgrade.getBaseOrder();
 

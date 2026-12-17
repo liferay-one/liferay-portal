@@ -21,8 +21,10 @@ import com.liferay.portal.kernel.util.Validator;
 import java.math.BigDecimal;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.logging.Log;
@@ -121,9 +123,39 @@ public class CommerceSkuService extends OneBaseService {
 			SkuOptionConstants.KEY_CONSUMPTION_ROLE, skuOptions);
 	}
 
-	public BigDecimal fetchPrice(
-			long accountId, String currencyCode, long productId,
-			String skuExternalReferenceCode)
+	public Long fetchProductId(String skuExternalReferenceCode)
+		throws Exception {
+
+		Sku sku = _commerceSkuService.fetchSku(skuExternalReferenceCode);
+
+		if (sku == null) {
+			return null;
+		}
+
+		return sku.getProductId();
+	}
+
+	@Cacheable(unless = "#result == null", value = "sku")
+	public Sku fetchSku(String externalReferenceCode) throws Exception {
+		SkuResource skuResource = _buildSkuResource();
+
+		try {
+			return skuResource.getSkuByExternalReferenceCode(
+				externalReferenceCode);
+		}
+		catch (Problem.ProblemException problemException) {
+			Problem problem = problemException.getProblem();
+
+			if ((problem != null) && isNotFound(problem.getStatus())) {
+				return null;
+			}
+
+			throw problemException;
+		}
+	}
+
+	public Map<String, BigDecimal> getPrices(
+			long accountId, String currencyCode, long productId)
 		throws Exception {
 
 		Channel channel = _commerceChannelService.fetchChannel(
@@ -136,7 +168,7 @@ public class CommerceSkuService extends OneBaseService {
 						_commerceChannelExternalReferenceCode);
 			}
 
-			return null;
+			return Collections.emptyMap();
 		}
 
 		String response = null;
@@ -176,11 +208,11 @@ public class CommerceSkuService extends OneBaseService {
 					webClientResponseException);
 			}
 
-			return null;
+			return Collections.emptyMap();
 		}
 
 		if (Validator.isNull(response)) {
-			return null;
+			return Collections.emptyMap();
 		}
 
 		JSONObject responseJSONObject = new JSONObject(response);
@@ -188,60 +220,26 @@ public class CommerceSkuService extends OneBaseService {
 		JSONArray itemsJSONArray = responseJSONObject.optJSONArray("items");
 
 		if (itemsJSONArray == null) {
-			return null;
+			return Collections.emptyMap();
 		}
+
+		Map<String, BigDecimal> prices = new HashMap<>();
 
 		for (int i = 0; i < itemsJSONArray.length(); i++) {
 			JSONObject itemJSONObject = itemsJSONArray.getJSONObject(i);
 
-			if (!Objects.equals(
-					itemJSONObject.optString("externalReferenceCode"),
-					skuExternalReferenceCode)) {
-
-				continue;
-			}
-
 			JSONObject priceJSONObject = itemJSONObject.optJSONObject("price");
 
 			if ((priceJSONObject == null) || !priceJSONObject.has("price")) {
-				return null;
+				continue;
 			}
 
-			return priceJSONObject.getBigDecimal("price");
+			prices.put(
+				itemJSONObject.optString("externalReferenceCode"),
+				priceJSONObject.getBigDecimal("price"));
 		}
 
-		return null;
-	}
-
-	public Long fetchProductId(String skuExternalReferenceCode)
-		throws Exception {
-
-		Sku sku = _commerceSkuService.fetchSku(skuExternalReferenceCode);
-
-		if (sku == null) {
-			return null;
-		}
-
-		return sku.getProductId();
-	}
-
-	@Cacheable(unless = "#result == null", value = "sku")
-	public Sku fetchSku(String externalReferenceCode) throws Exception {
-		SkuResource skuResource = _buildSkuResource();
-
-		try {
-			return skuResource.getSkuByExternalReferenceCode(
-				externalReferenceCode);
-		}
-		catch (Problem.ProblemException problemException) {
-			Problem problem = problemException.getProblem();
-
-			if ((problem != null) && isNotFound(problem.getStatus())) {
-				return null;
-			}
-
-			throw problemException;
-		}
+		return prices;
 	}
 
 	public List<Sku> getSkus(long productId) throws Exception {
