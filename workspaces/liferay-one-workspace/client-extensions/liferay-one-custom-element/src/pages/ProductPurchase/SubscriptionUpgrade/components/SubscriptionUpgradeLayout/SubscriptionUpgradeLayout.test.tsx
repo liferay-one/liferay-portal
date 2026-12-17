@@ -83,6 +83,17 @@ const aiHubSubscriptionUpgrade = {
 	type: SubscriptionUpgradeType.AI_HUB_TIER,
 };
 
+const cmpPricing: SubscriptionUpgradePricing = {
+	contractEndDate: '2027-10-31T00:00:00Z',
+	currencyCode: 'EUR',
+	key: 'liferay-platform-cmp',
+	remainingDays: 30,
+	remainingMonths: 11,
+	remainingTermPercentage: 90,
+	targetAnnualPrice: 9200,
+	total: 8280,
+};
+
 const Step = () => {
 	const {
 		actions: {previousStep},
@@ -164,7 +175,7 @@ describe('SubscriptionUpgradeLayout', () => {
 			projects: {items: [{name: 'North America Enterprise'}]},
 		});
 
-		mockPricing();
+		mockPricing(cmpPricing);
 
 		mockSubscriptionUpgrades([
 			{
@@ -190,20 +201,23 @@ describe('SubscriptionUpgradeLayout', () => {
 		expect(
 			screen.getByText('Content Marketing Platform')
 		).toBeInTheDocument();
-		expect(screen.getByText('$10,000.00')).toBeInTheDocument();
+		expect(screen.getByText('€9,200.00')).toBeInTheDocument();
 		expect(screen.getByText('El Torero Spa')).toBeInTheDocument();
 		expect(
 			await screen.findByText('North America Enterprise')
 		).toBeInTheDocument();
 	});
 
-	it('shows the catalog price in the header of a CMP upgrade', async () => {
+	it('shows the CMP price in the contract currency in the header of a CMP upgrade', async () => {
 		renderLayout();
 
-		await screen.findByText('cmp step');
-
-		expect(screen.getByText('$10,000.00')).toBeInTheDocument();
-		expect(useSubscriptionUpgradePricing).not.toHaveBeenCalled();
+		expect(await screen.findByText('cmp step')).toBeInTheDocument();
+		expect(screen.getByText('€9,200.00')).toBeInTheDocument();
+		expect(screen.queryByText('$10,000.00')).not.toBeInTheDocument();
+		expect(useSubscriptionUpgradePricing).toHaveBeenCalledWith(
+			'PRJCT-1',
+			'liferay-platform-cmp'
+		);
 	});
 
 	it('shows the Studio price in the contract currency in the header of an AI Hub upgrade', async () => {
@@ -233,6 +247,7 @@ describe('SubscriptionUpgradeLayout', () => {
 			'?accountExternalReferenceCode=ACCNT-1&productId=42&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=ai-hub-studio&upgradeType=ai-hub'
 		);
 		mockSubscriptionUpgrades([aiHubSubscriptionUpgrade]);
+		mockPricing();
 
 		renderLayout(
 			[{key: '/', title: 'Summary'}],
@@ -386,8 +401,14 @@ describe('SubscriptionUpgradeLayout', () => {
 		renderLayout();
 
 		expect(await screen.findByText('cmp step')).toBeInTheDocument();
-		expect(screen.getByText('$10,000.00')).toBeInTheDocument();
-		expect(screen.queryByText('$1.00')).not.toBeInTheDocument();
+		expect(useSubscriptionUpgradePricing).toHaveBeenCalledWith(
+			'PRJCT-1',
+			'liferay-platform-cmp'
+		);
+		expect(useSubscriptionUpgradePricing).not.toHaveBeenCalledWith(
+			'PRJCT-1',
+			'liferay-platform-cmp-other'
+		);
 	});
 
 	it('renders no step when no upgrade has the key in the URL', async () => {
