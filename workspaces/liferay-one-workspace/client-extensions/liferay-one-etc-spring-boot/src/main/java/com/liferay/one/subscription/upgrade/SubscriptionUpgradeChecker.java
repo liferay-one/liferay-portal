@@ -26,7 +26,7 @@ public interface SubscriptionUpgradeChecker {
 	public String getKey();
 
 	public SubscriptionUpgradePrice getSubscriptionUpgradePrice(
-		LocalDate startLocalDate, SubscriptionUpgrade subscriptionUpgrade,
-		BigDecimal targetPrice);
+		BigDecimal currentPrice, LocalDate startLocalDate,
+		SubscriptionUpgrade subscriptionUpgrade, BigDecimal targetPrice);
 
 }
