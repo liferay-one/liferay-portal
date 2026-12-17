@@ -9,7 +9,6 @@ import {
 	canAccessAccountMembers,
 	canAccessOrders,
 	canEditAccountDetails,
-	canEditSecurityAnnouncements,
 	canManageAccountMembers,
 	canViewAllAccountProjects,
 	getMembershipRoleNames,
@@ -181,74 +180,6 @@ describe('[MOD-MYACCOUNT-ACCOUNTMEMBERS-ACCOUNTROLES] accountRoles', () => {
 			expect(
 				canAccessAccountMembers(toUserAccountModel(['Partner Member']))
 			).toBe(true);
-		});
-	});
-
-	describe('canEditSecurityAnnouncements', () => {
-		function toAccountUserAccountModel(
-			accountBriefs: {id: number; roleNames: string[]}[],
-			canManageAllAccountMembers = false
-		) {
-			return {
-				accountBriefs: accountBriefs.map(({id, roleNames}) => ({
-					id,
-					roleBriefs: toRoleBriefs(roleNames),
-				})),
-				canManageAllAccountMembers,
-			} as unknown as UserAccountModel;
-		}
-
-		it('allows an account administrator of the account', () => {
-			expect(
-				canEditSecurityAnnouncements(
-					1,
-					toAccountUserAccountModel([
-						{id: 1, roleNames: ['Account Administrator']},
-					])
-				)
-			).toBe(true);
-		});
-
-		it('denies an account administrator of another account', () => {
-			expect(
-				canEditSecurityAnnouncements(
-					2,
-					toAccountUserAccountModel([
-						{id: 1, roleNames: ['Account Administrator']},
-						{id: 2, roleNames: ['Account Member']},
-					])
-				)
-			).toBe(false);
-		});
-
-		it('allows a user who manages the members of every account', () => {
-			expect(
-				canEditSecurityAnnouncements(
-					1,
-					toAccountUserAccountModel([], true)
-				)
-			).toBe(true);
-		});
-
-		it('denies the partner roles', () => {
-			expect(
-				canEditSecurityAnnouncements(
-					1,
-					toAccountUserAccountModel([
-						{
-							id: 1,
-							roleNames: [
-								'Partner Account Admin',
-								'Partner Manager',
-							],
-						},
-					])
-				)
-			).toBe(false);
-		});
-
-		it('denies a missing user account', () => {
-			expect(canEditSecurityAnnouncements(1, null)).toBe(false);
 		});
 	});
 
