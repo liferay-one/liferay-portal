@@ -26,6 +26,10 @@ public class LicenseKeyGenerator {
 		return KeyGenerator.encrypt(properties);
 	}
 
+	public String encrypt(String licenseXML) throws Exception {
+		return KeyGenerator.encrypt(licenseXML);
+	}
+
 	public String generateKey(
 			String accountName, String licenseEntryName, String licenseType,
 			int licenseVersion, String productName, String productId,
@@ -43,20 +47,6 @@ public class LicenseKeyGenerator {
 				maxServers, maxHttpSessions, maxConcurrentUsers, maxUsers,
 				sizing, description, domains, hostNames, ipAddresses,
 				macAddresses, serverIds, startDate, expirationDate));
-	}
-
-	public Map<String, String> getProperties(
-		String accountName, int licenseVersion, String productName,
-		String productId, String productVersion, boolean freeTier,
-		int maxClusterNodes, int maxHttpSessions, String sizing,
-		String description, String installationId, Date startDate,
-		Date expirationDate, String status) {
-
-		return KeyGenerator.getProperties(
-			accountName, description, expirationDate, freeTier, installationId,
-			sizing, String.valueOf(licenseVersion), maxClusterNodes,
-			maxHttpSessions, productName, productId, productVersion, startDate,
-			status);
 	}
 
 	public Map<String, String> getProperties(

@@ -267,14 +267,14 @@ public class LicenseKeyExporter {
 		return document.formattedString();
 	}
 
-	public String toXMLVersion7(String key, Map<String, String> properties)
+	public String toXMLVersion7(Map<String, String> properties)
 		throws Exception {
 
-		return toXMLVersion7(key, properties, Collections.emptyList());
+		return toXMLVersion7(properties, Collections.emptyList());
 	}
 
 	public String toXMLVersion7(
-			String key, Map<String, String> properties,
+			Map<String, String> properties,
 			List<Map<String, String>> appsProperties)
 		throws Exception {
 
@@ -294,7 +294,6 @@ public class LicenseKeyExporter {
 		_addElement(
 			rootElement, "product-version", properties.get("productVersion"));
 		_addElement(rootElement, "status", properties.get("status"));
-		_addElement(rootElement, "key", key);
 		_addElement(
 			rootElement, "start-date",
 			_formatLicenseDate(properties.get("startDate")));
@@ -313,32 +312,13 @@ public class LicenseKeyExporter {
 		_addNotNullElement(
 			rootElement, "instance-size", properties.get("instanceSize"));
 
-		if (ListUtil.isEmpty(appsProperties)) {
-			return document.formattedString();
+		if (ListUtil.isNotEmpty(appsProperties)) {
+			_addAppElements(rootElement.addElement("apps"), appsProperties);
 		}
 
-		Element appsElement = rootElement.addElement("apps");
-
-		for (Map<String, String> appProperties : appsProperties) {
-			Element appElement = appsElement.addElement("app");
-
-			_addElement(
-				appElement, "product-id", appProperties.get("productId"));
-			_addElement(
-				appElement, "product-name",
-				appProperties.get("productEntryName"));
-			_addElement(appElement, "status", appProperties.get("status"));
-			_addElement(
-				appElement, "start-date",
-				_formatLicenseDate(appProperties.get("startDate")));
-
-			_addNotNullElement(
-				appElement, "product-category",
-				appProperties.get("productCategory"));
-			_addNotNullElement(
-				appElement, "expiration-date",
-				_formatLicenseDate(appProperties.get("expirationDate")));
-		}
+		_addElement(
+			rootElement, "key",
+			_licenseKeyGenerator.encrypt(document.formattedString()));
 
 		return document.formattedString();
 	}
@@ -586,6 +566,31 @@ public class LicenseKeyExporter {
 		return document;
 	}
 
+	private void _addAppElements(
+		Element appsElement, List<Map<String, String>> appsProperties) {
+
+		for (Map<String, String> appProperties : appsProperties) {
+			Element appElement = appsElement.addElement("app");
+
+			_addElement(
+				appElement, "product-id", appProperties.get("productId"));
+			_addElement(
+				appElement, "product-name",
+				appProperties.get("productEntryName"));
+			_addElement(appElement, "status", appProperties.get("status"));
+			_addElement(
+				appElement, "start-date",
+				_formatLicenseDate(appProperties.get("startDate")));
+
+			_addNotNullElement(
+				appElement, "product-category",
+				appProperties.get("productCategory"));
+			_addNotNullElement(
+				appElement, "expiration-date",
+				_formatLicenseDate(appProperties.get("expirationDate")));
+		}
+	}
+
 	private void _addElement(Element parentElement, String name, String value) {
 		Element childElement = parentElement.addElement(name);
 
@@ -637,10 +642,10 @@ public class LicenseKeyExporter {
 			properties.get("productEntryName"));
 
 		if (productEntryName.startsWith("CMS ")) {
-			return _PRODUCT_ID_CMS;
+			return LicenseConstants.PRODUCT_ID_CMS;
 		}
 
-		return _PRODUCT_ID_DXP;
+		return LicenseConstants.PRODUCT_ID_DXP;
 	}
 
 	private boolean _isXMLDocument(String key) {
@@ -668,10 +673,6 @@ public class LicenseKeyExporter {
 
 	private static final String _LICENSE_DATE_FORMAT =
 		"EEEE, MMMM d, yyyy h:mm:ss a z";
-
-	private static final String _PRODUCT_ID_CMS = "CMS";
-
-	private static final String _PRODUCT_ID_DXP = "DXP";
 
 	@Autowired
 	private LicenseKeyGenerator _licenseKeyGenerator;
