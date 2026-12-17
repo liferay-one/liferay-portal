@@ -626,7 +626,7 @@ public class SalesforceService extends BaseService {
 		return null;
 	}
 
-	private String _getTermType(String salesforceContractId) throws Exception {
+	private Object _getTermType(String salesforceContractId) throws Exception {
 		if (salesforceContractId == null) {
 			return OpportunityConstants.TERM_TYPE_SINGLE_YEAR;
 		}
@@ -635,8 +635,18 @@ public class SalesforceService extends BaseService {
 			_contractService.fetchContractByExternalReferenceCode(
 				salesforceContractId);
 
-		if ((contract != null) && (contract.getContractTerm() > 12)) {
-			return OpportunityConstants.TERM_TYPE_MULTI_YEAR;
+		if ((contract == null) || (contract.getContractTerm() <= 0)) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to get the term of Salesforce contract " +
+						salesforceContractId);
+			}
+
+			return JSONObject.NULL;
+		}
+
+		if (contract.getContractTerm() > 12) {
+			return JSONObject.NULL;
 		}
 
 		return OpportunityConstants.TERM_TYPE_SINGLE_YEAR;

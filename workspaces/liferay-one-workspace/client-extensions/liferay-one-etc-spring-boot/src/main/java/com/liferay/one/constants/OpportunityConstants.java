@@ -15,8 +15,6 @@ public class OpportunityConstants {
 
 	public static final String STAGE_NAME_CLOSED_WON = "Closed Won";
 
-	public static final String TERM_TYPE_MULTI_YEAR = "Multi Year";
-
 	public static final String TERM_TYPE_SINGLE_YEAR = "Single Year";
 
 	public static final String TYPE_EXISTING_BUSINESS = "Existing Business";
