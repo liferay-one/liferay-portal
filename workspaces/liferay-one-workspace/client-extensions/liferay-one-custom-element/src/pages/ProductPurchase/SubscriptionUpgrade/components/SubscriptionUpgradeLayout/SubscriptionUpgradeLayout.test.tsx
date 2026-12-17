@@ -9,6 +9,7 @@ import {MemoryRouter, Route, Routes} from 'react-router';
 import {SWRConfig} from 'swr';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {useSubscriptionUpgrades} from '~/hooks/useSubscriptionUpgrades';
+import useSubscriptionUpgradePricing from '~/pages/ProductPurchase/SubscriptionUpgrade/hooks/useSubscriptionUpgradePricing';
 import {queryGraphQL} from '~/services/graphql/GraphQL';
 import HeadlessAdminUser from '~/services/headless/HeadlessAdminUser';
 import {Liferay} from '~/services/liferay/liferay';
@@ -20,10 +21,18 @@ import SubscriptionUpgradeLayout, {
 
 import type {ProductPurchaseStepItem} from '~/pages/ProductPurchase/productPurchaseRoutes';
 import type {DeliveryProduct} from '~/types/product';
+import type {SubscriptionUpgradePricing} from '~/types/subscriptionUpgrade';
 
 vi.mock('~/hooks/useSubscriptionUpgrades', () => ({
 	useSubscriptionUpgrades: vi.fn(),
 }));
+
+vi.mock(
+	'~/pages/ProductPurchase/SubscriptionUpgrade/hooks/useSubscriptionUpgradePricing',
+	() => ({
+		default: vi.fn(),
+	})
+);
 
 vi.mock('~/services/graphql/GraphQL', () => ({
 	queryGraphQL: vi.fn(),
@@ -38,6 +47,10 @@ const product = {
 	name: 'Content Marketing Platform',
 	productId: 42,
 	skus: [
+		{
+			externalReferenceCode: 'AI-HUB-STUDIO',
+			price: {priceFormatted: '€1,315.05'},
+		},
 		{externalReferenceCode: 'SKU-OTHER', price: {priceFormatted: '$1.00'}},
 		{
 			externalReferenceCode: 'SKU-CMP',
@@ -45,6 +58,30 @@ const product = {
 		},
 	],
 } as unknown as DeliveryProduct;
+
+const aiHubPricing: SubscriptionUpgradePricing = {
+	contractEndDate: '2027-06-15T00:00:00Z',
+	credit: -2975.34,
+	currencyCode: 'USD',
+	currentMonthlyPrice: 500,
+	key: 'ai-hub-studio',
+	remainingDays: 30,
+	remainingMonths: 5,
+	remainingTermPercentage: 50,
+	targetCost: 8926.03,
+	targetMonthlyPrice: 1500,
+	total: 5950.69,
+};
+
+const aiHubSubscriptionUpgrade = {
+	contractEndDate: '2027-06-15T00:00:00Z',
+	currentSkuExternalReferenceCode: 'AI-HUB-ACTIVATE',
+	key: 'ai-hub-studio',
+	targetProduct: 'AI Hub',
+	targetProductId: 42,
+	targetSkuExternalReferenceCode: 'AI-HUB-STUDIO',
+	type: SubscriptionUpgradeType.AI_HUB_TIER,
+};
 
 const Step = () => {
 	const {
@@ -68,9 +105,17 @@ function mockSubscriptionUpgrades(data: unknown[]) {
 	} as unknown as ReturnType<typeof useSubscriptionUpgrades>);
 }
 
+function mockPricing(data?: SubscriptionUpgradePricing) {
+	vi.mocked(useSubscriptionUpgradePricing).mockReturnValue({
+		data,
+		isLoading: false,
+	} as ReturnType<typeof useSubscriptionUpgradePricing>);
+}
+
 function renderLayout(
 	steps: ProductPurchaseStepItem[] = [{key: '/', title: 'Summary'}],
-	initialEntry = '/'
+	initialEntry = '/',
+	type: SubscriptionUpgradeType = SubscriptionUpgradeType.CMP_ADD_ON
 ) {
 	return render(
 		<SWRConfig value={{dedupingInterval: 0, provider: () => new Map()}}>
@@ -81,7 +126,7 @@ function renderLayout(
 							<SubscriptionUpgradeLayout
 								product={product}
 								steps={steps}
-								type={SubscriptionUpgradeType.CMP_ADD_ON}
+								type={type}
 							/>
 						}
 					>
@@ -105,6 +150,7 @@ describe('SubscriptionUpgradeLayout', () => {
 			accountId: 7,
 			accountName: 'El Torero Spa',
 		};
+		Liferay.ThemeDisplay.getBCP47LanguageId = () => 'en-US';
 		Liferay.ThemeDisplay.getUserEmailAddress = () => 'test@liferay.com';
 		Liferay.Util.navigate = vi.fn();
 
@@ -117,6 +163,8 @@ describe('SubscriptionUpgradeLayout', () => {
 		vi.mocked(queryGraphQL).mockResolvedValue({
 			projects: {items: [{name: 'North America Enterprise'}]},
 		});
+
+		mockPricing();
 
 		mockSubscriptionUpgrades([
 			{
@@ -147,6 +195,54 @@ describe('SubscriptionUpgradeLayout', () => {
 		expect(
 			await screen.findByText('North America Enterprise')
 		).toBeInTheDocument();
+	});
+
+	it('shows the catalog price in the header of a CMP upgrade', async () => {
+		renderLayout();
+
+		await screen.findByText('cmp step');
+
+		expect(screen.getByText('$10,000.00')).toBeInTheDocument();
+		expect(useSubscriptionUpgradePricing).not.toHaveBeenCalled();
+	});
+
+	it('shows the Studio price in the contract currency in the header of an AI Hub upgrade', async () => {
+		mockSearch(
+			'?accountExternalReferenceCode=ACCNT-1&productId=42&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=ai-hub-studio&upgradeType=ai-hub'
+		);
+		mockSubscriptionUpgrades([aiHubSubscriptionUpgrade]);
+		mockPricing(aiHubPricing);
+
+		renderLayout(
+			[{key: '/', title: 'Summary'}],
+			'/',
+			SubscriptionUpgradeType.AI_HUB_TIER
+		);
+
+		expect(await screen.findByText('ai-hub step')).toBeInTheDocument();
+		expect(screen.getByText('$1,500.00')).toBeInTheDocument();
+		expect(screen.queryByText('€1,315.05')).not.toBeInTheDocument();
+		expect(useSubscriptionUpgradePricing).toHaveBeenCalledWith(
+			'PRJCT-1',
+			'ai-hub-studio'
+		);
+	});
+
+	it('shows no price in the header of an AI Hub upgrade until the pricing is read', async () => {
+		mockSearch(
+			'?accountExternalReferenceCode=ACCNT-1&productId=42&projectExternalReferenceCode=PRJCT-1&subscriptionUpgradeKey=ai-hub-studio&upgradeType=ai-hub'
+		);
+		mockSubscriptionUpgrades([aiHubSubscriptionUpgrade]);
+
+		renderLayout(
+			[{key: '/', title: 'Summary'}],
+			'/',
+			SubscriptionUpgradeType.AI_HUB_TIER
+		);
+
+		expect(await screen.findByText('ai-hub step')).toBeInTheDocument();
+		expect(screen.queryByText('Price')).not.toBeInTheDocument();
+		expect(screen.queryByText('€1,315.05')).not.toBeInTheDocument();
 	});
 
 	it('requests the upgrades of the project in the URL', async () => {
