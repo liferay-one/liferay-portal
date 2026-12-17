@@ -498,6 +498,133 @@
 			"name": "Request Status"
 		},
 		{
+			"externalReferenceCode": "LT_SECURITY_REPORT_UNSUBSCRIPTION_REQUEST_STATUS",
+			"listTypeEntries": [
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_UNSUBSCRIPTION_REQUEST_STATUS_COMPLETED",
+					"key": "completed",
+					"name": "Completed"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_UNSUBSCRIPTION_REQUEST_STATUS_FAILED",
+					"key": "failed",
+					"name": "Failed"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_UNSUBSCRIPTION_REQUEST_STATUS_PENDING",
+					"key": "pending",
+					"name": "Pending"
+				}
+			],
+			"name": "Security Report Unsubscription Request Status"
+		},
+		{
+			"externalReferenceCode": "LT_SECURITY_REPORT_VERSION",
+			"listTypeEntries": [
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2026_Q4",
+					"key": "2026Q4",
+					"name": "2026.Q4"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2026_Q3",
+					"key": "2026Q3",
+					"name": "2026.Q3"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2026_Q2",
+					"key": "2026Q2",
+					"name": "2026.Q2"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2026_Q1",
+					"key": "2026Q1",
+					"name": "2026.Q1"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2025_Q4",
+					"key": "2025Q4",
+					"name": "2025.Q4"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2025_Q3",
+					"key": "2025Q3",
+					"name": "2025.Q3"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2025_Q2",
+					"key": "2025Q2",
+					"name": "2025.Q2"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2025_Q1",
+					"key": "2025Q1",
+					"name": "2025.Q1"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2024_Q4",
+					"key": "2024Q4",
+					"name": "2024.Q4"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2024_Q3",
+					"key": "2024Q3",
+					"name": "2024.Q3"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2024_Q2",
+					"key": "2024Q2",
+					"name": "2024.Q2"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2024_Q1",
+					"key": "2024Q1",
+					"name": "2024.Q1"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2023_Q4",
+					"key": "2023Q4",
+					"name": "2023.Q4"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_2023_Q3",
+					"key": "2023Q3",
+					"name": "2023.Q3"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_7_4",
+					"key": "74",
+					"name": "7.4"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_7_3",
+					"key": "73",
+					"name": "7.3"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_7_2",
+					"key": "72",
+					"name": "7.2"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_7_1",
+					"key": "71",
+					"name": "7.1"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_7_0",
+					"key": "70",
+					"name": "7.0"
+				},
+				{
+					"externalReferenceCode": "LT_SECURITY_REPORT_VERSION_6_2",
+					"key": "62",
+					"name": "6.2"
+				}
+			],
+			"name": "Security Report Version"
+		},
+		{
 			"externalReferenceCode": "LT_TRIAL_EXTENSION_REQUEST_STATUS",
 			"listTypeEntries": [
 				{

@@ -71,18 +71,10 @@ public class ProjectService extends OneBaseService {
 			JSONObject licensingSettingsJSONObject)
 		throws Exception {
 
-		return updateProject(
-			externalReferenceCode, licensingSettingsJSONObject);
-	}
-
-	public Project updateProject(
-			String externalReferenceCode, JSONObject jsonObject)
-		throws Exception {
-
 		return new Project(
 			new JSONObject(
 				patch(
-					getAuthorization(), jsonObject.toString(),
+					getAuthorization(), licensingSettingsJSONObject.toString(),
 					UriComponentsBuilder.fromPath(
 						"/o/c/projects/by-external-reference-code" +
 							"/{externalReferenceCode}"

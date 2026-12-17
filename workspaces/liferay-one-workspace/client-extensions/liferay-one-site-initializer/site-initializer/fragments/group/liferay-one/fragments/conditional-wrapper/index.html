@@ -1,29 +1,36 @@
 [#assign
 	displayMode = configuration.displayMode!"both"
 	editMode = (layoutMode!"") == "edit"
-	roles = (configuration.roles!"User")?trim
+	roles = (configuration.roles!"")?trim
+	userGroups = (configuration.userGroups!"")?trim
 ]
 
-[#assign hasRequiredRole = false]
+[#assign hasRequiredAccess = false]
 
 [#if themeDisplay.isSignedIn()]
-	[#assign requiredRoleNames = roles?split(",")?map(roleName -> roleName?trim)]
+	[#assign
+		requiredRoleNames = roles?split(",")?map(roleName -> roleName?trim)?filter(roleName -> roleName?has_content)
+		requiredUserGroupNames = userGroups?split(",")?map(userGroupName -> userGroupName?trim)?filter(userGroupName -> userGroupName?has_content)
+	]
 
-	[#if requiredRoleNames?seq_contains("User")]
-		[#assign hasRequiredRole = true]
+	[#if requiredRoleNames?seq_contains("User") || (!requiredRoleNames?has_content && !requiredUserGroupNames?has_content)]
+		[#assign hasRequiredAccess = true]
 	[#else]
 		[#attempt]
-			[#assign myUserAccount = restClient.get("/headless-admin-user/v1.0/my-user-account?fields=roleBriefs")]
-			[#assign userRoleNames = (myUserAccount.roleBriefs![])?map(roleBrief -> roleBrief.name)]
-			[#assign hasRequiredRole = requiredRoleNames?filter(roleName -> userRoleNames?seq_contains(roleName))?has_content]
+			[#assign
+				myUserAccount = restClient.get("/headless-admin-user/v1.0/my-user-account?fields=roleBriefs,userGroupBriefs")
+				userGroupNames = (myUserAccount.userGroupBriefs![])?map(userGroupBrief -> userGroupBrief.name)
+				userRoleNames = (myUserAccount.roleBriefs![])?map(roleBrief -> roleBrief.name)
+			]
+			[#assign hasRequiredAccess = requiredRoleNames?filter(roleName -> userRoleNames?seq_contains(roleName))?has_content || requiredUserGroupNames?filter(userGroupName -> userGroupNames?seq_contains(userGroupName))?has_content]
 		[#recover]
 		[/#attempt]
 	[/#if]
 [/#if]
 
 [#assign
-	showInRole = editMode || hasRequiredRole
-	showOutOfRole = editMode || !hasRequiredRole
+	showInRole = editMode || hasRequiredAccess
+	showOutOfRole = editMode || !hasRequiredAccess
 ]
 
 [#if displayMode == "both"]

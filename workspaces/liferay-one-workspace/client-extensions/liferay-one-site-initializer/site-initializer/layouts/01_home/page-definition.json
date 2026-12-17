@@ -1722,7 +1722,8 @@
 											},
 											"fragmentConfig": {
 												"displayMode": "inRoleOnly",
-												"roles": "User"
+												"roles": "Customer,Liferay Staff,Partner",
+												"userGroups": "Employees,Partners,Support Customers"
 											},
 											"indexed": true
 										},
@@ -1840,13 +1841,12 @@
 																					"value": {
 																						"href": {
 																							"value_i18n": {
-																								"en_US": "https://www.subscribepage.com/liferay",
-																								"es_ES": "https://www.subscribepage.com/liferay",
-																								"ja_JP": "https://www.subscribepage.com/liferay",
-																								"pt_BR": "https://www.subscribepage.com/liferay"
+																								"en_US": "/support/security-reports",
+																								"es_ES": "/support/security-reports",
+																								"ja_JP": "/support/security-reports",
+																								"pt_BR": "/support/security-reports"
 																							}
-																						},
-																						"target": "Blank"
+																						}
 																					}
 																				},
 																				"text": {

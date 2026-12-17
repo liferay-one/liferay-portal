@@ -634,8 +634,8 @@ export default {
 	'export-all-key-details-csv':
 		'Exportar los detalles de todos los códigos (csv)',
 	'export-csv': 'Exportar CSV',
-	'export-the-projects-subscribed-to-the-security-announcements-and-give-the-file-to-support-to-send-an-announcement':
-		'Exporte los proyectos suscritos a los anuncios de vulnerabilidades de seguridad y entregue el archivo a soporte para enviar un anuncio.',
+	'export-the-users-subscribed-to-the-security-reports-and-give-the-file-to-support-to-send-a-report':
+		'Exporte los usuarios suscritos a los informes de seguridad y entregue el archivo a soporte para enviar un informe.',
 	'extend-trial': 'Extender prueba',
 	'extensibility-and-integration': 'Extensibilidad e integración',
 	'extension': 'Extensión',
@@ -912,7 +912,6 @@ export default {
 	'mac-addresses': 'Direcciones MAC',
 	'main': 'Principal',
 	'main-information': 'Información principal',
-	'major-version': 'Versión principal',
 	'make-sure-the-attachment-id-is-correct':
 		'Asegúrate de que el ID del archivo adjunto sea correcto.',
 	'make-sure-the-project-link-is-correct-and-that-you-have-access-to-this-project':
@@ -1065,10 +1064,10 @@ export default {
 		'No se ha encontrado histórico de actividades.',
 	'no-licenses-available': 'No hay licencias disponibles',
 	'no-licenses-yet': 'Aún no hay licencias',
+	'no-one-is-subscribed-to-the-security-reports':
+		'Nadie está suscrito a los informes de seguridad.',
 	'no-orders-yet': 'Aún no hay pedidos',
 	'no-products-yet': 'Aún no hay productos',
-	'no-project-is-subscribed-to-the-security-announcements':
-		'Ningún proyecto está suscrito a los anuncios de seguridad.',
 	'no-project-linked': 'Ningún proyecto vinculado',
 	'no-projects-available-for-x': 'No hay proyectos disponibles para {0}',
 	'no-projects-were-found': 'No se encontraron proyectos.',
@@ -1278,8 +1277,6 @@ export default {
 	'project-admin-email': 'Correo electrónico del administrador del proyecto',
 	'project-admin-name': 'Nombre del administrador del proyecto',
 	'project-admins': 'Administradores del Proyecto',
-	'project-external-reference-code':
-		'Código de referencia externo del proyecto',
 	'project-id': 'Identificador del proyecto',
 	'project-members': 'Miembros del proyecto',
 	'project-members-successfully-updated':
@@ -1442,13 +1439,9 @@ export default {
 		'Sección que muestra las últimas ventas realizadas.',
 	'section-that-shows-the-payments': 'Sección que muestra los pagos.',
 	'security': 'Seguridad',
-	'security-announcement-subscriptions':
-		'Suscripciones a anuncios de seguridad',
-	'security-announcements': 'Anuncios de seguridad',
-	'security-announcements-description':
-		'Elija la versión principal de cada proyecto y suscriba el proyecto a los anuncios de vulnerabilidades de seguridad de esa versión. Los anuncios son para el contacto de seguridad del proyecto.',
 	'security-breach-contacts': 'Contactos para brechas de seguridad',
 	'security-incident-contact': 'Contacto para incidentes de seguridad',
+	'security-report-subscriptions': 'Suscripciones a informes de seguridad',
 	'see-the-privacy-policy-for-details':
 		'Consulta la política de privacidad para más detalles.',
 	'select-a-dxp-version': 'Selecciona una versión de DXP',
@@ -1456,7 +1449,6 @@ export default {
 	'select-a-local-file-to-upload': 'Selecciona un archivo local para cargar',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'Selecciona un archivo local a subir. Solo se puede subir un archivo a la vez.',
-	'select-a-major-version': 'Seleccione una versión principal',
 	'select-a-member-and-a-role': 'Selecciona un miembro y un rol.',
 	'select-a-role': 'Selecciona un rol',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -1569,7 +1561,6 @@ export default {
 		'Envía tu solicitud para comenzar con AI Hub. Tras el envío, recibirás un correo electrónico de DocuSign con un formulario de pedido para firmar.',
 	'submit-your-request-to-join-the-beta-program-all-submissions-will-be-reviewed-and-youll-receive-an-email-with-the-outcome':
 		'Envía tu solicitud para unirte al programa beta. Se revisarán todas las solicitudes y recibirás un correo electrónico con el resultado.',
-	'subscribed': 'Suscrito',
 	'subscription': 'Suscripción',
 	'subscription-id': 'Identificador de subscripción',
 	'subscription-term': 'Período de la suscripción',
@@ -1836,8 +1827,8 @@ export default {
 		'No se pudo invitar al miembro del proyecto.',
 	'unable-to-load-the-activation-keys':
 		'No se pudieron cargar las claves de activación.',
-	'unable-to-load-the-security-announcement-subscriptions':
-		'No se pueden cargar las suscripciones a los anuncios de seguridad.',
+	'unable-to-load-the-security-report-subscriptions':
+		'No se pueden cargar las suscripciones a los informes de seguridad.',
 	'unable-to-remove-member': 'No se pudo eliminar al miembro.',
 	'unable-to-remove-roles': 'No se pudieron eliminar los roles',
 	'unable-to-resend-the-invitation': 'No se pudo reenviar la invitación.',
@@ -1904,6 +1895,7 @@ export default {
 	'vat-id': 'NIF/CIF',
 	'vat-number': 'Número de IVA',
 	'version': 'Versión',
+	'versions': 'Versiones',
 	'versions-list': 'Lista de versiones',
 	'via-github-repo': 'Mediante repositorio de GitHub',
 	'via-liferay-experience-cloud-integration':
