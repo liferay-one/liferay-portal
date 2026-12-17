@@ -27,10 +27,18 @@
 				},
 				{
 					"dataType": "string",
-					"defaultValue": "User",
-					"description": "Comma-separated role names (e.g. \"Administrator, Power User\"). Content shows only if the user has at least one of these roles. Defaults to \"User\", which every signed-in user has — effectively a signed-in check. Inherited roles are included.",
+					"defaultValue": "",
+					"description": "Comma separated role names. For example, \"Administrator, Power User\". Content shows if the user has at least one of these roles or is in one of the required user groups. \"User\" matches every signed in user. Leave both fields empty to show the content to every signed in user. Inherited roles are included.",
 					"label": "Required Roles",
 					"name": "roles",
+					"type": "text"
+				},
+				{
+					"dataType": "string",
+					"defaultValue": "",
+					"description": "Comma separated user group names. For example, \"Employees, Partners\". Content shows if the user is in at least one of these user groups or has one of the required roles.",
+					"label": "Required User Groups",
+					"name": "userGroups",
 					"type": "text"
 				}
 			]

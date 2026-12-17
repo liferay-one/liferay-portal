@@ -8,7 +8,6 @@ package com.liferay.one;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.one.constants.ProductSpecificationConstants;
-import com.liferay.one.constants.ProductVersionConstants;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.exception.DataOpsUnavailableException;
 import com.liferay.one.exception.InvalidUsageParameterException;
@@ -21,21 +20,18 @@ import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.ExperienceUsageStrategy;
 import com.liferay.one.model.LDPEventUsageStrategy;
 import com.liferay.one.model.LDPUsageStrategy;
-import com.liferay.one.model.ProductVersion;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.ProjectMembership;
 import com.liferay.one.model.SaaSUsageStrategy;
 import com.liferay.one.model.SubscriptionUpgrade;
 import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.model.UsageDefinition;
-import com.liferay.one.permission.AccountPermission;
 import com.liferay.one.permission.EnvironmentActivationPermission;
 import com.liferay.one.permission.ProjectPermission;
 import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.CommerceSkuService;
 import com.liferay.one.service.DataOpsUsageService;
 import com.liferay.one.service.EntitlementService;
-import com.liferay.one.service.ProductVersionService;
 import com.liferay.one.service.ProjectContactRoleService;
 import com.liferay.one.service.ProjectMembershipService;
 import com.liferay.one.service.ProjectService;
@@ -56,7 +52,6 @@ import java.time.format.DateTimeParseException;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -364,95 +359,6 @@ public class ProjectRestController extends OneBaseRestController {
 		);
 	}
 
-	@PatchMapping("/{externalReferenceCode}/security-announcements")
-	public ResponseEntity<String> patchSecurityAnnouncements(
-			@AuthenticationPrincipal Jwt jwt,
-			@PathVariable("externalReferenceCode") String externalReferenceCode,
-			@RequestBody String json)
-		throws Exception {
-
-		Project project = _projectService.fetchProject(externalReferenceCode);
-
-		_accountPermission.checkAccountRole(
-			(project == null) ? null :
-				project.getAccountExternalReferenceCode(),
-			jwt, RoleConstants.NAME_ACCOUNT_ADMINISTRATOR);
-
-		if (project == null) {
-			throw new ProjectNotFoundException(
-				"Unable to find project " + externalReferenceCode);
-		}
-
-		JSONObject jsonObject = new JSONObject(json);
-
-		JSONObject securityAnnouncementsJSONObject = new JSONObject();
-
-		String productVersionExternalReferenceCode =
-			project.getProductVersionExternalReferenceCode();
-
-		if (jsonObject.has("productVersionExternalReferenceCode")) {
-			productVersionExternalReferenceCode = jsonObject.optString(
-				"productVersionExternalReferenceCode");
-
-			long productVersionId = 0;
-
-			if (Validator.isNotNull(productVersionExternalReferenceCode)) {
-				productVersionId = _getMajorProductVersionId(
-					productVersionExternalReferenceCode);
-			}
-
-			securityAnnouncementsJSONObject.put(
-				"r_productVersionToProject_c_productVersionId",
-				productVersionId);
-		}
-
-		boolean subscribeToSecurityAnnouncements =
-			project.isSubscribeToSecurityAnnouncements();
-
-		if (jsonObject.has("subscribeToSecurityAnnouncements")) {
-			subscribeToSecurityAnnouncements = getRequiredBoolean(
-				jsonObject, "subscribeToSecurityAnnouncements");
-
-			securityAnnouncementsJSONObject.put(
-				"subscribeToSecurityAnnouncements",
-				subscribeToSecurityAnnouncements);
-		}
-
-		if (securityAnnouncementsJSONObject.isEmpty()) {
-			throw new ResponseStatusException(
-				HttpStatus.BAD_REQUEST,
-				"No security announcement setting was given");
-		}
-
-		if (subscribeToSecurityAnnouncements &&
-			Validator.isNull(productVersionExternalReferenceCode)) {
-
-			throw new ResponseStatusException(
-				HttpStatus.BAD_REQUEST,
-				"A product version is required to subscribe to security " +
-					"announcements");
-		}
-
-		project = _projectService.updateProject(
-			externalReferenceCode, securityAnnouncementsJSONObject);
-
-		return ResponseEntity.ok(
-		).contentType(
-			MediaType.APPLICATION_JSON
-		).body(
-			new JSONObject(
-			).put(
-				"externalReferenceCode", externalReferenceCode
-			).put(
-				"productVersionExternalReferenceCode",
-				project.getProductVersionExternalReferenceCode()
-			).put(
-				"subscribeToSecurityAnnouncements",
-				project.isSubscribeToSecurityAnnouncements()
-			).toString()
-		);
-	}
-
 	@PostMapping(
 		"/{projectId}/user-accounts/{userId}/account-roles" +
 			"/{accountRoleExternalReferenceCode}"
@@ -725,28 +631,6 @@ public class ProjectRestController extends OneBaseRestController {
 		return 0;
 	}
 
-	private long _getMajorProductVersionId(
-			String productVersionExternalReferenceCode)
-		throws Exception {
-
-		ProductVersion productVersion =
-			_productVersionService.fetchProductVersion(
-				productVersionExternalReferenceCode);
-
-		if ((productVersion == null) ||
-			!Objects.equals(
-				productVersion.getVersionLevel(),
-				ProductVersionConstants.LEVEL_MAJOR)) {
-
-			throw new ResponseStatusException(
-				HttpStatus.BAD_REQUEST,
-				"No major product version " +
-					productVersionExternalReferenceCode + " exists");
-		}
-
-		return productVersion.getProductVersionId();
-	}
-
 	private Project _getProject(String projectExternalReferenceCode)
 		throws Exception {
 
@@ -1001,9 +885,6 @@ public class ProjectRestController extends OneBaseRestController {
 	private AccountAssetService _accountAssetService;
 
 	@Autowired
-	private AccountPermission _accountPermission;
-
-	@Autowired
 	private AccountSynchronizer _accountSynchronizer;
 
 	@Autowired
@@ -1020,9 +901,6 @@ public class ProjectRestController extends OneBaseRestController {
 
 	@Autowired
 	private EnvironmentActivationPermission _environmentActivationPermission;
-
-	@Autowired
-	private ProductVersionService _productVersionService;
 
 	@Autowired
 	private ProjectContactRoleService _projectContactRoleService;
