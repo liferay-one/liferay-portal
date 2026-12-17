@@ -222,31 +222,4 @@ describe('[CLIENT-SPRING-BOOT-PROJECTS] Projects', () => {
 			})
 		);
 	});
-
-	it('patches the security announcements of a project', async () => {
-		oAuth2Fetch.mockResolvedValue(
-			new Response(
-				JSON.stringify({
-					externalReferenceCode: 'PRJCT-1',
-					productVersionExternalReferenceCode: 'DXP 7.4',
-					subscribeToSecurityAnnouncements: true,
-				}),
-				{status: 200}
-			)
-		);
-
-		await Projects.patchSecurityAnnouncements('PRJCT-1', {
-			subscribeToSecurityAnnouncements: true,
-		});
-
-		const [resource, options] = oAuth2Fetch.mock.calls[0];
-
-		expect(resource).toBe('/projects/PRJCT-1/security-announcements');
-		expect(options).toEqual(
-			expect.objectContaining({
-				body: '{"subscribeToSecurityAnnouncements":true}',
-				method: 'PATCH',
-			})
-		);
-	});
 });

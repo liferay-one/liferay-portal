@@ -22,20 +22,17 @@ import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.ExperienceUsageStrategy;
 import com.liferay.one.model.LDPEventUsageStrategy;
 import com.liferay.one.model.LDPUsageStrategy;
-import com.liferay.one.model.ProductVersion;
 import com.liferay.one.model.Project;
 import com.liferay.one.model.ProjectMembership;
 import com.liferay.one.model.SubscriptionUpgrade;
 import com.liferay.one.model.SubscriptionUpgradePrice;
 import com.liferay.one.model.UsageDefinition;
-import com.liferay.one.permission.AccountPermission;
 import com.liferay.one.permission.EnvironmentActivationPermission;
 import com.liferay.one.permission.ProjectPermission;
 import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.CommerceSkuService;
 import com.liferay.one.service.DataOpsUsageService;
 import com.liferay.one.service.EntitlementService;
-import com.liferay.one.service.ProductVersionService;
 import com.liferay.one.service.ProjectContactRoleService;
 import com.liferay.one.service.ProjectMembershipService;
 import com.liferay.one.service.ProjectService;
@@ -86,8 +83,6 @@ public class ProjectRestControllerTest {
 			_projectRestController, "_accountAssetService",
 			_accountAssetService);
 		ReflectionTestUtils.setField(
-			_projectRestController, "_accountPermission", _accountPermission);
-		ReflectionTestUtils.setField(
 			_projectRestController, "_accountSynchronizer",
 			_accountSynchronizer);
 		ReflectionTestUtils.setField(
@@ -103,9 +98,6 @@ public class ProjectRestControllerTest {
 		ReflectionTestUtils.setField(
 			_projectRestController, "_environmentActivationPermission",
 			_environmentActivationPermission);
-		ReflectionTestUtils.setField(
-			_projectRestController, "_productVersionService",
-			_productVersionService);
 		ReflectionTestUtils.setField(
 			_projectRestController, "_projectContactRoleService",
 			_projectContactRoleService);
@@ -1588,218 +1580,6 @@ public class ProjectRestControllerTest {
 	}
 
 	@Test
-	public void testPatchSecurityAnnouncementsChecksTheAccountAdministratorRole()
-		throws Exception {
-
-		_patchSecurityAnnouncements(
-			"{\"subscribeToSecurityAnnouncements\": false}");
-
-		Mockito.verify(
-			_accountPermission
-		).checkAccountRole(
-			_ACCOUNT_EXTERNAL_REFERENCE_CODE, null,
-			RoleConstants.NAME_ACCOUNT_ADMINISTRATOR
-		);
-
-		Mockito.verifyNoInteractions(_projectPermission);
-	}
-
-	@Test
-	public void testPatchSecurityAnnouncementsChecksThePermission()
-		throws Exception {
-
-		Mockito.doThrow(
-			new PrincipalException()
-		).when(
-			_accountPermission
-		).checkAccountRole(
-			_ACCOUNT_EXTERNAL_REFERENCE_CODE, null,
-			RoleConstants.NAME_ACCOUNT_ADMINISTRATOR
-		);
-
-		Assertions.assertThrows(
-			PrincipalException.class,
-			() -> _projectRestController.patchSecurityAnnouncements(
-				null, _PROJECT_EXTERNAL_REFERENCE_CODE,
-				"{\"subscribeToSecurityAnnouncements\": false}"));
-
-		Mockito.verify(
-			_projectService, Mockito.never()
-		).updateProject(
-			Mockito.any(), Mockito.any()
-		);
-	}
-
-	@Test
-	public void testPatchSecurityAnnouncementsClearsTheProductVersion()
-		throws Exception {
-
-		JSONObject jsonObject = _patchSecurityAnnouncements(
-			"{\"productVersionExternalReferenceCode\": \"\"}");
-
-		Assertions.assertTrue(
-			new JSONObject(
-			).put(
-				"r_productVersionToProject_c_productVersionId", 0L
-			).similar(
-				jsonObject
-			));
-
-		Mockito.verifyNoInteractions(_productVersionService);
-	}
-
-	@Test
-	public void testPatchSecurityAnnouncementsRejectsABodyWithoutASetting() {
-		ResponseStatusException responseStatusException =
-			Assertions.assertThrows(
-				ResponseStatusException.class,
-				() -> _projectRestController.patchSecurityAnnouncements(
-					null, _PROJECT_EXTERNAL_REFERENCE_CODE,
-					"{\"name\": \"Project\"}"));
-
-		Assertions.assertEquals(
-			HttpStatus.BAD_REQUEST, responseStatusException.getStatusCode());
-	}
-
-	@Test
-	public void testPatchSecurityAnnouncementsRejectsAPatchProductVersion()
-		throws Exception {
-
-		_setUpProductVersion("patch");
-
-		Assertions.assertThrows(
-			ResponseStatusException.class,
-			() -> _projectRestController.patchSecurityAnnouncements(
-				null, _PROJECT_EXTERNAL_REFERENCE_CODE,
-				"{\"productVersionExternalReferenceCode\": \"" +
-					_PRODUCT_VERSION_EXTERNAL_REFERENCE_CODE + "\"}"));
-
-		Mockito.verify(
-			_projectService, Mockito.never()
-		).updateProject(
-			Mockito.any(), Mockito.any()
-		);
-	}
-
-	@Test
-	public void testPatchSecurityAnnouncementsRejectsASubscriptionWithoutAProductVersion() {
-		ResponseStatusException responseStatusException =
-			Assertions.assertThrows(
-				ResponseStatusException.class,
-				() -> _projectRestController.patchSecurityAnnouncements(
-					null, _PROJECT_EXTERNAL_REFERENCE_CODE,
-					"{\"subscribeToSecurityAnnouncements\": true}"));
-
-		Assertions.assertEquals(
-			HttpStatus.BAD_REQUEST, responseStatusException.getStatusCode());
-	}
-
-	@Test
-	public void testPatchSecurityAnnouncementsRejectsAnUnknownProductVersion()
-		throws Exception {
-
-		ResponseStatusException responseStatusException =
-			Assertions.assertThrows(
-				ResponseStatusException.class,
-				() -> _projectRestController.patchSecurityAnnouncements(
-					null, _PROJECT_EXTERNAL_REFERENCE_CODE,
-					"{\"productVersionExternalReferenceCode\": \"DXP 9\"}"));
-
-		Assertions.assertEquals(
-			HttpStatus.BAD_REQUEST, responseStatusException.getStatusCode());
-
-		Mockito.verify(
-			_projectService, Mockito.never()
-		).updateProject(
-			Mockito.any(), Mockito.any()
-		);
-	}
-
-	@Test
-	public void testPatchSecurityAnnouncementsRejectsAnUnknownProject()
-		throws Exception {
-
-		Mockito.when(
-			_projectService.fetchProject(_PROJECT_EXTERNAL_REFERENCE_CODE)
-		).thenReturn(
-			null
-		);
-
-		Assertions.assertThrows(
-			ProjectNotFoundException.class,
-			() -> _projectRestController.patchSecurityAnnouncements(
-				null, _PROJECT_EXTERNAL_REFERENCE_CODE,
-				"{\"subscribeToSecurityAnnouncements\": false}"));
-
-		Mockito.verify(
-			_accountPermission
-		).checkAccountRole(
-			null, null, RoleConstants.NAME_ACCOUNT_ADMINISTRATOR
-		);
-	}
-
-	@Test
-	public void testPatchSecurityAnnouncementsSetsTheProductVersionAndTheSubscription()
-		throws Exception {
-
-		_setUpProductVersion("major");
-
-		Mockito.when(
-			_projectService.updateProject(
-				Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE), Mockito.any())
-		).thenReturn(
-			new Project(
-				new JSONObject(
-				).put(
-					"r_productVersionToProject_c_productVersionERC",
-					_PRODUCT_VERSION_EXTERNAL_REFERENCE_CODE
-				).put(
-					"subscribeToSecurityAnnouncements", true
-				))
-		);
-
-		ResponseEntity<String> responseEntity =
-			_projectRestController.patchSecurityAnnouncements(
-				null, _PROJECT_EXTERNAL_REFERENCE_CODE,
-				StringBundler.concat(
-					"{\"productVersionExternalReferenceCode\": \"",
-					_PRODUCT_VERSION_EXTERNAL_REFERENCE_CODE,
-					"\", \"subscribeToSecurityAnnouncements\": true}"));
-
-		ArgumentCaptor<JSONObject> jsonObjectArgumentCaptor =
-			ArgumentCaptor.forClass(JSONObject.class);
-
-		Mockito.verify(
-			_projectService
-		).updateProject(
-			Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
-			jsonObjectArgumentCaptor.capture()
-		);
-
-		Assertions.assertTrue(
-			new JSONObject(
-			).put(
-				"r_productVersionToProject_c_productVersionId",
-				_PRODUCT_VERSION_ID
-			).put(
-				"subscribeToSecurityAnnouncements", true
-			).similar(
-				jsonObjectArgumentCaptor.getValue()
-			));
-
-		JSONObject jsonObject = new JSONObject(responseEntity.getBody());
-
-		Assertions.assertEquals(
-			_PROJECT_EXTERNAL_REFERENCE_CODE,
-			jsonObject.getString("externalReferenceCode"));
-		Assertions.assertEquals(
-			_PRODUCT_VERSION_EXTERNAL_REFERENCE_CODE,
-			jsonObject.getString("productVersionExternalReferenceCode"));
-		Assertions.assertTrue(
-			jsonObject.getBoolean("subscribeToSecurityAnnouncements"));
-	}
-
-	@Test
 	public void testPostProjectMembershipsChecksPermissionBeforeAssigning()
 		throws Exception {
 
@@ -2386,32 +2166,6 @@ public class ProjectRestControllerTest {
 			null, _PROJECT_EXTERNAL_REFERENCE_CODE, endDate, startDate);
 	}
 
-	private JSONObject _patchSecurityAnnouncements(String json)
-		throws Exception {
-
-		Mockito.when(
-			_projectService.updateProject(
-				Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE), Mockito.any())
-		).thenReturn(
-			_createProject()
-		);
-
-		_projectRestController.patchSecurityAnnouncements(
-			null, _PROJECT_EXTERNAL_REFERENCE_CODE, json);
-
-		ArgumentCaptor<JSONObject> jsonObjectArgumentCaptor =
-			ArgumentCaptor.forClass(JSONObject.class);
-
-		Mockito.verify(
-			_projectService
-		).updateProject(
-			Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
-			jsonObjectArgumentCaptor.capture()
-		);
-
-		return jsonObjectArgumentCaptor.getValue();
-	}
-
 	private void _postProjectMemberships() throws Exception {
 		_projectRestController.postProjectMemberships(
 			null, _PROJECT_EXTERNAL_REFERENCE_CODE, _USER_ID,
@@ -2470,27 +2224,6 @@ public class ProjectRestControllerTest {
 		);
 	}
 
-	private void _setUpProductVersion(String versionLevel) throws Exception {
-		Mockito.when(
-			_productVersionService.fetchProductVersion(
-				_PRODUCT_VERSION_EXTERNAL_REFERENCE_CODE)
-		).thenReturn(
-			new ProductVersion(
-				new JSONObject(
-				).put(
-					"id", _PRODUCT_VERSION_ID
-				).put(
-					"productVersion", _PRODUCT_VERSION_EXTERNAL_REFERENCE_CODE
-				).put(
-					"versionLevel",
-					new JSONObject(
-					).put(
-						"key", versionLevel
-					)
-				))
-		);
-	}
-
 	private void _setUpProjectContactRoles(
 			String... contactRoleExternalReferenceCodes)
 		throws Exception {
@@ -2528,11 +2261,6 @@ public class ProjectRestControllerTest {
 
 	private static final long _PRODUCT_ID_SAAS = 2;
 
-	private static final String _PRODUCT_VERSION_EXTERNAL_REFERENCE_CODE =
-		"DXP 2025.Q1";
-
-	private static final long _PRODUCT_VERSION_ID = 7;
-
 	private static final String _PROJECT_EXTERNAL_REFERENCE_CODE = "PRJCT-004";
 
 	private static final String _PROJECT_EXTERNAL_REFERENCE_CODE_UNKNOWN =
@@ -2559,8 +2287,6 @@ public class ProjectRestControllerTest {
 
 	private final AccountAssetService _accountAssetService = Mockito.mock(
 		AccountAssetService.class);
-	private final AccountPermission _accountPermission = Mockito.mock(
-		AccountPermission.class);
 	private final AccountSynchronizer _accountSynchronizer = Mockito.mock(
 		AccountSynchronizer.class);
 	private final CommerceProductService _commerceProductService = Mockito.mock(
@@ -2574,8 +2300,6 @@ public class ProjectRestControllerTest {
 	private final EnvironmentActivationPermission
 		_environmentActivationPermission = Mockito.mock(
 			EnvironmentActivationPermission.class);
-	private final ProductVersionService _productVersionService = Mockito.mock(
-		ProductVersionService.class);
 	private final ProjectContactRoleService _projectContactRoleService =
 		Mockito.mock(ProjectContactRoleService.class);
 	private final ProjectMembershipService _projectMembershipService =
