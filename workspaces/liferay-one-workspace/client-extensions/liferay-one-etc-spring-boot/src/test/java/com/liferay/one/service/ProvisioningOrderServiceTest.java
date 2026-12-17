@@ -65,6 +65,35 @@ public class ProvisioningOrderServiceTest {
 	}
 
 	@Test
+	public void testTrimRealignedOrderItemsEndsAProratedUpgradedOrderItemOnTheServiceDate()
+		throws Exception {
+
+		OrderItem orderItem = SalesforceModelTestUtil.createOrderItem(
+			"Approved", null, "2027-11-01T00:00:00Z", "ORDER-ITEM-1", 5001L,
+			_PRODUCT_2_ID, "2026-11-01T00:00:00Z");
+
+		Order order = _stubFamilyOrder(orderItem);
+
+		order.setOrderTypeExternalReferenceCode("AI_HUB");
+
+		_provisioningOrderService.trimRealignedOrderItems(
+			_ACCOUNT_ID, _OPPORTUNITY_ID, _PARENT_OPPORTUNITY_ID,
+			List.of(
+				new SalesforceOpportunityLineItem(
+					SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
+						"USD", "2027-10-31", "LINE-1", _PRODUCT_2_ID,
+						"PLAN ACTIVATE", "Prorated", -1, "2026-12-07"))),
+			new ArrayList<>());
+
+		Mockito.verify(
+			_commerceOrderItemService
+		).patchOrderItemCustomFields(
+			Map.of(5001L, Map.of("effectiveEndDate", "2026-12-07T00:00:00Z")),
+			order
+		);
+	}
+
+	@Test
 	public void testTrimRealignedOrderItemsEndsAnUpgradedOrderItemOfAnotherOrderTypeOnTheEndDate()
 		throws Exception {
 

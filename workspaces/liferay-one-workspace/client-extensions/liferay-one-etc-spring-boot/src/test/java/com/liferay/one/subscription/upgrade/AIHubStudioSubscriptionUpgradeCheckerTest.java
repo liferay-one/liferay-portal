@@ -327,12 +327,11 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 	@Test
 	public void testGetSubscriptionUpgradePrice() {
 		_order.setCurrencyCode("EUR");
-		_orderItem.setUnitPrice(new BigDecimal("500"));
 
 		SubscriptionUpgradePrice subscriptionUpgradePrice =
 			_aiHubStudioSubscriptionUpgradeChecker.getSubscriptionUpgradePrice(
-				LocalDate.parse("2027-05-01"), _createSubscriptionUpgrade(),
-				new BigDecimal("1380"));
+				new BigDecimal("500"), LocalDate.parse("2027-05-01"),
+				_createSubscriptionUpgrade(), new BigDecimal("1380"));
 
 		Assertions.assertEquals(
 			new BigDecimal("-3024.66"), subscriptionUpgradePrice.getCredit());
@@ -355,11 +354,13 @@ public class AIHubStudioSubscriptionUpgradeCheckerTest {
 	}
 
 	@Test
-	public void testGetSubscriptionUpgradePriceWithoutUnitPrice() {
+	public void testGetSubscriptionUpgradePriceWithoutPrice() {
+		_order.setCurrencyCode("EUR");
+
 		Assertions.assertNull(
 			_aiHubStudioSubscriptionUpgradeChecker.getSubscriptionUpgradePrice(
-				LocalDate.parse("2027-05-01"), _createSubscriptionUpgrade(),
-				new BigDecimal("1380")));
+				null, LocalDate.parse("2027-05-01"),
+				_createSubscriptionUpgrade(), new BigDecimal("1380")));
 	}
 
 	private Sku _createSku(String externalReferenceCode) {
