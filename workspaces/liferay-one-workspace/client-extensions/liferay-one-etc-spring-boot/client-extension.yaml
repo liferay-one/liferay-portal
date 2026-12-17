@@ -30,6 +30,8 @@ liferay-one-etc-spring-boot-oahs:
         -   c_project.everything
         -   c_projectmembership.everything
         -   c_property.everything
+        -   c_securityreportsubscription.everything
+        -   c_securityreportunsubscription.everything
         -   c_subscriptionentry.everything
         -   c_ticketattachment.everything
         -   c_trialextensionrequest.everything
@@ -134,6 +136,16 @@ liferay-one-etc-spring-boot-object-action-publisher-account-request-update:
     name: Liferay One Etc Spring Boot Object Action Publisher Account Request Update
     oAuth2ApplicationExternalReferenceCode: liferay-one-etc-spring-boot-oaua
     resourcePath: /object/action/publisher/account/request/update
+    type: objectAction
+liferay-one-etc-spring-boot-object-action-security-report-subscription-create:
+    name: Liferay One Etc Spring Boot Object Action Security Report Subscription Create
+    oAuth2ApplicationExternalReferenceCode: liferay-one-etc-spring-boot-oaua
+    resourcePath: /object/action/security/report/subscription/create
+    type: objectAction
+liferay-one-etc-spring-boot-object-action-security-report-unsubscription-create:
+    name: Liferay One Etc Spring Boot Object Action Security Report Unsubscription Create
+    oAuth2ApplicationExternalReferenceCode: liferay-one-etc-spring-boot-oaua
+    resourcePath: /object/action/security/report/unsubscription/create
     type: objectAction
 liferay-one-etc-spring-boot-object-action-usage-report-approved:
     name: Liferay One Etc Spring Boot Object Action Usage Report Approved

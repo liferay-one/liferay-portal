@@ -5504,25 +5504,6 @@
 					"state": false,
 					"system": false,
 					"type": "String"
-				},
-				{
-					"DBType": "Boolean",
-					"businessType": "Boolean",
-					"defaultValue": "false",
-					"externalReferenceCode": "C_PROJECT_SUBSCRIBE_TO_SECURITY_ANNOUNCEMENTS",
-					"indexed": true,
-					"indexedAsKeyword": false,
-					"indexedLanguageId": "",
-					"label": {
-						"en_US": "Subscribe to Security Announcements"
-					},
-					"name": "subscribeToSecurityAnnouncements",
-					"objectFieldSettings": [
-					],
-					"required": false,
-					"state": false,
-					"system": false,
-					"type": "Boolean"
 				}
 			],
 			"objectFolderExternalReferenceCode": "C_LIFERAY_ONE_FOLDER",
@@ -7103,6 +7084,203 @@
 				"label_i18n": "Approved"
 			},
 			"titleObjectFieldName": "email"
+		},
+		{
+			"active": true,
+			"enableCategorization": false,
+			"externalReferenceCode": "C_SECURITY_REPORT_SUBSCRIPTION",
+			"label": {
+				"en_US": "Security Report Subscription"
+			},
+			"name": "SecurityReportSubscription",
+			"objectActions": [
+				{
+					"active": true,
+					"description": "Triggers Spring Boot CX to delete the user's earlier security report subscriptions, so that the new subscription replaces them.",
+					"externalReferenceCode": "OA_SECURITY_REPORT_SUBSCRIPTION_CREATE",
+					"name": "SecurityReportSubscriptionCreate",
+					"objectActionExecutorKey": "function#liferay-one-etc-spring-boot-object-action-security-report-subscription-create",
+					"objectActionTriggerKey": "onAfterAdd",
+					"parameters": {
+					}
+				}
+			],
+			"objectFields": [
+				{
+					"DBType": "String",
+					"businessType": "MultiselectPicklist",
+					"externalReferenceCode": "C_SECURITY_REPORT_SUBSCRIPTION_PRODUCT_VERSIONS",
+					"indexed": true,
+					"indexedAsKeyword": true,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Product Versions"
+					},
+					"listTypeDefinitionExternalReferenceCode": "LT_SECURITY_REPORT_VERSION",
+					"name": "productVersions",
+					"objectFieldSettings": [
+					],
+					"required": true,
+					"state": false,
+					"system": false,
+					"type": "String"
+				}
+			],
+			"objectFolderExternalReferenceCode": "C_LIFERAY_ONE_FOLDER",
+			"objectRelationships": [
+			],
+			"objectValidationRules": [
+			],
+			"objectViews": [
+				{
+					"defaultObjectView": true,
+					"name": {
+						"en_US": "Default View"
+					},
+					"objectDefinitionExternalReferenceCode": "C_SECURITY_REPORT_SUBSCRIPTION",
+					"objectViewColumns": [
+						{
+							"label": {
+								"en_US": "ERC"
+							},
+							"objectFieldName": "externalReferenceCode",
+							"priority": 0
+						},
+						{
+							"label": {
+								"en_US": "Author"
+							},
+							"objectFieldName": "creator",
+							"priority": 1
+						},
+						{
+							"label": {
+								"en_US": "Product Versions"
+							},
+							"objectFieldName": "productVersions",
+							"priority": 2
+						},
+						{
+							"label": {
+								"en_US": "Create Date"
+							},
+							"objectFieldName": "createDate",
+							"priority": 3
+						}
+					]
+				}
+			],
+			"panelCategoryKey": "applications_menu.applications.content",
+			"pluralLabel": {
+				"en_US": "Security Report Subscriptions"
+			},
+			"portlet": true,
+			"scope": "company",
+			"status": {
+				"code": 0,
+				"label": "approved",
+				"label_i18n": "Approved"
+			},
+			"titleObjectFieldName": "id"
+		},
+		{
+			"active": true,
+			"enableCategorization": false,
+			"externalReferenceCode": "C_SECURITY_REPORT_UNSUBSCRIPTION",
+			"label": {
+				"en_US": "Security Report Unsubscription"
+			},
+			"name": "SecurityReportUnsubscription",
+			"objectActions": [
+				{
+					"active": true,
+					"description": "Triggers Spring Boot CX to delete the user's security report subscriptions and to set the request status to completed, or to failed when the delete fails.",
+					"externalReferenceCode": "OA_SECURITY_REPORT_UNSUBSCRIPTION_CREATE",
+					"name": "SecurityReportUnsubscriptionCreate",
+					"objectActionExecutorKey": "function#liferay-one-etc-spring-boot-object-action-security-report-unsubscription-create",
+					"objectActionTriggerKey": "onAfterAdd",
+					"parameters": {
+					}
+				}
+			],
+			"objectFields": [
+				{
+					"DBType": "String",
+					"businessType": "Picklist",
+					"defaultValue": "pending",
+					"externalReferenceCode": "C_SECURITY_REPORT_UNSUBSCRIPTION_REQUEST_STATUS",
+					"indexed": true,
+					"indexedAsKeyword": true,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Request Status"
+					},
+					"listTypeDefinitionExternalReferenceCode": "LT_SECURITY_REPORT_UNSUBSCRIPTION_REQUEST_STATUS",
+					"name": "requestStatus",
+					"objectFieldSettings": [
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "String"
+				}
+			],
+			"objectFolderExternalReferenceCode": "C_LIFERAY_ONE_FOLDER",
+			"objectRelationships": [
+			],
+			"objectValidationRules": [
+			],
+			"objectViews": [
+				{
+					"defaultObjectView": true,
+					"name": {
+						"en_US": "Default View"
+					},
+					"objectDefinitionExternalReferenceCode": "C_SECURITY_REPORT_UNSUBSCRIPTION",
+					"objectViewColumns": [
+						{
+							"label": {
+								"en_US": "ERC"
+							},
+							"objectFieldName": "externalReferenceCode",
+							"priority": 0
+						},
+						{
+							"label": {
+								"en_US": "Author"
+							},
+							"objectFieldName": "creator",
+							"priority": 1
+						},
+						{
+							"label": {
+								"en_US": "Request Status"
+							},
+							"objectFieldName": "requestStatus",
+							"priority": 2
+						},
+						{
+							"label": {
+								"en_US": "Create Date"
+							},
+							"objectFieldName": "createDate",
+							"priority": 3
+						}
+					]
+				}
+			],
+			"panelCategoryKey": "applications_menu.applications.content",
+			"pluralLabel": {
+				"en_US": "Security Report Unsubscriptions"
+			},
+			"portlet": true,
+			"scope": "company",
+			"status": {
+				"code": 0,
+				"label": "approved",
+				"label_i18n": "Approved"
+			},
+			"titleObjectFieldName": "id"
 		},
 		{
 			"active": true,

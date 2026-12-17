@@ -89,8 +89,8 @@
 			"purpose": "The contact for a critical incident on the project."
 		},
 		"Customer": {
-			"group": "unused",
-			"purpose": "A regular role that no code or grant reads."
+			"group": "portal",
+			"purpose": "A regular role that the Support Customers user group gives to its members. It lets a user subscribe to security reports."
 		},
 		"Customer Experience Manager": {
 			"group": "employee",
@@ -126,7 +126,7 @@
 		},
 		"Liferay Staff": {
 			"group": "staff",
-			"purpose": "A Liferay employee in the Employees organization, which the Okta group Employees fills. It views every account, its projects, and its keys, and changes nothing."
+			"purpose": "A Liferay employee in the Employees organization, which the Okta group Employees fills. It views every account, its projects, and its keys, and changes none of them. It can subscribe to security reports."
 		},
 		"Marketplace Account Administrator": {
 			"group": "marketplace",
@@ -145,8 +145,8 @@
 			"purpose": "A user of the PaaS environments of the project."
 		},
 		"Partner": {
-			"group": "unused",
-			"purpose": "A regular role that no code or grant reads. The partner roles are account roles."
+			"group": "portal",
+			"purpose": "A regular role that the Partners user group gives to its members. It lets a user subscribe to security reports. The partner roles of an account are account roles."
 		},
 		"Partner Account Admin": {
 			"group": "partner",

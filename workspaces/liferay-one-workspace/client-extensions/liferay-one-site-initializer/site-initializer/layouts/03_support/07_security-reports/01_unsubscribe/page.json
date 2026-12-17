@@ -1,0 +1,36 @@
+{
+	"friendlyURL": "/support/security-reports/unsubscribe",
+	"hidden": true,
+	"name": "Unsubscribe",
+	"name_i18n": {
+		"en_US": "Unsubscribe",
+		"es_ES": "Cancelar Suscripción",
+		"ja_JP": "登録解除",
+		"pt_BR": "Cancelar Inscrição"
+	},
+	"permissions": [
+		{
+			"actionIds": [
+			],
+			"roleName": "Guest",
+			"scope": 4
+		},
+		{
+			"actionIds": [
+				"VIEW"
+			],
+			"roleName": "Site Member",
+			"scope": 4
+		},
+		{
+			"actionIds": [
+				"VIEW"
+			],
+			"roleName": "User",
+			"scope": 4
+		}
+	],
+	"private": false,
+	"system": false,
+	"type": "Content"
+}

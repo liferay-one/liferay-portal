@@ -54,11 +54,8 @@ const PublisherRequests = lazy(
 );
 const Publishers = lazy(() => import('./Publishers/Publishers'));
 const PubSub = lazy(() => import('./PubSub/PubSub'));
-const SecurityAnnouncementSubscriptions = lazy(
-	() =>
-		import(
-			'./SecurityAnnouncementSubscriptions/SecurityAnnouncementSubscriptions'
-		)
+const SecurityReportSubscriptions = lazy(
+	() => import('./SecurityReportSubscriptions/SecurityReportSubscriptions')
 );
 const SKUDetail = lazy(() => import('./ProductInspector/SKUDetail/SKUDetail'));
 const SolutionDetail = lazy(
@@ -244,12 +241,12 @@ export const adminRoutes: AppRoute[] = [
 	},
 	{
 		canAccess: canAccessProvisioning,
-		element: <SecurityAnnouncementSubscriptions />,
+		element: <SecurityReportSubscriptions />,
 		nav: {
 			icon: 'bell-on',
-			label: i18n.translate('security-announcement-subscriptions'),
+			label: i18n.translate('security-report-subscriptions'),
 		},
-		path: 'security-announcement-subscriptions',
+		path: 'security-report-subscriptions',
 	},
 
 	{element: <Navigate replace to=".." />, path: '*'},

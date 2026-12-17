@@ -605,8 +605,8 @@ export default {
 	'export': 'エクスポート',
 	'export-all-key-details-csv': 'すべてのキーの詳細をエクスポート (csv)',
 	'export-csv': 'CSVをエクスポート',
-	'export-the-projects-subscribed-to-the-security-announcements-and-give-the-file-to-support-to-send-an-announcement':
-		'セキュリティ脆弱性のお知らせに登録しているプロジェクトをエクスポートし、お知らせを送信するためにファイルをサポートに渡します。',
+	'export-the-users-subscribed-to-the-security-reports-and-give-the-file-to-support-to-send-a-report':
+		'セキュリティレポートを購読しているユーザーをエクスポートし、レポートを送信するためにファイルをサポートに渡してください。',
 	'extend-trial': 'トライアルを延長',
 	'extensibility-and-integration': '拡張性と統合',
 	'extension': '内線',
@@ -874,7 +874,6 @@ export default {
 	'mac-addresses': 'MAC アドレス',
 	'main': 'メイン',
 	'main-information': '主な情報',
-	'major-version': 'メジャーバージョン',
 	'make-sure-the-attachment-id-is-correct':
 		'添付ファイルIDが正しいことを確認してください。',
 	'make-sure-the-project-link-is-correct-and-that-you-have-access-to-this-project':
@@ -1023,10 +1022,10 @@ export default {
 		'アクティビティ履歴は見つかりませんでした。',
 	'no-licenses-available': '利用可能なライセンスはありません',
 	'no-licenses-yet': 'ライセンスはまだありません',
+	'no-one-is-subscribed-to-the-security-reports':
+		'セキュリティレポートを購読しているユーザーはいません。',
 	'no-orders-yet': '注文はまだありません',
 	'no-products-yet': 'まだ製品はありません',
-	'no-project-is-subscribed-to-the-security-announcements':
-		'セキュリティのお知らせに登録しているプロジェクトはありません。',
 	'no-project-linked': 'リンクされたプロジェクトはありません',
 	'no-projects-available-for-x': '{0}の利用可能なプロジェクトはありません',
 	'no-projects-were-found': 'プロジェクトが見つかりませんでした。',
@@ -1037,7 +1036,7 @@ export default {
 		'更新するパブリッシャープロフィールがありません',
 	'no-results-found': '結果が見つかりません。',
 	'no-role': 'ロールなし',
-	'no-subscriptions': '登録なし',
+	'no-subscriptions': '購読はありません',
 	'no-ticket-attachments-were-found':
 		'チケットの添付ファイルが見つかりませんでした。',
 	'no-tokens-available': '利用可能なトークンはありません',
@@ -1234,7 +1233,6 @@ export default {
 	'project-admin-email': 'プロジェクト管理者のメールアドレス',
 	'project-admin-name': 'プロジェクト管理者名',
 	'project-admins': 'プロジェクト管理者',
-	'project-external-reference-code': 'プロジェクト外部参照コード',
 	'project-id': 'プロジェクト ID',
 	'project-members': 'プロジェクトメンバー',
 	'project-members-successfully-updated':
@@ -1396,12 +1394,9 @@ export default {
 		'最新の販売実績を表示するセクション。',
 	'section-that-shows-the-payments': '支払いを表示するセクション。',
 	'security': 'セキュリティ',
-	'security-announcement-subscriptions': 'セキュリティのお知らせの登録',
-	'security-announcements': 'セキュリティのお知らせ',
-	'security-announcements-description':
-		'各プロジェクトのメジャーバージョンを選択し、そのバージョンのセキュリティ脆弱性のお知らせにプロジェクトを登録します。お知らせはプロジェクトのセキュリティ担当者向けです。',
 	'security-breach-contacts': 'セキュリティ侵害の連絡先',
 	'security-incident-contact': 'セキュリティインシデントの連絡先',
+	'security-report-subscriptions': 'セキュリティレポートの購読',
 	'see-the-privacy-policy-for-details':
 		'詳細はプライバシーポリシーをご覧ください。',
 	'select-a-dxp-version': 'DXPバージョンを選択',
@@ -1409,7 +1404,6 @@ export default {
 	'select-a-local-file-to-upload': 'アップロードするローカルファイルを選択',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'アップロードするローカルファイルを選択します。一度に添付できるファイルは1つだけです。',
-	'select-a-major-version': 'メジャーバージョンを選択',
 	'select-a-member-and-a-role': 'メンバーとロールを選択してください。',
 	'select-a-role': 'ロールを選択',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -1520,7 +1514,6 @@ export default {
 		'AI Hubの利用を開始するためのリクエストを送信してください。送信後、署名用の注文書が記載されたDocuSignのメールが届きます。',
 	'submit-your-request-to-join-the-beta-program-all-submissions-will-be-reviewed-and-youll-receive-an-email-with-the-outcome':
 		'ベータプログラムへの参加リクエストを送信してください。すべての申請が審査され、結果がメールで届きます。',
-	'subscribed': '登録済み',
 	'subscription': 'サブスクリプション',
 	'subscription-id': 'サブスクリプションID',
 	'subscription-term': 'サブスクリプションの期間',
@@ -1776,8 +1769,8 @@ export default {
 		'プロジェクトメンバーを招待できませんでした。',
 	'unable-to-load-the-activation-keys':
 		'アクティベーションキーを読み込めませんでした。',
-	'unable-to-load-the-security-announcement-subscriptions':
-		'セキュリティのお知らせの登録を読み込めません。',
+	'unable-to-load-the-security-report-subscriptions':
+		'セキュリティレポートの購読を読み込めません。',
 	'unable-to-remove-member': 'メンバーを削除できませんでした。',
 	'unable-to-remove-roles': 'ロールを削除できませんでした',
 	'unable-to-resend-the-invitation': '招待を再送信できませんでした。',
@@ -1842,6 +1835,7 @@ export default {
 	'vat-id': 'VAT ID',
 	'vat-number': 'VAT番号',
 	'version': 'バージョン',
+	'versions': 'バージョン',
 	'versions-list': 'バージョン一覧',
 	'via-github-repo': 'GitHubリポジトリ経由',
 	'via-liferay-experience-cloud-integration': 'Liferay SaaS統合経由',

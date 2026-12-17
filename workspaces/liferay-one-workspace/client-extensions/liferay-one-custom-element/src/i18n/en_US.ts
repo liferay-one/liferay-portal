@@ -767,8 +767,8 @@ export default {
 	'export': 'Export',
 	'export-all-key-details-csv': 'Export All Key Details (CSV)',
 	'export-csv': 'Export CSV',
-	'export-the-projects-subscribed-to-the-security-announcements-and-give-the-file-to-support-to-send-an-announcement':
-		'Export the projects that are subscribed to the security vulnerability announcements, and give the file to support to send an announcement.',
+	'export-the-users-subscribed-to-the-security-reports-and-give-the-file-to-support-to-send-a-report':
+		'Export the users that are subscribed to the security reports, and give the file to support to send a report.',
 	'extend-trial': 'Extend Trial',
 	'extensibility-and-integration': 'Extensibility and Integration',
 	'extension': 'Extension',
@@ -1087,7 +1087,6 @@ export default {
 	'mac-addresses': 'MAC Addresses',
 	'main': 'Main',
 	'main-information': 'Main Information',
-	'major-version': 'Major Version',
 	'make-sure-the-attachment-id-is-correct':
 		'Make sure the attachment ID is correct.',
 	'make-sure-the-project-link-is-correct-and-that-you-have-access-to-this-project':
@@ -1258,6 +1257,8 @@ export default {
 	'no-licenses-available': 'No licenses available',
 	'no-licenses-yet': 'No Licenses Yet',
 	'no-matching-records': 'No matching records.',
+	'no-one-is-subscribed-to-the-security-reports':
+		'No one is subscribed to the security reports.',
 	'no-orders-yet': 'No Orders Yet',
 	'no-problems-were-found-for-this-account':
 		'No problems were found for this account.',
@@ -1270,8 +1271,6 @@ export default {
 	'no-product': 'No Product',
 	'no-products-yet': 'No Products Yet',
 	'no-project-account-level': 'No Project (Account Level)',
-	'no-project-is-subscribed-to-the-security-announcements':
-		'No project is subscribed to the security announcements.',
 	'no-project-linked': 'No Project Linked',
 	'no-projects-available-for-x': 'No projects available for {0}',
 	'no-projects-qualify-for-the-jsm-sync':
@@ -1544,7 +1543,6 @@ export default {
 	'project-admin-email': 'Project Admin Email',
 	'project-admin-name': 'Project Admin Name',
 	'project-admins': 'Project Admins',
-	'project-external-reference-code': 'Project External Reference Code',
 	'project-id': 'Project ID',
 	'project-item-type': 'Project Item Type',
 	'project-members': 'Project Members',
@@ -1750,21 +1748,16 @@ export default {
 		'Section that shows the latest sales made.',
 	'section-that-shows-the-payments': 'Section that shows the payments.',
 	'security': 'Security',
-	'security-announcement-subscriptions':
-		'Security Announcement Subscriptions',
-	'security-announcements': 'Security Announcements',
-	'security-announcements-description':
-		'Choose the major version of each project, and subscribe the project to the security vulnerability announcements for that version. The announcements are for the security contact of the project.',
 	'security-breach-contacts': 'Security Breach Contacts',
 	'security-contact-email-address': 'Security Contact Email Address',
 	'security-incident-contact': 'Security Incident Contact',
+	'security-report-subscriptions': 'Security Report Subscriptions',
 	'see-the-privacy-policy-for-details': 'See the privacy policy for details.',
 	'select-a-dxp-version': 'Select a DXP Version',
 	'select-a-file': 'Select a File',
 	'select-a-local-file-to-upload': 'Select a Local File to Upload',
 	'select-a-local-file-to-upload-only-one-file-can-be-attached-at-a-time':
 		'Select a local file to upload. Only one file can be attached at a time.',
-	'select-a-major-version': 'Select a Major Version',
 	'select-a-member-and-a-role': 'Select a member and a role.',
 	'select-a-role': 'Select a role',
 	'select-a-server-to-store-your-data-this-could-have-implications-to-your-organizations-policy-on-user-data-storage':
@@ -1912,7 +1905,6 @@ export default {
 		'Submit your request to getting started with AI Hub. After submission you will receive a DocuSign email with an order form to be signed.',
 	'submit-your-request-to-join-the-beta-program-all-submissions-will-be-reviewed-and-youll-receive-an-email-with-the-outcome':
 		'Submit your request to join the beta program. All submissions will be reviewed, and you’ll receive an email with the outcome.',
-	'subscribed': 'Subscribed',
 	'subscription': 'Subscription',
 	'subscription-id': 'Subscription ID',
 	'subscription-term': 'Subscription Term',
@@ -2269,8 +2261,8 @@ export default {
 		'Unable to download your activation key file. Please try again and/or contact support via the manage menu on the dashboard.',
 	'unable-to-invite-project-member': 'Unable to invite project member.',
 	'unable-to-load-the-activation-keys': 'Unable to load the activation keys.',
-	'unable-to-load-the-security-announcement-subscriptions':
-		'Unable to load the security announcement subscriptions.',
+	'unable-to-load-the-security-report-subscriptions':
+		'Unable to load the security report subscriptions.',
 	'unable-to-load-the-token': 'Unable to load the token.',
 	'unable-to-remove-member': 'Unable to remove member.',
 	'unable-to-remove-roles': 'Unable to remove roles',
@@ -2351,6 +2343,7 @@ export default {
 	'vat-id': 'VAT ID',
 	'vat-number': 'VAT Number',
 	'version': 'Version',
+	'versions': 'Versions',
 	'versions-list': 'Versions List',
 	'via-github-repo': 'Via GitHub Repo',
 	'via-liferay-experience-cloud-integration': 'Via Liferay SaaS Integration',
