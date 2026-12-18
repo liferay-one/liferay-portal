@@ -20,6 +20,7 @@ import com.liferay.one.service.CommerceOrderItemService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.PropertyService;
+import com.liferay.one.service.ProvisioningEnvironmentService;
 import com.liferay.one.util.KeyedLock;
 
 import java.util.List;
@@ -64,6 +65,9 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		ReflectionTestUtils.setField(
 			_objectActionCommerceOrderItemUpdateRestController,
 			"_propertyService", _propertyService);
+		ReflectionTestUtils.setField(
+			_objectActionCommerceOrderItemUpdateRestController,
+			"_provisioningEnvironmentService", _provisioningEnvironmentService);
 
 		Order order = new Order();
 
@@ -205,6 +209,23 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 	}
 
 	@Test
+	public void testPostDeletesTheHeldCloudNativeEnvironments()
+		throws Exception {
+
+		_mockOrderItem(
+			_createOrderItem(
+				CommerceOrderItemConstants.STATUS_CANCELED, _ORDER_ITEM_ID));
+
+		_objectActionCommerceOrderItemUpdateRestController.post(_createJSON());
+
+		Mockito.verify(
+			_provisioningEnvironmentService
+		).deletePendingCloudNativeEnvironments(
+			_ACCOUNT_ID
+		);
+	}
+
+	@Test
 	public void testPostKeepsOktaApplicationWithOtherActivePaasExperience()
 		throws Exception {
 
@@ -230,6 +251,7 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 		_objectActionCommerceOrderItemUpdateRestController.post(_createJSON());
 
 		Mockito.verifyNoInteractions(_oktaService);
+		Mockito.verifyNoInteractions(_provisioningEnvironmentService);
 
 		Mockito.verify(
 			_propertyService, Mockito.never()
@@ -372,5 +394,8 @@ public class ObjectActionCommerceOrderItemUpdateRestControllerTest {
 	private final OktaService _oktaService = Mockito.mock(OktaService.class);
 	private final PropertyService _propertyService = Mockito.mock(
 		PropertyService.class);
+	private final ProvisioningEnvironmentService
+		_provisioningEnvironmentService = Mockito.mock(
+			ProvisioningEnvironmentService.class);
 
 }

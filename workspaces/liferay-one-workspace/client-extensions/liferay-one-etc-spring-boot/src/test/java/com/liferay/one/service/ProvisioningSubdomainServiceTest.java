@@ -39,8 +39,7 @@ public class ProvisioningSubdomainServiceTest {
 	public void setUp() throws Exception {
 		_provisioningSubdomainService = new ProvisioningSubdomainService();
 
-		_cloudNativeOktaService = Mockito.mock(
-			CloudNativeOktaService.class);
+		_cloudNativeOktaService = Mockito.mock(CloudNativeOktaService.class);
 		_commerceProductService = Mockito.mock(CommerceProductService.class);
 		_commerceSkuService = Mockito.mock(CommerceSkuService.class);
 		_propertyService = Mockito.mock(PropertyService.class);
@@ -69,6 +68,22 @@ public class ProvisioningSubdomainServiceTest {
 		_mockProduct(
 			_PRODUCT_2_ID_OTHER, 5001L,
 			"salesforce-product-" + UUID.randomUUID());
+	}
+
+	@Test
+	public void testHasPaasExperience() throws Exception {
+		SalesforceOpportunityLineItem otherLineItem =
+			new SalesforceOpportunityLineItem(
+				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
+					"USD", null, "LINE-2", _PRODUCT_2_ID_OTHER,
+					"Product " + UUID.randomUUID(), "Subscription", 1, null));
+
+		Assertions.assertFalse(
+			_provisioningSubdomainService.hasPaasExperience(
+				List.of(otherLineItem)));
+		Assertions.assertTrue(
+			_provisioningSubdomainService.hasPaasExperience(
+				List.of(otherLineItem, _createPaasExperienceLineItem())));
 	}
 
 	@Test
@@ -228,23 +243,6 @@ public class ProvisioningSubdomainServiceTest {
 	}
 
 	@Test
-	public void testProvisionSubdomainSkipsWhenTheProductHasNoSku()
-		throws Exception {
-
-		SalesforceOpportunityLineItem lineItem =
-			new SalesforceOpportunityLineItem(
-				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
-					"USD", null, "LINE-1", "01t" + UUID.randomUUID(),
-					"PaaS Experience", "Subscription", 1, null));
-
-		_provisioningSubdomainService.provisionSubdomain(
-			_account, List.of(lineItem));
-
-		Mockito.verifyNoInteractions(_propertyService);
-		Mockito.verifyNoInteractions(_cloudNativeOktaService);
-	}
-
-	@Test
 	public void testProvisionSubdomainSkipsWhenOktaApplicationAlreadyExists()
 		throws Exception {
 
@@ -262,6 +260,23 @@ public class ProvisioningSubdomainServiceTest {
 			Mockito.anyLong(), Mockito.any(), Mockito.any()
 		);
 
+		Mockito.verifyNoInteractions(_cloudNativeOktaService);
+	}
+
+	@Test
+	public void testProvisionSubdomainSkipsWhenTheProductHasNoSku()
+		throws Exception {
+
+		SalesforceOpportunityLineItem lineItem =
+			new SalesforceOpportunityLineItem(
+				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
+					"USD", null, "LINE-1", "01t" + UUID.randomUUID(),
+					"PaaS Experience", "Subscription", 1, null));
+
+		_provisioningSubdomainService.provisionSubdomain(
+			_account, List.of(lineItem));
+
+		Mockito.verifyNoInteractions(_propertyService);
 		Mockito.verifyNoInteractions(_cloudNativeOktaService);
 	}
 
