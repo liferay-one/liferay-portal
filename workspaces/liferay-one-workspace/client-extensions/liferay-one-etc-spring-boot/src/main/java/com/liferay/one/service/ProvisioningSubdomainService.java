@@ -45,15 +45,7 @@ public class ProvisioningSubdomainService {
 		return false;
 	}
 
-	public void provisionSubdomain(
-			Account account,
-			List<SalesforceOpportunityLineItem> salesforceOpportunityLineItems)
-		throws Exception {
-
-		if (!hasPaasExperience(salesforceOpportunityLineItems)) {
-			return;
-		}
-
+	public void provisionSubdomain(Account account) throws Exception {
 		String subdomain = _propertyService.getPropertyValue(
 			account.getId(), PropertyConstants.NAME_CLOUD_NATIVE_SUBDOMAIN);
 
