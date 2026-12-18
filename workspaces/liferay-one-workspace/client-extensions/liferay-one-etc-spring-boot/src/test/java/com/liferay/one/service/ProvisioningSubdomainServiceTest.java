@@ -87,6 +87,23 @@ public class ProvisioningSubdomainServiceTest {
 	}
 
 	@Test
+	public void testHasPaasExperienceSkipsAProductWithoutSku()
+		throws Exception {
+
+		Assertions.assertFalse(
+			_provisioningSubdomainService.hasPaasExperience(
+				List.of(
+					new SalesforceOpportunityLineItem(
+						SalesforceModelTestUtil.
+							createOpportunityLineItemJSONObject(
+								"USD", null, "LINE-1",
+								"01t" + UUID.randomUUID(), "PaaS Experience",
+								"Subscription", 1, null)))));
+
+		Mockito.verifyNoInteractions(_propertyService);
+	}
+
+	@Test
 	public void testProvisionSubdomainGeneratesAndAssignsSubdomain()
 		throws Exception {
 
@@ -96,8 +113,7 @@ public class ProvisioningSubdomainServiceTest {
 			Collections.emptyList()
 		);
 
-		_provisioningSubdomainService.provisionSubdomain(
-			_account, List.of(_createPaasExperienceLineItem()));
+		_provisioningSubdomainService.provisionSubdomain(_account);
 
 		ArgumentCaptor<String> subdomainArgumentCaptor =
 			ArgumentCaptor.forClass(String.class);
@@ -161,8 +177,7 @@ public class ProvisioningSubdomainServiceTest {
 			Collections.emptyList()
 		);
 
-		_provisioningSubdomainService.provisionSubdomain(
-			_account, List.of(_createPaasExperienceLineItem()));
+		_provisioningSubdomainService.provisionSubdomain(_account);
 
 		ArgumentCaptor<String> filterArgumentCaptor = ArgumentCaptor.forClass(
 			String.class);
@@ -203,8 +218,7 @@ public class ProvisioningSubdomainServiceTest {
 		_mockPropertyValue(
 			PropertyConstants.NAME_CLOUD_NATIVE_SUBDOMAIN, _EXISTING_SUBDOMAIN);
 
-		_provisioningSubdomainService.provisionSubdomain(
-			_account, List.of(_createPaasExperienceLineItem()));
+		_provisioningSubdomainService.provisionSubdomain(_account);
 
 		Mockito.verify(
 			_propertyService, Mockito.never()
@@ -226,23 +240,6 @@ public class ProvisioningSubdomainServiceTest {
 	}
 
 	@Test
-	public void testProvisionSubdomainSkipsWhenNoPaasExperienceLine()
-		throws Exception {
-
-		SalesforceOpportunityLineItem lineItem =
-			new SalesforceOpportunityLineItem(
-				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
-					"USD", null, "LINE-1", _PRODUCT_2_ID_OTHER,
-					"PaaS Experience", "Subscription", 5, null));
-
-		_provisioningSubdomainService.provisionSubdomain(
-			_account, List.of(lineItem));
-
-		Mockito.verifyNoInteractions(_propertyService);
-		Mockito.verifyNoInteractions(_cloudNativeOktaService);
-	}
-
-	@Test
 	public void testProvisionSubdomainSkipsWhenOktaApplicationAlreadyExists()
 		throws Exception {
 
@@ -251,8 +248,7 @@ public class ProvisioningSubdomainServiceTest {
 		_mockPropertyValue(
 			PropertyConstants.NAME_OKTA_APPLICATION, "existing-app-id");
 
-		_provisioningSubdomainService.provisionSubdomain(
-			_account, List.of(_createPaasExperienceLineItem()));
+		_provisioningSubdomainService.provisionSubdomain(_account);
 
 		Mockito.verify(
 			_propertyService, Mockito.never()
@@ -260,23 +256,6 @@ public class ProvisioningSubdomainServiceTest {
 			Mockito.anyLong(), Mockito.any(), Mockito.any()
 		);
 
-		Mockito.verifyNoInteractions(_cloudNativeOktaService);
-	}
-
-	@Test
-	public void testProvisionSubdomainSkipsWhenTheProductHasNoSku()
-		throws Exception {
-
-		SalesforceOpportunityLineItem lineItem =
-			new SalesforceOpportunityLineItem(
-				SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
-					"USD", null, "LINE-1", "01t" + UUID.randomUUID(),
-					"PaaS Experience", "Subscription", 1, null));
-
-		_provisioningSubdomainService.provisionSubdomain(
-			_account, List.of(lineItem));
-
-		Mockito.verifyNoInteractions(_propertyService);
 		Mockito.verifyNoInteractions(_cloudNativeOktaService);
 	}
 
@@ -296,8 +275,7 @@ public class ProvisioningSubdomainServiceTest {
 			List.of(existingProperty)
 		);
 
-		_provisioningSubdomainService.provisionSubdomain(
-			_account, List.of(_createPaasExperienceLineItem()));
+		_provisioningSubdomainService.provisionSubdomain(_account);
 
 		Mockito.verify(
 			_propertyService, Mockito.times(20)
@@ -331,8 +309,7 @@ public class ProvisioningSubdomainServiceTest {
 		);
 
 		Assertions.assertDoesNotThrow(
-			() -> _provisioningSubdomainService.provisionSubdomain(
-				_account, List.of(_createPaasExperienceLineItem())));
+			() -> _provisioningSubdomainService.provisionSubdomain(_account));
 
 		Mockito.verify(
 			_propertyService

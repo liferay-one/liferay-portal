@@ -867,11 +867,17 @@ public class SalesforceOpportunityPubsubSubscriber
 			}
 		}
 
-		_provisioningSubdomainService.provisionSubdomain(
-			account, provisionableSalesforceOpportunityLineItems);
+		boolean paasExperience =
+			_provisioningSubdomainService.hasPaasExperience(
+				provisionableSalesforceOpportunityLineItems);
+
+		if (paasExperience) {
+			_provisioningSubdomainService.provisionSubdomain(account);
+		}
 
 		_provisioningEnvironmentService.provisionCloudNativeEnvironments(
-			account, contracts, provisionableSalesforceOpportunityLineItems);
+			account, contracts, paasExperience,
+			provisionableSalesforceOpportunityLineItems);
 
 		if (provisionedOrderItemCount > 0) {
 			_provisioningAnalyticsCloudService.provisionAnalyticsCloudProject(
