@@ -549,17 +549,35 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 	});
 
 	describe('getProjectProducts', () => {
-		it('keeps only the highest ranked leading product', () => {
-			const portal = toProduct('PRDCT-PORTAL', 'Portal');
+		it('keeps every leading product in rank order', () => {
+			const cloudNative = toProduct('PRDCT-CLOUD-NATIVE', 'Cloud Native');
 			const dxp = toProduct('PRDCT-DXP', 'DXP');
+			const portal = toProduct('PRDCT-PORTAL', 'Portal');
 
 			expect(
 				getProjectProducts([
 					toProduct('PRDCT-ADDON', 'Add-On'),
 					portal,
 					dxp,
+					cloudNative,
 				])
-			).toEqual([dxp]);
+			).toEqual([cloudNative, dxp, portal]);
+		});
+
+		it('keeps the app licenses after every leading product', () => {
+			const cloudNative = toProduct('PRDCT-CLOUD-NATIVE', 'Cloud Native');
+			const cmp = toAppLicenseProduct(
+				'PRDCT-CMP',
+				'CMP',
+				'Content Marketing Platform'
+			);
+			const dxp = toProduct('PRDCT-DXP', 'DXP');
+
+			expect(getProjectProducts([cmp, dxp, cloudNative])).toEqual([
+				cloudNative,
+				dxp,
+				cmp,
+			]);
 		});
 
 		it('keeps the app licenses next to the leading product by name', () => {
@@ -635,7 +653,7 @@ describe('[MOD-MYACCOUNT-PROJECTS-LICENSEKEYS-GENERATEACTIVATIONKEY] utils', () 
 			).toEqual([trial]);
 		});
 
-		it('keeps the leading product of a project and its CMP', () => {
+		it('keeps the leading products of a project and its CMP', () => {
 			expect(
 				getSelectableProducts(null, [addOn, cmp, dxp], true)
 			).toEqual([dxp, cmp]);
