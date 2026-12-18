@@ -31,7 +31,7 @@
 		},
 		{
 			"externalReferenceCode": "C_SUPPORT_CUSTOMERS",
-			"name": "Support Customers",
+			"name": "Customers",
 			"roleBriefs": [
 				{
 					"externalReferenceCode": "C_CUSTOMER",
