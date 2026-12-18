@@ -16,15 +16,11 @@
 	[#if requiredRoleNames?seq_contains("User") || (!requiredRoleNames?has_content && !requiredUserGroupNames?has_content)]
 		[#assign hasRequiredAccess = true]
 	[#else]
-		[#attempt]
-			[#assign
-				myUserAccount = restClient.get("/headless-admin-user/v1.0/my-user-account?fields=roleBriefs,userGroupBriefs")
-				userGroupNames = (myUserAccount.userGroupBriefs![])?map(userGroupBrief -> userGroupBrief.name)
-				userRoleNames = (myUserAccount.roleBriefs![])?map(roleBrief -> roleBrief.name)
-			]
-			[#assign hasRequiredAccess = requiredRoleNames?filter(roleName -> userRoleNames?seq_contains(roleName))?has_content || requiredUserGroupNames?filter(userGroupName -> userGroupNames?seq_contains(userGroupName))?has_content]
-		[#recover]
-		[/#attempt]
+		[#assign
+			userGroupNames = themeDisplay.getUser().getUserGroups()?map(userGroup -> userGroup.getName())
+			userRoleNames = themeDisplay.getPermissionChecker().getUserBag().getRoles()?map(role -> role.getName())
+		]
+		[#assign hasRequiredAccess = requiredRoleNames?filter(roleName -> userRoleNames?seq_contains(roleName))?has_content || requiredUserGroupNames?filter(userGroupName -> userGroupNames?seq_contains(userGroupName))?has_content]
 	[/#if]
 [/#if]
 
