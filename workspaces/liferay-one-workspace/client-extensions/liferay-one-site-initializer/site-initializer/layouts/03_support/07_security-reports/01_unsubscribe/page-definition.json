@@ -6,8 +6,111 @@
 		"pageElements": [
 			{
 				"definition": {
+					"indexed": true,
+					"layout": {
+						"widthType": "Fluid"
+					}
+				},
+				"pageElements": [
+					{
+						"definition": {
+							"gutters": false,
+							"indexed": true,
+							"modulesPerRow": 1,
+							"numberOfColumns": 1
+						},
+						"pageElements": [
+							{
+								"definition": {
+									"size": 12
+								},
+								"pageElements": [
+									{
+										"definition": {
+											"fragment": {
+												"key": "hero-banner",
+												"siteKey": "[$GROUP_KEY$]"
+											},
+											"fragmentConfig": {
+												"homeLink": "/home",
+												"parentLink": "/support/customer-portal-help"
+											},
+											"fragmentFields": [
+												{
+													"id": "backgroundImage",
+													"value": {
+														"backgroundFragmentImage": {
+															"url": {
+																"mapping": {
+																	"fieldKey": "FileEntry_previewImage",
+																	"itemReference": {
+																		"className": "com.liferay.portal.kernel.repository.model.FileEntry",
+																		"classPK": "[#DOCUMENT_FILE_ENTRY_ID:/site-initializer/documents/group/hero_banner_gradient_bubbles.png#]"
+																	}
+																}
+															}
+														}
+													}
+												},
+												{
+													"id": "breadcrumb-current",
+													"value": {
+														"text": {
+															"value_i18n": {
+																"en_US": "Security Notifications"
+															}
+														}
+													}
+												},
+												{
+													"id": "breadcrumb-parent",
+													"value": {
+														"text": {
+															"value_i18n": {
+																"en_US": "Support"
+															}
+														}
+													}
+												},
+												{
+													"id": "subtitle",
+													"value": {
+														"text": {
+															"value_i18n": {
+																"en_US": "Get an email when we publish a Security Bulletin or a critical security advisory."
+															}
+														}
+													}
+												},
+												{
+													"id": "title",
+													"value": {
+														"text": {
+															"value_i18n": {
+																"en_US": "Security Notifications"
+															}
+														}
+													}
+												}
+											],
+											"indexed": true
+										},
+										"type": "Fragment"
+									}
+								],
+								"type": "Column"
+							}
+						],
+						"type": "Row"
+					}
+				],
+				"type": "Section"
+			},
+			{
+				"definition": {
 					"fragmentStyle": {
-						"paddingBottom": "7"
+						"paddingBottom": "7",
+						"paddingTop": "5"
 					},
 					"indexed": true,
 					"layout": {
@@ -18,43 +121,11 @@
 				"pageElements": [
 					{
 						"definition": {
-							"cssClasses": [
-								"font-weight-bold",
-								"small",
-								"text-primary",
-								"text-uppercase"
-							],
-							"fragment": {
-								"key": "BASIC_COMPONENT-paragraph"
-							},
-							"fragmentFields": [
-								{
-									"id": "element-text",
-									"value": {
-										"fragmentLink": {
-										},
-										"text": {
-											"value_i18n": {
-												"en_US": "Notifications"
-											}
-										}
-									}
-								}
-							],
-							"fragmentStyle": {
-								"marginBottom": "1"
-							},
-							"indexed": true
-						},
-						"type": "Fragment"
-					},
-					{
-						"definition": {
 							"fragment": {
 								"key": "BASIC_COMPONENT-heading"
 							},
 							"fragmentConfig": {
-								"headingLevel": "h1"
+								"headingLevel": "h2"
 							},
 							"fragmentFields": [
 								{
@@ -71,7 +142,7 @@
 								}
 							],
 							"fragmentStyle": {
-								"marginBottom": "2",
+								"marginBottom": "3",
 								"marginTop": "0"
 							},
 							"indexed": true
@@ -87,7 +158,7 @@
 								"formSuccessSubmissionResult": {
 									"message": {
 										"value_i18n": {
-											"en_US": "You are unsubscribed from security reports."
+											"en_US": "You are unsubscribed from security notifications."
 										}
 									},
 									"messageType": "Embedded"
@@ -109,7 +180,7 @@
 												},
 												"text": {
 													"value_i18n": {
-														"en_US": "You will no longer receive notifications on vulnerabilities for any version."
+														"en_US": "You will no longer receive Security Bulletins or critical security advisories for any version."
 													}
 												}
 											}

@@ -1807,10 +1807,10 @@
 																						},
 																						"text": {
 																							"value_i18n": {
-																								"en_US": "Subscribe to receive notifications on the latest vulnerabilities.",
-																								"es_ES": "Suscríbete para recibir notificaciones sobre las vulnerabilidades más recientes.",
-																								"ja_JP": "最新の脆弱性に関する通知を受け取るには、購読してください。",
-																								"pt_BR": "Inscreva-se para receber notificações sobre as vulnerabilidades mais recentes."
+																								"en_US": "Get an email when we publish a Security Bulletin or a critical security advisory.",
+																								"es_ES": "Recibe un correo electrónico cuando publiquemos un boletín de seguridad o un aviso de seguridad crítico.",
+																								"ja_JP": "セキュリティ速報または重大なセキュリティアドバイザリーを公開したときに、メールでお知らせします。",
+																								"pt_BR": "Receba um e-mail quando publicarmos um boletim de segurança ou um aviso de segurança crítico."
 																							}
 																						}
 																					}
