@@ -10,8 +10,6 @@ package com.liferay.one.constants;
  */
 public class OpportunityConstants {
 
-	public static final String LINE_ITEM_ORDER_TYPE_PRORATED = "Prorated";
-
 	public static final String LINE_ITEM_ORDER_TYPE_RENEWAL_UPGRADE =
 		"Renewal Upgrade";
 
