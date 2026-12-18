@@ -106,7 +106,7 @@
 		},
 		"Customer": {
 			"group": "portal",
-			"purpose": "A regular role that the Support Customers user group gives to its members. It lets a user subscribe to security reports."
+			"purpose": "A regular role that the Customers user group gives to its members. It lets a user subscribe to security reports."
 		},
 		"Customer Experience Manager": {
 			"group": "employee",
