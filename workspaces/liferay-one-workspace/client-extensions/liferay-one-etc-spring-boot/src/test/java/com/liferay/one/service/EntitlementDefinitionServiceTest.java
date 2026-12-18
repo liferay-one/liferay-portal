@@ -549,6 +549,44 @@ public class EntitlementDefinitionServiceTest {
 	}
 
 	@Test
+	public void testGetEntitlementDefinitionsIncludesDefinitionWithoutProductOptions()
+		throws Exception {
+
+		JSONObject largeJSONObject = _createEntitlementDefinitionJSONObject(
+			true, "DEF-LARGE", "Test App Large", "SKU-1");
+
+		largeJSONObject.put(
+			"productOptions",
+			String.valueOf(
+				new JSONObject(
+				).put(
+					"machinetype", "large"
+				)));
+
+		_setUpExistingEntitlementDefinitions(
+			_createEntitlementDefinitionJSONObject(
+				true, "DEF-ANY", "Test App Any", "SKU-1"),
+			largeJSONObject);
+
+		for (Map<String, String> productOptions :
+				List.of(
+					Map.<String, String>of(), Map.of("machinetype", "small"))) {
+
+			List<String> externalReferenceCodes = new ArrayList<>();
+
+			for (EntitlementDefinition entitlementDefinition :
+					_entitlementDefinitionService.getEntitlementDefinitions(
+						productOptions, "SKU-1")) {
+
+				externalReferenceCodes.add(
+					entitlementDefinition.getExternalReferenceCode());
+			}
+
+			Assertions.assertEquals(List.of("DEF-ANY"), externalReferenceCodes);
+		}
+	}
+
+	@Test
 	public void testGetEntitlementDefinitionsReadsEveryLinkedSku()
 		throws Exception {
 
