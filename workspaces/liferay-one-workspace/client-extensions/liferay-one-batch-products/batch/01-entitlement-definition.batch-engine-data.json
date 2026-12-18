@@ -999,7 +999,6 @@
 			"maxQuantity": 100,
 			"name": "database",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ2YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-database-monthly",
 			"unit": "GiB"
 		},
@@ -1022,7 +1021,6 @@
 			"maxQuantity": 2,
 			"name": "extensions-ram",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCPzYAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-extensions-ram-monthly",
 			"unit": "GiB"
 		},
@@ -1035,7 +1033,6 @@
 			"maxQuantity": 3,
 			"name": "extensions-vcpus",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ0YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-extensions-vcpus-monthly",
 			"unit": "vCPU"
 		},
@@ -1058,7 +1055,6 @@
 			"maxQuantity": 300,
 			"name": "logs",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ4YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-logs-monthly",
 			"unit": "GiB"
 		},
@@ -1071,7 +1067,6 @@
 			"maxQuantity": 1,
 			"name": "storage",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ1YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-storage-monthly",
 			"unit": "TiB"
 		},
@@ -1084,7 +1079,6 @@
 			"maxQuantity": 1,
 			"name": "traffic-networking",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ3YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-traffic-networking-monthly",
 			"unit": "TiB"
 		},
@@ -1338,7 +1332,6 @@
 			"maxQuantity": 100,
 			"name": "database",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ2YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-database-monthly",
 			"unit": "GiB"
 		},
@@ -1410,7 +1403,6 @@
 			"maxQuantity": 2,
 			"name": "extensions-ram",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCPzYAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-extensions-ram-monthly",
 			"unit": "GiB"
 		},
@@ -1423,7 +1415,6 @@
 			"maxQuantity": 3,
 			"name": "extensions-vcpus",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ0YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-extensions-vcpus-monthly",
 			"unit": "vCPU"
 		},
@@ -1457,7 +1448,6 @@
 			"maxQuantity": 300,
 			"name": "logs",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ4YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-logs-monthly",
 			"unit": "GiB"
 		},
@@ -1530,7 +1520,6 @@
 			"maxQuantity": 1,
 			"name": "storage",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ1YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-storage-monthly",
 			"unit": "TiB"
 		},
@@ -1543,7 +1532,6 @@
 			"maxQuantity": 1,
 			"name": "traffic-networking",
 			"overageSkuExternalReferenceCode": "01tVO00000QiCQ3YAN",
-			"productOptions": "{\"machineType\": \"standard\"}",
 			"r_usageDefinitionToEntitlementDefinition_c_usageDefinitionERC": "experience-traffic-networking-monthly",
 			"unit": "TiB"
 		},
@@ -1913,7 +1901,7 @@
 			"unit": "GB"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 100,
 			"displayName": "Database",
 			"externalReferenceCode": "database_high_100",
@@ -2081,7 +2069,7 @@
 			"unit": "GB"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 4,
 			"displayName": "Extensions RAM",
 			"externalReferenceCode": "extensions-ram_high_4",
@@ -2107,7 +2095,7 @@
 			"name": "extensions-vcpu"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 6,
 			"displayName": "Extensions VCPUs",
 			"externalReferenceCode": "extensions-vcpus_high_6",
@@ -2808,7 +2796,7 @@
 			"name": "limited-support"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 1,
 			"displayName": "Logs",
 			"externalReferenceCode": "logs_high",
@@ -3232,7 +3220,7 @@
 			"name": "standard-support"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 1,
 			"displayName": "Storage",
 			"externalReferenceCode": "storage_high",
@@ -3268,7 +3256,7 @@
 			"name": "tam-services"
 		},
 		{
-			"active": true,
+			"active": false,
 			"defaultQuantity": 2,
 			"displayName": "Traffic Networking",
 			"externalReferenceCode": "traffic-networking_high_2",
