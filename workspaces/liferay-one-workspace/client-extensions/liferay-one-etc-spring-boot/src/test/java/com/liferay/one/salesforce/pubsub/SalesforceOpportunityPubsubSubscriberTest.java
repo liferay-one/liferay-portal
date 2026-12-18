@@ -522,6 +522,12 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 	public void testReceiveCompletesOrderBeforeProvisioningSubdomain()
 		throws Exception {
 
+		Mockito.when(
+			_provisioningSubdomainService.hasPaasExperience(Mockito.anyList())
+		).thenReturn(
+			true
+		);
+
 		_receiveOpportunityMessage(_createNewBusinessRecordJSONObject());
 
 		InOrder inOrder = Mockito.inOrder(
@@ -551,7 +557,7 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		inOrder.verify(
 			_provisioningSubdomainService
 		).provisionSubdomain(
-			Mockito.any(), Mockito.anyList()
+			Mockito.any()
 		);
 
 		inOrder.verify(
@@ -1267,6 +1273,32 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 	}
 
 	@Test
+	public void testReceivePassesPaasExperienceToTheEnvironments()
+		throws Exception {
+
+		_receiveOpportunityMessage(_createNewBusinessRecordJSONObject());
+
+		Mockito.verify(
+			_provisioningSubdomainService
+		).hasPaasExperience(
+			Mockito.anyList()
+		);
+
+		Mockito.verify(
+			_provisioningSubdomainService, Mockito.never()
+		).provisionSubdomain(
+			Mockito.any()
+		);
+
+		Mockito.verify(
+			_provisioningEnvironmentService
+		).provisionCloudNativeEnvironments(
+			Mockito.eq(_account), Mockito.anyList(), Mockito.eq(false),
+			Mockito.anyList()
+		);
+	}
+
+	@Test
 	public void testReceiveProcessesAnEmptyContractsArray() throws Exception {
 		JSONObject recordJSONObject = _createNewBusinessRecordJSONObject();
 
@@ -1665,6 +1697,12 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 
 	@Test
 	public void testReceiveProvisionsNewBusinessOpportunity() throws Exception {
+		Mockito.when(
+			_provisioningSubdomainService.hasPaasExperience(Mockito.anyList())
+		).thenReturn(
+			true
+		);
+
 		_receiveOpportunityMessage(_createNewBusinessRecordJSONObject());
 
 		ArgumentCaptor<String> currencyCodeArgumentCaptor =
@@ -1682,7 +1720,7 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 		Mockito.verify(
 			_provisioningSubdomainService
 		).provisionSubdomain(
-			Mockito.eq(_account), Mockito.anyList()
+			_account
 		);
 
 		Mockito.verify(
@@ -4660,7 +4698,7 @@ public class SalesforceOpportunityPubsubSubscriberTest {
 			_provisioningEnvironmentService
 		).provisionCloudNativeEnvironments(
 			Mockito.any(), Mockito.same(contractsArgumentCaptor.getValue()),
-			Mockito.anyList()
+			Mockito.anyBoolean(), Mockito.anyList()
 		);
 	}
 

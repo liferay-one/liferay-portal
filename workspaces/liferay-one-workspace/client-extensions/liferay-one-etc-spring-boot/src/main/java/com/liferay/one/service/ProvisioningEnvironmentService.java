@@ -20,7 +20,9 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -50,7 +52,7 @@ public class ProvisioningEnvironmentService {
 	}
 
 	public void provisionCloudNativeEnvironments(
-			Account account, List<Contract> contracts,
+			Account account, List<Contract> contracts, boolean paasExperience,
 			List<SalesforceOpportunityLineItem> salesforceOpportunityLineItems)
 		throws Exception {
 
@@ -85,11 +87,11 @@ public class ProvisioningEnvironmentService {
 			return;
 		}
 
-		List<Property> properties = _propertyService.getAccountPropertiesByName(
-			account.getId(),
-			PropertyConstants.NAME_CLOUD_NATIVE_PENDING_ENVIRONMENTS);
+		Map<String, String> propertyValues = _getPropertyValues(account);
 
-		if (!properties.isEmpty()) {
+		if (propertyValues.containsKey(
+				PropertyConstants.NAME_CLOUD_NATIVE_PENDING_ENVIRONMENTS)) {
+
 			return;
 		}
 
@@ -99,10 +101,7 @@ public class ProvisioningEnvironmentService {
 			return;
 		}
 
-		if (_provisioningSubdomainService.hasPaasExperience(
-				salesforceOpportunityLineItems) &&
-			_isWaitingForOktaGroups(account)) {
-
+		if (paasExperience && _isWaitingForOktaGroups(propertyValues)) {
 			_propertyService.addProperty(
 				account.getId(),
 				PropertyConstants.NAME_CLOUD_NATIVE_PENDING_ENVIRONMENTS,
@@ -216,25 +215,37 @@ public class ProvisioningEnvironmentService {
 				EnvironmentConstants.OFFERING_CLOUD_NATIVE, "')"));
 	}
 
-	private boolean _isWaitingForOktaGroups(Account account) throws Exception {
-		if (!_groupCreatedPubsubSubscriberEnabled) {
-			return false;
+	private Map<String, String> _getPropertyValues(Account account)
+		throws Exception {
+
+		Map<String, String> propertyValues = new HashMap<>();
+
+		for (Property property :
+				_propertyService.getAccountProperties(account.getId())) {
+
+			propertyValues.putIfAbsent(property.getName(), property.getValue());
 		}
 
-		String subdomain = _propertyService.getPropertyValue(
-			account.getId(), PropertyConstants.NAME_CLOUD_NATIVE_SUBDOMAIN);
+		return propertyValues;
+	}
 
-		if (Validator.isNull(subdomain)) {
+	private boolean _isWaitingForOktaGroups(
+		Map<String, String> propertyValues) {
+
+		if (!_groupCreatedPubsubSubscriberEnabled ||
+			Validator.isNull(
+				propertyValues.get(
+					PropertyConstants.NAME_CLOUD_NATIVE_SUBDOMAIN))) {
+
 			return false;
 		}
 
 		for (String applicationKey : CloudNativeApplicationConstants.KEYS) {
-			String groupId = _propertyService.getPropertyValue(
-				account.getId(),
-				PropertyConstants.NAME_CLOUD_NATIVE_OKTA_GROUP_PREFIX +
-					applicationKey);
+			if (Validator.isNull(
+					propertyValues.get(
+						PropertyConstants.NAME_CLOUD_NATIVE_OKTA_GROUP_PREFIX +
+							applicationKey))) {
 
-			if (Validator.isNull(groupId)) {
 				return true;
 			}
 		}
@@ -256,7 +267,7 @@ public class ProvisioningEnvironmentService {
 
 		JSONObject jsonObject = new JSONObject(property.getValue());
 
-		if (_isWaitingForOktaGroups(account)) {
+		if (_isWaitingForOktaGroups(_getPropertyValues(account))) {
 			long addedTime = jsonObject.optLong("addedTime");
 
 			if ((addedTime > 0) &&
@@ -305,9 +316,6 @@ public class ProvisioningEnvironmentService {
 
 	@Autowired
 	private PropertyService _propertyService;
-
-	@Autowired
-	private ProvisioningSubdomainService _provisioningSubdomainService;
 
 	private final Set<Long> _warnedPropertyIds = ConcurrentHashMap.newKeySet();
 
