@@ -571,6 +571,8 @@ Children: EnvironmentAdmin and UsageEvent, both `cascade`.
 | `value` | string | e.g. `12345-abcde` |
 | `metadataJson` | text | JSON metadata blob |
 
+**Validation rule:** `C_PROPERTY_CLOUD_NATIVE_SUBDOMAIN_IMMUTABLE` refuses a change to the value or the name of a `cloud-native:subdomain` property that has a value, with the error "The Cloud Native subdomain of an account cannot be changed." An empty value can be set once, and the property can still be deleted. The batch adds the rule only when it creates the object definition, because a PATCH of an existing definition adds no rule (see trap 4 in `provisioning.md`). On an environment that already has the object, create the rule once by posting its item from `03-object-definition.batch-engine-data.json` to `/o/object-admin/v1.0/object-definitions/by-external-reference-code/C_PROPERTY/object-validation-rules`.
+
 ---
 
 #### EntitlementDefinitionSku (`C_ENTITLEMENT_DEFINITION_SKU`)
