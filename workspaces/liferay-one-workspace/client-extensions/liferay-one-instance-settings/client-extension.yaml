@@ -62,6 +62,15 @@ liferay-one-instance-settings-layout-seo-general:
     name: Liferay One Instance Settings Layout SEO General
     pid: com.liferay.layout.seo.internal.configuration.LayoutSEOGeneralGroupConfiguration
     type: instanceSettings
+liferay-one-instance-settings-object:
+    attachmentFileURLHostsAllowed:
+        -   localhost.invalid
+    attachmentFileURLLocalNetworkAccessEnabled: false
+    duration: 1
+    name: Liferay One Instance Settings Object
+    pid: com.liferay.object.configuration.ObjectConfiguration
+    timeScale: days
+    type: instanceSettings
 liferay-one-instance-settings-release-team-oahs:
     .serviceAddress: localhost:8080
     .serviceScheme: http
