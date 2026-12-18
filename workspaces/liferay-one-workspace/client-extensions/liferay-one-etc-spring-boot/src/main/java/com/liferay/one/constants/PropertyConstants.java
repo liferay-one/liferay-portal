@@ -13,6 +13,9 @@ public class PropertyConstants {
 	public static final String NAME_CLOUD_NATIVE_OKTA_GROUP_PREFIX =
 		"cloud-native:okta-group:";
 
+	public static final String NAME_CLOUD_NATIVE_PENDING_ENVIRONMENTS =
+		"cloud-native:pending-environments";
+
 	public static final String NAME_CLOUD_NATIVE_SUBDOMAIN =
 		"cloud-native:subdomain";
 
