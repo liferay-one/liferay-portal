@@ -5786,6 +5786,19 @@
 			"objectRelationships": [
 			],
 			"objectValidationRules": [
+				{
+					"active": true,
+					"engine": "ddm",
+					"errorLabel": {
+						"en_US": "The Cloud Native subdomain of an account cannot be changed."
+					},
+					"externalReferenceCode": "C_PROPERTY_CLOUD_NATIVE_SUBDOMAIN_IMMUTABLE",
+					"name": {
+						"en_US": "Property Cloud Native Subdomain Immutable"
+					},
+					"outputType": "fullValidation",
+					"script": "NOT (oldValue(\"name\") == \"cloud-native:subdomain\" AND NOT isEmpty(oldValue(\"value\")) AND (name != oldValue(\"name\") OR value != oldValue(\"value\")))"
+				}
 			],
 			"objectViews": [
 				{
