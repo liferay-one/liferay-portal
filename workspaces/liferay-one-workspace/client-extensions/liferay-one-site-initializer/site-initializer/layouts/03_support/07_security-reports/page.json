@@ -1,12 +1,12 @@
 {
 	"friendlyURL": "/support/security-reports",
 	"hidden": false,
-	"name": "Security Reports",
+	"name": "Security Notifications",
 	"name_i18n": {
-		"en_US": "Security Reports",
-		"es_ES": "Informes de Seguridad",
-		"ja_JP": "セキュリティレポート",
-		"pt_BR": "Relatórios de Segurança"
+		"en_US": "Security Notifications",
+		"es_ES": "Notificaciones de Seguridad",
+		"ja_JP": "セキュリティ通知",
+		"pt_BR": "Notificações de Segurança"
 	},
 	"permissions": [
 		{

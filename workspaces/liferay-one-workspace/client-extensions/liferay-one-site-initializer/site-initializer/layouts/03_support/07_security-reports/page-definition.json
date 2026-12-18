@@ -6,78 +6,119 @@
 		"pageElements": [
 			{
 				"definition": {
+					"indexed": true,
+					"layout": {
+						"widthType": "Fluid"
+					}
+				},
+				"pageElements": [
+					{
+						"definition": {
+							"gutters": false,
+							"indexed": true,
+							"modulesPerRow": 1,
+							"numberOfColumns": 1
+						},
+						"pageElements": [
+							{
+								"definition": {
+									"size": 12
+								},
+								"pageElements": [
+									{
+										"definition": {
+											"fragment": {
+												"key": "hero-banner",
+												"siteKey": "[$GROUP_KEY$]"
+											},
+											"fragmentConfig": {
+												"homeLink": "/home",
+												"parentLink": "/support/customer-portal-help"
+											},
+											"fragmentFields": [
+												{
+													"id": "backgroundImage",
+													"value": {
+														"backgroundFragmentImage": {
+															"url": {
+																"mapping": {
+																	"fieldKey": "FileEntry_previewImage",
+																	"itemReference": {
+																		"className": "com.liferay.portal.kernel.repository.model.FileEntry",
+																		"classPK": "[#DOCUMENT_FILE_ENTRY_ID:/site-initializer/documents/group/hero_banner_gradient_bubbles.png#]"
+																	}
+																}
+															}
+														}
+													}
+												},
+												{
+													"id": "breadcrumb-current",
+													"value": {
+														"text": {
+															"value_i18n": {
+																"en_US": "Security Notifications"
+															}
+														}
+													}
+												},
+												{
+													"id": "breadcrumb-parent",
+													"value": {
+														"text": {
+															"value_i18n": {
+																"en_US": "Support"
+															}
+														}
+													}
+												},
+												{
+													"id": "subtitle",
+													"value": {
+														"text": {
+															"value_i18n": {
+																"en_US": "Get an email when we publish a Security Bulletin or a critical security advisory."
+															}
+														}
+													}
+												},
+												{
+													"id": "title",
+													"value": {
+														"text": {
+															"value_i18n": {
+																"en_US": "Security Notifications"
+															}
+														}
+													}
+												}
+											],
+											"indexed": true
+										},
+										"type": "Fragment"
+									}
+								],
+								"type": "Column"
+							}
+						],
+						"type": "Row"
+					}
+				],
+				"type": "Section"
+			},
+			{
+				"definition": {
 					"fragmentStyle": {
-						"paddingBottom": "7"
+						"paddingBottom": "7",
+						"paddingTop": "5"
 					},
 					"indexed": true,
 					"layout": {
 						"widthType": "Fixed"
 					},
-					"name": "Security Reports"
+					"name": "Security Notifications"
 				},
 				"pageElements": [
-					{
-						"definition": {
-							"cssClasses": [
-								"font-weight-bold",
-								"small",
-								"text-primary",
-								"text-uppercase"
-							],
-							"fragment": {
-								"key": "BASIC_COMPONENT-paragraph"
-							},
-							"fragmentFields": [
-								{
-									"id": "element-text",
-									"value": {
-										"fragmentLink": {
-										},
-										"text": {
-											"value_i18n": {
-												"en_US": "Notifications"
-											}
-										}
-									}
-								}
-							],
-							"fragmentStyle": {
-								"marginBottom": "1"
-							},
-							"indexed": true
-						},
-						"type": "Fragment"
-					},
-					{
-						"definition": {
-							"fragment": {
-								"key": "BASIC_COMPONENT-heading"
-							},
-							"fragmentConfig": {
-								"headingLevel": "h1"
-							},
-							"fragmentFields": [
-								{
-									"id": "element-text",
-									"value": {
-										"fragmentLink": {
-										},
-										"text": {
-											"value_i18n": {
-												"en_US": "Security Reports"
-											}
-										}
-									}
-								}
-							],
-							"fragmentStyle": {
-								"marginBottom": "2",
-								"marginTop": "0"
-							},
-							"indexed": true
-						},
-						"type": "Fragment"
-					},
 					{
 						"definition": {
 							"formConfig": {
@@ -85,12 +126,11 @@
 									"className": "[$OBJECT_DEFINITION_CLASS_NAME:SecurityReportSubscription$]"
 								},
 								"formSuccessSubmissionResult": {
-									"message": {
+									"url": {
 										"value_i18n": {
-											"en_US": "You will receive security reports for the versions that you selected."
+											"en_US": "/support/security-reports/thank-you"
 										}
-									},
-									"messageType": "Embedded"
+									}
 								}
 							},
 							"indexed": true
@@ -109,14 +149,14 @@
 												},
 												"text": {
 													"value_i18n": {
-														"en_US": "Subscribe to receive notifications on the latest vulnerabilities."
+														"en_US": "Subscribe to get an email when we publish:"
 													}
 												}
 											}
 										}
 									],
 									"fragmentStyle": {
-										"marginBottom": "5"
+										"marginBottom": "2"
 									},
 									"indexed": true
 								},
@@ -135,14 +175,144 @@
 												},
 												"text": {
 													"value_i18n": {
-														"en_US": "Select the major versions that you want to receive notifications for. Your selection replaces any earlier selection. To stop all notifications, <a href=\"/support/security-reports/unsubscribe\">unsubscribe</a>."
+														"en_US": "<ul><li><strong>Security Bulletins:</strong> the High, Medium and Low severity vulnerabilities resolved in each patch version. New bulletins follow our patch version schedule, currently monthly.</li><li><strong>Critical security advisories:</strong> sent straight away when a vulnerability is critical, on its own or combined with others, or has been exploited.</li></ul>"
 													}
 												}
 											}
 										}
 									],
 									"fragmentStyle": {
-										"marginBottom": "2"
+										"marginBottom": "3"
+									},
+									"indexed": true
+								},
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"fragment": {
+										"key": "BASIC_COMPONENT-paragraph"
+									},
+									"fragmentFields": [
+										{
+											"id": "element-text",
+											"value": {
+												"fragmentLink": {
+												},
+												"text": {
+													"value_i18n": {
+														"en_US": "To protect you and other Liferay customers, our emails don’t include vulnerability details. You find the details on Learn after signing in: <a href=\"https://learn.liferay.com/security-vulnerabilities\" target=\"_blank\">Security Bulletins and security advisories</a>."
+													}
+												}
+											}
+										}
+									],
+									"fragmentStyle": {
+										"marginBottom": "3"
+									},
+									"indexed": true
+								},
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"fragment": {
+										"key": "BASIC_COMPONENT-paragraph"
+									},
+									"fragmentFields": [
+										{
+											"id": "element-text",
+											"value": {
+												"fragmentLink": {
+												},
+												"text": {
+													"value_i18n": {
+														"en_US": "We send the emails to the address you use to sign in to One Liferay."
+													}
+												}
+											}
+										}
+									],
+									"fragmentStyle": {
+										"marginBottom": "3"
+									},
+									"indexed": true
+								},
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"fragment": {
+										"key": "BASIC_COMPONENT-paragraph"
+									},
+									"fragmentFields": [
+										{
+											"id": "element-text",
+											"value": {
+												"fragmentLink": {
+												},
+												"text": {
+													"value_i18n": {
+														"en_US": "Select the Liferay versions you want notifications for. A new selection replaces your previous one. To stop all notifications, <a href=\"/support/security-reports/unsubscribe\">unsubscribe</a>."
+													}
+												}
+											}
+										}
+									],
+									"fragmentStyle": {
+										"marginBottom": "3"
+									},
+									"indexed": true
+								},
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"fragment": {
+										"key": "BASIC_COMPONENT-paragraph"
+									},
+									"fragmentFields": [
+										{
+											"id": "element-text",
+											"value": {
+												"fragmentLink": {
+												},
+												"text": {
+													"value_i18n": {
+														"en_US": "We recommend that at least two people per project subscribe, so the notifications reach your team even when someone is away."
+													}
+												}
+											}
+										}
+									],
+									"fragmentStyle": {
+										"marginBottom": "3"
+									},
+									"indexed": true
+								},
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"fragment": {
+										"key": "BASIC_COMPONENT-paragraph"
+									},
+									"fragmentFields": [
+										{
+											"id": "element-text",
+											"value": {
+												"fragmentLink": {
+												},
+												"text": {
+													"value_i18n": {
+														"en_US": "Thank you!"
+													}
+												}
+											}
+										}
+									],
+									"fragmentStyle": {
+										"marginBottom": "4"
 									},
 									"indexed": true
 								},
