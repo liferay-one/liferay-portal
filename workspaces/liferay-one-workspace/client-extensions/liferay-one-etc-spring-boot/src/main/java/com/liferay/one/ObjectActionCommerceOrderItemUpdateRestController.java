@@ -17,6 +17,7 @@ import com.liferay.one.service.CommerceOrderItemService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.PropertyService;
+import com.liferay.one.service.ProvisioningEnvironmentService;
 import com.liferay.one.util.CommerceOrderItemUtil;
 import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.string.StringBundler;
@@ -90,6 +91,9 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 					propertyName, StringPool.POUND, order.getAccountId()),
 				() -> _deleteOktaGroups(order.getAccountId(), propertyName));
 		}
+
+		_provisioningEnvironmentService.deletePendingCloudNativeEnvironments(
+			order.getAccountId());
 	}
 
 	private void _deleteOktaGroups(long accountId, String propertyName)
@@ -192,5 +196,8 @@ public class ObjectActionCommerceOrderItemUpdateRestController
 
 	@Autowired
 	private PropertyService _propertyService;
+
+	@Autowired
+	private ProvisioningEnvironmentService _provisioningEnvironmentService;
 
 }

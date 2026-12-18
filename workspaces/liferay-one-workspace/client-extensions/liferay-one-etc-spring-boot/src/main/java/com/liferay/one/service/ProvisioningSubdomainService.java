@@ -30,24 +30,27 @@ import org.springframework.stereotype.Component;
 @Component
 public class ProvisioningSubdomainService {
 
-	public void provisionSubdomain(
-			Account account,
+	public boolean hasPaasExperience(
 			List<SalesforceOpportunityLineItem> salesforceOpportunityLineItems)
 		throws Exception {
-
-		boolean paasExperience = false;
 
 		for (SalesforceOpportunityLineItem salesforceOpportunityLineItem :
 				salesforceOpportunityLineItems) {
 
 			if (_isPaasExperience(salesforceOpportunityLineItem)) {
-				paasExperience = true;
-
-				break;
+				return true;
 			}
 		}
 
-		if (!paasExperience) {
+		return false;
+	}
+
+	public void provisionSubdomain(
+			Account account,
+			List<SalesforceOpportunityLineItem> salesforceOpportunityLineItems)
+		throws Exception {
+
+		if (!hasPaasExperience(salesforceOpportunityLineItems)) {
 			return;
 		}
 

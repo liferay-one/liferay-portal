@@ -6,16 +6,23 @@
 package com.liferay.one.service;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.Account;
+import com.liferay.one.constants.CloudNativeApplicationConstants;
 import com.liferay.one.constants.CommerceProductConstants;
 import com.liferay.one.constants.EnvironmentConstants;
+import com.liferay.one.constants.PropertyConstants;
 import com.liferay.one.model.Contract;
 import com.liferay.one.model.Environment;
+import com.liferay.one.model.Property;
 import com.liferay.one.salesforce.model.SalesforceModelTestUtil;
 import com.liferay.one.salesforce.model.SalesforceOpportunityLineItem;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 import org.json.JSONObject;
 
@@ -38,15 +45,22 @@ import org.springframework.test.util.ReflectionTestUtils;
 public class ProvisioningEnvironmentServiceTest {
 
 	@BeforeEach
-	public void setUp() {
+	public void setUp() throws Exception {
 		_provisioningEnvironmentService = new ProvisioningEnvironmentService();
 
+		_accountService = Mockito.mock(AccountService.class);
 		_environmentService = Mockito.mock(EnvironmentService.class);
 
 		_account = new Account();
 
 		_account.setExternalReferenceCode(_ACCOUNT_ERC);
 		_account.setId(_ACCOUNT_ID);
+
+		Mockito.when(
+			_accountService.fetchAccount(_ACCOUNT_ID)
+		).thenReturn(
+			_account
+		);
 
 		_contract = new Contract(
 			new JSONObject(
@@ -60,9 +74,87 @@ public class ProvisioningEnvironmentServiceTest {
 				"r_projectToContract_c_projectERC", _PROJECT_ERC
 			));
 
+		_propertyService = Mockito.mock(PropertyService.class);
+		_provisioningSubdomainService = Mockito.mock(
+			ProvisioningSubdomainService.class);
+
+		ReflectionTestUtils.setField(
+			_provisioningEnvironmentService, "_accountService",
+			_accountService);
 		ReflectionTestUtils.setField(
 			_provisioningEnvironmentService, "_environmentService",
 			_environmentService);
+		ReflectionTestUtils.setField(
+			_provisioningEnvironmentService, "_propertyService",
+			_propertyService);
+		ReflectionTestUtils.setField(
+			_provisioningEnvironmentService, "_provisioningSubdomainService",
+			_provisioningSubdomainService);
+	}
+
+	@Test
+	public void testDeletePendingCloudNativeEnvironmentsDeletesTheProperty()
+		throws Exception {
+
+		_provisioningEnvironmentService.deletePendingCloudNativeEnvironments(
+			_ACCOUNT_ID);
+
+		Mockito.verify(
+			_propertyService
+		).deleteAccountProperties(
+			_ACCOUNT_ID,
+			PropertyConstants.NAME_CLOUD_NATIVE_PENDING_ENVIRONMENTS
+		);
+	}
+
+	@Test
+	public void testProvisionCloudNativeEnvironmentsAddsEnvironmentsWhenOktaGroupsExist()
+		throws Exception {
+
+		_enableOktaGroups();
+		_mockPaasExperience();
+		_mockSubdomain();
+		_mockOktaGroups(CloudNativeApplicationConstants.KEYS.size());
+		_mockNoEnvironments();
+
+		_provisioningEnvironmentService.provisionCloudNativeEnvironments(
+			_account, List.of(_contract),
+			List.of(_createCloudNativeLineItem()));
+
+		_verifyAddedEnvironments(3);
+		_verifyNoPendingProperty();
+	}
+
+	@Test
+	public void testProvisionCloudNativeEnvironmentsAddsEnvironmentsWithoutPaasExperience()
+		throws Exception {
+
+		_enableOktaGroups();
+		_mockSubdomain();
+		_mockNoEnvironments();
+
+		_provisioningEnvironmentService.provisionCloudNativeEnvironments(
+			_account, List.of(_contract),
+			List.of(_createCloudNativeLineItem()));
+
+		_verifyAddedEnvironments(3);
+		_verifyNoPendingProperty();
+	}
+
+	@Test
+	public void testProvisionCloudNativeEnvironmentsAddsEnvironmentsWithoutSubdomain()
+		throws Exception {
+
+		_enableOktaGroups();
+		_mockPaasExperience();
+		_mockNoEnvironments();
+
+		_provisioningEnvironmentService.provisionCloudNativeEnvironments(
+			_account, List.of(_contract),
+			List.of(_createCloudNativeLineItem()));
+
+		_verifyAddedEnvironments(3);
+		_verifyNoPendingProperty();
 	}
 
 	@Test
@@ -115,6 +207,23 @@ public class ProvisioningEnvironmentServiceTest {
 				activationCode.matches("[0-9a-f]{32}"),
 				"Expected a UUID without dashes but got " + activationCode);
 		}
+	}
+
+	@Test
+	public void testProvisionCloudNativeEnvironmentsLeavesAPendingAccountToTheJob()
+		throws Exception {
+
+		_mockNoEnvironments();
+		_mockPendingProperty(
+			"C_CONTRACT_" + UUID.randomUUID(), "PRJCT-" + UUID.randomUUID());
+
+		_provisioningEnvironmentService.provisionCloudNativeEnvironments(
+			_account, List.of(_contract),
+			List.of(_createCloudNativeLineItem()));
+
+		Mockito.verifyNoInteractions(_environmentService);
+
+		_verifyNoPendingProperty();
 	}
 
 	@Test
@@ -216,6 +325,266 @@ public class ProvisioningEnvironmentServiceTest {
 		);
 	}
 
+	@Test
+	public void testProvisionCloudNativeEnvironmentsWaitsForOktaGroups()
+		throws Exception {
+
+		_enableOktaGroups();
+		_mockPaasExperience();
+		_mockSubdomain();
+		_mockOktaGroups(CloudNativeApplicationConstants.KEYS.size() - 1);
+		_mockNoEnvironments();
+
+		_provisioningEnvironmentService.provisionCloudNativeEnvironments(
+			_account, List.of(_contract),
+			List.of(_createCloudNativeLineItem()));
+
+		_verifyAddedEnvironments(0);
+
+		ArgumentCaptor<String> valueArgumentCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.verify(
+			_propertyService
+		).addProperty(
+			Mockito.eq(_ACCOUNT_ID),
+			Mockito.eq(
+				PropertyConstants.NAME_CLOUD_NATIVE_PENDING_ENVIRONMENTS),
+			valueArgumentCaptor.capture()
+		);
+
+		JSONObject jsonObject = new JSONObject(valueArgumentCaptor.getValue());
+
+		Assertions.assertEquals(
+			_CONTRACT_ERC,
+			jsonObject.getString("contractExternalReferenceCode"));
+		Assertions.assertEquals(
+			_PROJECT_ERC, jsonObject.getString("projectExternalReferenceCode"));
+		Assertions.assertTrue(jsonObject.getLong("addedTime") > 0);
+	}
+
+	@Test
+	public void testProvisionPendingCloudNativeEnvironmentsAddsOnlyTheMissingTypes()
+		throws Exception {
+
+		_enableOktaGroups();
+		_mockSubdomain();
+		_mockOktaGroups(CloudNativeApplicationConstants.KEYS.size());
+
+		Property property = _mockPendingProperty(_CONTRACT_ERC, _PROJECT_ERC);
+
+		Mockito.when(
+			_environmentService.getEnvironments(Mockito.anyString())
+		).thenReturn(
+			List.of(_createEnvironment(EnvironmentConstants.TYPE_PRODUCTION))
+		);
+
+		_provisioningEnvironmentService.
+			provisionPendingCloudNativeEnvironments();
+
+		ArgumentCaptor<String> typeArgumentCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.verify(
+			_environmentService, Mockito.times(2)
+		).addCloudNativeEnvironment(
+			Mockito.eq(_ACCOUNT_ID), Mockito.anyString(),
+			Mockito.eq(_CONTRACT_ERC), Mockito.eq(_PROJECT_ERC),
+			typeArgumentCaptor.capture()
+		);
+
+		Assertions.assertEquals(
+			List.of(
+				EnvironmentConstants.TYPE_NONPRODUCTION,
+				EnvironmentConstants.TYPE_UAT),
+			typeArgumentCaptor.getAllValues());
+
+		Mockito.verify(
+			_propertyService
+		).deleteProperty(
+			property.getPropertyId()
+		);
+	}
+
+	@Test
+	public void testProvisionPendingCloudNativeEnvironmentsAddsTheEnvironmentsWhenOktaGroupsAreDisabled()
+		throws Exception {
+
+		_mockSubdomain();
+		_mockNoEnvironments();
+
+		String contractExternalReferenceCode =
+			"C_CONTRACT_" + UUID.randomUUID();
+		String projectExternalReferenceCode = "PRJCT-" + UUID.randomUUID();
+
+		Property property = _mockPendingProperty(
+			contractExternalReferenceCode, projectExternalReferenceCode);
+
+		_provisioningEnvironmentService.
+			provisionPendingCloudNativeEnvironments();
+
+		Mockito.verify(
+			_environmentService, Mockito.times(3)
+		).addCloudNativeEnvironment(
+			Mockito.eq(_ACCOUNT_ID), Mockito.anyString(),
+			Mockito.eq(contractExternalReferenceCode),
+			Mockito.eq(projectExternalReferenceCode), Mockito.anyString()
+		);
+
+		Mockito.verify(
+			_propertyService
+		).deleteProperty(
+			property.getPropertyId()
+		);
+	}
+
+	@Test
+	public void testProvisionPendingCloudNativeEnvironmentsKeepsThePropertyAfterAFailure()
+		throws Exception {
+
+		_mockNoEnvironments();
+
+		_mockPendingProperty(_CONTRACT_ERC, _PROJECT_ERC);
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_environmentService
+		).addCloudNativeEnvironment(
+			Mockito.anyLong(), Mockito.anyString(), Mockito.anyString(),
+			Mockito.anyString(), Mockito.eq(EnvironmentConstants.TYPE_UAT)
+		);
+
+		_provisioningEnvironmentService.
+			provisionPendingCloudNativeEnvironments();
+
+		_verifyAddedEnvironments(3);
+
+		Mockito.verify(
+			_propertyService, Mockito.never()
+		).deleteProperty(
+			Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testProvisionPendingCloudNativeEnvironmentsSkipsAnInvalidPropertyAndGoesOn()
+		throws Exception {
+
+		_mockNoEnvironments();
+
+		Account otherAccount = new Account();
+
+		otherAccount.setExternalReferenceCode("ACCOUNT-" + UUID.randomUUID());
+		otherAccount.setId(_ACCOUNT_ID + 1);
+
+		Mockito.when(
+			_accountService.fetchAccount(otherAccount.getId())
+		).thenReturn(
+			otherAccount
+		);
+
+		Property validProperty = _createPendingProperty(
+			_ACCOUNT_ID, _CONTRACT_ERC, _PROJECT_ERC);
+
+		Mockito.when(
+			_propertyService.getProperties(Mockito.anyString())
+		).thenReturn(
+			List.of(
+				new Property(
+					new JSONObject(
+					).put(
+						"id", _randomId()
+					).put(
+						"r_accountEntryToProperty_accountEntryId",
+						otherAccount.getId()
+					).put(
+						"value", "not json " + UUID.randomUUID()
+					)),
+				validProperty)
+		);
+
+		_provisioningEnvironmentService.
+			provisionPendingCloudNativeEnvironments();
+
+		Mockito.verify(
+			_environmentService, Mockito.times(3)
+		).addCloudNativeEnvironment(
+			Mockito.eq(_ACCOUNT_ID), Mockito.anyString(),
+			Mockito.eq(_CONTRACT_ERC), Mockito.eq(_PROJECT_ERC),
+			Mockito.anyString()
+		);
+
+		Mockito.verify(
+			_propertyService
+		).deleteProperty(
+			validProperty.getPropertyId()
+		);
+
+		Mockito.verify(
+			_propertyService, Mockito.times(1)
+		).deleteProperty(
+			Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testProvisionPendingCloudNativeEnvironmentsWaitsForAllOktaGroups()
+		throws Exception {
+
+		_enableOktaGroups();
+		_mockSubdomain();
+		_mockOktaGroups(CloudNativeApplicationConstants.KEYS.size() - 1);
+		_mockPendingProperty(_CONTRACT_ERC, _PROJECT_ERC);
+
+		_provisioningEnvironmentService.
+			provisionPendingCloudNativeEnvironments();
+
+		Mockito.verifyNoInteractions(_environmentService);
+
+		Mockito.verify(
+			_propertyService, Mockito.never()
+		).deleteProperty(
+			Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testProvisionPendingCloudNativeEnvironmentsWarnsOnceAfterADay()
+		throws Exception {
+
+		_enableOktaGroups();
+		_mockSubdomain();
+		_mockOktaGroups(CloudNativeApplicationConstants.KEYS.size() - 1);
+
+		long oldPropertyId = _randomId();
+		long recentPropertyId = _randomId();
+
+		Mockito.when(
+			_propertyService.getProperties(Mockito.anyString())
+		).thenReturn(
+			List.of(
+				_createPendingProperty(
+					oldPropertyId,
+					System.currentTimeMillis() - TimeUnit.DAYS.toMillis(2)),
+				_createPendingProperty(
+					recentPropertyId,
+					System.currentTimeMillis() - TimeUnit.HOURS.toMillis(1)))
+		);
+
+		_provisioningEnvironmentService.
+			provisionPendingCloudNativeEnvironments();
+		_provisioningEnvironmentService.
+			provisionPendingCloudNativeEnvironments();
+
+		Assertions.assertEquals(
+			Set.of(oldPropertyId),
+			ReflectionTestUtils.getField(
+				_provisioningEnvironmentService, "_warnedPropertyIds"));
+
+		Mockito.verifyNoInteractions(_environmentService);
+	}
+
 	private SalesforceOpportunityLineItem _createCloudNativeLineItem() {
 		return new SalesforceOpportunityLineItem(
 			SalesforceModelTestUtil.createOpportunityLineItemJSONObject(
@@ -223,6 +592,60 @@ public class ProvisioningEnvironmentServiceTest {
 				CommerceProductConstants.
 					NAME_LIFERAY_CLOUD_NATIVE_STANDARD_OPERATIONS_BUNDLE,
 				"Subscription", 1, null));
+	}
+
+	private Environment _createEnvironment(String type) {
+		return new Environment(
+			new JSONObject(
+			).put(
+				"id", _randomId()
+			).put(
+				"type", type
+			));
+	}
+
+	private Property _createPendingProperty(long propertyId, long addedTime) {
+		return new Property(
+			new JSONObject(
+			).put(
+				"id", propertyId
+			).put(
+				"r_accountEntryToProperty_accountEntryId", _ACCOUNT_ID
+			).put(
+				"value",
+				new JSONObject(
+				).put(
+					"addedTime", addedTime
+				).put(
+					"contractExternalReferenceCode", _CONTRACT_ERC
+				).put(
+					"projectExternalReferenceCode", _PROJECT_ERC
+				).toString()
+			));
+	}
+
+	private Property _createPendingProperty(
+		long accountId, String contractExternalReferenceCode,
+		String projectExternalReferenceCode) {
+
+		return new Property(
+			new JSONObject(
+			).put(
+				"id", _randomId()
+			).put(
+				"name", PropertyConstants.NAME_CLOUD_NATIVE_PENDING_ENVIRONMENTS
+			).put(
+				"r_accountEntryToProperty_accountEntryId", accountId
+			).put(
+				"value",
+				new JSONObject(
+				).put(
+					"contractExternalReferenceCode",
+					contractExternalReferenceCode
+				).put(
+					"projectExternalReferenceCode", projectExternalReferenceCode
+				).toString()
+			));
 	}
 
 	private SalesforceOpportunityLineItem
@@ -236,6 +659,104 @@ public class ProvisioningEnvironmentServiceTest {
 				"Subscription", 1, null));
 	}
 
+	private void _enableOktaGroups() {
+		ReflectionTestUtils.setField(
+			_provisioningEnvironmentService,
+			"_groupCreatedPubsubSubscriberEnabled", true);
+	}
+
+	private void _mockNoEnvironments() throws Exception {
+		Mockito.when(
+			_environmentService.getEnvironments(Mockito.anyString())
+		).thenReturn(
+			Collections.emptyList()
+		);
+	}
+
+	private void _mockOktaGroups(int count) throws Exception {
+		for (int i = 0; i < count; i++) {
+			Mockito.when(
+				_propertyService.getPropertyValue(
+					_ACCOUNT_ID,
+					PropertyConstants.NAME_CLOUD_NATIVE_OKTA_GROUP_PREFIX +
+						CloudNativeApplicationConstants.KEYS.get(i))
+			).thenReturn(
+				"00g" + UUID.randomUUID()
+			);
+		}
+	}
+
+	private void _mockPaasExperience() throws Exception {
+		Mockito.when(
+			_provisioningSubdomainService.hasPaasExperience(Mockito.anyList())
+		).thenReturn(
+			true
+		);
+	}
+
+	private Property _mockPendingProperty(
+			String contractExternalReferenceCode,
+			String projectExternalReferenceCode)
+		throws Exception {
+
+		Property property = _createPendingProperty(
+			_ACCOUNT_ID, contractExternalReferenceCode,
+			projectExternalReferenceCode);
+
+		Mockito.when(
+			_propertyService.getAccountPropertiesByName(
+				_ACCOUNT_ID,
+				PropertyConstants.NAME_CLOUD_NATIVE_PENDING_ENVIRONMENTS)
+		).thenReturn(
+			List.of(property)
+		);
+
+		Mockito.when(
+			_propertyService.getProperties(Mockito.anyString())
+		).thenReturn(
+			List.of(property)
+		);
+
+		return property;
+	}
+
+	private void _mockSubdomain() throws Exception {
+		Mockito.when(
+			_propertyService.getPropertyValue(
+				_ACCOUNT_ID, PropertyConstants.NAME_CLOUD_NATIVE_SUBDOMAIN)
+		).thenReturn(
+			UUID.randomUUID(
+			).toString(
+			).substring(
+				0, 8
+			)
+		);
+	}
+
+	private long _randomId() {
+		return ThreadLocalRandom.current(
+		).nextLong(
+			1, Long.MAX_VALUE
+		);
+	}
+
+	private void _verifyAddedEnvironments(int count) throws Exception {
+		Mockito.verify(
+			_environmentService, Mockito.times(count)
+		).addCloudNativeEnvironment(
+			Mockito.anyLong(), Mockito.anyString(), Mockito.anyString(),
+			Mockito.anyString(), Mockito.anyString()
+		);
+	}
+
+	private void _verifyNoPendingProperty() throws Exception {
+		Mockito.verify(
+			_propertyService, Mockito.never()
+		).addProperty(
+			Mockito.anyLong(), Mockito.anyString(), Mockito.anyString()
+		);
+	}
+
 	private static final String _ACCOUNT_ERC = "ACCOUNT-1";
 
 	private static final long _ACCOUNT_ID = 1000L;
@@ -245,8 +766,11 @@ public class ProvisioningEnvironmentServiceTest {
 	private static final String _PROJECT_ERC = "PRJCT-001";
 
 	private Account _account;
+	private AccountService _accountService;
 	private Contract _contract;
 	private EnvironmentService _environmentService;
+	private PropertyService _propertyService;
 	private ProvisioningEnvironmentService _provisioningEnvironmentService;
+	private ProvisioningSubdomainService _provisioningSubdomainService;
 
 }
