@@ -16,8 +16,6 @@ function main {
 
 	echo "Waiting for Liferay to be healthy."
 
-	local liferay_url=http://localhost:${LIFERAY_HTTP_PORT:-8080}
-
 	curl \
 		--fail \
 		--max-time 5 \

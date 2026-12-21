@@ -59,7 +59,7 @@ A doc file is one of these:
 - Any file under `specs/`. The `specs/` files are requirements, not tests, and they are not code.
 - Any other Markdown file, such as a `README.md`, that is not a test file or an agent file.
 
-An agent file is any file under `.agents/` or `.claude/`. These include the rules, the skills and their scripts, `AGENTS.md`, and `liferay-rules.md`. A skill script is an agent file, not code, so it goes in the agent commit with its `SKILL.md`.
+An agent file is any file under `.agents/` or `.claude/`. These include the rules, the skills and their scripts, `AGENTS.md`, and `liferay-managed-rules.md`. A skill script is an agent file, not code, so it goes in the agent commit with its `SKILL.md`.
 
 Every other file is code.
 

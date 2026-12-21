@@ -277,5 +277,5 @@ Tell the user:
 ## See Also
 
 - `skills/one-uat-test-ticket/SKILL.md` — tests one ticket on one-uat. Step 7 follows it.
-- `skills/manage-cloud-project/SKILL.md` — general `lcp` operations.
+- `skills/liferay-managed-manage-cloud-project/SKILL.md` — general `lcp` operations.
 - `scripts/deploy_uat.sh` — builds and deploys client extensions to one-uat in one LCP build.

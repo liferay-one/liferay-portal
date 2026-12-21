@@ -1,1 +1,1 @@
-../.agents/liferay-rules.md
+../.agents/liferay-managed-rules.md
