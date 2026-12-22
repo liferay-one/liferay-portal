@@ -8,6 +8,7 @@ import type {
 	InspectedCollection,
 	InspectedEntry,
 } from '~/types/accountInspection';
+import type {CustomField} from '~/types/product';
 import type {
 	InspectedEntitlementDefinition,
 	InspectedProduct,
@@ -52,6 +53,10 @@ export type InspectedUsageReport = InspectedEntry & {
 	skuExternalReferenceCode?: string;
 };
 
+export type WaitingUsageReport = InspectedUsageReport & {
+	earliestOrderDate?: Date;
+};
+
 export type IncompleteUsageCollection = {
 	error?: string;
 	label: Word;
@@ -59,20 +64,31 @@ export type IncompleteUsageCollection = {
 	totalCount: number;
 };
 
+export type InspectedOverageOrderItem = {
+	customFields?: CustomField[];
+	externalReferenceCode?: string;
+	skuExternalReferenceCode?: string;
+};
+
 export type InspectedOverageOrder = {
 	externalReferenceCode: string;
 	id: number;
-	orderItems?: {
-		externalReferenceCode?: string;
-		skuExternalReferenceCode?: string;
-	}[];
+	orderItems?: InspectedOverageOrderItem[];
 	orderStatus?: number;
 	orderStatusInfo?: {label_i18n?: string};
 };
 
 export type UsageOverageOrderInspection = {
 	loadedAt: number;
+	orderedUsageReports?: InspectedUsageReport[];
 	overageOrders: InspectedCollection<InspectedOverageOrder>;
+};
+
+export type UsageOverageOrderScope = {
+	dateFrom?: string;
+	dateTo?: string;
+	externalReferenceCodes: string[];
+	projectIds: number[];
 };
 
 export type UsageSourceSettings = {
@@ -88,6 +104,7 @@ export type UsageReportSettings = {
 	consumptionRoleOptionKey: string;
 	consumptionRoleOverage: string;
 	defaultCurrencyCode: string;
+	quarterlyOrderDayOfMonth: number;
 	reviewStatusReadyForReview: string;
 	usageSources: UsageSourceSettings[];
 };

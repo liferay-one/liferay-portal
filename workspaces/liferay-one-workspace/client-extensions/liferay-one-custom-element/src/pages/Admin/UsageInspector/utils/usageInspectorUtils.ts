@@ -18,7 +18,6 @@ import type {
 	InspectorFindingRecord,
 } from '~/types/productInspection';
 import type {
-	InspectedOverageOrder,
 	InspectedUsageDefinition,
 	InspectedUsageReport,
 	UsageCollectionKey,
@@ -30,6 +29,8 @@ import type {
 	UsageReportSettings,
 	UsageSKURow,
 } from '~/types/usageInspection';
+
+import type {OverageOrderIndex} from './overageOrderUtils';
 
 export const USAGE_COLLECTION_LABELS: Record<UsageCollectionKey, Word> = {
 	entitlementDefinitions: 'entitlement-definitions',
@@ -75,8 +76,7 @@ const OBJECT_DEFINITIONS_PORTLET_ID =
 export type UsageInspectionContext = {
 	entitlementsByUsageDefinitionId?: UsageEntitlementInspection['entitlementsByUsageDefinitionId'];
 	index: CatalogIndex;
-	overageOrdersByExternalReferenceCode?: Map<string, InspectedOverageOrder>;
-	productIdsByExternalReferenceCode?: Map<string, number>;
+	overageOrderIndex?: OverageOrderIndex;
 	settings: UsageReportSettings;
 	usageKinds: UsageKind[];
 };

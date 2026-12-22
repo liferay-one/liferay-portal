@@ -132,6 +132,9 @@ public class AdminRestController extends OneBaseRestController {
 		).put(
 			"defaultCurrencyCode", CommerceCurrencyConstants.CODE_DEFAULT
 		).put(
+			"quarterlyOrderDayOfMonth",
+			OverageOrderGenerator.QUARTERLY_ORDER_DAY_OF_MONTH
+		).put(
 			"reviewStatusReadyForReview",
 			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW
 		).put(

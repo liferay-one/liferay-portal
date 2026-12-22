@@ -261,7 +261,7 @@ function getUsageProcessSteps(
 		toStep(
 			'overageOrder',
 			formatInspectorText(
-				'the-generator-makes-one-overage-order-for-each-project-product-and-month-from-usage-reports-with-the-review-status-x',
+				'the-generator-makes-one-overage-order-for-each-project-and-quarter-from-usage-reports-with-the-review-status-x',
 				[settings.reviewStatusReadyForReview]
 			),
 			getOverageOrderFacts(usageKind, context)

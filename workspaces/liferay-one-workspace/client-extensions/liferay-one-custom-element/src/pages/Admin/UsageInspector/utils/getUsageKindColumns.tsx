@@ -23,10 +23,10 @@ import type {
 export type UsageKindRow = InspectedUsageDefinition & {usageKind: UsageKind};
 
 function getUsageKindColumns(
+	dueUsageReportCounts: Map<number, number>,
 	processSteps: Map<number, UsageProcessStep[]>,
-	setupFindings: Map<number, UsageFinding[]>,
 	reportFindings: Map<number, UsageFinding[]>,
-	waitingUsageReportCounts: Map<number, number>
+	setupFindings: Map<number, UsageFinding[]>
 ): InspectorTableColumn<UsageKindRow>[] {
 	return [
 		{
@@ -82,9 +82,9 @@ function getUsageKindColumns(
 			value: ({usageKind}) => usageKind.skuRows.length,
 		},
 		{
-			label: 'reports-with-no-order',
+			label: 'reports-due-for-an-order',
 			sortable: true,
-			value: ({id}) => waitingUsageReportCounts.get(id) ?? 0,
+			value: ({id}) => dueUsageReportCounts.get(id) ?? 0,
 		},
 		{
 			label: 'setup-findings',

@@ -11,7 +11,11 @@ import getOverageOrderFindings from './getOverageOrderFindings';
 import getUsageDefinitionFindings from './getUsageDefinitionFindings';
 import getUsageProcessSteps from './getUsageProcessSteps';
 import getUsageReportFindings from './getUsageReportFindings';
-import {toProductIdsByExternalReferenceCode} from './overageOrderUtils';
+import {
+	buildOverageOrderIndex,
+	getEarliestOrderDate,
+	isOverageOrderDue,
+} from './overageOrderUtils';
 import {buildUsageKinds} from './usageInspectorUtils';
 
 import type {Word} from '~/i18n';
@@ -21,13 +25,13 @@ import type {ProductCatalogInspection} from '~/types/productInspection';
 import type {
 	IncompleteUsageCollection,
 	InspectedUsageDefinition,
-	InspectedUsageReport,
 	UsageEntitlementInspection,
 	UsageEntitlementRow,
 	UsageFinding,
 	UsageOverageOrderInspection,
 	UsageProcessStep,
 	UsageReportInspection,
+	WaitingUsageReport,
 } from '~/types/usageInspection';
 
 export type UsageAudit = ReturnType<typeof buildUsageAudit>;
@@ -40,7 +44,12 @@ function buildUsageAudit(
 		usageDefinitions,
 	}: ProductCatalogInspection,
 	index: CatalogIndex,
-	{accountCurrencyInspection, settings, usageReports}: UsageReportInspection,
+	{
+		accountCurrencyInspection,
+		loadedAt,
+		settings,
+		usageReports,
+	}: UsageReportInspection,
 	entitlementInspection?: UsageEntitlementInspection,
 	overageOrderInspection?: UsageOverageOrderInspection
 ) {
@@ -65,28 +74,30 @@ function buildUsageAudit(
 		entitlementsByUsageDefinitionId:
 			entitlementInspection?.entitlementsByUsageDefinitionId,
 		index,
-		overageOrdersByExternalReferenceCode:
-			overageOrders &&
-			new Map(
-				overageOrders.items.map((overageOrder) => [
-					overageOrder.externalReferenceCode,
-					overageOrder,
-				])
-			),
-		productIdsByExternalReferenceCode: toProductIdsByExternalReferenceCode(
-			products?.items ?? []
-		),
+		overageOrderIndex:
+			overageOrderInspection &&
+			buildOverageOrderIndex(overageOrderInspection),
 		settings,
 		usageKinds,
 	};
 
-	const waitingUsageReports = usageReports.items.filter(
-		isWaitingForOverageOrder
-	);
+	const {quarterlyOrderDayOfMonth} = settings;
+
+	const waitingUsageReports = usageReports.items
+		.filter(isWaitingForOverageOrder)
+		.map(
+			(usageReport): WaitingUsageReport => ({
+				...usageReport,
+				earliestOrderDate: getEarliestOrderDate(
+					quarterlyOrderDayOfMonth,
+					usageReport
+				),
+			})
+		);
 
 	const waitingUsageReportsByUsageDefinitionId = new Map<
 		number,
-		InspectedUsageReport[]
+		WaitingUsageReport[]
 	>();
 
 	for (const usageReport of waitingUsageReports) {
@@ -133,6 +144,20 @@ function buildUsageAudit(
 	);
 
 	return {
+		dueUsageReportCounts: new Map(
+			[...waitingUsageReportsByUsageDefinitionId].map(
+				([usageDefinitionId, usageReportsOfUsageDefinition]) => [
+					usageDefinitionId,
+					usageReportsOfUsageDefinition.filter((usageReport) =>
+						isOverageOrderDue(
+							loadedAt,
+							quarterlyOrderDayOfMonth,
+							usageReport
+						)
+					).length,
+				]
+			)
+		),
 		entitlementRows: new Map<number, UsageEntitlementRow[]>(
 			usageKinds.map((usageKind) => [
 				usageKind.usageDefinition.id,

@@ -11,10 +11,7 @@ import {usageOverageOrderInspectionQuery} from '~/services/queries/usageOverageO
 import {usageReportInspectionQuery} from '~/services/queries/usageReportInspectionQuery';
 
 import buildUsageAudit from '../utils/buildUsageAudit';
-import {
-	getOverageOrderExternalReferenceCodes,
-	toProductIdsByExternalReferenceCode,
-} from '../utils/overageOrderUtils';
+import {getOverageOrderScope} from '../utils/overageOrderUtils';
 import {generatesUsageReports} from '../utils/usageInspectorUtils';
 
 import type FetcherError from '~/services/fetcher/FetcherError';
@@ -67,21 +64,16 @@ export default function useUsageInspection() {
 		{revalidateOnFocus: false}
 	);
 
-	const overageOrderExternalReferenceCodes = useMemo(() => {
-		if (!audit || !usageReports.data) {
-			return null;
-		}
-
-		return getOverageOrderExternalReferenceCodes(
-			usageReports.data.usageReports.items,
-			toProductIdsByExternalReferenceCode(audit.inspection.products.items)
-		);
-	}, [audit, usageReports.data]);
+	const overageOrderScope = useMemo(
+		() =>
+			usageReports.data ? getOverageOrderScope(usageReports.data) : null,
+		[usageReports.data]
+	);
 
 	const overageOrders = useDataQuery(
 		usageOverageOrderInspectionQuery(
-			overageOrderExternalReferenceCodes,
-			`${audit?.inspection.loadedAt}-${usageReports.data?.loadedAt}`
+			overageOrderScope,
+			usageReports.data?.loadedAt
 		),
 		{revalidateOnFocus: false}
 	);
@@ -120,7 +112,7 @@ export default function useUsageInspection() {
 			entitlements.isLoading ||
 			overageOrders.isLoading ||
 			(Boolean(audit) && !entitlements.data && !entitlements.error) ||
-			(Boolean(overageOrderExternalReferenceCodes) &&
+			(Boolean(overageOrderScope) &&
 				!overageOrders.data &&
 				!overageOrders.error),
 		reload: () => Promise.all([catalog.mutate(), usageReports.mutate()]),
