@@ -37,8 +37,6 @@ public final class UsageReport {
 		_overageQuantity = jsonObject.optDoubleObject("overageQuantity", null);
 		_overageSkuQuantity = jsonObject.optDoubleObject(
 			"overageSkuQuantity", null);
-		_productExternalReferenceCode = jsonObject.optString(
-			"productExternalReferenceCode");
 		_productName = jsonObject.optString("productName");
 		_projectExternalReferenceCode = jsonObject.optString(
 			"r_projectToUsageReport_c_projectERC");
@@ -110,10 +108,6 @@ public final class UsageReport {
 
 	public Double getOverageSkuQuantity() {
 		return _overageSkuQuantity;
-	}
-
-	public String getProductExternalReferenceCode() {
-		return _productExternalReferenceCode;
 	}
 
 	public String getProductName() {
@@ -193,7 +187,6 @@ public final class UsageReport {
 	private final String _overageCurrency;
 	private final Double _overageQuantity;
 	private final Double _overageSkuQuantity;
-	private final String _productExternalReferenceCode;
 	private final String _productName;
 	private final String _projectExternalReferenceCode;
 	private final long _projectId;

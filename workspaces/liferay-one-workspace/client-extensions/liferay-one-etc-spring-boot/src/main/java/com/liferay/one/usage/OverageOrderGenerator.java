@@ -10,11 +10,13 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.one.constants.CommerceOrderConstants;
 import com.liferay.one.model.Contract;
 import com.liferay.one.model.Project;
+import com.liferay.one.model.UsageDefinition;
 import com.liferay.one.model.UsageReport;
 import com.liferay.one.service.AccountService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.ContractService;
 import com.liferay.one.service.ProjectService;
+import com.liferay.one.service.UsageDefinitionService;
 import com.liferay.one.service.UsageReportService;
 import com.liferay.one.util.OverageOrderUtil;
 import com.liferay.petra.string.StringBundler;
@@ -30,6 +32,7 @@ import java.time.format.DateTimeFormatter;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -140,7 +143,8 @@ public class OverageOrderGenerator {
 	}
 
 	private boolean _generateOverageOrder(
-			String groupName, List<UsageReport> usageReports)
+			String groupName, Map<String, String> units,
+			List<UsageReport> usageReports)
 		throws Exception {
 
 		UsageReport usageReport = usageReports.get(0);
@@ -203,8 +207,7 @@ public class OverageOrderGenerator {
 
 		if (_hasOtherOrder(
 				externalReferenceCode, groupName, orderUsageReports) ||
-			_hasDifferentCurrencies(
-				account, externalReferenceCode, groupName, orderUsageReports)) {
+			_hasDifferentCurrencies(groupName, orderUsageReports)) {
 
 			return false;
 		}
@@ -216,6 +219,7 @@ public class OverageOrderGenerator {
 			externalReferenceCode,
 			OverageOrderUtil.getOrderName(
 				period, project.getExternalReferenceCode()),
+			OverageOrderUtil.getOverageTotals(units, orderUsageReports),
 			project, usageReports);
 
 		if (order == null) {
@@ -274,11 +278,25 @@ public class OverageOrderGenerator {
 
 		int generatedCount = 0;
 
+		Map<String, String> units = new HashMap<>();
+
+		if (!usageReportsMap.isEmpty()) {
+			for (UsageDefinition usageDefinition :
+					_usageDefinitionService.getUsageDefinitions()) {
+
+				units.put(
+					usageDefinition.getExternalReferenceCode(),
+					usageDefinition.getUnit());
+			}
+		}
+
 		for (Map.Entry<String, List<UsageReport>> entry :
 				usageReportsMap.entrySet()) {
 
 			try {
-				if (_generateOverageOrder(entry.getKey(), entry.getValue())) {
+				if (_generateOverageOrder(
+						entry.getKey(), units, entry.getValue())) {
+
 					generatedCount++;
 				}
 			}
@@ -365,35 +383,41 @@ public class OverageOrderGenerator {
 	}
 
 	private boolean _hasDifferentCurrencies(
-			Account account, String externalReferenceCode, String groupName,
-			List<UsageReport> usageReports)
+			String groupName, List<UsageReport> usageReports)
 		throws Exception {
 
-		Map<String, String> currencyCodes = new TreeMap<>();
+		Set<String> contractExternalReferenceCodes = new TreeSet<>();
 
 		for (UsageReport usageReport : usageReports) {
 			String contractExternalReferenceCode =
 				usageReport.getContractExternalReferenceCode();
 
-			if (Validator.isNull(contractExternalReferenceCode) ||
-				currencyCodes.containsKey(contractExternalReferenceCode)) {
-
+			if (Validator.isNull(contractExternalReferenceCode)) {
 				continue;
 			}
 
-			Contract contract =
-				_contractService.fetchContractByExternalReferenceCode(
-					contractExternalReferenceCode);
+			contractExternalReferenceCodes.add(contractExternalReferenceCode);
+		}
 
-			if (contract == null) {
+		if (contractExternalReferenceCodes.size() <= 1) {
+			return false;
+		}
+
+		Map<String, String> currencyCodes = new TreeMap<>();
+
+		for (String contractExternalReferenceCode :
+				contractExternalReferenceCodes) {
+
+			String currencyCode =
+				_commerceOrderService.fetchContractCurrencyCode(
+					_contractService.fetchContractByExternalReferenceCode(
+						contractExternalReferenceCode));
+
+			if (currencyCode == null) {
 				continue;
 			}
 
-			currencyCodes.put(
-				contractExternalReferenceCode,
-				_commerceOrderService.getOverageOrderCurrencyCode(
-					account.getExternalReferenceCode(), contract,
-					externalReferenceCode));
+			currencyCodes.put(contractExternalReferenceCode, currencyCode);
 		}
 
 		Set<String> distinctCurrencyCodes = new HashSet<>(
@@ -559,6 +583,9 @@ public class OverageOrderGenerator {
 
 	@Autowired
 	private ProjectService _projectService;
+
+	@Autowired
+	private UsageDefinitionService _usageDefinitionService;
 
 	@Autowired
 	private UsageReportService _usageReportService;
