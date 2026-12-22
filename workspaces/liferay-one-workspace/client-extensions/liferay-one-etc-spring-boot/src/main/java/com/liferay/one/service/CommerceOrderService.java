@@ -104,9 +104,9 @@ public class CommerceOrderService extends OneBaseService {
 
 	public Order addOverageOrder(
 			com.liferay.headless.admin.user.client.dto.v1_0.Account account,
-			Contract contract, String externalReferenceCode, String name,
-			String overageTotals, Project project,
-			List<UsageReport> usageReports)
+			Contract contract, String contractCurrencyCode,
+			String externalReferenceCode, String name, String overageTotals,
+			Project project, List<UsageReport> usageReports)
 		throws Exception {
 
 		Order existingOrder = fetchOrderByExternalReferenceCode(
@@ -157,6 +157,21 @@ public class CommerceOrderService extends OneBaseService {
 				return null;
 			}
 
+			if ((contractCurrencyCode != null) &&
+				!Objects.equals(
+					contractCurrencyCode, existingOrder.getCurrencyCode())) {
+
+				_log.error(
+					StringBundler.concat(
+						"Unable to add usage reports to overage order ",
+						existingOrder.getId(), " because its currency ",
+						existingOrder.getCurrencyCode(),
+						" is not the contract currency ",
+						contractCurrencyCode));
+
+				return null;
+			}
+
 			for (UsageReport usageReport : newUsageReports) {
 				if (_hasOverageOrderItem(orderItems, usageReport)) {
 					_log.error(
@@ -198,8 +213,8 @@ public class CommerceOrderService extends OneBaseService {
 
 		order.setChannelId(channel::getId);
 
-		String currencyCode = getOverageOrderCurrencyCode(
-			account.getExternalReferenceCode(), contract,
+		String currencyCode = _getOverageOrderCurrencyCode(
+			account.getExternalReferenceCode(), contract, contractCurrencyCode,
 			externalReferenceCode);
 
 		order.setCurrencyCode(() -> currencyCode);
@@ -957,43 +972,6 @@ public class CommerceOrderService extends OneBaseService {
 		throws Exception {
 
 		return _getOrders(filterString, Integer.MAX_VALUE, nestedFields, null);
-	}
-
-	public String getOverageOrderCurrencyCode(
-			String accountExternalReferenceCode, Contract contract,
-			String externalReferenceCode)
-		throws Exception {
-
-		String contractCurrencyCode = fetchContractCurrencyCode(contract);
-
-		if (contractCurrencyCode != null) {
-			return contractCurrencyCode;
-		}
-
-		if (_log.isWarnEnabled()) {
-			String opportunityId = null;
-
-			if (contract != null) {
-				opportunityId = contract.getOpportunityId();
-			}
-
-			_log.warn(
-				StringBundler.concat(
-					"Unable to find the contract currency of overage order ",
-					externalReferenceCode, " in opportunity order \"",
-					opportunityId, "\". The overage order uses the currency ",
-					"of account ", accountExternalReferenceCode, "."));
-		}
-
-		String currencyCode =
-			_commerceAccountCurrencyService.getAccountCurrencyCode(
-				accountExternalReferenceCode);
-
-		if (Validator.isNotNull(currencyCode)) {
-			return currencyCode;
-		}
-
-		return CommerceCurrencyConstants.CODE_DEFAULT;
 	}
 
 	@Async
@@ -2590,6 +2568,41 @@ public class CommerceOrderService extends OneBaseService {
 		}
 
 		return ordersList;
+	}
+
+	private String _getOverageOrderCurrencyCode(
+			String accountExternalReferenceCode, Contract contract,
+			String contractCurrencyCode, String externalReferenceCode)
+		throws Exception {
+
+		if (contractCurrencyCode != null) {
+			return contractCurrencyCode;
+		}
+
+		if (_log.isWarnEnabled()) {
+			String opportunityId = null;
+
+			if (contract != null) {
+				opportunityId = contract.getOpportunityId();
+			}
+
+			_log.warn(
+				StringBundler.concat(
+					"Unable to find the contract currency of overage order ",
+					externalReferenceCode, " in opportunity order \"",
+					opportunityId, "\". The overage order uses the currency ",
+					"of account ", accountExternalReferenceCode, "."));
+		}
+
+		String currencyCode =
+			_commerceAccountCurrencyService.getAccountCurrencyCode(
+				accountExternalReferenceCode);
+
+		if (Validator.isNotNull(currencyCode)) {
+			return currencyCode;
+		}
+
+		return CommerceCurrencyConstants.CODE_DEFAULT;
 	}
 
 	private Map<String, Object> _getOverageOrderCustomFields(

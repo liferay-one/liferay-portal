@@ -31,6 +31,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -88,58 +89,6 @@ public class OverageOrderGenerator {
 
 	public void releaseLock() {
 		_generating.set(false);
-	}
-
-	private Contract _fetchContract(
-			String groupName, List<UsageReport> usageReports)
-		throws Exception {
-
-		List<UsageReport> sortedUsageReports = new ArrayList<>(usageReports);
-
-		sortedUsageReports.sort(
-			Comparator.comparing(
-				UsageReport::getDateFromInstant
-			).thenComparingLong(
-				UsageReport::getUsageReportId
-			));
-
-		Set<String> contractExternalReferenceCodes = new LinkedHashSet<>();
-
-		for (UsageReport usageReport : sortedUsageReports) {
-			String contractExternalReferenceCode =
-				usageReport.getContractExternalReferenceCode();
-
-			if (Validator.isNull(contractExternalReferenceCode)) {
-				continue;
-			}
-
-			contractExternalReferenceCodes.add(contractExternalReferenceCode);
-		}
-
-		if ((contractExternalReferenceCodes.size() > 1) &&
-			_log.isWarnEnabled()) {
-
-			_log.warn(
-				StringBundler.concat(
-					"The usage reports of ", groupName,
-					" have different contracts ",
-					contractExternalReferenceCodes, ". The overage order uses ",
-					"the first contract that exists."));
-		}
-
-		for (String contractExternalReferenceCode :
-				contractExternalReferenceCodes) {
-
-			Contract contract =
-				_contractService.fetchContractByExternalReferenceCode(
-					contractExternalReferenceCode);
-
-			if (contract != null) {
-				return contract;
-			}
-		}
-
-		return null;
 	}
 
 	private boolean _generateOverageOrder(
@@ -206,8 +155,26 @@ public class OverageOrderGenerator {
 		}
 
 		if (_hasOtherOrder(
-				externalReferenceCode, groupName, orderUsageReports) ||
-			_hasDifferentCurrencies(groupName, orderUsageReports)) {
+				externalReferenceCode, groupName, orderUsageReports)) {
+
+			return false;
+		}
+
+		Map<String, Contract> contracts = _getContracts(
+			groupName, orderUsageReports);
+
+		Map<String, String> contractCurrencyCodes = _getContractCurrencyCodes(
+			contracts);
+
+		Set<String> currencyCodes = new HashSet<>(
+			contractCurrencyCodes.values());
+
+		if (currencyCodes.size() > 1) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to generate the overage order for ", groupName,
+					" because its contracts have different currencies ",
+					contractCurrencyCodes));
 
 			return false;
 		}
@@ -215,7 +182,7 @@ public class OverageOrderGenerator {
 		_warnMissingYearMonths(groupName, quarterUsageReports, usageReport);
 
 		Order order = _commerceOrderService.addOverageOrder(
-			account, _fetchContract(groupName, orderUsageReports),
+			account, _getFirst(contracts.values()), _getFirst(currencyCodes),
 			externalReferenceCode,
 			OverageOrderUtil.getOrderName(
 				period, project.getExternalReferenceCode()),
@@ -318,6 +285,91 @@ public class OverageOrderGenerator {
 		}
 	}
 
+	private Map<String, String> _getContractCurrencyCodes(
+			Map<String, Contract> contracts)
+		throws Exception {
+
+		Map<String, String> contractCurrencyCodes = new TreeMap<>();
+
+		for (Map.Entry<String, Contract> entry : contracts.entrySet()) {
+			String contractCurrencyCode =
+				_commerceOrderService.fetchContractCurrencyCode(
+					entry.getValue());
+
+			if (contractCurrencyCode == null) {
+				continue;
+			}
+
+			contractCurrencyCodes.put(entry.getKey(), contractCurrencyCode);
+		}
+
+		return contractCurrencyCodes;
+	}
+
+	private Map<String, Contract> _getContracts(
+			String groupName, List<UsageReport> usageReports)
+		throws Exception {
+
+		List<UsageReport> sortedUsageReports = new ArrayList<>(usageReports);
+
+		sortedUsageReports.sort(
+			Comparator.comparing(
+				UsageReport::getDateFromInstant
+			).thenComparingLong(
+				UsageReport::getUsageReportId
+			));
+
+		Set<String> contractExternalReferenceCodes = new LinkedHashSet<>();
+
+		for (UsageReport usageReport : sortedUsageReports) {
+			String contractExternalReferenceCode =
+				usageReport.getContractExternalReferenceCode();
+
+			if (Validator.isNull(contractExternalReferenceCode)) {
+				continue;
+			}
+
+			contractExternalReferenceCodes.add(contractExternalReferenceCode);
+		}
+
+		if ((contractExternalReferenceCodes.size() > 1) &&
+			_log.isWarnEnabled()) {
+
+			_log.warn(
+				StringBundler.concat(
+					"The usage reports of ", groupName,
+					" have different contracts ",
+					contractExternalReferenceCodes, ". The overage order uses ",
+					"the first contract that exists."));
+		}
+
+		Map<String, Contract> contracts = new LinkedHashMap<>();
+
+		for (String contractExternalReferenceCode :
+				contractExternalReferenceCodes) {
+
+			Contract contract =
+				_contractService.fetchContractByExternalReferenceCode(
+					contractExternalReferenceCode);
+
+			if (contract == null) {
+				continue;
+			}
+
+			contracts.put(contractExternalReferenceCode, contract);
+		}
+
+		return contracts;
+	}
+
+	private <T> T _getFirst(Collection<T> collection) {
+		for (T element : collection) {
+			return element;
+		}
+
+		return null;
+	}
+
 	private YearMonth _getFirstYearMonth(UsageReport usageReport) {
 		YearMonth yearMonth = _getYearMonth(usageReport);
 
@@ -380,60 +432,6 @@ public class OverageOrderGenerator {
 		Instant dateFromInstant = usageReport.getDateFromInstant();
 
 		return YearMonth.from(dateFromInstant.atZone(ZoneOffset.UTC));
-	}
-
-	private boolean _hasDifferentCurrencies(
-			String groupName, List<UsageReport> usageReports)
-		throws Exception {
-
-		Set<String> contractExternalReferenceCodes = new TreeSet<>();
-
-		for (UsageReport usageReport : usageReports) {
-			String contractExternalReferenceCode =
-				usageReport.getContractExternalReferenceCode();
-
-			if (Validator.isNull(contractExternalReferenceCode)) {
-				continue;
-			}
-
-			contractExternalReferenceCodes.add(contractExternalReferenceCode);
-		}
-
-		if (contractExternalReferenceCodes.size() <= 1) {
-			return false;
-		}
-
-		Map<String, String> currencyCodes = new TreeMap<>();
-
-		for (String contractExternalReferenceCode :
-				contractExternalReferenceCodes) {
-
-			String currencyCode =
-				_commerceOrderService.fetchContractCurrencyCode(
-					_contractService.fetchContractByExternalReferenceCode(
-						contractExternalReferenceCode));
-
-			if (currencyCode == null) {
-				continue;
-			}
-
-			currencyCodes.put(contractExternalReferenceCode, currencyCode);
-		}
-
-		Set<String> distinctCurrencyCodes = new HashSet<>(
-			currencyCodes.values());
-
-		if (distinctCurrencyCodes.size() <= 1) {
-			return false;
-		}
-
-		_log.error(
-			StringBundler.concat(
-				"Unable to generate the overage order for ", groupName,
-				" because its contracts have different currencies ",
-				currencyCodes));
-
-		return true;
 	}
 
 	private boolean _hasOtherOrder(
