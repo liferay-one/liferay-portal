@@ -254,7 +254,7 @@ The workspace rule is: the batch client extension holds definitions, configurati
 | Object relationships (52) | batch `04` | none | none | none |
 | Account restrictions (12) | batch `05` | none | none | none |
 | Validation rule (1) | `scripts/seed/batch-records`, which the seed creates when it is missing. UAT and production got it from the batch before 2026-11-08 (finding 11). | none | none | none |
-| Custom fields (expando, 81 columns on 7 models) | site initializer `expando-columns.json` | site initializer `expando-values.json` | none | migration |
+| Custom fields (expando, 87 columns on 7 models) | site initializer `expando-columns.json` | site initializer `expando-values.json` | none | migration |
 | Commerce channel | site initializer `commerce-channel.json` | none | none | none |
 | Channel payment methods | none | bootstrap `set_payment_methods.sh` | none | none |
 | Commerce catalogs | batch `06` (`LIFERAY_INC_CATALOG`) | none | seed `05` (the IGNEK publisher catalog) | migration (marketplace publishers) |
