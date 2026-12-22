@@ -31,6 +31,7 @@ import type {UsageKindRow} from './utils/getUsageKindColumns';
 
 function UsageInspectorContent({
 	usageAudit: {
+		dueUsageReportCounts,
 		entitlementsByUsageDefinitionId,
 		incompleteCollections,
 		processSteps,
@@ -38,7 +39,6 @@ function UsageInspectorContent({
 		setupFindings,
 		usageKinds,
 		usageReports,
-		waitingUsageReportsByUsageDefinitionId,
 	},
 }: {
 	usageAudit: UsageAudit;
@@ -62,28 +62,15 @@ function UsageInspectorContent({
 		[usageKinds]
 	);
 
-	const waitingUsageReportCounts = useMemo(
-		() =>
-			new Map(
-				[...waitingUsageReportsByUsageDefinitionId].map(
-					([usageDefinitionId, waitingUsageReports]) => [
-						usageDefinitionId,
-						waitingUsageReports.length,
-					]
-				)
-			),
-		[waitingUsageReportsByUsageDefinitionId]
-	);
-
 	const columns = useMemo(
 		() =>
 			getUsageKindColumns(
+				dueUsageReportCounts,
 				processSteps,
-				setupFindings,
 				reportFindings,
-				waitingUsageReportCounts
+				setupFindings
 			),
-		[processSteps, reportFindings, setupFindings, waitingUsageReportCounts]
+		[dueUsageReportCounts, processSteps, reportFindings, setupFindings]
 	);
 
 	const setupProblemIds = useMemo(
@@ -100,9 +87,10 @@ function UsageInspectorContent({
 		setupProblemIds.has(id)
 	);
 
-	const waitingUsageReportCount = [
-		...waitingUsageReportCounts.values(),
-	].reduce((total, count) => total + count, 0);
+	const dueUsageReportCount = [...dueUsageReportCounts.values()].reduce(
+		(total, count) => total + count,
+		0
+	);
 
 	return (
 		<>
@@ -121,15 +109,15 @@ function UsageInspectorContent({
 						value: setupProblemIds.size,
 					},
 					{
-						label: 'reports-with-no-order',
+						label: 'reports-due-for-an-order',
 						severity: usageReports.error
 							? 'danger'
-							: waitingUsageReportCount
+							: dueUsageReportCount
 								? 'warning'
 								: undefined,
 						value: usageReports.error
 							? undefined
-							: waitingUsageReportCount,
+							: dueUsageReportCount,
 					},
 				]}
 			/>

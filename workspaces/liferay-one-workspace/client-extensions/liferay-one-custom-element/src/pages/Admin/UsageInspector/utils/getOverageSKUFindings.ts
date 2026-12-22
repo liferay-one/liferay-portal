@@ -9,7 +9,6 @@ import formatInspectorText from '~/pages/Admin/ProductInspector/utils/formatInsp
 import getOverageSKUGuidance from './getOverageSKUGuidance';
 import {
 	generatesUsageReports,
-	getAllotmentProducts,
 	getOverageSKUExternalReferenceCodes,
 	toEntitlementDefinitionRecord,
 	toSKURecord,
@@ -26,7 +25,6 @@ function getOverageSKUFindings(
 ): UsageFinding[] {
 	const {
 		index: {productsBySKU},
-		settings,
 		usageKinds,
 	} = context;
 
@@ -41,15 +39,10 @@ function getOverageSKUFindings(
 	const overageSKUExternalReferenceCodes =
 		getOverageSKUExternalReferenceCodes(usageKind);
 
-	const allotmentProducts = getAllotmentProducts(usageKind, settings);
-
 	const sharingUsageKinds = usageKinds.filter(
 		(otherUsageKind) =>
 			otherUsageKind !== usageKind &&
-			generatesUsageReports(otherUsageKind.usageDefinition) &&
-			getAllotmentProducts(otherUsageKind, settings).some((product) =>
-				allotmentProducts.includes(product)
-			)
+			generatesUsageReports(otherUsageKind.usageDefinition)
 	);
 
 	const sharedSKUExternalReferenceCodes = sharingUsageKinds.flatMap(
@@ -121,7 +114,7 @@ function getOverageSKUFindings(
 						}
 					)
 				),
-			'another-usage-definition-of-the-same-product-uses-the-same-overage-sku',
+			'another-usage-definition-uses-the-same-overage-sku',
 			'warning',
 			{fixValues: [overageSKUField]}
 		),

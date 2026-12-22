@@ -11,21 +11,44 @@ import {
 	getOrderKey,
 	getOrderKeyCounts,
 	getOverageOrderExternalReferenceCode,
+	getYearMonth,
 } from './overageOrderUtils';
 import {toUsageFinding, toUsageReportRecord} from './usageInspectorUtils';
 
 import type {
 	InspectedOverageOrder,
+	InspectedOverageOrderItem,
 	InspectedUsageReport,
 	UsageFinding,
 } from '~/types/usageInspection';
 
+import type {OverageOrderIndex} from './overageOrderUtils';
 import type {UsageInspectionContext} from './usageInspectorUtils';
+
+type BlockingOrder = Pick<InspectedOverageOrder, 'id'> &
+	Partial<InspectedOverageOrder>;
+
+function isForSameMonth(
+	{customFields = []}: InspectedOverageOrderItem,
+	{dateFrom}: InspectedUsageReport
+) {
+	const startDate = String(
+		customFields.find(({name}) => name === 'startDate')?.customValue
+			?.data ?? ''
+	);
+
+	return (
+		!Date.parse(startDate) ||
+		getYearMonth(startDate) === getYearMonth(dateFrom)
+	);
+}
 
 function hasOrderItemWithSKUOfAnotherUsageReport(
 	{orderItems = []}: InspectedOverageOrder,
-	{externalReferenceCode, skuExternalReferenceCode}: InspectedUsageReport
+	usageReport: InspectedUsageReport
 ) {
+	const {externalReferenceCode, skuExternalReferenceCode} = usageReport;
+
 	const isOnOrder = orderItems.some(
 		(orderItem) => orderItem.externalReferenceCode === externalReferenceCode
 	);
@@ -34,45 +57,111 @@ function hasOrderItemWithSKUOfAnotherUsageReport(
 		!isOnOrder &&
 		orderItems.some(
 			(orderItem) =>
-				orderItem.skuExternalReferenceCode === skuExternalReferenceCode
+				orderItem.skuExternalReferenceCode ===
+					skuExternalReferenceCode &&
+				isForSameMonth(orderItem, usageReport)
 		)
 	);
 }
 
-function getOverageOrderFindings(
+function getBlockingOrders(
 	{
+		orderIdsByExternalReferenceCode,
 		overageOrdersByExternalReferenceCode,
-		productIdsByExternalReferenceCode,
-	}: UsageInspectionContext,
+		overageOrdersById,
+	}: OverageOrderIndex,
+	externalReferenceCode: string
+): BlockingOrder[] {
+	const overageOrder = overageOrdersByExternalReferenceCode.get(
+		externalReferenceCode
+	);
+
+	const orderIds = new Set(
+		orderIdsByExternalReferenceCode.get(externalReferenceCode)
+	);
+
+	if (overageOrder?.orderStatus === ORDER_STATUS_PENDING) {
+		orderIds.delete(overageOrder.id);
+	}
+	else if (overageOrder) {
+		orderIds.add(overageOrder.id);
+	}
+
+	return [...orderIds].map(
+		(orderId) => overageOrdersById.get(orderId) ?? {id: orderId}
+	);
+}
+
+function isNotPending({orderStatus}: BlockingOrder) {
+	return orderStatus !== undefined && orderStatus !== ORDER_STATUS_PENDING;
+}
+
+function toBlockingOrderDetail({
+	id,
+	orderStatus,
+	orderStatusInfo,
+}: BlockingOrder) {
+	return orderStatus === undefined
+		? formatInspectorText('order-x-did-not-load', [String(id)])
+		: formatInspectorText('order-x-has-the-status-x', [
+				String(id),
+				orderStatusInfo?.label_i18n ?? String(orderStatus),
+			]);
+}
+
+function getOverageOrderFindings(
+	{overageOrderIndex}: UsageInspectionContext,
 	usageReports: InspectedUsageReport[],
 	waitingUsageReports: InspectedUsageReport[]
 ): UsageFinding[] {
-	if (
-		!overageOrdersByExternalReferenceCode ||
-		!productIdsByExternalReferenceCode
-	) {
+	if (!overageOrderIndex) {
 		return [];
 	}
 
 	const orderKeyCounts = getOrderKeyCounts(waitingUsageReports);
 
+	const externalReferenceCodesWithRepeatedSKU = new Set(
+		waitingUsageReports
+			.filter(
+				(usageReport) =>
+					(orderKeyCounts.get(getOrderKey(usageReport)) ?? 0) > 1
+			)
+			.map(getOverageOrderExternalReferenceCode)
+	);
+
 	const refusedUsageReports = usageReports.flatMap((usageReport) => {
-		const overageOrder = overageOrdersByExternalReferenceCode.get(
-			getOverageOrderExternalReferenceCode(
-				usageReport,
-				productIdsByExternalReferenceCode
-			) ?? ''
-		);
+		const externalReferenceCode =
+			getOverageOrderExternalReferenceCode(usageReport);
 
 		if (
-			!overageOrder ||
-			(orderKeyCounts.get(getOrderKey(usageReport)) ?? 0) > 1
+			!externalReferenceCode ||
+			externalReferenceCodesWithRepeatedSKU.has(externalReferenceCode)
 		) {
 			return [];
 		}
 
-		return [{overageOrder, usageReport}];
+		return [
+			{
+				blockingOrders: getBlockingOrders(
+					overageOrderIndex,
+					externalReferenceCode
+				),
+				overageOrder:
+					overageOrderIndex.overageOrdersByExternalReferenceCode.get(
+						externalReferenceCode
+					),
+				usageReport,
+			},
+		];
 	});
+
+	const toBlockedUsageReportRecord = ({
+		blockingOrders,
+		usageReport,
+	}: (typeof refusedUsageReports)[number]) =>
+		toUsageReportRecord(usageReport, {
+			detail: blockingOrders.map(toBlockingOrderDetail).join(' '),
+		});
 
 	const skuField = i18n.translate('sku-external-reference-code');
 
@@ -81,22 +170,8 @@ function getOverageOrderFindings(
 			'overageOrder',
 			'usageReports',
 			refusedUsageReports
-				.filter(
-					({overageOrder}) =>
-						overageOrder.orderStatus !== ORDER_STATUS_PENDING
-				)
-				.map(({overageOrder, usageReport}) =>
-					toUsageReportRecord(usageReport, {
-						detail: formatInspectorText(
-							'order-x-has-the-status-x',
-							[
-								String(overageOrder.id),
-								overageOrder.orderStatusInfo?.label_i18n ??
-									String(overageOrder.orderStatus),
-							]
-						),
-					})
-				),
+				.filter(({blockingOrders}) => blockingOrders.some(isNotPending))
+				.map(toBlockedUsageReportRecord),
 			'the-overage-order-of-usage-reports-is-not-pending',
 			'danger'
 		),
@@ -105,25 +180,40 @@ function getOverageOrderFindings(
 			'usageReports',
 			refusedUsageReports
 				.filter(
-					({overageOrder, usageReport}) =>
-						overageOrder.orderStatus === ORDER_STATUS_PENDING &&
-						hasOrderItemWithSKUOfAnotherUsageReport(
-							overageOrder,
-							usageReport
-						)
+					({blockingOrders}) =>
+						blockingOrders.length &&
+						!blockingOrders.some(isNotPending)
 				)
-				.map(({overageOrder, usageReport}) =>
-					toUsageReportRecord(usageReport, {
-						detail: formatInspectorText(
-							'order-x-has-a-line-with-x-x',
-							[
-								String(overageOrder.id),
-								skuField,
-								usageReport.skuExternalReferenceCode ?? '',
+				.map(toBlockedUsageReportRecord),
+			'the-quarter-of-usage-reports-has-another-overage-order',
+			'danger'
+		),
+		...toUsageFinding(
+			'overageOrder',
+			'usageReports',
+			refusedUsageReports.flatMap(
+				({blockingOrders, overageOrder, usageReport}) =>
+					!blockingOrders.length &&
+					overageOrder &&
+					hasOrderItemWithSKUOfAnotherUsageReport(
+						overageOrder,
+						usageReport
+					)
+						? [
+								toUsageReportRecord(usageReport, {
+									detail: formatInspectorText(
+										'order-x-has-a-line-with-x-x',
+										[
+											String(overageOrder.id),
+											skuField,
+											usageReport.skuExternalReferenceCode ??
+												'',
+										]
+									),
+								}),
 							]
-						),
-					})
-				),
+						: []
+			),
 			'the-pending-overage-order-has-the-overage-sku-of-usage-reports',
 			'danger',
 			{fixValues: [skuField], messageValues: [skuField]}
