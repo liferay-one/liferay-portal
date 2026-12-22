@@ -253,11 +253,11 @@ export default {
 	'anonymous-page-views-apv': 'Anonymous Page Views (APV)',
 	'another-generation-of-overage-orders-is-in-progress':
 		'Another Generation of Overage Orders Is in Progress',
-	'another-usage-definition-of-the-same-product-uses-the-same-overage-sku':
-		'Another usage definition of the same product uses the same overage SKU.',
-	'another-usage-definition-of-the-same-product-uses-the-same-overage-sku-effect':
-		'A project with overage for the two usage definitions in one month gets no overage order.',
-	'another-usage-definition-of-the-same-product-uses-the-same-overage-sku-fix':
+	'another-usage-definition-uses-the-same-overage-sku':
+		'Another usage definition uses the same overage SKU.',
+	'another-usage-definition-uses-the-same-overage-sku-effect':
+		'A project with overage for the two usage definitions in one month gets no overage order for the quarter.',
+	'another-usage-definition-uses-the-same-overage-sku-fix':
 		'Set {0} to a different SKU on the entitlement definitions of one usage definition.',
 	'another-user-already-submitted-the-analytics-cloud-activation-request':
 		'Another user already submitted the Analytics Cloud activation request.',
@@ -729,6 +729,7 @@ export default {
 	'each': 'each',
 	'each-step-shows-the-values-that-the-generator-uses-and-the-missing-values':
 		'Each step shows the values that the generator uses and the missing values.',
+	'earliest-order-date': 'Earliest Order Date',
 	'ecm': 'ECM',
 	'edit': 'Edit',
 	'edit-account-details': 'Edit Account Details',
@@ -1522,6 +1523,7 @@ export default {
 	'order-status': 'Order Status',
 	'order-summary': 'Order Summary',
 	'order-type': 'Order Type',
+	'order-x-did-not-load': 'Order {0} did not load.',
 	'order-x-has-a-line-with-x-x': 'Order {0} has a line with {1} {2}.',
 	'order-x-has-the-status-x': 'Order {0} has the status {1}.',
 	'orders': 'Orders',
@@ -1681,7 +1683,6 @@ export default {
 	'product': 'Product',
 	'product-details': 'Product Details',
 	'product-environment': 'Product Environment',
-	'product-external-reference-code': 'Product External Reference Code',
 	'product-id': 'Product ID',
 	'product-inspector': 'Product Inspector',
 	'product-name': 'Product Name',
@@ -1851,7 +1852,7 @@ export default {
 	'report-and-export-api-calls-to-ldp-this-month-including-calls-you-initiate-on-top-of-product-functions-excludes-data-ingestion-and-liferays-own-built-in-calls-resets-monthly':
 		"Report and export API calls to LDP this month, including calls you initiate on top of product functions. Excludes data ingestion and Liferay's own built-in calls. Resets monthly.",
 	'report-findings': 'Report Findings',
-	'reports-with-no-order': 'Reports With No Order',
+	'reports-due-for-an-order': 'Reports Due for an Order',
 	'request-a-marketplace-publisher-account':
 		'Request a Marketplace Publisher Account',
 	'request-access': 'Request Access',
@@ -2006,8 +2007,6 @@ export default {
 		'Set {0} to the external reference code of the account of the project.',
 	'set-x-to-the-external-reference-code-of-the-account-of-the-project-x':
 		'Set {0} to the external reference code of the account of the project {1}.',
-	'set-x-to-the-external-reference-code-of-the-product-of-the-allotment-sku':
-		'Set {0} to the external reference code of the product that has the {1} SKU.',
 	'set-x-to-the-external-reference-code-of-the-sku-that-bills-the-overage-of-this-usage':
 		'Set {0} to the external reference code of the SKU that bills the overage of this usage.',
 	'set-x-to-the-first-day-of-the-month-of-the-usage':
@@ -2268,8 +2267,8 @@ export default {
 	'the-file-may-have-been-deleted': 'The file may have been deleted.',
 	'the-generator-divides-the-overage-by-x-and-rounds-up-to-x':
 		'The generator divides the overage by {0} and rounds up to {1}.',
-	'the-generator-makes-one-overage-order-for-each-project-product-and-month-from-usage-reports-with-the-review-status-x':
-		'The generator makes one overage order for each project, product, and month from usage reports with the review status {0}.',
+	'the-generator-makes-one-overage-order-for-each-project-and-quarter-from-usage-reports-with-the-review-status-x':
+		'The generator makes one overage order for each project and quarter from usage reports with the review status {0}.',
 	'the-generator-makes-one-usage-report-for-each-account-and-month':
 		'The generator makes one usage report for each account and month.',
 	'the-generator-makes-one-usage-report-for-each-project-and-month':
@@ -2297,7 +2296,7 @@ export default {
 	'the-order-must-be-completed-before-licensing-this-app.':
 		'The order must be completed before licensing this app.',
 	'the-overage-order-of-usage-reports-is-not-pending':
-		'The overage order of the project, product, and month of these usage reports is not pending.',
+		'The overage order of the project and quarter of these usage reports is not pending.',
 	'the-overage-order-of-usage-reports-is-not-pending-effect':
 		'The generator does not add these usage reports to the order.',
 	'the-overage-order-of-usage-reports-is-not-pending-fix':
@@ -2305,11 +2304,11 @@ export default {
 	'the-overage-sku-matches-no-product':
 		'The overage SKU matches no product SKU.',
 	'the-pending-overage-order-has-the-overage-sku-of-usage-reports':
-		'The pending overage order of the project, product, and month already has a line with the {0} of these usage reports.',
+		'The pending overage order of the project and quarter already has a line with the {0} and the month of these usage reports.',
 	'the-pending-overage-order-has-the-overage-sku-of-usage-reports-effect':
 		'The generator does not add these usage reports to the order.',
 	'the-pending-overage-order-has-the-overage-sku-of-usage-reports-fix':
-		'Correct the setup that gives two usage reports of one project, product, and month the same {0}. Then use Recalculate Overage on the usage report, and Generate Overage Orders.',
+		'Correct the setup that gives two usage reports of one project and month the same {0}. Then use Recalculate Overage on the usage report, and Generate Overage Orders.',
 	'the-price-of-this-upgrade-could-not-be-loaded':
 		'The price of this upgrade could not be loaded.',
 	'the-product-has-no-project-item-type-specification':
@@ -2319,6 +2318,12 @@ export default {
 	'the-product-was-not-found-in-the-catalog':
 		'The product was not found in the catalog.',
 	'the-published-version-is-x': 'The published version is {0}.',
+	'the-quarter-of-usage-reports-has-another-overage-order':
+		'Another overage order has usage reports of the project and quarter of these usage reports.',
+	'the-quarter-of-usage-reports-has-another-overage-order-effect':
+		'The generator does not add these usage reports to an order, because the quarter could be billed two times.',
+	'the-quarter-of-usage-reports-has-another-overage-order-fix':
+		'When the other order is not approved, delete it and its usage reports. Then generate the usage reports of those months again, and use Generate Overage Orders.',
 	'the-records-could-not-be-loaded':
 		'The records could not be loaded. The object definition can be missing on this environment.',
 	'the-requested-activation-key-exceeds-the-purchased-subscriptions-for-this-liferay-project-in-case-of-unauthorized-use-liferay-can-request-financial-compensation-for-breach-of-use':
@@ -2332,8 +2337,8 @@ export default {
 	'the-selected-project-does-not-meet-the-necessary-resource-requirements-for-this-app-please-contact-sales-to-request-additional-resources':
 		'The selected project does not meet the necessary resource requirements for this app. Please contact Sales to request additional resources.',
 	'the-setup-gives-no-overage-pricing': 'The setup gives no overage pricing.',
-	'the-sidecar-generated-the-overage-orders-for-x-and-earlier':
-		'The sidecar generated the overage orders for {0} and earlier.',
+	'the-sidecar-generated-the-overage-orders-that-are-due-for-x-and-earlier':
+		'The sidecar generated the overage orders that are due for {0} and earlier.',
 	'the-sidecar-recalculated-the-overage-of-usage-report-x':
 		'The sidecar recalculated the overage of usage report {0}.',
 	'the-sku-matches-no-product': 'The SKU matches no product.',
@@ -2650,12 +2655,10 @@ export default {
 		'The overage order uses the currency {0} when the contract has no currency.',
 	'usage-reports-are-for-an-account-with-no-account-channel-currency-fix':
 		'Set the currency of the account in the channel {1} only if {0} is not correct.',
-	'usage-reports-have-no-account-or-no-product':
-		'Usage reports have no {0} or no {1}.',
-	'usage-reports-have-no-account-or-no-product-effect':
+	'usage-reports-have-no-account': 'Usage reports have no {0}.',
+	'usage-reports-have-no-account-effect':
 		'The generator makes no overage order.',
-	'usage-reports-have-no-account-or-no-product-fix':
-		'Set {0} and {1} on each usage report below.',
+	'usage-reports-have-no-account-fix': 'Set {0} on each usage report below.',
 	'usage-reports-have-no-overage-sku-quantity':
 		'In usage reports, {0} is empty or 0.',
 	'usage-reports-have-no-overage-sku-quantity-effect':
@@ -2677,11 +2680,11 @@ export default {
 		'Set the fields of each usage report below to the values shown.',
 	'usage-reports-have-overage-but-no-overage-sku-fix-after-the-setup':
 		'Correct each cause below, then set {0} and {1} on each usage report below to the values shown.',
-	'usage-reports-of-one-project-product-and-month-have-the-same-overage-sku':
-		'Usage reports of one project, product, and month have the same {0}.',
-	'usage-reports-of-one-project-product-and-month-have-the-same-overage-sku-effect':
-		'The generator makes no overage order for the project, product, and month.',
-	'usage-reports-of-one-project-product-and-month-have-the-same-overage-sku-fix':
+	'usage-reports-of-one-project-and-month-have-the-same-overage-sku':
+		'Usage reports of one project and month have the same {0}.',
+	'usage-reports-of-one-project-and-month-have-the-same-overage-sku-effect':
+		'The generator makes no overage order for the project and quarter.',
+	'usage-reports-of-one-project-and-month-have-the-same-overage-sku-fix':
 		'Correct the setup finding about the same overage SKU, then set {0} on one usage report below.',
 	'usage-reports-with-overage-and-no-order':
 		'Usage Reports With Overage and No Order',

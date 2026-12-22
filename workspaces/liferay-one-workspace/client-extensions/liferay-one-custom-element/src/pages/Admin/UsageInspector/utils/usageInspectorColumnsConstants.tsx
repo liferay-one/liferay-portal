@@ -17,10 +17,10 @@ import {formatDate} from '~/utils/dateUtils';
 import type {Word} from '~/i18n';
 import type {InspectorTableColumn} from '~/pages/Admin/components/InspectorTable/InspectorTable';
 import type {
-	InspectedUsageReport,
 	UsageEntitlementRow,
 	UsageOveragePricingSource,
 	UsageSKURow,
+	WaitingUsageReport,
 } from '~/types/usageInspection';
 
 const OVERAGE_PRICING_SOURCE_LABELS: Record<UsageOveragePricingSource, Word> = {
@@ -171,7 +171,7 @@ export const USAGE_SKU_COLUMNS: InspectorTableColumn<UsageSKURow>[] = [
 	},
 ];
 
-export const USAGE_REPORT_COLUMNS: InspectorTableColumn<InspectedUsageReport>[] =
+export const USAGE_REPORT_COLUMNS: InspectorTableColumn<WaitingUsageReport>[] =
 	[
 		{label: 'id', sortable: true, value: ({id}) => id},
 		{
@@ -204,6 +204,12 @@ export const USAGE_REPORT_COLUMNS: InspectorTableColumn<InspectedUsageReport>[] 
 			render: ({dateFrom}) => formatDate(dateFrom, ''),
 			sortable: true,
 			value: ({dateFrom}) => dateFrom,
+		},
+		{
+			label: 'earliest-order-date',
+			render: ({earliestOrderDate}) => formatDate(earliestOrderDate, ''),
+			sortable: true,
+			value: ({earliestOrderDate}) => earliestOrderDate?.toJSON(),
 		},
 		{
 			label: 'overage-quantity',

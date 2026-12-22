@@ -60,7 +60,7 @@ export default function GenerateOverageOrdersResult({
 				displayType="success"
 				onClose={onClose}
 				title={formatInspectorText(
-					'the-sidecar-generated-the-overage-orders-for-x-and-earlier',
+					'the-sidecar-generated-the-overage-orders-that-are-due-for-x-and-earlier',
 					[yearMonth ?? '']
 				)}
 			>

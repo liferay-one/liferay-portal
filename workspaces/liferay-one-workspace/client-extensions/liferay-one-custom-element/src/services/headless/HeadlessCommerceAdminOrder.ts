@@ -15,11 +15,11 @@ export default class HeadlessCommerceAdminOrder {
 		);
 	}
 
-	static getOrder(
+	static getOrder<Item = Order>(
 		orderId: number | string,
 		searchParams = new URLSearchParams()
 	) {
-		return fetcher<Order>(
+		return fetcher<Item>(
 			`o/headless-commerce-admin-order/v1.0/orders/${orderId}?${searchParams.toString()}`
 		);
 	}

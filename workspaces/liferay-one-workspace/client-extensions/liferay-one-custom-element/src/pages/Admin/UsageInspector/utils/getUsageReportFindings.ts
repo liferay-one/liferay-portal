@@ -7,10 +7,14 @@ import i18n from '~/i18n';
 import formatInspectorText from '~/pages/Admin/ProductInspector/utils/formatInspectorText';
 
 import getAllotmentEntitlementRows from './getAllotmentEntitlementRows';
-import {getOrderKey, getOrderKeyCounts, isOrderable} from './overageOrderUtils';
+import {
+	getOrderKey,
+	getOrderKeyCounts,
+	getYearMonth,
+	isOrderable,
+} from './overageOrderUtils';
 import {
 	formatDecimal,
-	getAllotmentProducts,
 	getOveragePricingKey,
 	hasOverageBucketSize,
 	hasOverageRate,
@@ -46,8 +50,6 @@ const OVERAGE_SKU_CAUSES: UsageFindingMessage[] = [
 const OVERAGE_SKU_QUANTITY_CAUSES: UsageFindingMessage[] = [
 	'the-usage-definition-has-no-overage-bucket-size',
 ];
-
-const YEAR_MONTH_LENGTH = 7;
 
 function getOveragePricing(
 	entitlementRows: UsageEntitlementRow[],
@@ -126,58 +128,21 @@ function getDateFromGuidance({dateTo}: InspectedUsageReport) {
 		);
 	}
 
-	return toValueGuidance(field, `${dateTo.slice(0, YEAR_MONTH_LENGTH)}-01`);
+	return toValueGuidance(field, `${getYearMonth(dateTo)}-01`);
 }
 
-function getAccountAndProductGuidance(
-	usageKind: UsageKind,
-	{settings}: UsageInspectionContext,
-	{
-		accountExternalReferenceCode,
-		productExternalReferenceCode,
-		r_projectToUsageReport_c_projectERC: projectExternalReferenceCode,
-	}: InspectedUsageReport
-): UsageRecordGuidance {
-	const products = getAllotmentProducts(usageKind, settings);
-
-	const productField = i18n.translate('product-external-reference-code');
-
-	const hasProductValue =
-		!productExternalReferenceCode && products.length === 1;
-
-	return {
-		guidance: [
-			accountExternalReferenceCode
-				? ''
-				: formatInspectorText(
-						projectExternalReferenceCode
-							? 'set-x-to-the-external-reference-code-of-the-account-of-the-project-x'
-							: 'set-x-to-the-external-reference-code-of-the-account-of-the-project',
-						[
-							i18n.translate('account-external-reference-code'),
-							projectExternalReferenceCode ?? '',
-						]
-					),
-			hasProductValue
-				? formatInspectorText('set-x-to-x', [
-						productField,
-						products[0].externalReferenceCode ?? '',
-					])
-				: '',
-			!productExternalReferenceCode && !hasProductValue
-				? formatInspectorText(
-						'set-x-to-the-external-reference-code-of-the-product-of-the-allotment-sku',
-						[productField, settings.consumptionRoleAllotment]
-					)
-				: '',
+function getAccountGuidance({
+	r_projectToUsageReport_c_projectERC: projectExternalReferenceCode,
+}: InspectedUsageReport) {
+	return toInstructionGuidance(
+		projectExternalReferenceCode
+			? 'set-x-to-the-external-reference-code-of-the-account-of-the-project-x'
+			: 'set-x-to-the-external-reference-code-of-the-account-of-the-project',
+		[
+			i18n.translate('account-external-reference-code'),
+			projectExternalReferenceCode ?? '',
 		]
-			.filter(Boolean)
-			.join(' '),
-		guidanceKind:
-			accountExternalReferenceCode && hasProductValue
-				? 'value'
-				: 'instruction',
-	};
+	);
 }
 
 function getCauses(
@@ -205,7 +170,6 @@ function getUsageReportFindings(
 
 	const accountField = i18n.translate('account-external-reference-code');
 	const overageSKUQuantityField = i18n.translate('overage-sku-quantity');
-	const productField = i18n.translate('product-external-reference-code');
 	const skuField = i18n.translate('sku-external-reference-code');
 
 	const orderKeyCounts = getOrderKeyCounts(waitingUsageReports);
@@ -288,25 +252,13 @@ function getUsageReportFindings(
 			'overageOrder',
 			'usageReports',
 			toRecords(
-				({
-					accountExternalReferenceCode,
-					productExternalReferenceCode,
-				}) =>
-					!accountExternalReferenceCode ||
-					!productExternalReferenceCode,
-				(usageReport) =>
-					getAccountAndProductGuidance(
-						usageKind,
-						context,
-						usageReport
-					)
+				({accountExternalReferenceCode}) =>
+					!accountExternalReferenceCode,
+				getAccountGuidance
 			),
-			'usage-reports-have-no-account-or-no-product',
+			'usage-reports-have-no-account',
 			'danger',
-			{
-				fixValues: [accountField, productField],
-				messageValues: [accountField, productField],
-			}
+			{fixValues: [accountField], messageValues: [accountField]}
 		),
 		...toUsageFinding(
 			'overageOrder',
@@ -322,7 +274,7 @@ function getUsageReportFindings(
 					]),
 				})
 			),
-			'usage-reports-of-one-project-product-and-month-have-the-same-overage-sku',
+			'usage-reports-of-one-project-and-month-have-the-same-overage-sku',
 			'danger',
 			{fixValues: [skuField], messageValues: [skuField]}
 		),

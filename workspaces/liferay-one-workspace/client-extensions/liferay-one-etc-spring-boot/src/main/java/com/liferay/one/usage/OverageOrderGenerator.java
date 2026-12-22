@@ -53,6 +53,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class OverageOrderGenerator {
 
+	public static final int QUARTERLY_ORDER_DAY_OF_MONTH = 5;
+
 	public boolean acquireLock() {
 		return _generating.compareAndSet(false, true);
 	}
@@ -505,7 +507,7 @@ public class OverageOrderGenerator {
 		Instant instant = _clock.instant();
 
 		return !instant.isBefore(
-			_getInstant(_QUARTERLY_ORDER_DAY_OF_MONTH, nextYearMonth));
+			_getInstant(QUARTERLY_ORDER_DAY_OF_MONTH, nextYearMonth));
 	}
 
 	private void _warnMissingYearMonths(
@@ -535,8 +537,6 @@ public class OverageOrderGenerator {
 	}
 
 	private static final String _EXTERNAL_REFERENCE_CODE_PREFIX = "OVERAGE_";
-
-	private static final int _QUARTERLY_ORDER_DAY_OF_MONTH = 5;
 
 	private static final Log _log = LogFactory.getLog(
 		OverageOrderGenerator.class);
