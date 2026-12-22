@@ -1760,6 +1760,48 @@ public class EntitlementServiceTest {
 	}
 
 	@Test
+	public void testGetUsageDefinitionEntitlementsKeepsAnEntitlementThatEndsDuringThePeriod()
+		throws Exception {
+
+		Mockito.when(
+			_entitlementDefinitionService.getEntitlementDefinitions(
+				"r_usageDefinitionToEntitlementDefinition_c_" +
+					"usageDefinitionERC eq 'C_USAGE_DEF_STORAGE'")
+		).thenReturn(
+			List.of(
+				new EntitlementDefinition(
+					new JSONObject(
+					).put(
+						"externalReferenceCode", "C_ENT_DEF_STORAGE"
+					).put(
+						"id", 1
+					)))
+		);
+
+		Mockito.doReturn(
+			Collections.emptyList()
+		).when(
+			_entitlementService
+		).getEntitlements(
+			Mockito.anyString()
+		);
+
+		_entitlementService.getUsageDefinitionEntitlements(
+			Instant.parse("2026-12-01T00:00:00Z"),
+			Instant.parse("2026-11-01T00:00:00Z"), "C_USAGE_DEF_STORAGE");
+
+		Mockito.verify(
+			_entitlementService
+		).getEntitlements(
+			"(endDate eq null or endDate ge 2026-11-01T00:00:00Z) and " +
+				"(r_entitlementDefinitionToEntitlement_c_" +
+					"entitlementDefinitionERC eq 'C_ENT_DEF_STORAGE') and " +
+						"(startDate eq null or startDate lt " +
+							"2026-12-01T00:00:00Z)"
+		);
+	}
+
+	@Test
 	public void testHasActiveEntitlementSkipsTerminatedEntitlements()
 		throws Exception {
 
