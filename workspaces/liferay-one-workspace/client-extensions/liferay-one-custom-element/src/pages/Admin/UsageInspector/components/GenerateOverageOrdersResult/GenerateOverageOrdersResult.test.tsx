@@ -32,7 +32,7 @@ describe('GenerateOverageOrdersResult', () => {
 
 		expect(
 			screen.getByText(
-				'The sidecar generated the overage orders for 2026-11 and earlier.'
+				'The sidecar generated the overage orders that are due for 2026-11 and earlier.'
 			)
 		).toBeInTheDocument();
 	});

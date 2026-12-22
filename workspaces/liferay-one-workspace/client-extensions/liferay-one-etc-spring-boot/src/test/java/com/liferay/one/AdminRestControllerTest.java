@@ -170,6 +170,9 @@ public class AdminRestControllerTest {
 			CommerceCurrencyConstants.CODE_DEFAULT,
 			jsonObject.getString("defaultCurrencyCode"));
 		Assertions.assertEquals(
+			OverageOrderGenerator.QUARTERLY_ORDER_DAY_OF_MONTH,
+			jsonObject.getInt("quarterlyOrderDayOfMonth"));
+		Assertions.assertEquals(
 			UsageReportService.REVIEW_STATUS_READY_FOR_REVIEW,
 			jsonObject.getString("reviewStatusReadyForReview"));
 
@@ -833,8 +836,8 @@ public class AdminRestControllerTest {
 
 	private final AdminPermission _adminPermission = Mockito.mock(
 		AdminPermission.class);
-	private final CloudNativeOktaService _cloudNativeOktaService =
-		Mockito.mock(CloudNativeOktaService.class);
+	private final CloudNativeOktaService _cloudNativeOktaService = Mockito.mock(
+		CloudNativeOktaService.class);
 	private final OverageOrderGenerator _overageOrderGenerator = Mockito.mock(
 		OverageOrderGenerator.class);
 	private final UsageReportGenerator _usageReportGenerator = Mockito.mock(
