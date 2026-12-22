@@ -105,7 +105,8 @@ public class CommerceOrderService extends OneBaseService {
 	public Order addOverageOrder(
 			com.liferay.headless.admin.user.client.dto.v1_0.Account account,
 			Contract contract, String externalReferenceCode, String name,
-			Project project, List<UsageReport> usageReports)
+			String overageTotals, Project project,
+			List<UsageReport> usageReports)
 		throws Exception {
 
 		Order existingOrder = fetchOrderByExternalReferenceCode(
@@ -135,14 +136,19 @@ public class CommerceOrderService extends OneBaseService {
 				newUsageReports.add(usageReport);
 			}
 
+			boolean pending = Objects.equals(
+				existingOrder.getOrderStatus(),
+				CommerceOrderConstants.ORDER_STATUS_PENDING);
+
 			if (newUsageReports.isEmpty()) {
+				if (pending) {
+					_patchOverageTotals(existingOrder, overageTotals);
+				}
+
 				return existingOrder;
 			}
 
-			if (!Objects.equals(
-					existingOrder.getOrderStatus(),
-					CommerceOrderConstants.ORDER_STATUS_PENDING)) {
-
+			if (!pending) {
 				_log.error(
 					StringBundler.concat(
 						"Unable to add usage reports to overage order ",
@@ -172,6 +178,8 @@ public class CommerceOrderService extends OneBaseService {
 					_toOverageOrderItem(contract, usageReport));
 			}
 
+			_patchOverageTotals(existingOrder, overageTotals);
+
 			return existingOrder;
 		}
 
@@ -197,7 +205,8 @@ public class CommerceOrderService extends OneBaseService {
 		order.setCurrencyCode(() -> currencyCode);
 
 		order.setCustomFields(
-			() -> _getOverageOrderCustomFields(contract, project));
+			() -> _getOverageOrderCustomFields(
+				contract, overageTotals, project));
 
 		order.setExternalReferenceCode(() -> externalReferenceCode);
 		order.setName(() -> name);
@@ -722,6 +731,25 @@ public class CommerceOrderService extends OneBaseService {
 		}
 	}
 
+	public String fetchContractCurrencyCode(Contract contract)
+		throws Exception {
+
+		if ((contract == null) ||
+			Validator.isNull(contract.getOpportunityId())) {
+
+			return null;
+		}
+
+		Order order = fetchOrderByExternalReferenceCode(
+			contract.getOpportunityId());
+
+		if ((order == null) || Validator.isNull(order.getCurrencyCode())) {
+			return null;
+		}
+
+		return order.getCurrencyCode();
+	}
+
 	public Order fetchOrderByExternalReferenceCode(String externalReferenceCode)
 		throws Exception {
 
@@ -936,23 +964,19 @@ public class CommerceOrderService extends OneBaseService {
 			String externalReferenceCode)
 		throws Exception {
 
-		String opportunityId = null;
+		String contractCurrencyCode = fetchContractCurrencyCode(contract);
 
-		if (contract != null) {
-			opportunityId = contract.getOpportunityId();
-		}
-
-		if (Validator.isNotNull(opportunityId)) {
-			Order order = fetchOrderByExternalReferenceCode(opportunityId);
-
-			if ((order != null) &&
-				Validator.isNotNull(order.getCurrencyCode())) {
-
-				return order.getCurrencyCode();
-			}
+		if (contractCurrencyCode != null) {
+			return contractCurrencyCode;
 		}
 
 		if (_log.isWarnEnabled()) {
+			String opportunityId = null;
+
+			if (contract != null) {
+				opportunityId = contract.getOpportunityId();
+			}
+
 			_log.warn(
 				StringBundler.concat(
 					"Unable to find the contract currency of overage order ",
@@ -2569,7 +2593,7 @@ public class CommerceOrderService extends OneBaseService {
 	}
 
 	private Map<String, Object> _getOverageOrderCustomFields(
-		Contract contract, Project project) {
+		Contract contract, String overageTotals, Project project) {
 
 		Map<String, Object> customFields = new HashMap<>();
 
@@ -2589,6 +2613,7 @@ public class CommerceOrderService extends OneBaseService {
 			"marketplaceOrderType",
 			CommerceOrderConstants.MARKETPLACE_ORDER_TYPE_OVERAGE);
 		customFields.put("order-metadata", orderMetadataJSONObject.toString());
+		customFields.put("overageTotals", overageTotals);
 
 		if (Validator.isNotNull(project.getName())) {
 			customFields.put("projectName", project.getName());
@@ -3187,6 +3212,22 @@ public class CommerceOrderService extends OneBaseService {
 				"Unable to stamp the order items of order " + order.getId(),
 				exception);
 		}
+	}
+
+	private void _patchOverageTotals(Order order, String overageTotals)
+		throws Exception {
+
+		Map<String, Object> customFields =
+			(Map<String, Object>)order.getCustomFields();
+
+		if ((customFields != null) &&
+			Objects.equals(customFields.get("overageTotals"), overageTotals)) {
+
+			return;
+		}
+
+		patchOrderCustomFields(
+			order.getId(), Map.of("overageTotals", overageTotals));
 	}
 
 	private JSONObject _postSalesforceOpportunity(
