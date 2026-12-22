@@ -52,6 +52,7 @@ const SETTINGS: UsageReportSettings = {
 	consumptionRoleOptionKey: 'consumption-role',
 	consumptionRoleOverage: 'overage',
 	defaultCurrencyCode: 'EUR',
+	quarterlyOrderDayOfMonth: 7,
 	reviewStatusReadyForReview: 'readyForReview',
 	usageSources: [{key: 'composable-account-usage', keyedByAccount: true}],
 };
@@ -172,23 +173,32 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 		]);
 	});
 
-	it('reports a usage report with no account or no product', () => {
+	it('reports a usage report with no account, and not one with no product', () => {
 		expect(
 			getFindings([
 				{...USAGE_REPORT, accountExternalReferenceCode: '', id: 901},
-				{...USAGE_REPORT, id: 902, productExternalReferenceCode: ''},
+				{
+					...USAGE_REPORT,
+					dateFrom: '2026-08-01T00:00:00.000Z',
+					id: 902,
+					productExternalReferenceCode: '',
+				},
 			])
 		).toEqual([
 			{
-				ids: [901, 902],
-				message: 'usage-reports-have-no-account-or-no-product',
+				ids: [901],
+				message: 'usage-reports-have-no-account',
 				severity: 'danger',
 			},
 		]);
 	});
 
-	it('reports two usage reports of one project, product, and month that have the same overage SKU', () => {
-		const otherUsageReport = {...USAGE_REPORT, id: 901};
+	it('reports two usage reports of one project and month that have the same overage SKU', () => {
+		const otherUsageReport = {
+			...USAGE_REPORT,
+			id: 901,
+			productExternalReferenceCode: 'PRODUCT-200',
+		};
 
 		expect(
 			getFindings([USAGE_REPORT], NO_ACCOUNT_CURRENCY_PROBLEMS, [
@@ -199,7 +209,7 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 			{
 				ids: [900],
 				message:
-					'usage-reports-of-one-project-product-and-month-have-the-same-overage-sku',
+					'usage-reports-of-one-project-and-month-have-the-same-overage-sku',
 				severity: 'danger',
 			},
 		]);
@@ -207,7 +217,7 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 		expect(
 			getFindings([USAGE_REPORT], NO_ACCOUNT_CURRENCY_PROBLEMS, [
 				USAGE_REPORT,
-				{...otherUsageReport, dateFrom: '2026-10-01T00:00:00.000Z'},
+				{...otherUsageReport, dateFrom: '2026-08-01T00:00:00.000Z'},
 			])
 		).toEqual([]);
 	});
@@ -385,7 +395,7 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 		]);
 	});
 
-	it('gives the start date from the end date, and the product from the allotment SKU', () => {
+	it('gives the start date from the end date, and the project of the account to set', () => {
 		const findings = getAllFindings([
 			{
 				...USAGE_REPORT,
@@ -397,10 +407,8 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 				...USAGE_REPORT,
 				accountExternalReferenceCode: '',
 				id: 902,
-				productExternalReferenceCode: '',
 				r_projectToUsageReport_c_projectERC: 'PRJCT-1',
 			},
-			{...USAGE_REPORT, id: 903, productExternalReferenceCode: ''},
 			{...USAGE_REPORT, dateFrom: undefined, id: 904},
 			{
 				...USAGE_REPORT,
@@ -434,14 +442,9 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETUSAGEREPORTFINDINGS] getUsageReportFindin
 			},
 			{
 				guidance:
-					'Set Account External Reference Code to the external reference code of the account of the project PRJCT-1. Set Product External Reference Code to PRODUCT-100.',
+					'Set Account External Reference Code to the external reference code of the account of the project PRJCT-1.',
 				guidanceKind: 'instruction',
 				id: 902,
-			},
-			{
-				guidance: 'Set Product External Reference Code to PRODUCT-100.',
-				guidanceKind: 'value',
-				id: 903,
 			},
 			{
 				guidance:

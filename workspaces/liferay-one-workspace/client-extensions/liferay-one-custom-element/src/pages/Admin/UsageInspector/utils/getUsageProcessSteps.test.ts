@@ -22,6 +22,7 @@ const SETTINGS: UsageReportSettings = {
 	consumptionRoleOptionKey: 'bucket-kind',
 	consumptionRoleOverage: 'bill',
 	defaultCurrencyCode: 'EUR',
+	quarterlyOrderDayOfMonth: 7,
 	reviewStatusReadyForReview: 'waitingForReview',
 	usageSources: [
 		{key: 'by-account', keyedByAccount: true},
