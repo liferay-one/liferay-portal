@@ -46,13 +46,14 @@ test.describe('[REST-POST-ADMIN-USAGE-REPORTS-GENERATE-OVERAGE-ORDERS] overage o
 
 		orderableDate.setUTCDate(orderableDate.getUTCDate() - 4);
 
-		const quarterEndMonth = Math.floor(orderableDate.getUTCMonth() / 3) * 3;
+		const quarterStartMonth =
+			Math.floor(orderableDate.getUTCMonth() / 3) * 3;
 
 		const dateFrom = new Date(
-			Date.UTC(orderableDate.getUTCFullYear(), quarterEndMonth - 1, 1)
+			Date.UTC(orderableDate.getUTCFullYear(), quarterStartMonth - 1, 1)
 		).toISOString();
 		const dateTo = new Date(
-			Date.UTC(orderableDate.getUTCFullYear(), quarterEndMonth, 1) - 1
+			Date.UTC(orderableDate.getUTCFullYear(), quarterStartMonth, 1) - 1
 		).toISOString();
 
 		const quarter = Math.ceil(Number(dateFrom.slice(5, 7)) / 3);
