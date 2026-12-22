@@ -273,6 +273,7 @@ public class CommerceOrderServiceTest {
 						"id", 11
 					)),
 				_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE, _OVERAGE_ORDER_NAME,
+				_OVERAGE_TOTALS,
 				new Project(
 					new JSONObject(
 					).put(
@@ -345,6 +346,8 @@ public class CommerceOrderServiceTest {
 		Assertions.assertEquals(11L, customFields.get("contractId"));
 		Assertions.assertEquals(
 			"overage", customFields.get("marketplaceOrderType"));
+		Assertions.assertEquals(
+			_OVERAGE_TOTALS, customFields.get("overageTotals"));
 		Assertions.assertEquals(
 			"Test Project", customFields.get("projectName"));
 		Assertions.assertEquals(
@@ -441,7 +444,8 @@ public class CommerceOrderServiceTest {
 				existingOrder,
 				_commerceOrderService.addOverageOrder(
 					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
+					_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS,
+					new Project(new JSONObject()),
 					List.of(
 						_createUsageReport("C_USAGE_REPORT_ORDERED", "SKU-1"),
 						_createUsageReport(
@@ -463,6 +467,8 @@ public class CommerceOrderServiceTest {
 			addedOrderItem.getExternalReferenceCode());
 
 		Mockito.verifyNoInteractions(orderResource);
+
+		_verifyPatchOverageTotals(1);
 	}
 
 	@Test
@@ -485,7 +491,7 @@ public class CommerceOrderServiceTest {
 		OrderResource orderResource = _mockOrderResource(
 			() -> _commerceOrderService.addOverageOrder(
 				account, null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-				_OVERAGE_ORDER_NAME,
+				_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS,
 				new Project(
 					new JSONObject(
 					).put(
@@ -533,6 +539,28 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	public void testAddOverageOrderPatchesTheTotalsOfPendingOrder()
+		throws Exception {
+
+		_addOrderedUsageReport(
+			CommerceOrderConstants.ORDER_STATUS_PENDING, _OVERAGE_TOTALS);
+
+		_verifyPatchOverageTotals(0);
+
+		_addOrderedUsageReport(
+			CommerceOrderConstants.ORDER_STATUS_PROCESSING,
+			"experience-database: 5.3 GiB");
+
+		_verifyPatchOverageTotals(0);
+
+		_addOrderedUsageReport(
+			CommerceOrderConstants.ORDER_STATUS_PENDING,
+			"experience-database: 5.3 GiB");
+
+		_verifyPatchOverageTotals(1);
+	}
+
+	@Test
 	public void testAddOverageOrderReturnsOrderThatIsNotPendingWithEveryUsageReport()
 		throws Exception {
 
@@ -563,7 +591,8 @@ public class CommerceOrderServiceTest {
 				existingOrder,
 				_commerceOrderService.addOverageOrder(
 					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
+					_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS,
+					new Project(new JSONObject()),
 					List.of(
 						_createUsageReport(
 							"C_USAGE_REPORT_ORDERED", "SKU-1")))));
@@ -607,7 +636,7 @@ public class CommerceOrderServiceTest {
 		OrderResource orderResource = _mockOrderResource(
 			() -> _commerceOrderService.addOverageOrder(
 				account, null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-				_OVERAGE_ORDER_NAME,
+				_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS,
 				new Project(
 					new JSONObject(
 					).put(
@@ -718,7 +747,8 @@ public class CommerceOrderServiceTest {
 			() -> Assertions.assertNull(
 				_commerceOrderService.addOverageOrder(
 					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
+					_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS,
+					new Project(new JSONObject()),
 					List.of(
 						_createUsageReport("C_USAGE_REPORT_ORDERED", "SKU-1"),
 						_createUsageReport(
@@ -763,7 +793,8 @@ public class CommerceOrderServiceTest {
 			() -> Assertions.assertNull(
 				_commerceOrderService.addOverageOrder(
 					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-					_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
+					_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS,
+					new Project(new JSONObject()),
 					List.of(
 						_createUsageReport(
 							"C_USAGE_REPORT_UNORDERED_SKU_2", "SKU-2"),
@@ -5792,6 +5823,43 @@ public class CommerceOrderServiceTest {
 		Assertions.assertNull(order.getOrderTypeExternalReferenceCode());
 	}
 
+	private void _addOrderedUsageReport(int orderStatus, String overageTotals)
+		throws Exception {
+
+		Order existingOrder = new Order();
+
+		existingOrder.setCustomFields(Map.of("overageTotals", overageTotals));
+		existingOrder.setId(_ORDER_ID);
+		existingOrder.setOrderStatus(orderStatus);
+
+		Mockito.doReturn(
+			existingOrder
+		).when(
+			_commerceOrderService
+		).fetchOrderByExternalReferenceCode(
+			_OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE
+		);
+
+		Mockito.doReturn(
+			List.of(_createOrderItem("C_USAGE_REPORT_ORDERED", 1L, "SKU-1"))
+		).when(
+			_commerceOrderItemService
+		).getCommerceOrderItems(
+			_ORDER_ID
+		);
+
+		_mockOrderResource(
+			() -> Assertions.assertSame(
+				existingOrder,
+				_commerceOrderService.addOverageOrder(
+					new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
+					_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS,
+					new Project(new JSONObject()),
+					List.of(
+						_createUsageReport(
+							"C_USAGE_REPORT_ORDERED", "SKU-1")))));
+	}
+
 	private OrderResource _calculateTax(Order order) throws Exception {
 		OrderResource orderResource = Mockito.mock(OrderResource.class);
 
@@ -6421,7 +6489,7 @@ public class CommerceOrderServiceTest {
 		OrderResource orderResource = _mockOrderResource(
 			() -> _commerceOrderService.addOverageOrder(
 				account, contract, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-				_OVERAGE_ORDER_NAME,
+				_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS,
 				new Project(
 					new JSONObject(
 					).put(
@@ -6460,6 +6528,7 @@ public class CommerceOrderServiceTest {
 
 		Order existingOrder = new Order();
 
+		existingOrder.setCustomFields(Map.of("overageTotals", _OVERAGE_TOTALS));
 		existingOrder.setId(_ORDER_ID);
 		existingOrder.setOrderStatus(
 			CommerceOrderConstants.ORDER_STATUS_PENDING);
@@ -6491,7 +6560,7 @@ public class CommerceOrderServiceTest {
 
 		Order order = _commerceOrderService.addOverageOrder(
 			new Account(), null, _OVERAGE_ORDER_EXTERNAL_REFERENCE_CODE,
-			_OVERAGE_ORDER_NAME, new Project(new JSONObject()),
+			_OVERAGE_ORDER_NAME, _OVERAGE_TOTALS, new Project(new JSONObject()),
 			List.of(_createUsageReport("C_USAGE_REPORT_UNORDERED", "SKU-1")));
 
 		if (expectedAdded) {
@@ -6647,6 +6716,14 @@ public class CommerceOrderServiceTest {
 		).updateOrder(
 			ArgumentMatchers.any(), ArgumentMatchers.anyLong(),
 			ArgumentMatchers.anyInt()
+		);
+	}
+
+	private void _verifyPatchOverageTotals(int times) throws Exception {
+		Mockito.verify(
+			_commerceOrderService, Mockito.times(times)
+		).patchOrderCustomFields(
+			_ORDER_ID, Map.of("overageTotals", _OVERAGE_TOTALS)
 		);
 	}
 
@@ -7026,6 +7103,9 @@ public class CommerceOrderServiceTest {
 
 	private static final String _OVERAGE_ORDER_NAME =
 		"Usage Overage 2026-08 PRJCT-001";
+
+	private static final String _OVERAGE_TOTALS =
+		"experience-database: 15.9 GiB";
 
 	private static final int _PAYMENT_STATUS_PENDING = 1;
 

@@ -10,11 +10,13 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.one.constants.CommerceOrderConstants;
 import com.liferay.one.model.Contract;
 import com.liferay.one.model.Project;
+import com.liferay.one.model.UsageDefinition;
 import com.liferay.one.model.UsageReport;
 import com.liferay.one.service.AccountService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.ContractService;
 import com.liferay.one.service.ProjectService;
+import com.liferay.one.service.UsageDefinitionService;
 import com.liferay.one.service.UsageReportService;
 import com.liferay.petra.string.StringBundler;
 
@@ -64,6 +66,9 @@ public class OverageOrderGeneratorTest {
 			_overageOrderGenerator, "_contractService", _contractService);
 		ReflectionTestUtils.setField(
 			_overageOrderGenerator, "_projectService", _projectService);
+		ReflectionTestUtils.setField(
+			_overageOrderGenerator, "_usageDefinitionService",
+			_usageDefinitionService);
 		ReflectionTestUtils.setField(
 			_overageOrderGenerator, "_usageReportService", _usageReportService);
 
@@ -115,7 +120,7 @@ public class OverageOrderGeneratorTest {
 		).addOverageOrder(
 			Mockito.eq(_account), Mockito.eq(_contract),
 			Mockito.eq(_EXTERNAL_REFERENCE_CODE),
-			Mockito.eq("Usage Overage 2026-Q3 PRJCT-001"),
+			Mockito.eq("Usage Overage 2026-Q3 PRJCT-001"), Mockito.any(),
 			Mockito.any(Project.class), argumentCaptor.capture()
 		);
 
@@ -182,7 +187,7 @@ public class OverageOrderGeneratorTest {
 			_commerceOrderService.addOverageOrder(
 				Mockito.any(), Mockito.any(),
 				Mockito.eq(_OTHER_EXTERNAL_REFERENCE_CODE), Mockito.any(),
-				Mockito.any(), Mockito.any())
+				Mockito.any(), Mockito.any(), Mockito.any())
 		).thenThrow(
 			new RuntimeException("problem with " + _OTHER_PROJECT_ID)
 		);
@@ -219,7 +224,7 @@ public class OverageOrderGeneratorTest {
 			_commerceOrderService
 		).addOverageOrder(
 			Mockito.any(), Mockito.any(), Mockito.eq(_EXTERNAL_REFERENCE_CODE),
-			Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verify(
@@ -248,6 +253,35 @@ public class OverageOrderGeneratorTest {
 			_usageReportService
 		).patchCommerceOrderId(
 			_ORDER_ID, 1
+		);
+	}
+
+	@Test
+	public void testGenerateOverageOrdersOfAQuarterAcceptsAContractWithNoKnownCurrency()
+		throws Exception {
+
+		Contract otherContract = _setUpOtherContract();
+
+		_setUpQuarterlyUsageReports(
+			_createUsageReport(
+				0, _OTHER_CONTRACT_EXTERNAL_REFERENCE_CODE, 1,
+				_USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE, 2,
+				_PRODUCT_EXTERNAL_REFERENCE_CODE,
+				_SKU_EXTERNAL_REFERENCE_CODE_DATABASE, "2026-12"),
+			_createDatabaseUsageReport(0, "2026-10", 3));
+
+		_setUpAddOverageOrder(_QUARTERLY_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
+		_setUpCurrencyCode(_contract, null);
+		_setUpCurrencyCode(otherContract, "EUR");
+
+		_generateQuarterlyOverageOrders();
+
+		Mockito.verify(
+			_commerceOrderService
+		).addOverageOrder(
+			Mockito.eq(_account), Mockito.eq(_contract),
+			Mockito.eq(_QUARTERLY_EXTERNAL_REFERENCE_CODE), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -295,7 +329,7 @@ public class OverageOrderGeneratorTest {
 		).addOverageOrder(
 			Mockito.eq(_account), Mockito.eq(_contract),
 			Mockito.eq(_QUARTERLY_EXTERNAL_REFERENCE_CODE), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		output = capturedOutput.toString();
@@ -360,6 +394,61 @@ public class OverageOrderGeneratorTest {
 		).patchCommerceOrderId(
 			Mockito.anyLong(), Mockito.anyLong()
 		);
+	}
+
+	@Test
+	public void testGenerateOverageOrdersOfAQuarterHasTheTotalOfEachMetric()
+		throws Exception {
+
+		_setUpUsageDefinitions();
+
+		_setUpQuarterlyUsageReports(
+			_createExperienceUsageReport(
+				0, 1, 5.3, _USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE,
+				"2026-10"),
+			_createExperienceUsageReport(
+				0, 2, 5.3, _USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE,
+				"2026-11"),
+			_createExperienceUsageReport(
+				0, 3, 5.3, _USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE,
+				"2026-12"),
+			_createExperienceUsageReport(
+				0, 4, 2, _USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_LOGS,
+				"2026-10"),
+			_createExperienceUsageReport(
+				0, 5, 0, _USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_LOGS,
+				"2026-11"));
+
+		_setUpAddOverageOrder(_QUARTERLY_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
+
+		_generateQuarterlyOverageOrders();
+
+		_verifyOverageTotals(
+			"experience-database: 15.9 GiB\nexperience-logs: 2 GiB");
+	}
+
+	@Test
+	public void testGenerateOverageOrdersOfAQuarterKeepsOrderedUsageReportsInTheTotal()
+		throws Exception {
+
+		_setUpUsageDefinitions();
+
+		_setUpQuarterlyUsageReports(
+			_createExperienceUsageReport(
+				_ORDER_ID, 1, 5.3,
+				_USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE, "2026-10"),
+			_createExperienceUsageReport(
+				0, 2, 1.5, _USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE,
+				"2026-11"));
+
+		_setUpOrder(
+			_QUARTERLY_EXTERNAL_REFERENCE_CODE, _ORDER_ID,
+			CommerceOrderConstants.ORDER_STATUS_PENDING);
+		_setUpAddOverageOrder(_QUARTERLY_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
+
+		_generateQuarterlyOverageOrders();
+
+		_verifyOverageTotals("experience-database: 6.8 GiB");
 	}
 
 	@Test
@@ -551,7 +640,7 @@ public class OverageOrderGeneratorTest {
 		).addOverageOrder(
 			Mockito.any(), Mockito.any(),
 			Mockito.eq(_OTHER_EXTERNAL_REFERENCE_CODE), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verify(
@@ -738,6 +827,31 @@ public class OverageOrderGeneratorTest {
 			_SKU_EXTERNAL_REFERENCE_CODE_DATABASE, yearMonth);
 	}
 
+	private UsageReport _createExperienceUsageReport(
+		long commerceOrderId, long id, double overageQuantity,
+		String usageDefinitionExternalReferenceCode, String yearMonth) {
+
+		return _createUsageReport(
+			commerceOrderId, _CONTRACT_EXTERNAL_REFERENCE_CODE, overageQuantity,
+			usageDefinitionExternalReferenceCode, id,
+			"salesforce-product-liferay-saas-experience",
+			"SKU-" + usageDefinitionExternalReferenceCode, yearMonth);
+	}
+
+	private UsageDefinition _createUsageDefinition(
+		String externalReferenceCode) {
+
+		return new UsageDefinition(
+			new JSONObject(
+			).put(
+				"externalReferenceCode", externalReferenceCode
+			).put(
+				"id", 1
+			).put(
+				"unit", "GiB"
+			));
+	}
+
 	private UsageReport _createUsageReport(
 		long commerceOrderId, long id, String skuExternalReferenceCode) {
 
@@ -757,7 +871,7 @@ public class OverageOrderGeneratorTest {
 
 	private UsageReport _createUsageReport(
 		long commerceOrderId, String contractExternalReferenceCode,
-		int overageQuantity, String usageDefinitionExternalReferenceCode,
+		double overageQuantity, String usageDefinitionExternalReferenceCode,
 		long id, String productExternalReferenceCode,
 		String skuExternalReferenceCode, String yearMonth) {
 
@@ -875,7 +989,7 @@ public class OverageOrderGeneratorTest {
 		Mockito.when(
 			_commerceOrderService.addOverageOrder(
 				Mockito.any(), Mockito.any(), Mockito.eq(externalReferenceCode),
-				Mockito.any(), Mockito.any(), Mockito.any())
+				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())
 		).thenReturn(
 			order
 		);
@@ -885,8 +999,7 @@ public class OverageOrderGeneratorTest {
 		throws Exception {
 
 		Mockito.when(
-			_commerceOrderService.getOverageOrderCurrencyCode(
-				Mockito.any(), Mockito.eq(contract), Mockito.any())
+			_commerceOrderService.fetchContractCurrencyCode(contract)
 		).thenReturn(
 			currencyCode
 		);
@@ -961,6 +1074,18 @@ public class OverageOrderGeneratorTest {
 		);
 	}
 
+	private void _setUpUsageDefinitions() throws Exception {
+		Mockito.when(
+			_usageDefinitionService.getUsageDefinitions()
+		).thenReturn(
+			Arrays.asList(
+				_createUsageDefinition(
+					_USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE),
+				_createUsageDefinition(
+					_USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_LOGS))
+		);
+	}
+
 	private void _setUpUsageReports(UsageReport... usageReports)
 		throws Exception {
 
@@ -984,9 +1109,10 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			_account, expectedContract, _EXTERNAL_REFERENCE_CODE,
-			"Usage Overage 2026-Q3 PRJCT-001", _project,
-			Arrays.asList(usageReports)
+			Mockito.eq(_account), Mockito.eq(expectedContract),
+			Mockito.eq(_EXTERNAL_REFERENCE_CODE),
+			Mockito.eq("Usage Overage 2026-Q3 PRJCT-001"), Mockito.any(),
+			Mockito.eq(_project), Mockito.eq(Arrays.asList(usageReports))
 		);
 	}
 
@@ -998,8 +1124,10 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			_account, expectedContract, expectedExternalReferenceCode,
-			expectedName, _project, Arrays.asList(expectedUsageReports)
+			Mockito.eq(_account), Mockito.eq(expectedContract),
+			Mockito.eq(expectedExternalReferenceCode), Mockito.eq(expectedName),
+			Mockito.any(), Mockito.eq(_project),
+			Mockito.eq(Arrays.asList(expectedUsageReports))
 		);
 	}
 
@@ -1008,13 +1136,25 @@ public class OverageOrderGeneratorTest {
 			_commerceOrderService, Mockito.never()
 		).addOverageOrder(
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verify(
 			_usageReportService, Mockito.never()
 		).patchCommerceOrderId(
 			Mockito.anyLong(), Mockito.anyLong()
+		);
+	}
+
+	private void _verifyOverageTotals(String expectedOverageTotals)
+		throws Exception {
+
+		Mockito.verify(
+			_commerceOrderService
+		).addOverageOrder(
+			Mockito.any(), Mockito.any(),
+			Mockito.eq(_QUARTERLY_EXTERNAL_REFERENCE_CODE), Mockito.any(),
+			Mockito.eq(expectedOverageTotals), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -1114,6 +1254,8 @@ public class OverageOrderGeneratorTest {
 	private Project _project;
 	private final ProjectService _projectService = Mockito.mock(
 		ProjectService.class);
+	private final UsageDefinitionService _usageDefinitionService = Mockito.mock(
+		UsageDefinitionService.class);
 	private final UsageReportService _usageReportService = Mockito.mock(
 		UsageReportService.class);
 
