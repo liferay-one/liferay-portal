@@ -118,7 +118,7 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			Mockito.eq(_account), Mockito.eq(_contract),
+			Mockito.eq(_account), Mockito.eq(_contract), Mockito.any(),
 			Mockito.eq(_EXTERNAL_REFERENCE_CODE),
 			Mockito.eq("Usage Overage 2026-Q3 PRJCT-001"), Mockito.any(),
 			Mockito.any(Project.class), argumentCaptor.capture()
@@ -185,7 +185,7 @@ public class OverageOrderGeneratorTest {
 
 		Mockito.when(
 			_commerceOrderService.addOverageOrder(
-				Mockito.any(), Mockito.any(),
+				Mockito.any(), Mockito.any(), Mockito.any(),
 				Mockito.eq(_OTHER_EXTERNAL_REFERENCE_CODE), Mockito.any(),
 				Mockito.any(), Mockito.any(), Mockito.any())
 		).thenThrow(
@@ -223,7 +223,7 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			Mockito.any(), Mockito.any(), Mockito.eq(_EXTERNAL_REFERENCE_CODE),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.eq(_EXTERNAL_REFERENCE_CODE),
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
@@ -253,35 +253,6 @@ public class OverageOrderGeneratorTest {
 			_usageReportService
 		).patchCommerceOrderId(
 			_ORDER_ID, 1
-		);
-	}
-
-	@Test
-	public void testGenerateOverageOrdersOfAQuarterAcceptsAContractWithNoKnownCurrency()
-		throws Exception {
-
-		Contract otherContract = _setUpOtherContract();
-
-		_setUpQuarterlyUsageReports(
-			_createUsageReport(
-				0, _OTHER_CONTRACT_EXTERNAL_REFERENCE_CODE, 1,
-				_USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE, 2,
-				_PRODUCT_EXTERNAL_REFERENCE_CODE,
-				_SKU_EXTERNAL_REFERENCE_CODE_DATABASE, "2026-12"),
-			_createDatabaseUsageReport(0, "2026-10", 3));
-
-		_setUpAddOverageOrder(_QUARTERLY_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
-		_setUpCurrencyCode(_contract, null);
-		_setUpCurrencyCode(otherContract, "EUR");
-
-		_generateQuarterlyOverageOrders();
-
-		Mockito.verify(
-			_commerceOrderService
-		).addOverageOrder(
-			Mockito.eq(_account), Mockito.eq(_contract),
-			Mockito.eq(_QUARTERLY_EXTERNAL_REFERENCE_CODE), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -327,7 +298,7 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			Mockito.eq(_account), Mockito.eq(_contract),
+			Mockito.eq(_account), Mockito.eq(_contract), Mockito.any(),
 			Mockito.eq(_QUARTERLY_EXTERNAL_REFERENCE_CODE), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any()
 		);
@@ -543,6 +514,33 @@ public class OverageOrderGeneratorTest {
 	}
 
 	@Test
+	public void testGenerateOverageOrdersOfAQuarterUsesTheKnownCurrencyOfAnyContract()
+		throws Exception {
+
+		Contract otherContract = _setUpOtherContract();
+
+		_setUpQuarterlyUsageReports(
+			_createUsageReport(
+				0, _OTHER_CONTRACT_EXTERNAL_REFERENCE_CODE, 1,
+				_USAGE_DEFINITION_EXTERNAL_REFERENCE_CODE_DATABASE, 2,
+				_PRODUCT_EXTERNAL_REFERENCE_CODE,
+				_SKU_EXTERNAL_REFERENCE_CODE_DATABASE, "2026-12"),
+			_createDatabaseUsageReport(0, "2026-10", 3));
+
+		_setUpAddOverageOrder(_QUARTERLY_EXTERNAL_REFERENCE_CODE, _ORDER_ID);
+
+		_generateQuarterlyOverageOrders();
+
+		_verifyContractCurrencyCode(null);
+
+		_setUpCurrencyCode(otherContract, "EUR");
+
+		_generateQuarterlyOverageOrders();
+
+		_verifyContractCurrencyCode("EUR");
+	}
+
+	@Test
 	public void testGenerateOverageOrdersOfAQuarterWaitsForTheFifthDayAfterTheQuarter()
 		throws Exception {
 
@@ -638,7 +636,7 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService, Mockito.never()
 		).addOverageOrder(
-			Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.eq(_OTHER_EXTERNAL_REFERENCE_CODE), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any()
 		);
@@ -988,7 +986,7 @@ public class OverageOrderGeneratorTest {
 
 		Mockito.when(
 			_commerceOrderService.addOverageOrder(
-				Mockito.any(), Mockito.any(), Mockito.eq(externalReferenceCode),
+				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.eq(externalReferenceCode),
 				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())
 		).thenReturn(
 			order
@@ -1109,7 +1107,7 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			Mockito.eq(_account), Mockito.eq(expectedContract),
+			Mockito.eq(_account), Mockito.eq(expectedContract), Mockito.any(),
 			Mockito.eq(_EXTERNAL_REFERENCE_CODE),
 			Mockito.eq("Usage Overage 2026-Q3 PRJCT-001"), Mockito.any(),
 			Mockito.eq(_project), Mockito.eq(Arrays.asList(usageReports))
@@ -1124,10 +1122,24 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			Mockito.eq(_account), Mockito.eq(expectedContract),
+			Mockito.eq(_account), Mockito.eq(expectedContract), Mockito.any(),
 			Mockito.eq(expectedExternalReferenceCode), Mockito.eq(expectedName),
 			Mockito.any(), Mockito.eq(_project),
 			Mockito.eq(Arrays.asList(expectedUsageReports))
+		);
+	}
+
+	private void _verifyContractCurrencyCode(
+			String expectedContractCurrencyCode)
+		throws Exception {
+
+		Mockito.verify(
+			_commerceOrderService
+		).addOverageOrder(
+			Mockito.eq(_account), Mockito.eq(_contract),
+			Mockito.eq(expectedContractCurrencyCode),
+			Mockito.eq(_QUARTERLY_EXTERNAL_REFERENCE_CODE), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 	}
 
@@ -1135,7 +1147,7 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService, Mockito.never()
 		).addOverageOrder(
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
@@ -1152,7 +1164,7 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(),
 			Mockito.eq(_QUARTERLY_EXTERNAL_REFERENCE_CODE), Mockito.any(),
 			Mockito.eq(expectedOverageTotals), Mockito.any(), Mockito.any()
 		);
