@@ -99,6 +99,7 @@ const SETTINGS: UsageReportSettings = {
 	consumptionRoleOptionKey: 'consumption-role',
 	consumptionRoleOverage: 'overage',
 	defaultCurrencyCode: 'USD',
+	quarterlyOrderDayOfMonth: 7,
 	reviewStatusReadyForReview: 'readyForReview',
 	usageSources: [
 		{key: 'composable-account-usage', keyedByAccount: false},
@@ -754,7 +755,7 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETOVERAGESKUFINDINGS] getOverageSKUFindings
 		).toEqual([]);
 	});
 
-	it('reports an overage SKU that another usage definition of the same product uses', () => {
+	it('reports an overage SKU that another usage definition uses, for the same product or for a different one', () => {
 		const otherUsageDefinition = {
 			...USAGE_DEFINITION,
 			externalReferenceCode: 'logs-monthly',
@@ -784,6 +785,13 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETOVERAGESKUFINDINGS] getOverageSKUFindings
 			}).map(({ids, message}) => ({ids, message}));
 		};
 
+		const sharedFindings = [
+			{
+				ids: ['SKU-OVERAGE'],
+				message: 'another-usage-definition-uses-the-same-overage-sku',
+			},
+		];
+
 		expect(
 			getSharedFindings([
 				toProduct(100, [
@@ -791,20 +799,14 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-GETOVERAGESKUFINDINGS] getOverageSKUFindings
 					toSKU('SKU-ALLOTMENT-2', 'allotment'),
 				]),
 			])
-		).toEqual([
-			{
-				ids: ['SKU-OVERAGE'],
-				message:
-					'another-usage-definition-of-the-same-product-uses-the-same-overage-sku',
-			},
-		]);
+		).toEqual(sharedFindings);
 
 		expect(
 			getSharedFindings([
 				PRODUCT,
 				toProduct(101, [toSKU('SKU-ALLOTMENT-2', 'allotment')]),
 			])
-		).toEqual([]);
+		).toEqual(sharedFindings);
 	});
 });
 

@@ -108,11 +108,15 @@ const SETTINGS: UsageReportSettings = {
 	consumptionRoleOptionKey: 'consumption-role',
 	consumptionRoleOverage: 'overage',
 	defaultCurrencyCode: 'EUR',
+	quarterlyOrderDayOfMonth: 7,
 	reviewStatusReadyForReview: 'readyForReview',
 	usageSources: [{key: 'composable-account-usage', keyedByAccount: true}],
 };
 
-function buildAudit(usageReports: InspectedUsageReport[]) {
+function buildAudit(
+	usageReports: InspectedUsageReport[],
+	{loadedAt = 1, settings = SETTINGS} = {}
+) {
 	const emptyCollection = {items: [], totalCount: 0};
 
 	const inspection: ProductCatalogInspection = {
@@ -146,8 +150,8 @@ function buildAudit(usageReports: InspectedUsageReport[]) {
 			accountExternalReferenceCodesWithUncheckedCurrency: [],
 			accountExternalReferenceCodesWithoutCurrency: [],
 		},
-		loadedAt: 1,
-		settings: SETTINGS,
+		loadedAt,
+		settings,
 		usageReports: {
 			items: usageReports,
 			totalCount: usageReports.length,
@@ -233,6 +237,50 @@ describe('[MOD-ADMIN-USAGEINSPECTOR-BUILDUSAGEAUDIT] buildUsageAudit', () => {
 				message: 'usage-reports-have-no-overage-sku-quantity',
 			},
 		]);
+	});
+
+	it('keeps a usage report of a quarter in progress with the earliest date of its order, and counts only the usage reports whose order is due', () => {
+		const {dueUsageReportCounts, waitingUsageReportsByUsageDefinitionId} =
+			buildAudit(
+				[
+					USAGE_REPORT,
+					{
+						...USAGE_REPORT,
+						dateFrom: '2026-10-01T00:00:00.000Z',
+						id: 901,
+					},
+					{...USAGE_REPORT, commerceOrderId: 42, id: 902},
+				],
+				{loadedAt: Date.parse('2026-12-21T00:00:00.000Z')}
+			);
+
+		expect(dueUsageReportCounts).toEqual(new Map([[700, 1]]));
+		expect(
+			waitingUsageReportsByUsageDefinitionId
+				.get(700)
+				?.map(({earliestOrderDate, id}) => ({earliestOrderDate, id}))
+		).toEqual([
+			{
+				earliestOrderDate: new Date('2026-10-07T00:00:00.000Z'),
+				id: 900,
+			},
+			{
+				earliestOrderDate: new Date('2027-01-07T00:00:00.000Z'),
+				id: 901,
+			},
+		]);
+	});
+
+	it('does not fail when the browser keeps settings with no day of the month from a previous version', () => {
+		const {dueUsageReportCounts} = buildAudit([USAGE_REPORT], {
+			loadedAt: Date.parse('2026-12-21T00:00:00.000Z'),
+			settings: {
+				...SETTINGS,
+				quarterlyOrderDayOfMonth: undefined,
+			} as unknown as UsageReportSettings,
+		});
+
+		expect(dueUsageReportCounts).toEqual(new Map([[700, 0]]));
 	});
 
 	it('gives each usage definition its process steps, with the findings of each step', () => {
