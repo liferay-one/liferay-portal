@@ -480,6 +480,7 @@ Liferay system object `CommerceOrder`.
 | `opportunityStageName` | Text | custom field |
 | `opportunityTerritory` | Text | custom field |
 | `opportunityType` | Text | custom field |
+| `overageTotals` | Text | custom field |
 | `parentOpportunityId` | Text | custom field |
 | `partnerAccount` | Text | custom field |
 | `partnerFirstLineSupport` | Text | custom field |
