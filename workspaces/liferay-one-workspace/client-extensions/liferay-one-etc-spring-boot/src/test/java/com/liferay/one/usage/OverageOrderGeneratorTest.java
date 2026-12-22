@@ -223,8 +223,9 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService
 		).addOverageOrder(
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.eq(_EXTERNAL_REFERENCE_CODE),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.eq(_EXTERNAL_REFERENCE_CODE), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verify(
@@ -986,8 +987,9 @@ public class OverageOrderGeneratorTest {
 
 		Mockito.when(
 			_commerceOrderService.addOverageOrder(
-				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.eq(externalReferenceCode),
-				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())
+				Mockito.any(), Mockito.any(), Mockito.any(),
+				Mockito.eq(externalReferenceCode), Mockito.any(), Mockito.any(),
+				Mockito.any(), Mockito.any())
 		).thenReturn(
 			order
 		);
@@ -1147,8 +1149,8 @@ public class OverageOrderGeneratorTest {
 		Mockito.verify(
 			_commerceOrderService, Mockito.never()
 		).addOverageOrder(
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any()
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()
 		);
 
 		Mockito.verify(
