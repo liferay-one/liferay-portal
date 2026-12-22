@@ -569,7 +569,7 @@ public class OverageOrderGenerator {
 	@Autowired
 	private AccountService _accountService;
 
-	private final Clock _clock = Clock.systemUTC();
+	private Clock _clock = Clock.systemUTC();
 
 	@Autowired
 	private CommerceOrderService _commerceOrderService;
