@@ -133,7 +133,18 @@ public class CommonLicenseKeyServiceTest {
 	public void testGetCommonLicenseKeysPage() throws Exception {
 		Assertions.assertEquals(
 			"productFamily eq 'enterpriseSearch'",
-			_captureFilterString(null, "ENTERPRISE_SEARCH", null));
+			_captureFilterString(null, null, "ENTERPRISE_SEARCH", null));
+	}
+
+	@Test
+	public void testGetCommonLicenseKeysPageWhenEnvironmentTypeIsSet()
+		throws Exception {
+
+		Assertions.assertEquals(
+			"productFamily eq 'enterpriseSearch' and environmentType eq " +
+				"'nonProduction'",
+			_captureFilterString(
+				null, "nonProduction", "ENTERPRISE_SEARCH", null));
 	}
 
 	@Test
@@ -144,7 +155,7 @@ public class CommonLicenseKeyServiceTest {
 			"productFamily eq 'enterpriseSearch' and endDate ge " +
 				"2026-08-23T00:00:00Z",
 			_captureFilterString(
-				null, "ENTERPRISE_SEARCH",
+				null, null, "ENTERPRISE_SEARCH",
 				Instant.parse("2026-08-23T00:00:00Z")));
 	}
 
@@ -154,8 +165,8 @@ public class CommonLicenseKeyServiceTest {
 			"productFamily eq 'enterpriseSearch' and startDate le " +
 				"2027-08-22T00:00:00Z and endDate ge 2026-08-23T00:00:00Z",
 			_captureFilterString(
-				Instant.parse("2027-08-22T00:00:00Z"), "ENTERPRISE_SEARCH",
-				Instant.parse("2026-08-23T00:00:00Z")));
+				Instant.parse("2027-08-22T00:00:00Z"), null,
+				"ENTERPRISE_SEARCH", Instant.parse("2026-08-23T00:00:00Z")));
 	}
 
 	@Test
@@ -177,7 +188,8 @@ public class CommonLicenseKeyServiceTest {
 	}
 
 	private String _captureFilterString(
-			Instant endDate, String productGroup, Instant startDate)
+			Instant endDate, String environmentType, String productGroup,
+			Instant startDate)
 		throws Exception {
 
 		ArgumentCaptor<URI> argumentCaptor = ArgumentCaptor.forClass(URI.class);
@@ -191,7 +203,7 @@ public class CommonLicenseKeyServiceTest {
 		);
 
 		_commonLicenseKeyService.getCommonLicenseKeysPage(
-			endDate, 1, 20, productGroup, startDate);
+			endDate, environmentType, 1, 20, productGroup, startDate);
 
 		URI uri = argumentCaptor.getValue();
 

@@ -112,15 +112,21 @@ public class CommonLicenseKeyService extends OneBaseService {
 	}
 
 	public JSONObject getCommonLicenseKeysPage(
-			Instant endDate, int page, int pageSize, String productGroup,
-			Instant startDate)
+			Instant endDate, String environmentType, int page, int pageSize,
+			String productGroup, Instant startDate)
 		throws Exception {
 
-		StringBundler sb = new StringBundler(7);
+		StringBundler sb = new StringBundler(10);
 
 		sb.append("productFamily eq '");
 		sb.append(CommonLicenseKeyConstants.toProductFamily(productGroup));
 		sb.append("'");
+
+		if (environmentType != null) {
+			sb.append(" and environmentType eq '");
+			sb.append(environmentType);
+			sb.append("'");
+		}
 
 		if (endDate != null) {
 			sb.append(" and startDate le ");
@@ -217,7 +223,7 @@ public class CommonLicenseKeyService extends OneBaseService {
 				productEnvironment,
 				UploadProductEnvironmentConstants.NONPRODUCTION)) {
 
-			return "nonProduction";
+			return CommonLicenseKeyConstants.ENVIRONMENT_TYPE_NONPRODUCTION;
 		}
 
 		return productEnvironment;

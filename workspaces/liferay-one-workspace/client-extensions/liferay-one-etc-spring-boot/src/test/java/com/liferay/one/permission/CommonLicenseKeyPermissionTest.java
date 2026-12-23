@@ -14,10 +14,12 @@ import com.liferay.one.exception.CommonLicenseKeyEntitlementException;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.service.EntitlementService;
 import com.liferay.one.service.UserAccountService;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -47,6 +49,22 @@ public class CommonLicenseKeyPermissionTest {
 	}
 
 	@Test
+	public void testCheckGrantsAccountWithLiferayEnterpriseSearchAndNonprodEntitlements()
+		throws Exception {
+
+		CommonLicenseKeyPermission commonLicenseKeyPermission =
+			_createPermission(
+				_createUserAccount(new String[0], _ACCOUNT_ID),
+				"liferay-enterprise-search-non-prod",
+				"liferay-enterprise-search");
+
+		Assertions.assertNull(
+			commonLicenseKeyPermission.check(
+				CommonLicenseKeyConstants.PRODUCT_FAMILY_ENTERPRISE_SEARCH,
+				null));
+	}
+
+	@Test
 	public void testCheckGrantsAccountWithLiferayEnterpriseSearchEntitlement()
 		throws Exception {
 
@@ -55,8 +73,41 @@ public class CommonLicenseKeyPermissionTest {
 				_createUserAccount(new String[0], _ACCOUNT_ID),
 				"liferay-enterprise-search");
 
-		commonLicenseKeyPermission.check(
-			CommonLicenseKeyConstants.PRODUCT_FAMILY_ENTERPRISE_SEARCH, null);
+		Assertions.assertNull(
+			commonLicenseKeyPermission.check(
+				CommonLicenseKeyConstants.PRODUCT_FAMILY_ENTERPRISE_SEARCH,
+				null));
+	}
+
+	@Test
+	public void testCheckGrantsAccountWithLiferayEnterpriseSearchNonprodEntitlementNonproductionOnly()
+		throws Exception {
+
+		CommonLicenseKeyPermission commonLicenseKeyPermission =
+			_createPermission(
+				_createUserAccount(new String[0], _ACCOUNT_ID),
+				"liferay-enterprise-search-non-prod");
+
+		Assertions.assertEquals(
+			CommonLicenseKeyConstants.ENVIRONMENT_TYPE_NONPRODUCTION,
+			commonLicenseKeyPermission.check(
+				CommonLicenseKeyConstants.PRODUCT_FAMILY_ENTERPRISE_SEARCH,
+				null));
+	}
+
+	@Test
+	public void testCheckGrantsAccountWithLiferayEnterpriseSearchProductionEntitlement()
+		throws Exception {
+
+		CommonLicenseKeyPermission commonLicenseKeyPermission =
+			_createPermission(
+				_createUserAccount(new String[0], _ACCOUNT_ID),
+				"C_ENT_DEF_ENTERPRISE_SEARCH_CLOUD");
+
+		Assertions.assertNull(
+			commonLicenseKeyPermission.check(
+				CommonLicenseKeyConstants.PRODUCT_FAMILY_ENTERPRISE_SEARCH,
+				null));
 	}
 
 	@Test
@@ -121,6 +172,34 @@ public class CommonLicenseKeyPermissionTest {
 			_createPermission(
 				_createUserAccount(new String[0], _ACCOUNT_ID),
 				"liferay-commerce");
+
+		Assertions.assertThrows(
+			CommonLicenseKeyEntitlementException.class,
+			() -> commonLicenseKeyPermission.check(
+				CommonLicenseKeyConstants.PRODUCT_FAMILY_ENTERPRISE_SEARCH,
+				null));
+	}
+
+	@Test
+	public void testCheckThrowsForLiferayEnterpriseSearchNonprodEntitlementOnCommerce()
+		throws Exception {
+
+		CommonLicenseKeyPermission commonLicenseKeyPermission =
+			_createPermission(
+				_createUserAccount(new String[0], _ACCOUNT_ID),
+				"liferay-enterprise-search-non-prod");
+
+		Assertions.assertThrows(
+			CommonLicenseKeyEntitlementException.class,
+			() -> commonLicenseKeyPermission.check(
+				CommonLicenseKeyConstants.PRODUCT_FAMILY_COMMERCE, null));
+	}
+
+	@Test
+	public void testCheckThrowsForLiferayPaaSEntitlement() throws Exception {
+		CommonLicenseKeyPermission commonLicenseKeyPermission =
+			_createPermission(
+				_createUserAccount(new String[0], _ACCOUNT_ID), "liferay-paas");
 
 		Assertions.assertThrows(
 			CommonLicenseKeyEntitlementException.class,
@@ -196,6 +275,12 @@ public class CommonLicenseKeyPermissionTest {
 				entitlementDefinition.getExternalReferenceCode()
 			).thenReturn(
 				externalReferenceCode
+			);
+
+			Mockito.when(
+				entitlementDefinition.getLicenseKeyType()
+			).thenReturn(
+				_licenseKeyTypes.get(externalReferenceCode)
 			);
 
 			entitlementDefinitions.add(entitlementDefinition);
@@ -276,6 +361,13 @@ public class CommonLicenseKeyPermissionTest {
 	}
 
 	private static final long _ACCOUNT_ID = 555L;
+
+	private static final Map<String, String> _licenseKeyTypes =
+		HashMapBuilder.put(
+			"C_ENT_DEF_ENTERPRISE_SEARCH_CLOUD", "production"
+		).put(
+			"liferay-enterprise-search-non-prod", "non-production"
+		).build();
 
 	private final EntitlementService _entitlementService = Mockito.mock(
 		EntitlementService.class);

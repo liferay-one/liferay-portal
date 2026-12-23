@@ -6,9 +6,11 @@
 package com.liferay.one;
 
 import com.liferay.one.constants.CommonLicenseKeyConstants;
+import com.liferay.one.exception.CommonLicenseKeyEntitlementException;
 import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.permission.CommonLicenseKeyPermission;
 import com.liferay.one.service.CommonLicenseKeyService;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.nio.charset.StandardCharsets;
@@ -64,19 +66,19 @@ public class CommonLicenseKeysRestController extends OneBaseRestController {
 				startDate)
 		throws Exception {
 
-		_commonLicenseKeyPermission.check(
-			CommonLicenseKeyConstants.toProductFamily(productGroup), jwt);
-
 		if ((pageSize < 1) || (pageSize > _MAX_PAGE_SIZE)) {
 			throw new ResponseStatusException(
 				HttpStatus.BAD_REQUEST,
 				"The page size must be between 1 and " + _MAX_PAGE_SIZE);
 		}
 
+		String environmentType = _commonLicenseKeyPermission.check(
+			CommonLicenseKeyConstants.toProductFamily(productGroup), jwt);
+
 		JSONObject jsonObject =
 			_commonLicenseKeyService.getCommonLicenseKeysPage(
-				_toInstant(endDate), page, pageSize, productGroup,
-				_toInstant(startDate));
+				_toInstant(endDate), environmentType, page, pageSize,
+				productGroup, _toInstant(startDate));
 
 		return ResponseEntity.ok(
 		).contentType(
@@ -95,7 +97,19 @@ public class CommonLicenseKeysRestController extends OneBaseRestController {
 		JSONObject jsonObject = _commonLicenseKeyService.getCommonLicenseKey(
 			commonLicenseKeyId);
 
-		_commonLicenseKeyPermission.check(_getProductFamily(jsonObject), jwt);
+		String productFamily = _getListTypeEntryKey(
+			"productFamily", jsonObject);
+
+		String environmentType = _commonLicenseKeyPermission.check(
+			productFamily, jwt);
+
+		if ((environmentType != null) &&
+			!StringUtil.equals(
+				environmentType,
+				_getListTypeEntryKey("environmentType", jsonObject))) {
+
+			throw new CommonLicenseKeyEntitlementException(productFamily);
+		}
 
 		return getDownloadResponseEntity(
 			jsonObject.getString("fileContent"),
@@ -136,15 +150,17 @@ public class CommonLicenseKeysRestController extends OneBaseRestController {
 		}
 	}
 
-	private String _getProductFamily(JSONObject jsonObject) {
-		JSONObject productFamilyJSONObject = jsonObject.optJSONObject(
-			"productFamily");
+	private String _getListTypeEntryKey(
+		String fieldName, JSONObject jsonObject) {
 
-		if (productFamilyJSONObject == null) {
+		JSONObject listTypeEntryJSONObject = jsonObject.optJSONObject(
+			fieldName);
+
+		if (listTypeEntryJSONObject == null) {
 			return null;
 		}
 
-		return productFamilyJSONObject.optString("key");
+		return listTypeEntryJSONObject.optString("key");
 	}
 
 	private Instant _toInstant(String date) {
