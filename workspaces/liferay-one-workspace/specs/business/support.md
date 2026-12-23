@@ -25,6 +25,7 @@ Terms used in this file:
 | REQ-SUPPORT-006 | The support region and the support language of an account follow the Liferay entity that sells to the account. An account with no selling entity gets the Global region and English. | P1 | — | `CLS-SUPPORTREGIONUTIL`, `CLS-SUPPORTLANGUAGEUTIL` |
 | REQ-SUPPORT-007 | Liferay Brazil gives Portuguese support in Brazil and Spanish support in other countries. Liferay China gives Chinese support in China and English support in other countries. Liferay Japan gives Japanese support. Liferay Spain gives Spanish support, except in Cyprus, Greece, Italy, and Portugal, where it gives English support. | P1 | — | `CLS-SUPPORTLANGUAGEUTIL` |
 | REQ-SUPPORT-008 | Liferay Spain routes the accounts in Cyprus, Greece, and Italy to the Hungary support region. It routes all of its other accounts to the Spain region. | P1 | — | `CLS-SUPPORTREGIONUTIL` |
+| REQ-SUPPORT-009 | A user who can view an account can read the support region and the support language of that account. The system keeps each answer for one hour. The route answers 404 with TICKET_WIZARD_DISABLED until the switch liferay.one.ticket.wizard.enabled is true. | P2 | — | `REST-GET-ACCOUNTS-EXTERNALREFERENCECODE-SUPPORT-INFO`, `SVC-ACCOUNTSUPPORTINFOSERVICE` |
 
 ## Ticket Attachment Access
 
