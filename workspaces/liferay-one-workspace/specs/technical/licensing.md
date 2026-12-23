@@ -276,7 +276,7 @@ sequenceDiagram
 
     User->>CE: Download a common license key
     CE->>SB: GET /common-license-keys/{id}/download
-    SB->>SB: Global administrator, or an active Commerce or Enterprise Search entitlement on any account of the user
+    SB->>SB: Global administrator, or an active Commerce or Enterprise Search entitlement on any account of the user. A nonproduction entitlement gives only the nonproduction keys
     SB-->>CE: Uploaded file
 
     Note over SB,Rel: Weekly cron and at startup
@@ -430,7 +430,7 @@ erDiagram
 | `GET /activation-keys/{id}`, `/download`, `/subscriptions` | `LicenseKeyPermission` VIEW on the key's account | Yes, by account |
 | `GET /activation-keys/generate-form`, `/summary` | `ProjectPermission` VIEW, or the account check of `checkAccountFreeLicenseKeyActivation`. A caller who fails `_containsAccountLicenseKeyActivation` gets only the free entitlements | Yes, by project or account |
 | `GET /app-license-keys/{id}`, `/download`, `POST /app-license-keys`, `PUT /activate`, `PUT /deactivate` | Administrator or Provisioning Administrator | Not applicable |
-| `GET /common-license-keys`, `/{id}/download` | A global administrator role, or an active Commerce or Enterprise Search entitlement definition on any account of the user | By entitlement, not by account |
+| `GET /common-license-keys`, `/{id}/download` | A global administrator role, or an active Commerce or Enterprise Search entitlement definition on any account of the user. When every such definition has the license key type `non-production`, the list holds only the nonproduction keys and the download of another key is refused | By entitlement, not by account |
 | `GET /license-keys/{id}/download`, `GET /download`, `GET /subscriptions`, `PUT /subscriptions` | `LicenseKeyPermission` VIEW on each key's account; at most 100 IDs | Yes, by account |
 | `GET /license-keys/developer-download` | `ProjectPermission` VIEW | Yes, by project. No self provisioning check and no quota, by design (REQ-LICENSING-004, REQ-LICENSING-060). |
 | `PATCH /activation-keys/{id}/active` | Project: account administrator, Partner Manager, project administrator, or global role. No project: account administrator, Partner Manager, or an account role that manages license keys. Plus self provisioning for a key with a project. A complimentary key, or a free key with no project, needs an administrator. | Yes, but no quota check. See Finding 4. |
