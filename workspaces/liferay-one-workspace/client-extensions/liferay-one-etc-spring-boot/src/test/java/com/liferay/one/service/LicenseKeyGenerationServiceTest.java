@@ -3342,28 +3342,6 @@ public class LicenseKeyGenerationServiceTest {
 	}
 
 	@Test
-	public void testGenerateDeveloperLicenseXMLBelowMinimumVersion()
-		throws Exception {
-
-		_stubEntitlements(_toDeveloperEntitlement(1L, "PRDCT-DXP"));
-
-		_stubLicensedProducts();
-
-		LicenseKeyEntitlementException licenseKeyEntitlementException =
-			Assertions.assertThrows(
-				LicenseKeyEntitlementException.class,
-				() -> _licenseKeyGenerationService.generateDeveloperLicenseXML(
-					Collections.emptyList(), "developer", "Liferay DXP",
-					_toProject(), "7.3"));
-
-		Assertions.assertTrue(
-			licenseKeyEntitlementException.getMessage(
-			).contains(
-				"minimum version is 7.4"
-			));
-	}
-
-	@Test
 	public void testGenerateDeveloperLicenseXMLBundlesTheDigitalSalesRoom()
 		throws Exception {
 
@@ -3605,6 +3583,40 @@ public class LicenseKeyGenerationServiceTest {
 		Assertions.assertEquals(
 			Collections.singletonList("DXP Development"),
 			_getInvocationArguments(_licenseKeyExporter, "toXML", 5));
+	}
+
+	@Test
+	public void testGenerateDeveloperLicenseXMLMinimumVersion()
+		throws Exception {
+
+		_stubEntitlements(_toDeveloperEntitlement(1L, "PRDCT-DXP"));
+
+		_stubLicensedProducts();
+
+		LicenseKeyEntitlementException licenseKeyEntitlementException =
+			Assertions.assertThrows(
+				LicenseKeyEntitlementException.class,
+				() -> _licenseKeyGenerationService.generateDeveloperLicenseXML(
+					Collections.emptyList(), "developer", "Liferay DXP",
+					_toProject(), "6.2"));
+
+		String message = licenseKeyEntitlementException.getMessage();
+
+		Assertions.assertTrue(message.contains("minimum version is 7.0"));
+
+		_licenseKeyGenerationService.generateDeveloperLicenseXML(
+			Collections.emptyList(), "developer", "Liferay DXP", _toProject(),
+			"7.0");
+		_licenseKeyGenerationService.generateDeveloperLicenseXML(
+			Collections.emptyList(), "developer", "Liferay DXP", _toProject(),
+			"7.3");
+
+		Assertions.assertEquals(
+			Arrays.asList(5, 6),
+			_getInvocationArguments(_licenseKeyGenerator, "generateKey", 3));
+		Assertions.assertEquals(
+			Arrays.asList("7.0", "7.3"),
+			_getInvocationArguments(_licenseKeyGenerator, "generateKey", 6));
 	}
 
 	@Test
