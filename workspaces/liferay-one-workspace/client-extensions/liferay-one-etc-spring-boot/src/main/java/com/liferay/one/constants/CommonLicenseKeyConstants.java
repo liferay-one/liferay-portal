@@ -16,6 +16,8 @@ import java.util.Set;
  */
 public class CommonLicenseKeyConstants {
 
+	public static final String ENVIRONMENT_TYPE_NONPRODUCTION = "nonProduction";
+
 	public static final String PRODUCT_FAMILY_COMMERCE = "commerce";
 
 	public static final String PRODUCT_FAMILY_ENTERPRISE_SEARCH =
@@ -62,6 +64,7 @@ public class CommonLicenseKeyConstants {
 				SetUtil.fromArray(
 					"C_ENT_DEF_ENTERPRISE_SEARCH",
 					"C_ENT_DEF_ENTERPRISE_SEARCH_CLOUD",
-					"liferay-enterprise-search"));
+					"liferay-enterprise-search",
+					"liferay-enterprise-search-non-prod"));
 
 }

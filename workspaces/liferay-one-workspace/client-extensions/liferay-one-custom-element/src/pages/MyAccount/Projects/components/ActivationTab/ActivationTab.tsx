@@ -49,11 +49,17 @@ const ACTIVATION_CONTENT_BY_PROFILE: Record<
 	'licenses': () => null,
 	'none': () => null,
 	'status': ({contract, environmentProfile, product}) => (
-		<ActivationStatusCard
-			contract={contract}
-			environmentProfile={environmentProfile}
-			productName={product.name}
-		/>
+		<>
+			<ActivationStatusCard
+				contract={contract}
+				environmentProfile={environmentProfile}
+				productName={product.name}
+			/>
+
+			{environmentProfile === 'paas' && (
+				<EnterpriseSearchActivation contract={contract} />
+			)}
+		</>
 	),
 };
 

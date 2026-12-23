@@ -44,6 +44,21 @@
 		},
 		{
 			"endDate": "2027-08-09T00:00:00Z",
+			"externalReferenceCode": "C_ENT_PAAS_LEGACY_ENTERPRISE_SEARCH_NON_PROD",
+			"grantType": "fixed",
+			"licenseKeyType": "non-production",
+			"maxQuantity": 1,
+			"name": "liferay-enterprise-search-non-prod",
+			"quantity": 1,
+			"r_accountEntryToEntitlement_accountEntryERC": "ACCNT-005",
+			"r_commerceOrderItemToEntitlement_commerceOrderItemERC": "C_ORDER_ITEM_PAAS_LEGACY",
+			"r_contractToEntitlement_c_contractERC": "C_CONTRACT_PAAS_LEGACY",
+			"r_entitlementDefinitionToEntitlement_c_entitlementDefinitionERC": "liferay-enterprise-search-non-prod",
+			"r_projectToEntitlement_c_projectERC": "PRJCT-005",
+			"startDate": "2026-08-09T00:00:00Z"
+		},
+		{
+			"endDate": "2027-08-09T00:00:00Z",
 			"externalReferenceCode": "C_ENT_PAAS_LEGACY_LIFERAY_PAAS",
 			"grantType": "fixed",
 			"maxQuantity": 1,

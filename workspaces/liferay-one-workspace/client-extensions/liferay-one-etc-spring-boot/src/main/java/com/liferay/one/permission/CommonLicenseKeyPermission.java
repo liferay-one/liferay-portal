@@ -10,6 +10,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.constants.CommonLicenseKeyConstants;
 import com.liferay.one.constants.RoleConstants;
+import com.liferay.one.constants.UploadProductEnvironmentConstants;
 import com.liferay.one.exception.CommonLicenseKeyEntitlementException;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.service.EntitlementService;
@@ -17,7 +18,6 @@ import com.liferay.one.service.UserAccountService;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,17 +30,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class CommonLicenseKeyPermission {
 
-	public void check(String productFamily, Jwt jwt) throws Exception {
-		if (!_contains(productFamily, jwt)) {
-			throw new CommonLicenseKeyEntitlementException(productFamily);
-		}
-	}
-
-	private boolean _contains(String productFamily, Jwt jwt) throws Exception {
+	public String check(String productFamily, Jwt jwt) throws Exception {
 		UserAccount userAccount = _userAccountService.getMyUserAccount(jwt);
 
 		if (_hasGlobalRole(userAccount)) {
-			return true;
+			return null;
 		}
 
 		Set<String> entitlementDefinitionExternalReferenceCodes =
@@ -48,30 +42,43 @@ public class CommonLicenseKeyPermission {
 				getEntitlementDefinitionExternalReferenceCodes(productFamily);
 
 		if (entitlementDefinitionExternalReferenceCodes.isEmpty()) {
-			return false;
+			throw new CommonLicenseKeyEntitlementException(productFamily);
 		}
 
 		Set<Long> accountEntryIds = _getAccountEntryIds(userAccount);
 
 		if (accountEntryIds.isEmpty()) {
-			return false;
+			throw new CommonLicenseKeyEntitlementException(productFamily);
 		}
 
-		List<EntitlementDefinition> entitlementDefinitions =
-			_entitlementService.getActiveEntitlementDefinitions(
-				accountEntryIds);
+		String environmentType = null;
 
 		for (EntitlementDefinition entitlementDefinition :
-				entitlementDefinitions) {
+				_entitlementService.getActiveEntitlementDefinitions(
+					accountEntryIds)) {
 
-			if (entitlementDefinitionExternalReferenceCodes.contains(
+			if (!entitlementDefinitionExternalReferenceCodes.contains(
 					entitlementDefinition.getExternalReferenceCode())) {
 
-				return true;
+				continue;
 			}
+
+			if (!StringUtil.equals(
+					entitlementDefinition.getLicenseKeyType(),
+					UploadProductEnvironmentConstants.NONPRODUCTION)) {
+
+				return null;
+			}
+
+			environmentType =
+				CommonLicenseKeyConstants.ENVIRONMENT_TYPE_NONPRODUCTION;
 		}
 
-		return false;
+		if (environmentType != null) {
+			return environmentType;
+		}
+
+		throw new CommonLicenseKeyEntitlementException(productFamily);
 	}
 
 	private Set<Long> _getAccountEntryIds(UserAccount userAccount) {

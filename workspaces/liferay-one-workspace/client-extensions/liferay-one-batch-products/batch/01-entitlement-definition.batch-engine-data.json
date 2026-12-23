@@ -2291,6 +2291,15 @@
 		{
 			"active": true,
 			"defaultQuantity": 1,
+			"displayName": "Liferay Enterprise Search Non-Prod",
+			"externalReferenceCode": "liferay-enterprise-search-non-prod",
+			"licenseKeyType": "non-production",
+			"maxQuantity": 1,
+			"name": "liferay-enterprise-search-non-prod"
+		},
+		{
+			"active": true,
+			"defaultQuantity": 1,
 			"displayName": "Liferay PaaS",
 			"externalReferenceCode": "liferay-paas",
 			"maxQuantity": 1,
