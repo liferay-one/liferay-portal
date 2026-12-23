@@ -2590,15 +2590,19 @@ public class LicenseKeyGenerateFormServiceTest {
 	}
 
 	@Test
-	public void testToDeveloperVersionsKeepsTheLatestTwoAnd74()
+	public void testToDeveloperVersionsKeepsTheLatestTwoAnd70To74()
 		throws Exception {
 
 		LicenseKeyGenerateFormService licenseKeyGenerateFormService =
 			_toLicenseKeyGenerateFormService(
+				_toProductVersion("7.0", false, "DXP 7.0"),
 				_toProductVersion("7.4", "DXP 7.4"),
 				_toProductVersion("2026.Q2", "DXP 2026.Q2"),
+				_toProductVersion("7.2", false, "DXP 7.2"),
 				_toProductVersion("2025.Q1", "DXP 2025.Q1 LTS"),
-				_toProductVersion("2026.Q3", "DXP 2026.Q3"));
+				_toProductVersion("7.1", false, "DXP 7.1"),
+				_toProductVersion("2026.Q3", "DXP 2026.Q3"),
+				_toProductVersion("7.3", false, "DXP 7.3"));
 
 		List<ProductVersion> productVersions = ReflectionTestUtils.invokeMethod(
 			licenseKeyGenerateFormService, "_getProductVersions");
@@ -2608,11 +2612,13 @@ public class LicenseKeyGenerateFormServiceTest {
 			productVersions);
 
 		Assertions.assertEquals(
-			Arrays.asList("2026.Q3", "2026.Q2", "7.4"), jsonArray.toList());
+			Arrays.asList(
+				"2026.Q3", "2026.Q2", "7.4", "7.3", "7.2", "7.1", "7.0"),
+			jsonArray.toList());
 	}
 
 	@Test
-	public void testToDeveloperVersionsSkipsUnsupportedVersions()
+	public void testToDeveloperVersionsSkipsUnsupportedQuarterlyReleases()
 		throws Exception {
 
 		LicenseKeyGenerateFormService licenseKeyGenerateFormService =
