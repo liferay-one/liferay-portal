@@ -5,6 +5,7 @@
 
 package com.liferay.one;
 
+import com.liferay.one.exception.CommonLicenseKeyEntitlementException;
 import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.permission.CommonLicenseKeyPermission;
 import com.liferay.one.service.CommonLicenseKeyService;
@@ -76,7 +77,7 @@ public class CommonLicenseKeysRestControllerTest {
 
 		Mockito.when(
 			_commonLicenseKeyService.getCommonLicenseKeysPage(
-				null, 1, 20, "COMMERCE", null)
+				null, null, 1, 20, "COMMERCE", null)
 		).thenReturn(
 			pageJSONObject
 		);
@@ -187,6 +188,28 @@ public class CommonLicenseKeysRestControllerTest {
 	}
 
 	@Test
+	public void testGetCommonLicenseKeysDownloadRejectsProductionWhenNonproductionOnly()
+		throws Exception {
+
+		Mockito.when(
+			_commonLicenseKeyService.getCommonLicenseKey(5L)
+		).thenReturn(
+			_createEnterpriseSearchJSONObject("production")
+		);
+
+		Mockito.when(
+			_commonLicenseKeyPermission.check("enterpriseSearch", null)
+		).thenReturn(
+			"nonProduction"
+		);
+
+		Assertions.assertThrows(
+			CommonLicenseKeyEntitlementException.class,
+			() -> _commonLicenseKeysRestController.getCommonLicenseKeysDownload(
+				null, 5L));
+	}
+
+	@Test
 	public void testGetCommonLicenseKeysDownloadRejectsWithoutEntitlement()
 		throws Exception {
 
@@ -224,6 +247,29 @@ public class CommonLicenseKeysRestControllerTest {
 	}
 
 	@Test
+	public void testGetCommonLicenseKeysDownloadWhenNonproductionOnly()
+		throws Exception {
+
+		Mockito.when(
+			_commonLicenseKeyService.getCommonLicenseKey(5L)
+		).thenReturn(
+			_createEnterpriseSearchJSONObject("nonProduction")
+		);
+
+		Mockito.when(
+			_commonLicenseKeyPermission.check("enterpriseSearch", null)
+		).thenReturn(
+			"nonProduction"
+		);
+
+		ResponseEntity<String> responseEntity =
+			_commonLicenseKeysRestController.getCommonLicenseKeysDownload(
+				null, 5L);
+
+		Assertions.assertEquals("{}", responseEntity.getBody());
+	}
+
+	@Test
 	public void testGetCommonLicenseKeysRejectsLargePageSize()
 		throws Exception {
 
@@ -239,7 +285,7 @@ public class CommonLicenseKeysRestControllerTest {
 		Mockito.verify(
 			_commonLicenseKeyService, Mockito.never()
 		).getCommonLicenseKeysPage(
-			Mockito.any(), Mockito.anyInt(), Mockito.anyInt(),
+			Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.anyInt(),
 			Mockito.anyString(), Mockito.any()
 		);
 	}
@@ -261,9 +307,39 @@ public class CommonLicenseKeysRestControllerTest {
 		Mockito.verify(
 			_commonLicenseKeyService, Mockito.never()
 		).getCommonLicenseKeysPage(
-			Mockito.any(), Mockito.anyInt(), Mockito.anyInt(),
+			Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.anyInt(),
 			Mockito.anyString(), Mockito.any()
 		);
+	}
+
+	@Test
+	public void testGetCommonLicenseKeysWhenNonproductionOnly()
+		throws Exception {
+
+		JSONObject pageJSONObject = new JSONObject(
+		).put(
+			"totalCount", 1
+		);
+
+		Mockito.when(
+			_commonLicenseKeyPermission.check("enterpriseSearch", null)
+		).thenReturn(
+			"nonProduction"
+		);
+
+		Mockito.when(
+			_commonLicenseKeyService.getCommonLicenseKeysPage(
+				null, "nonProduction", 1, 20, "ENTERPRISE_SEARCH", null)
+		).thenReturn(
+			pageJSONObject
+		);
+
+		ResponseEntity<String> responseEntity =
+			_commonLicenseKeysRestController.getCommonLicenseKeys(
+				null, null, 1, 20, "ENTERPRISE_SEARCH", null);
+
+		Assertions.assertEquals(
+			pageJSONObject.toString(), responseEntity.getBody());
 	}
 
 	@Test
@@ -275,7 +351,7 @@ public class CommonLicenseKeysRestControllerTest {
 
 		Mockito.when(
 			_commonLicenseKeyService.getCommonLicenseKeysPage(
-				Instant.parse("2027-08-21T22:00:00Z"), 1, 20,
+				Instant.parse("2027-08-21T22:00:00Z"), null, 1, 20,
 				"ENTERPRISE_SEARCH", null)
 		).thenReturn(
 			pageJSONObject
@@ -299,7 +375,7 @@ public class CommonLicenseKeysRestControllerTest {
 
 		Mockito.when(
 			_commonLicenseKeyService.getCommonLicenseKeysPage(
-				Instant.parse("2027-08-22T00:00:00Z"), 1, 20,
+				Instant.parse("2027-08-22T00:00:00Z"), null, 1, 20,
 				"ENTERPRISE_SEARCH", Instant.parse("2026-08-23T00:00:00Z"))
 		).thenReturn(
 			pageJSONObject
@@ -384,6 +460,29 @@ public class CommonLicenseKeysRestControllerTest {
 
 		Assertions.assertEquals(
 			HttpStatus.BAD_REQUEST, responseStatusException.getStatusCode());
+	}
+
+	private JSONObject _createEnterpriseSearchJSONObject(
+		String environmentType) {
+
+		return new JSONObject(
+		).put(
+			"environmentType",
+			new JSONObject(
+			).put(
+				"key", environmentType
+			)
+		).put(
+			"fileContent", "{}"
+		).put(
+			"fileName", "es.json"
+		).put(
+			"productFamily",
+			new JSONObject(
+			).put(
+				"key", "enterpriseSearch"
+			)
+		);
 	}
 
 	private CommonLicenseKeyPermission _commonLicenseKeyPermission;
