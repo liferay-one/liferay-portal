@@ -44,7 +44,7 @@ public class LicenseKeyGenerationConstants {
 
 	public static final String LICENSE_KEY_FAMILY_PORTAL = "Portal";
 
-	public static final String MINIMUM_DEVELOPER_VERSION = "7.4";
+	public static final String MINIMUM_DEVELOPER_VERSION = "7.0";
 
 	public static final String MINIMUM_QUARTERLY_VERSION = "2026.Q1";
 

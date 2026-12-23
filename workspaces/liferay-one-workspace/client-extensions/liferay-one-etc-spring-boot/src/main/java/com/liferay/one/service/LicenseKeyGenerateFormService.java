@@ -1473,8 +1473,8 @@ public class LicenseKeyGenerateFormService {
 				(!productGroupVersion.startsWith(quarterlyPrefix) &&
 				 !Objects.equals(
 					 productGroupVersion,
-					 LicenseKeyGenerationConstants.
-						 MINIMUM_DEVELOPER_VERSION))) {
+					 com.liferay.one.constants.ProductVersion.
+						 DXP_VERSION_7_4))) {
 
 				continue;
 			}
@@ -1512,16 +1512,22 @@ public class LicenseKeyGenerateFormService {
 
 		JSONArray jsonArray = new JSONArray();
 
-		for (String version : versions) {
-			if (!latestVersions.contains(version) &&
-				!Objects.equals(
-					toComparableVersion(version),
-					LicenseKeyGenerationConstants.MINIMUM_DEVELOPER_VERSION)) {
+		for (ProductVersion productVersion : productVersions) {
+			String productGroupVersion =
+				productVersion.getProductGroupVersion();
+
+			if (!latestVersions.contains(productGroupVersion) &&
+				(Validator.isNotNull(
+					com.liferay.one.constants.ProductVersion.
+						extractQuarterlyRelease(productGroupVersion)) ||
+				 !isMinimumVersion(
+					 LicenseKeyGenerationConstants.MINIMUM_DEVELOPER_VERSION,
+					 productGroupVersion))) {
 
 				continue;
 			}
 
-			jsonArray.put(version);
+			jsonArray.put(productGroupVersion);
 		}
 
 		return jsonArray;
