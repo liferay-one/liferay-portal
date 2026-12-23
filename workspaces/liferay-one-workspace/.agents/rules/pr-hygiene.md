@@ -44,6 +44,30 @@ Code that is committed without the formatter makes the formatter change those fi
 
 After the formatters, build each client extension that the commit changes, and deploy it to the local environment with the `one-deploy` skill. The formatters can change the code, so build after them, not before. Commit only when the build has no compile errors, the tests of that client extension pass, and the deployed client extension starts.
 
+## Fix Every Finding of the Portal Reviewer
+
+The portal reviewer, `pr-reviewer/review.sh` at the root of the repository, checks a change against the numbered rules in `pr-reviewer/rules`. These rules are the review checklist of the repository, and the `/pr-check` skill runs the same script. Run it after the formatters and before each PR. Before the first commit, review the staged files:
+
+```bash
+"$(git rev-parse --show-toplevel)/pr-reviewer/review.sh" --json --staged
+```
+
+After the commits, review the branch:
+
+```bash
+"$(git rev-parse --show-toplevel)/pr-reviewer/review.sh" --json "$(git merge-base HEAD liferay-one/master-temp)..HEAD"
+```
+
+Fix each finding. A fix that starts with `Verify:` is a fix that the reviewer is not sure about. Read the rule file `pr-reviewer/rules/<rule>-*.md` and the code at the line, and apply the fix when the rule applies to that code. Then run the reviewer again on the files that you changed.
+
+Do not dismiss a finding for one of these reasons:
+
+- The sibling methods or files do the same thing. Old code that breaks a rule is not a reason for new code to break it.
+- An earlier conversation discussed the same code. A conversation about a name or a design is not a decision about a rule. Only the person you work for can decide to keep code that a rule flags.
+- A part of the rule conflicts with a workspace rule. Leave out that part and apply the rest. For example, rule 614 puts a comment line such as `// Baz` before a short test case, and [`no-comments.md`](./no-comments.md) forbids that comment. Add the case to the existing test method with no comment.
+
+A finding does not apply in two cases only: the rule file itself excludes the code, or the reviewer ends the fix with `SourceFormatter is authoritative` and the fix fails SourceFormatter. When you cannot fix a finding, or you think that it does not apply, stop and tell the person you work for. Give the rule, the file and the line, the fix that the reviewer gives, and your reason. Let that person decide. Report each finding and what you did with it. Include the findings that you fixed.
+
 ## Tests, Docs, and Agent Files Go in Their Own Commits
 
 A branch can hold four kinds of change: code, tests, docs, and agent files. Each commit holds one kind only. A branch that changes behavior has at least two commits. The first commit holds the code. The next commit holds the tests for that code. When the branch also changes docs or agent files, each of those kinds goes in a commit of its own after the tests.
