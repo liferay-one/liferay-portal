@@ -157,7 +157,7 @@ describe('[MOD-PRELOADAPPDATA] preloadAppData', () => {
 		]);
 	});
 
-	it.each(['business-events', 'ticket-attachments'])(
+	it.each(['business-events', 'ticket-attachments', 'ticket-wizard'])(
 		'adds the project and order queries for %s',
 		async (route) => {
 			const preloadAppData = await loadPreloadAppData();
