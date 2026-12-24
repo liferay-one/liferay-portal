@@ -10,6 +10,7 @@ Terms used in this file:
 - **Closed ticket**: a ticket with the status Closed, Closed (FLS), or Solution Accepted.
 - **Ticket attachment**: a large file that a user adds to a ticket through Liferay One instead of through Jira. The file is in Google Cloud Storage, and a ticket attachment record tracks it.
 - **Draft comment**: the Jira comment for a ticket attachment that the system could not post. The system keeps it and tries again.
+- **Ticket wizard**: the page where a user describes a problem and gets an answer, a known issue, or a ticket. It has five steps: Context, Describe, Solution, Ticket, and Done.
 - **Business event**: a planned change for a project, for example an upgrade or a go live date. The system stores each business event as an asset object in Jira Assets.
 - **Asset object**: one record in Jira Assets, with attributes that the Jira schema defines.
 
@@ -26,6 +27,13 @@ Terms used in this file:
 | REQ-SUPPORT-007 | Liferay Brazil gives Portuguese support in Brazil and Spanish support in other countries. Liferay China gives Chinese support in China and English support in other countries. Liferay Japan gives Japanese support. Liferay Spain gives Spanish support, except in Cyprus, Greece, Italy, and Portugal, where it gives English support. | P1 | — | `CLS-SUPPORTLANGUAGEUTIL` |
 | REQ-SUPPORT-008 | Liferay Spain routes the accounts in Cyprus, Greece, and Italy to the Hungary support region. It routes all of its other accounts to the Spain region. | P1 | — | `CLS-SUPPORTREGIONUTIL` |
 | REQ-SUPPORT-009 | A user who can view an account can read the support region and the support language of that account. The system keeps each answer for one hour. The route answers 404 with TICKET_WIZARD_DISABLED until the switch liferay.one.ticket.wizard.enabled is true. | P2 | — | `REST-GET-ACCOUNTS-EXTERNALREFERENCECODE-SUPPORT-INFO`, `SVC-ACCOUNTSUPPORTINFOSERVICE` |
+
+## Ticket Wizard
+
+| ID | Requirement | Priority | Tickets | Verified By |
+| --- | --- | --- | --- | --- |
+| REQ-SUPPORT-140 | A signed in user can read the offerings of the ticket wizard, the components of each offering, whether an offering needs a version, and the system statuses. The system keeps the lists for one hour. When the source of the lists fails, the system uses the last lists that it had. | P2 | — | `REST-GET-TICKET-WIZARD-OPTIONS`, `SVC-TICKETWIZARDOPTIONSSERVICE` |
+| REQ-SUPPORT-141 | The ticket wizard endpoints are off by default and answer 404 with TICKET_WIZARD_DISABLED until the switch liferay.one.ticket.wizard.enabled is true. A ticket can be created through the wizard only by Liferay Staff, by a Provisioning Worker, or by a user who can update the project. | P0 | — | `REST-GET-TICKET-WIZARD-OPTIONS`, `PERM-TICKETWIZARDPERMISSION` |
 
 ## Ticket Attachment Access
 
