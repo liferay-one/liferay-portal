@@ -7,11 +7,13 @@ package com.liferay.one;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.model.AnalysisRunStatus;
+import com.liferay.one.model.FixRequestCreated;
 import com.liferay.one.model.TicketCreated;
 import com.liferay.one.model.TicketOptions;
 import com.liferay.one.model.TicketProjectEligibility;
 import com.liferay.one.permission.TicketWizardPermission;
 import com.liferay.one.service.TicketWizardAnalysisService;
+import com.liferay.one.service.TicketWizardFixRequestService;
 import com.liferay.one.service.TicketWizardOptionsService;
 import com.liferay.one.service.TicketWizardService;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -111,6 +113,20 @@ public class TicketWizardRestController extends OneBaseRestController {
 			body, jwt, externalReferenceCode, _getUserKey(jwt));
 	}
 
+	@PostMapping("/projects/{externalReferenceCode}/fix-requests")
+	public FixRequestCreated postProjectsFixRequests(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode,
+			@RequestBody String body)
+		throws Exception {
+
+		_checkEnabled();
+		_ticketWizardPermission.check(externalReferenceCode, jwt);
+
+		return _ticketWizardFixRequestService.createFixRequest(
+			body, jwt, externalReferenceCode);
+	}
+
 	@PostMapping("/projects/{externalReferenceCode}/support-engineer-requests")
 	public TicketCreated postProjectsSupportEngineerRequests(
 			@AuthenticationPrincipal Jwt jwt,
@@ -175,6 +191,9 @@ public class TicketWizardRestController extends OneBaseRestController {
 
 	@Autowired
 	private TicketWizardAnalysisService _ticketWizardAnalysisService;
+
+	@Autowired
+	private TicketWizardFixRequestService _ticketWizardFixRequestService;
 
 	@Autowired
 	private TicketWizardOptionsService _ticketWizardOptionsService;
