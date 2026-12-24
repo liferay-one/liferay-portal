@@ -25,6 +25,7 @@ import com.liferay.one.jira.service.AccountAssetService;
 import com.liferay.one.jira.synchronizer.AccountSynchronizer;
 import com.liferay.one.license.LicenseKeyCSVExporter;
 import com.liferay.one.model.AccountInvitation;
+import com.liferay.one.model.AccountSupportInfo;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.model.LicenseKey;
@@ -38,6 +39,7 @@ import com.liferay.one.service.AccountInvitationEmailService;
 import com.liferay.one.service.AccountInvitationService;
 import com.liferay.one.service.AccountRoleService;
 import com.liferay.one.service.AccountService;
+import com.liferay.one.service.AccountSupportInfoService;
 import com.liferay.one.service.CloudNativeOktaService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.CommerceProductService;
@@ -69,6 +71,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.json.JSONArray;
@@ -1414,6 +1417,55 @@ public class AccountsRestControllerTest {
 		Assertions.assertEquals(
 			SalesforceRecordComparison.TYPE_ACCOUNT,
 			jsonObject.getString("type"));
+	}
+
+	@Test
+	public void testGetSupportInfoChecksViewPermission() throws Exception {
+		Mockito.doThrow(
+			new PrincipalException()
+		).when(
+			_accountPermission
+		).check(
+			_EXTERNAL_REFERENCE_CODE, ActionKeys.VIEW, null
+		);
+
+		AccountsRestController accountsRestController = _createController();
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> accountsRestController.getSupportInfo(
+				null, _EXTERNAL_REFERENCE_CODE));
+
+		Mockito.verifyNoInteractions(_accountSupportInfoService);
+	}
+
+	@Test
+	public void testGetSupportInfoReturnsTheSupportInfoOfTheAccount()
+		throws Exception {
+
+		AccountSupportInfo accountSupportInfo = new AccountSupportInfo(
+			String.valueOf(UUID.randomUUID()),
+			String.valueOf(UUID.randomUUID()));
+
+		Mockito.when(
+			_accountSupportInfoService.getAccountSupportInfo(
+				_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			accountSupportInfo
+		);
+
+		AccountsRestController accountsRestController = _createController();
+
+		Assertions.assertSame(
+			accountSupportInfo,
+			accountsRestController.getSupportInfo(
+				null, _EXTERNAL_REFERENCE_CODE));
+
+		Mockito.verify(
+			_accountPermission
+		).check(
+			_EXTERNAL_REFERENCE_CODE, ActionKeys.VIEW, null
+		);
 	}
 
 	@Test
@@ -3113,6 +3165,9 @@ public class AccountsRestControllerTest {
 		ReflectionTestUtils.setField(
 			accountsRestController, "_accountService", _accountService);
 		ReflectionTestUtils.setField(
+			accountsRestController, "_accountSupportInfoService",
+			_accountSupportInfoService);
+		ReflectionTestUtils.setField(
 			accountsRestController, "_accountSynchronizer",
 			_accountSynchronizer);
 		ReflectionTestUtils.setField(
@@ -3153,6 +3208,8 @@ public class AccountsRestControllerTest {
 		ReflectionTestUtils.setField(
 			accountsRestController, "_salesforceSyncService",
 			_salesforceSyncService);
+		ReflectionTestUtils.setField(
+			accountsRestController, "_ticketWizardEnabled", true);
 		ReflectionTestUtils.setField(
 			accountsRestController, "_userAccountService", _userAccountService);
 		ReflectionTestUtils.setField(
@@ -3373,6 +3430,8 @@ public class AccountsRestControllerTest {
 		AccountRoleService.class);
 	private final AccountService _accountService = Mockito.mock(
 		AccountService.class);
+	private final AccountSupportInfoService _accountSupportInfoService =
+		Mockito.mock(AccountSupportInfoService.class);
 	private final AccountSynchronizer _accountSynchronizer = Mockito.mock(
 		AccountSynchronizer.class);
 	private final AdminPermission _adminPermission = Mockito.mock(
