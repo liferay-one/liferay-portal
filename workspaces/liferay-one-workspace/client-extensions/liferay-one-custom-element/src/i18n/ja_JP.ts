@@ -297,6 +297,7 @@ export default {
 	'category': 'カテゴリー',
 	'change': '変更',
 	'change-planned-event-date': 'イベント予定日を変更する',
+	'checking-liferay-documentation': 'Liferayのドキュメントを確認しています',
 	'checkout': 'チェックアウト',
 	'choose-an-option': 'オプションを選択してください',
 	'choose-block': 'ブロックを選択',
@@ -387,6 +388,7 @@ export default {
 	'content-management-operations': 'コンテンツ管理と運用',
 	'content-media-type': 'コンテンツメディアタイプ',
 	'content-policy': 'コンテンツポリシー',
+	'context': 'コンテキスト',
 	'continue': '続行',
 	'continue-to-download': 'ダウンロードに進む',
 	'continue-to-install': 'インストールに進む',
@@ -485,6 +487,7 @@ export default {
 		'サービスの削除は取り消すことができません。続行する前に削除を確認してください。',
 	'delhi-india': 'インド、デリー',
 	'denied': '拒否',
+	'describe': '説明',
 	'description': '説明',
 	'design-the-storefront-for-your-solution-this-will-set-the-information-displayed-on-the-solutions-page-this-section-is-dedicated-to-creating-the-solutions-detail-content':
 		'ソリューションのストアフロントをデザインします。これにより、ソリューションページに表示される情報が設定されます。このセクションは、ソリューションの詳細コンテンツの作成に特化しています。',
@@ -654,6 +657,7 @@ export default {
 	'financial-portal': '金融ポータル',
 	'finish-activation': 'アクティベーションの完了',
 	'first-name': '名',
+	'fix-requested': '修正をリクエストしました',
 	'for-businesses-with-a-vat-tax-number-this-account-type-support-multiple-users':
 		'VAT/納税者番号を持つ企業向け。このアカウントタイプは複数のユーザーをサポートします。',
 	'for-businesses-with-a-vat-tax-number-this-account-type-support-multiple-users-it-also-possible-to-join-an-already-existing-business-account':
@@ -822,6 +826,7 @@ export default {
 		'キーの無効化リクエストが正常に送信されました',
 	'key-type': 'キータイプ',
 	'knowledge-management': 'ナレッジ管理',
+	'known-issue': '既知の問題',
 	'kpis': 'KPI',
 	'last-login': '最終ログイン:',
 	'last-name': '姓',
@@ -884,6 +889,7 @@ export default {
 		'プロジェクトにアクセスできるユーザーとしてログインするか、プロジェクト管理者に追加を依頼してください。',
 	'logs': 'ログ',
 	'london-england': 'ロンドン、英国',
+	'looking-for-known-issues': '既知の問題を探しています',
 	'low-code': 'ローコード',
 	'low-code-configuration': 'ローコード構成',
 	'low-code-configurations-published': '公開されたローコード構成',
@@ -1143,6 +1149,8 @@ export default {
 	'paid-by': '支払者',
 	'paid-date': '支払日',
 	'partner-roles': 'パートナーロール',
+	'paste-the-exact-error-message-in-quotes':
+		'正確なエラーメッセージを引用符で囲んで貼り付けてください。',
 	'paste-your-activation-token-here':
 		'ここにアクティベーション トークンを貼り付けてください',
 	'pay-with-bank-transfer': '銀行振込で支払う',
@@ -1213,6 +1221,7 @@ export default {
 	'please-select-the-tickets-that-are-impacting-this-event':
 		'このイベントに影響しているチケットを選択してください。',
 	'postal-code': '郵便番号',
+	'preparing-your-ticket': 'チケットを準備しています',
 	'price': '価格',
 	'price-model-free-description': 'アプリはMarketplaceで無料で提供されます。',
 	'price-model-paid-description':
@@ -1403,6 +1412,10 @@ export default {
 	'save-changes': '変更を保存する',
 	'save-this-address-for-future-orders':
 		'今後の注文のためにこの住所を保存する',
+	'say-when-it-started-or-what-changed':
+		'いつ始まったか、何が変わったかを記入してください。',
+	'say-who-or-what-is-affected':
+		'誰に、または何に影響があるかを記入してください。',
 	'scheduled': '予定済み',
 	'scroll-to-bottom': '一番下までスクロール',
 	'scroll-to-top': '一番上までスクロール',
@@ -1485,6 +1498,7 @@ export default {
 	'sites-and-users': 'サイトとユーザー',
 	'size': 'サイズ',
 	'sizing': 'サイジング',
+	'skipped': 'スキップ済み',
 	'sku': 'SKU',
 	'solution': 'ソリューション',
 	'solution-deleted-successfully': 'ソリューションは正常に削除されました。',
@@ -1541,6 +1555,7 @@ export default {
 	'subtotal-discount': '小計割引',
 	'success': '成功',
 	'successfully-removed-roles': 'ロールが正常に削除されました',
+	'suggested': '提案',
 	'suggestions-and-priorities': '提案と優先事項',
 	'summary': '概要',
 	'supplier-portal': 'サプライヤーポータル',
@@ -1654,6 +1669,14 @@ export default {
 		'開始日と終了日は異なる必要があります。',
 	'the-start-date-must-be-earlier-than-the-end-date':
 		'開始日は終了日よりも前である必要があります。',
+	'the-ticket-was-not-created-the-ticket-service-is-not-available':
+		'チケットサービスを利用できないため、チケットは作成されませんでした。しばらくしてからもう一度お試しください。',
+	'the-ticket-was-not-created-this-project-is-not-set-up-for-support-yet':
+		'このプロジェクトはまだサポートの設定が完了していないため、チケットは作成されませんでした。Liferayの担当者にお問い合わせください。',
+	'the-ticket-was-not-created-try-again':
+		'チケットは作成されませんでした。もう一度お試しください。',
+	'the-ticket-was-not-created-your-user-has-no-support-account':
+		'お客様のユーザーにはまだサポートアカウントがないため、チケットは作成されませんでした。Liferayの担当者にお問い合わせください。',
 	'the-workspace-url-must-not-have-spaces':
 		'ワークスペースの URL にはスペースを含めないでください。',
 	'the-workspace-url-should-start-with-/':
@@ -1704,6 +1727,8 @@ export default {
 		'この製品はAI Hubのお客様のみご利用いただけます。',
 	'this-project-does-not-have-an-active-subscription-for-this-product-contact-your-liferay-sales-representative':
 		'このプロジェクトにはこの製品の有効なサブスクリプションがありません。Liferayの営業担当者にお問い合わせください。',
+	'this-project-has-no-active-support-subscription-contact-your-liferay-representative':
+		'このプロジェクトには有効なサポートサブスクリプションがありません。Liferayの担当者にお問い合わせください。',
 	'this-project-has-no-extension-environments':
 		'このプロジェクトには拡張環境がありません。',
 	'this-project-has-no-members':
@@ -1994,6 +2019,8 @@ export default {
 		'お使いのアカウントでは購入できません。購入できるロールをアカウント管理者に依頼するか、新しいアカウントを作成してください。',
 	'you-cannot-upload-more-than-x-files':
 		'{0}個を超えるファイルをアップロードすることはできません。',
+	'you-created-many-tickets-in-the-last-hour-try-again-later':
+		'過去1時間に多くのチケットを作成しました。しばらくしてからもう一度お試しください。',
 	'you-do-not-have-access-to-cloud-project':
 		'クラウドプロジェクトへのアクセス権がありません。',
 	'you-do-not-have-access-to-download-files':
@@ -2046,6 +2073,8 @@ export default {
 	'your-peak-usage-for-this-billing-period-exceeded-your-entitlement-limits-overage-charges-may-apply':
 		'この請求期間のピーク使用量がエンタイトルメントの上限を超過しました。超過料金が発生する場合があります。',
 	'your-request-completed-successfully': '申請が正常に完了しました。',
+	'your-support-partner-handles-the-tickets-of-this-project':
+		'このプロジェクトのチケットは、サポートパートナーが対応します。',
 	'your-tokens-will-be-credited-to-your-ai-hub-account-shortly-we-will-notify-you-by-email-once-they-are-available':
 		'トークンはまもなくAI Hubアカウントに付与されます。利用可能になり次第、メールでお知らせします。',
 	'your-trial-is-provisioned-by-liferay':
