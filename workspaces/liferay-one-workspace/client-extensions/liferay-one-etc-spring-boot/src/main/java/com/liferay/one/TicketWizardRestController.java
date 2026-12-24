@@ -5,8 +5,11 @@
 
 package com.liferay.one;
 
+import com.liferay.one.model.TicketCreated;
 import com.liferay.one.model.TicketOptions;
+import com.liferay.one.permission.TicketWizardPermission;
 import com.liferay.one.service.TicketWizardOptionsService;
+import com.liferay.one.service.TicketWizardService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +19,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -46,6 +52,34 @@ public class TicketWizardRestController extends OneBaseRestController {
 			responseStatusException);
 	}
 
+	@PostMapping("/projects/{externalReferenceCode}/support-engineer-requests")
+	public TicketCreated postProjectsSupportEngineerRequests(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode,
+			@RequestBody String body)
+		throws Exception {
+
+		_checkEnabled();
+		_ticketWizardPermission.check(externalReferenceCode, jwt);
+
+		return _ticketWizardService.createEngineerRequest(
+			body, jwt, externalReferenceCode);
+	}
+
+	@PostMapping("/projects/{externalReferenceCode}/tickets")
+	public TicketCreated postProjectsTickets(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode,
+			@RequestBody String body)
+		throws Exception {
+
+		_checkEnabled();
+		_ticketWizardPermission.check(externalReferenceCode, jwt);
+
+		return _ticketWizardService.createTicket(
+			body, jwt, externalReferenceCode);
+	}
+
 	private void _checkEnabled() {
 		if (!_enabled) {
 			throw new ResponseStatusException(
@@ -58,5 +92,11 @@ public class TicketWizardRestController extends OneBaseRestController {
 
 	@Autowired
 	private TicketWizardOptionsService _ticketWizardOptionsService;
+
+	@Autowired
+	private TicketWizardPermission _ticketWizardPermission;
+
+	@Autowired
+	private TicketWizardService _ticketWizardService;
 
 }

@@ -254,6 +254,16 @@ public class EnvironmentService extends OneBaseService {
 				escapeODataString(projectExternalReferenceCode), "')"));
 	}
 
+	public List<Environment> getProjectEnvironments(
+			String projectExternalReferenceCode)
+		throws Exception {
+
+		return getEnvironments(
+			StringBundler.concat(
+				"r_projectToEnvironment_c_projectERC eq '",
+				escapeODataString(projectExternalReferenceCode), "'"));
+	}
+
 	public Environment putEnvironment(
 			String externalReferenceCode, JSONObject jsonObject)
 		throws Exception {
