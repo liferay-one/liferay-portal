@@ -6,7 +6,9 @@
 package com.liferay.one;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.one.permission.TicketWizardPermission;
 import com.liferay.one.service.TicketAnalysisService;
+import com.liferay.one.service.TicketWizardAnalysisService;
 import com.liferay.one.service.UserAccountService;
 import com.liferay.one.util.AgentAPIKeyValidator;
 
@@ -26,6 +28,7 @@ import org.mockito.Mockito;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.TestingAuthenticationToken;
@@ -65,7 +68,15 @@ public class TicketWizardResponseStatusHandlerTest {
 			_ticketAnalysisService);
 
 		ReflectionTestUtils.setField(
+			_ticketWizardRestController, "_analysisEnabled", true);
+		ReflectionTestUtils.setField(
 			_ticketWizardRestController, "_enabled", true);
+		ReflectionTestUtils.setField(
+			_ticketWizardRestController, "_ticketWizardAnalysisService",
+			_ticketWizardAnalysisService);
+		ReflectionTestUtils.setField(
+			_ticketWizardRestController, "_ticketWizardPermission",
+			_ticketWizardPermission);
 		ReflectionTestUtils.setField(
 			_ticketWizardRestController, "_userAccountService",
 			_userAccountService);
@@ -102,7 +113,10 @@ public class TicketWizardResponseStatusHandlerTest {
 	public void testHandle(CapturedOutput capturedOutput) throws Exception {
 		_assertHandleWhenTheSwitchIsOff(capturedOutput);
 		_assertHandleAnAgentBodyOfMoreThanTwoMegabytes(capturedOutput);
+		_assertHandleAnAnalysisRateLimit(capturedOutput);
+		_assertHandleAnUnknownAnalysis(capturedOutput);
 		_assertHandleAnAgentServerError(capturedOutput);
+		_assertHandleAServerError(capturedOutput);
 	}
 
 	@Test
@@ -120,6 +134,41 @@ public class TicketWizardResponseStatusHandlerTest {
 		Assertions.assertTrue(output.contains("ResponseStatusException: 502"));
 		Assertions.assertTrue(output.contains("\tat "));
 		Assertions.assertTrue(output.contains(reason));
+	}
+
+	private void _assertHandleAServerError(CapturedOutput capturedOutput)
+		throws Exception {
+
+		String runId = String.valueOf(UUID.randomUUID());
+
+		Mockito.when(
+			_ticketWizardAnalysisService.getStatus(runId, _emailAddress)
+		).thenThrow(
+			new ResponseStatusException(
+				HttpStatus.BAD_GATEWAY, "JIRA_UNAVAILABLE")
+		);
+
+		StatusResultMatchers statusResultMatchers =
+			MockMvcResultMatchers.status();
+
+		MvcResult mvcResult = _mockMvc.perform(
+			MockMvcRequestBuilders.get(
+				"/ticket-wizard/projects/PRJCT-1/analysis/" + runId)
+		).andExpect(
+			statusResultMatchers.isBadGateway()
+		).andReturn();
+
+		MockHttpServletResponse mockHttpServletResponse =
+			mvcResult.getResponse();
+
+		JSONObject jsonObject = new JSONObject(
+			mockHttpServletResponse.getContentAsString());
+
+		Assertions.assertEquals(
+			"JIRA_UNAVAILABLE", jsonObject.getString("detail"));
+		Assertions.assertEquals(502, jsonObject.getInt("status"));
+
+		_assertError(capturedOutput, "JIRA_UNAVAILABLE");
 	}
 
 	private void _assertHandleAnAgentBodyOfMoreThanTwoMegabytes(
@@ -194,6 +243,76 @@ public class TicketWizardResponseStatusHandlerTest {
 		);
 
 		_assertError(capturedOutput, "AGENT_UNAVAILABLE");
+	}
+
+	private void _assertHandleAnAnalysisRateLimit(CapturedOutput capturedOutput)
+		throws Exception {
+
+		Mockito.when(
+			_ticketWizardAnalysisService.start(
+				Mockito.anyString(), Mockito.any(), Mockito.anyString(),
+				Mockito.anyString())
+		).thenThrow(
+			new ResponseStatusException(
+				HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS")
+		);
+
+		StatusResultMatchers statusResultMatchers =
+			MockMvcResultMatchers.status();
+
+		MvcResult mvcResult = _mockMvc.perform(
+			MockMvcRequestBuilders.post(
+				"/ticket-wizard/projects/PRJCT-1/analysis"
+			).contentType(
+				MediaType.APPLICATION_JSON
+			).content(
+				"{\"description\": \"The customer words must stay out of " +
+					"logs\"}"
+			)
+		).andExpect(
+			statusResultMatchers.isTooManyRequests()
+		).andReturn();
+
+		MockHttpServletResponse mockHttpServletResponse =
+			mvcResult.getResponse();
+
+		JSONObject jsonObject = new JSONObject(
+			mockHttpServletResponse.getContentAsString());
+
+		Assertions.assertEquals(
+			"TOO_MANY_REQUESTS", jsonObject.getString("detail"));
+		Assertions.assertEquals(429, jsonObject.getInt("status"));
+
+		_assertWarning(capturedOutput, "429: TOO_MANY_REQUESTS");
+
+		String output = capturedOutput.getAll();
+
+		Assertions.assertFalse(output.contains("customer words"));
+	}
+
+	private void _assertHandleAnUnknownAnalysis(CapturedOutput capturedOutput)
+		throws Exception {
+
+		String runId = String.valueOf(UUID.randomUUID());
+
+		Mockito.when(
+			_ticketWizardAnalysisService.getStatus(runId, _emailAddress)
+		).thenThrow(
+			new ResponseStatusException(
+				HttpStatus.NOT_FOUND, "ANALYSIS_NOT_FOUND")
+		);
+
+		StatusResultMatchers statusResultMatchers =
+			MockMvcResultMatchers.status();
+
+		_mockMvc.perform(
+			MockMvcRequestBuilders.get(
+				"/ticket-wizard/projects/PRJCT-1/analysis/" + runId)
+		).andExpect(
+			statusResultMatchers.isNotFound()
+		);
+
+		_assertWarning(capturedOutput, "404: ANALYSIS_NOT_FOUND");
 	}
 
 	private void _assertHandleException(HttpStatus httpStatus) {
@@ -296,6 +415,10 @@ public class TicketWizardResponseStatusHandlerTest {
 	private final TicketWizardAgentRestController
 		_ticketWizardAgentRestController =
 			new TicketWizardAgentRestController();
+	private final TicketWizardAnalysisService _ticketWizardAnalysisService =
+		Mockito.mock(TicketWizardAnalysisService.class);
+	private final TicketWizardPermission _ticketWizardPermission = Mockito.mock(
+		TicketWizardPermission.class);
 	private final TicketWizardRestController _ticketWizardRestController =
 		new TicketWizardRestController();
 	private final UserAccountService _userAccountService = Mockito.mock(
