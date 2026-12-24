@@ -117,6 +117,7 @@ public class ImpersonationInterceptor implements HandlerInterceptor {
 		"/digital-sales-room/provisioning/*", "/dxp/provisioning/*",
 		"/entitlements/generate", "/license-keys/type-free",
 		"/liferay-data-platform/provisioning/*",
+		"/ticket-wizard/projects/*/analysis",
 		"/ticket-wizard/projects/*/support-engineer-requests",
 		"/ticket-wizard/projects/*/tickets", "/trial/**");
 
