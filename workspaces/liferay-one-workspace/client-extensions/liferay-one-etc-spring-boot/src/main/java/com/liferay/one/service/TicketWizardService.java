@@ -15,6 +15,7 @@ import com.liferay.one.model.TicketCreated;
 import com.liferay.one.model.TicketOfferingOption;
 import com.liferay.one.model.TicketOption;
 import com.liferay.one.model.TicketOptions;
+import com.liferay.one.model.TicketProjectEligibility;
 import com.liferay.one.model.TicketRequest;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -167,6 +168,23 @@ public class TicketWizardService {
 				summary, ticketRequest, userKey));
 	}
 
+	public TicketProjectEligibility getProjectEligibility(
+		String projectExternalReferenceCode) {
+
+		return new TicketProjectEligibility(
+			_ticketCreator.fetchProjectRefusalCode(
+				projectExternalReferenceCode));
+	}
+
+	private void _checkProject(String projectExternalReferenceCode) {
+		String refusalCode = _ticketCreator.fetchProjectRefusalCode(
+			projectExternalReferenceCode);
+
+		if (refusalCode != null) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, refusalCode);
+		}
+	}
+
 	private ResponseStatusException _createBadRequestException(
 		String code, String... fields) {
 
@@ -265,6 +283,8 @@ public class TicketWizardService {
 		}
 
 		try {
+			_checkProject(projectExternalReferenceCode);
+
 			return _ticketCreator.createTicket(
 				descriptionJSONObject, jwt, projectExternalReferenceCode,
 				summary, ticketRequest);

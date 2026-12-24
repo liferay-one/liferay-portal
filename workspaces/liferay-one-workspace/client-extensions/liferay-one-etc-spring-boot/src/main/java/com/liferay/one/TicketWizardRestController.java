@@ -7,6 +7,7 @@ package com.liferay.one;
 
 import com.liferay.one.model.TicketCreated;
 import com.liferay.one.model.TicketOptions;
+import com.liferay.one.model.TicketProjectEligibility;
 import com.liferay.one.permission.TicketWizardPermission;
 import com.liferay.one.service.TicketWizardOptionsService;
 import com.liferay.one.service.TicketWizardService;
@@ -41,6 +42,19 @@ public class TicketWizardRestController extends OneBaseRestController {
 		getMyUserAccount(jwt);
 
 		return _ticketWizardOptionsService.getTicketOptions();
+	}
+
+	@GetMapping("/projects/{externalReferenceCode}/eligibility")
+	public TicketProjectEligibility getProjectsEligibility(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode)
+		throws Exception {
+
+		_checkEnabled();
+		_ticketWizardPermission.check(externalReferenceCode, jwt);
+
+		return _ticketWizardService.getProjectEligibility(
+			externalReferenceCode);
 	}
 
 	@ExceptionHandler(ResponseStatusException.class)

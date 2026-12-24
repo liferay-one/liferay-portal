@@ -22,4 +22,10 @@ public interface TicketCreator {
 		String projectExternalReferenceCode, String summary,
 		TicketRequest ticketRequest);
 
+	public default String fetchProjectRefusalCode(
+		String projectExternalReferenceCode) {
+
+		return null;
+	}
+
 }
