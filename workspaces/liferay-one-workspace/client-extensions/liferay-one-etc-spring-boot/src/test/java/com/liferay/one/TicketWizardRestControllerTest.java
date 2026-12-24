@@ -8,6 +8,7 @@ package com.liferay.one;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.model.TicketCreated;
 import com.liferay.one.model.TicketOptions;
+import com.liferay.one.model.TicketProjectEligibility;
 import com.liferay.one.permission.TicketWizardPermission;
 import com.liferay.one.service.TicketWizardOptionsService;
 import com.liferay.one.service.TicketWizardService;
@@ -32,7 +33,7 @@ import org.springframework.web.server.ResponseStatusException;
  * @author Ibai Ruiz
  */
 @DisplayName(
-	"[REST-GET-TICKET-WIZARD-OPTIONS] " +
+	"[REST-GET-TICKET-WIZARD-ELIGIBILITY] [REST-GET-TICKET-WIZARD-OPTIONS] " +
 		"[REST-POST-TICKET-WIZARD-PROJECTS-EXTERNALREFERENCECODE-TICKETS] " +
 			"TicketWizardRestController"
 )
@@ -139,6 +140,71 @@ public class TicketWizardRestControllerTest {
 
 		Mockito.verifyNoInteractions(
 			_ticketWizardOptionsService, _userAccountService);
+	}
+
+	@Test
+	public void testGetProjectsEligibilityAnswersTheReason() throws Exception {
+		TicketProjectEligibility ticketProjectEligibility =
+			new TicketProjectEligibility(String.valueOf(UUID.randomUUID()));
+
+		Mockito.when(
+			_ticketWizardService.getProjectEligibility(_PROJECT_ERC)
+		).thenReturn(
+			ticketProjectEligibility
+		);
+
+		Assertions.assertSame(
+			ticketProjectEligibility,
+			_ticketWizardRestController.getProjectsEligibility(
+				null, _PROJECT_ERC));
+
+		Mockito.verify(
+			_ticketWizardPermission
+		).check(
+			_PROJECT_ERC, null
+		);
+	}
+
+	@Test
+	public void testGetProjectsEligibilityChecksThePermissionBeforeTheService()
+		throws Exception {
+
+		Mockito.doThrow(
+			new PrincipalException()
+		).when(
+			_ticketWizardPermission
+		).check(
+			_PROJECT_ERC, null
+		);
+
+		Assertions.assertThrows(
+			PrincipalException.class,
+			() -> _ticketWizardRestController.getProjectsEligibility(
+				null, _PROJECT_ERC));
+
+		Mockito.verifyNoInteractions(_ticketWizardService);
+	}
+
+	@Test
+	public void testGetProjectsEligibilityWhenTheSwitchIsOff()
+		throws Exception {
+
+		ReflectionTestUtils.setField(
+			_ticketWizardRestController, "_enabled", false);
+
+		ResponseStatusException responseStatusException =
+			Assertions.assertThrows(
+				ResponseStatusException.class,
+				() -> _ticketWizardRestController.getProjectsEligibility(
+					null, _PROJECT_ERC));
+
+		Assertions.assertEquals(
+			"TICKET_WIZARD_DISABLED", responseStatusException.getReason());
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseStatusException.getStatusCode());
+
+		Mockito.verifyNoInteractions(
+			_ticketWizardPermission, _ticketWizardService);
 	}
 
 	@Test

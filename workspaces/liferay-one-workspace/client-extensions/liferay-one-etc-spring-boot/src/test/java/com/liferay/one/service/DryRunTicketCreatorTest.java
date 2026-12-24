@@ -57,4 +57,13 @@ public class DryRunTicketCreatorTest {
 		Mockito.verifyNoInteractions(ticketRequest);
 	}
 
+	@Test
+	public void testFetchProjectRefusalCodeTakesEveryProject() {
+		DryRunTicketCreator dryRunTicketCreator = new DryRunTicketCreator();
+
+		Assertions.assertNull(
+			dryRunTicketCreator.fetchProjectRefusalCode(
+				String.valueOf(UUID.randomUUID())));
+	}
+
 }

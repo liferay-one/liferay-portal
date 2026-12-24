@@ -10,6 +10,7 @@ import com.liferay.one.model.TicketCreated;
 import com.liferay.one.model.TicketOfferingOption;
 import com.liferay.one.model.TicketOption;
 import com.liferay.one.model.TicketOptions;
+import com.liferay.one.model.TicketProjectEligibility;
 import com.liferay.one.model.TicketRequest;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 
@@ -373,6 +374,31 @@ public class TicketWizardServiceTest {
 	@Test
 	public void testCreateTicketLimitsOnlyTheTicketsThatItCreated()
 		throws Exception {
+
+		Mockito.when(
+			_ticketCreator.fetchProjectRefusalCode(_ERC_PROJECT)
+		).thenReturn(
+			"FIRST_LINE_SUPPORT"
+		);
+
+		_assertCreateTicketFails(HttpStatus.CONFLICT, "FIRST_LINE_SUPPORT");
+		_assertCreateTicketFails(HttpStatus.CONFLICT, "FIRST_LINE_SUPPORT");
+		_assertCreateTicketFails(HttpStatus.CONFLICT, "FIRST_LINE_SUPPORT");
+		_assertCreateTicketFails(HttpStatus.CONFLICT, "FIRST_LINE_SUPPORT");
+		_assertCreateTicketFails(HttpStatus.CONFLICT, "FIRST_LINE_SUPPORT");
+
+		Mockito.verify(
+			_ticketCreator, Mockito.never()
+		).createTicket(
+			Mockito.any(), Mockito.any(), Mockito.anyString(),
+			Mockito.anyString(), Mockito.any()
+		);
+
+		Mockito.when(
+			_ticketCreator.fetchProjectRefusalCode(_ERC_PROJECT)
+		).thenReturn(
+			null
+		);
 
 		Mockito.when(
 			_ticketCreator.createTicket(
@@ -793,6 +819,28 @@ public class TicketWizardServiceTest {
 			Mockito.any(), Mockito.any(), Mockito.anyString(),
 			Mockito.anyString(), Mockito.any()
 		);
+	}
+
+	@Test
+	public void testGetProjectEligibilityAnswersTheReasonOfTheTicketCreator() {
+		TicketProjectEligibility ticketProjectEligibility =
+			_ticketWizardService.getProjectEligibility(_ERC_PROJECT);
+
+		Assertions.assertTrue(ticketProjectEligibility.isEligible());
+		Assertions.assertNull(ticketProjectEligibility.getReason());
+
+		Mockito.when(
+			_ticketCreator.fetchProjectRefusalCode(_ERC_PROJECT)
+		).thenReturn(
+			"NO_ACTIVE_SUBSCRIPTION"
+		);
+
+		ticketProjectEligibility = _ticketWizardService.getProjectEligibility(
+			_ERC_PROJECT);
+
+		Assertions.assertFalse(ticketProjectEligibility.isEligible());
+		Assertions.assertEquals(
+			"NO_ACTIVE_SUBSCRIPTION", ticketProjectEligibility.getReason());
 	}
 
 	private void _assertBadRequest(
