@@ -66,6 +66,8 @@ export default {
 		'このチケットに関連するファイルの説明を追加してください。',
 	'add-a-minimum-of-x-blocks': '最低{0}個のブロックを追加してください',
 	'add-another-admin': '別の管理者を追加',
+	'add-anything-that-helps-support-steps-to-reproduce-the-exact-error-when-it-started':
+		'サポートの役に立つ情報を追加してください: 再現手順、正確なエラー、発生時期。',
 	'add-content-block': 'コンテンツブロックを追加',
 	'add-currency': '通貨を追加',
 	'add-developer-licenses': '開発者ライセンスを追加',
@@ -78,8 +80,12 @@ export default {
 		'1行に1つのIPアドレスを追加してください。IPv6アドレスはサポートされていません。',
 	'add-one-mac-address-per-line': '1行に1つのMACアドレスを追加してください。',
 	'add-packages': 'パッケージを追加',
+	'add-the-answers-to-these-questions-to-your-description':
+		'これらの質問への回答を説明に追加してください。',
 	'add-to-project': 'プロジェクトに追加',
 	'add-up-to-x-images': '最大{0}枚の画像を追加',
+	'added': '追加済み',
+	'adding-your-files-to-the-ticket': 'ファイルをチケットに追加しています',
 	'additional-admin': '追加の管理者',
 	'additional-apps-requested': 'リクエストされた追加アプリ',
 	'additional-ram-in-gb-allocated-to-customers-extension-environments-with-the-liferay-cloud-infrastructure-to-run-client-extensions':
@@ -97,6 +103,8 @@ export default {
 	'agreements': '契約',
 	'ai': 'AI',
 	'ai-assistant': 'AIアシスタント',
+	'ai-did-not-find-a-reliable-answer-a-support-engineer-can-help-you':
+		'AIは信頼できる回答を見つけられませんでした。サポートエンジニアがお手伝いします。',
 	'ai-hub': 'AI Hub',
 	'ai-hub-account-details': 'AI Hubアカウントの詳細',
 	'ai-hub-account-name': 'AI Hubアカウント名',
@@ -104,6 +112,10 @@ export default {
 	'ai-hub-information': 'AI Hubの情報',
 	'ai-hub-region': 'AI Hubのリージョン',
 	'ai-hub-url': 'AI HubのURL',
+	'ai-suggestions-are-not-available-enter-the-missing-details-to-create-the-ticket':
+		'AIの提案は利用できません。チケットを作成するには、不足している詳細を入力してください。',
+	'ai-wrote-this-answer-check-it-before-you-act-on-it':
+		'この回答はAIが作成しました。実行する前に内容を確認してください。',
 	'all': 'すべて',
 	'all-commerce-modules-are-enabled-by-default':
 		'すべてのCommerceモジュールはデフォルトで有効になっています。',
@@ -258,6 +270,7 @@ export default {
 	'before': '前',
 	'beta': 'ベータ',
 	'beta-product-feedback-form': 'ベータ製品フィードバックフォーム',
+	'better': '良い例',
 	'billing-address': '請求先',
 	'billing-email': '請求先メールアドレス',
 	'billing-period': '請求期間',
@@ -301,6 +314,10 @@ export default {
 	'category': 'カテゴリー',
 	'change': '変更',
 	'change-planned-event-date': 'イベント予定日を変更する',
+	'check-the-box-above-to-confirm-that-your-files-contain-no-personal-data':
+		'続行するには、上のボックスにチェックを入れ、ファイルに個人情報が含まれていないことを確認してください。',
+	'check-the-highlighted-fields-to-create-your-ticket':
+		'チケットを作成するには、強調表示された項目を確認してください。',
 	'checking-liferay-documentation': 'Liferayのドキュメントを確認しています',
 	'checkout': 'チェックアウト',
 	'china': '中国',
@@ -361,9 +378,15 @@ export default {
 	'compatible-versions': '互換性のあるバージョン',
 	'complete-publisher-account-request':
 		'パブリッシャーアカウントのリクエストを完了',
+	'complete-the-information-above-to-continue':
+		'続行するには、上記の情報を入力してください。',
+	'complete-the-support-context-before-you-create-the-ticket':
+		'チケットを作成する前に、サポートのコンテキストを入力してください。',
 	'completed': '完了',
+	'completely-shutdown': '完全に停止',
 	'complimentary': '無料',
 	'complimentary-key': '無償キー',
+	'component': 'コンポーネント',
 	'composite-app': 'コンポジットアプリ',
 	'confirm': '確認',
 	'confirm-deactivate-keys': 'キーの無効化を確認',
@@ -429,9 +452,11 @@ export default {
 		'新しいライセンスを作成すると、ここに表示されます。',
 	'create-new-ticket': '新規チケットの作成',
 	'create-template': 'テンプレートを作成',
+	'create-ticket': 'チケットを作成',
 	'create-trial': 'トライアルを作成',
 	'created-at': '作成日時',
 	'created-by': '作成者',
+	'creating-your-ticket': 'チケットを作成しています',
 	'critical-incident-contacts': 'Critical Incident Contacts',
 	'crm': 'CRM',
 	'currency-code': '通貨コード',
@@ -496,6 +521,7 @@ export default {
 	'describe': '説明',
 	'describe-the-problem-and-we-will-look-for-a-solution-if-you-still-need-help-we-will-prepare-a-support-ticket-for-you':
 		'問題を説明していただくと、解決策をお探しします。それでもサポートが必要な場合は、サポートチケットを準備します。',
+	'describe-your-problem': '問題の説明',
 	'description': '説明',
 	'design-the-storefront-for-your-solution-this-will-set-the-information-displayed-on-the-solutions-page-this-section-is-dedicated-to-creating-the-solutions-detail-content':
 		'ソリューションのストアフロントをデザインします。これにより、ソリューションページに表示される情報が設定されます。このセクションは、ソリューションの詳細コンテンツの作成に特化しています。',
@@ -659,13 +685,21 @@ export default {
 	'file-not-available-for-download': 'ファイルはダウンロードできません。',
 	'file-to-download-doesnt-exist-anymore':
 		'ダウンロードするファイルが存在しません。',
+	'files-added-x-of-y': '追加されたファイル: {0}/{1}',
+	'files-that-could-not-be-added-x': '追加できなかったファイル: {0}',
+	'files-you-added-when-describing-your-problem-remove-any-you-do-not-want-to-send-or-add-more':
+		'問題の説明時に追加したファイルです。送信したくないファイルは削除するか、ファイルを追加してください。',
 	'filter': 'フィルター',
 	'filter-by': '次の項目で絞り込む',
 	'filters': 'フィルター',
 	'finance-dashboard': 'ファイナンスダッシュボード',
 	'financial-portal': '金融ポータル',
+	'find-an-answer': '回答を探す',
 	'finish-activation': 'アクティベーションの完了',
 	'first-name': '名',
+	'fix-available': '修正あり',
+	'fix-available-in-x': '{0}で修正済み',
+	'fix-in-progress': '修正中',
 	'fix-requested': '修正をリクエストしました',
 	'for-businesses-with-a-vat-tax-number-this-account-type-support-multiple-users':
 		'VAT/納税者番号を持つ企業向け。このアカウントタイプは複数のユーザーをサポートします。',
@@ -686,8 +720,10 @@ export default {
 	'free': '無料',
 	'friendly-workspace-url': 'ワークスペースのフレンドリーURL',
 	'from': '開始',
+	'from-your-one-liferay-account': 'One Liferayアカウントの情報です。',
 	'fulfillment-date': '履行日',
 	'full-name': '氏名',
+	'fully-functional': '完全に機能',
 	'future': '未来',
 	'gamification': 'ゲーミフィケーション',
 	'general-info': '一般情報',
@@ -702,6 +738,7 @@ export default {
 	'getting-started-with-liferay-enterprise-search-article':
 		'「Liferay Enterprise Searchを始めるにあたって」をお読みください。',
 	'github-username': 'GitHubユーザー名',
+	'glad-that-helped': 'お役に立てて何よりです',
 	'global': 'グローバル',
 	'go-back-to-marketplace': 'Marketplaceに戻る',
 	'go-live': 'Go Live',
@@ -737,6 +774,7 @@ export default {
 	'host-name-cluster-size': 'ホスト名 / クラスターサイズ',
 	'how-easy-to-use-is-the-product': '製品の使いやすさはいかがですか？',
 	'how-satisfied-are-you-with-the-product': '製品の満足度はいかがですか？',
+	'how-to-describe-your-problem': '問題の説明方法',
 	'how-useful-is-the-product-for-your-workflow':
 		'製品はワークフローにどれくらい役立っていますか？',
 	'hungary': 'ハンガリー',
@@ -751,12 +789,15 @@ export default {
 		'Liferayエンドユーザー契約を読んで同意しました',
 	'i-have-read-and-agree-to-the-terms-and-conditions-above':
 		'上記の利用規約を読んで同意しました',
+	'i-still-see-the-problem': 'まだ問題が発生しています',
 	'id': 'ID',
 	'identity': 'アイデンティティ',
 	'identity-management-and-governance': 'アイデンティティ管理とガバナンス',
 	'identity-management-governance': 'ID管理とガバナンス',
 	'if-the-app-is-compatible-with-different-updates-of-74-please-upload-multiple-packages-for-each-update-or-update-the-compatibility-range':
 		'アプリが7.4のさまざまなアップデートと互換性がある場合は、アップデートごとに複数のパッケージをアップロードするか、互換性範囲を更新してください。',
+	'if-the-problem-occurs-again-you-can-start-a-new-request-at-any-time':
+		'問題が再び発生した場合は、いつでも新しいリクエストを開始できます。',
 	'if-there-is-no-project-admin-on-this-project-to-add-or-manage-team-members-contact-your-account-admin':
 		'このプロジェクトにはプロジェクト管理者がいません。チームメンバーを追加または管理するには、アカウント管理者にお問い合わせください。',
 	'if-you-are-requesting-the-account-on-behalf-of-a-business-,-please-note-the-business-name':
@@ -775,6 +816,7 @@ export default {
 		'将来的には、Liferayとの追加サポートやパートナーシップの機会のためにアプリのソースコードを送信できるようになります。',
 	'inactive': 'Inactive',
 	'incident-report-contacts': 'インシデントレポートの連絡先',
+	'included-in-your-version': 'ご利用のバージョンに含まれています',
 	'includes-1-add-on-bucket-x-on-top-of-the-y-base-allotment-per-month':
 		'月額基本割り当て{1}に加えて、1つのアドオンバケット（+{0}）が含まれます。',
 	'includes-x-add-on-buckets-y-on-top-of-the-z-base-allotment-per-month':
@@ -895,8 +937,10 @@ export default {
 	'liferay-tokens-was-purchased-successfully':
 		'Liferayトークンの購入が完了しました',
 	'liferay-version': 'Liferayバージョン',
+	'likely-answer': '考えられる回答',
 	'limit-reached': '制限に達しました',
 	'limited': '制限付き',
+	'limited-capabilities': '機能制限あり',
 	'list-with-latest-published-apps': '最新の公開アプリ一覧',
 	'load-x-more': 'さらに {0} 件を読み込む',
 	'loading': '読み込み中',
@@ -1058,6 +1102,7 @@ export default {
 	'no-contracts-available-for-x': '{0}の利用可能な契約はありません',
 	'no-data-found': 'データが見つかりませんでした。',
 	'no-environment-information-yet': '環境情報はまだありません',
+	'no-fix-yet': '修正はまだありません',
 	'no-further-edits-can-be-made-when-tickets-are-closed-please-open-a-new-support-ticket-if-assistance-is-needed':
 		'チケットがクローズされると、それ以上の編集はできません。サポートが必要な場合は、新しいサポートチケットを開いてください。',
 	'no-history-of-activity-was-found':
@@ -1090,6 +1135,7 @@ export default {
 	'none': 'なし',
 	'not-activated': '非有効化',
 	'not-installed': 'インストールされていません',
+	'not-quite': '解決していない',
 	'not-required': '必須ではありません',
 	'not-seeing-a-specific-account': '特定のアカウントが表示されませんか？',
 	'not-seeing-a-specific-contract': '特定の契約が表示されませんか？',
@@ -1108,6 +1154,7 @@ export default {
 	'of-service': 'のサービス。',
 	'of-target': '目標の',
 	'of-x': '{0}の',
+	'offering': 'オファリング',
 	'offline-activation': 'オフラインアクティベーション',
 	'offline-payment': 'オフライン決済',
 	'offline-payments-using-the-invoice': '請求書を使用したオフライン決済',
@@ -1131,12 +1178,15 @@ export default {
 		'JARおよびWARファイルのみが許可されます。最大ファイルサイズは500MBです。',
 	'only-jar-zip-files-are-allowed-max-file-size-is-500mb':
 		'JARおよびZIPファイルのみが許可されます。最大ファイルサイズは500MBです。',
+	'only-liferay-can-make-this-change-a-support-engineer-continues-from-here':
+		'この変更はLiferayのみが実行できます。ここからはサポートエンジニアが対応します。',
 	'only-zip-files-are-allowed-max-file-size-is-500mb':
 		'ZIPファイルのみが許可されます。最大ファイルサイズは500MBです。',
 	'oops-something-went-wrong': '問題が発生しました。',
 	'open': 'オープン',
 	'open-a-support-ticket': 'サポートチケットを作成してください。',
 	'open-in-marketplace': 'Marketplaceで開く',
+	'open-the-file-uploader': 'ファイルアップローダーを開く',
 	'opens-in-a-new-tab': '新しいタブで開きます',
 	'optional': '任意',
 	'order-confirmation': '注文確認',
@@ -1170,6 +1220,8 @@ export default {
 	'partner-roles': 'パートナーロール',
 	'paste-the-exact-error-message-in-quotes':
 		'正確なエラーメッセージを引用符で囲んで貼り付けてください。',
+	'paste-the-exact-error-message-or-log-lines-do-not-paraphrase-them':
+		'正確なエラーメッセージまたはログの行を貼り付けてください。言い換えないでください。',
 	'paste-your-activation-token-here':
 		'ここにアクティベーション トークンを貼り付けてください',
 	'pay-with-bank-transfer': '銀行振込で支払う',
@@ -1396,6 +1448,7 @@ export default {
 	'request-description': 'リクエストの説明',
 	'request-details': '詳細をリクエスト',
 	'request-sent-successfully': 'リクエストが正常に送信されました',
+	'request-the-fix': '修正をリクエスト',
 	'requested': 'リクエスト済み',
 	'requester': '申請者',
 	'resend-invitation': '招待を再送信',
@@ -1432,8 +1485,18 @@ export default {
 	'save-changes': '変更を保存する',
 	'save-this-address-for-future-orders':
 		'今後の注文のためにこの住所を保存する',
+	'say-what-happened-what-you-expected-when-it-started-and-who-is-affected':
+		'何が起きたか、何を期待していたか、いつ始まったか、誰に影響があるかを記載してください。',
+	'say-what-you-expected-to-happen-instead':
+		'代わりに何が起こると期待していたかを記載してください。',
+	'say-what-you-saw-not-what-you-think-caused-it':
+		'原因の推測ではなく、実際に確認した内容を記載してください。',
+	'say-when-it-started-and-what-changed-an-upgrade-a-deployment-a-setting':
+		'開始した時期と変更内容（アップグレード、デプロイ、設定）を記載してください。',
 	'say-when-it-started-or-what-changed':
 		'いつ始まったか、何が変わったかを記入してください。',
+	'say-who-is-affected-and-how-badly-one-user-a-team-all-of-production':
+		'影響を受ける人と影響の大きさ（1人のユーザー、チーム、本番環境全体）を記載してください。',
 	'say-who-or-what-is-affected':
 		'誰に、または何に影響があるかを記入してください。',
 	'scheduled': '予定済み',
@@ -1506,6 +1569,7 @@ export default {
 	'setting-up-your-free-version-ldp':
 		'LDPの無料バージョンを設定しています 🚀',
 	'settings': '設定',
+	'severely-impacted': '重大な影響',
 	'share-beta-feedback': 'ベータ版のフィードバックを共有',
 	'share-your-feedback': 'フィードバックを共有',
 	'shared-investigator-platform': '共有治験責任医師プラットフォーム',
@@ -1515,6 +1579,8 @@ export default {
 	'showing-x-to-x-of-x': '{2} 件中 {0} 件から {1} 件を表示',
 	'sign-in': 'ログイン',
 	'sign-in-with-a-different-account': '別のアカウントでログイン',
+	'since-the-upgrade-on-nov-28-the-home-page-takes-about-12-seconds-on-production-eu-for-all-users-the-log-shows-no-errors-and-nothing-else-changed':
+		'11月28日のアップグレード以降、Production EUのすべてのユーザーでホームページの表示に約12秒かかります。ログにエラーはなく、ほかに変更はありません。',
 	'site-initializer': 'サイトイニシャライザー',
 	'sites-and-users': 'サイトとユーザー',
 	'size': 'サイズ',
@@ -1539,6 +1605,7 @@ export default {
 	'sorry-there-are-no-results-found':
 		'残念ながら一致する結果が見つかりませんでした',
 	'source': 'ソース',
+	'sources': '出典',
 	'spain': 'スペイン',
 	'specify-your-apps-version-this-will-help-the-user-understand-the-latest-version-of-your-app-offered-on-the-marketplace':
 		'アプリのバージョンを指定します。これにより、ユーザーはMarketplaceで提供されているアプリの最新バージョンを把握できます。',
@@ -1553,6 +1620,7 @@ export default {
 	'standard-license-prices': '標準ライセンス価格',
 	'standard-licenses-cover-the-following-dxp-environments-production-non-production-uat-and-backup-dr-for-both-standalone-and-virtual-cluster-servers':
 		'標準ライセンスは、スタンドアロンサーバーと仮想クラスターサーバーの両方で、本番環境、非本番環境（UAT）、およびバックアップ（DR）のDXP環境を対象としています。',
+	'start-another-request': '別のリクエストを開始',
 	'start-date': '開始日',
 	'start-date-exp-date': 'Start Date - Exp. Date',
 	'start-trial': 'トライアルを開始',
@@ -1580,6 +1648,7 @@ export default {
 	'successfully-removed-roles': 'ロールが正常に削除されました',
 	'suggested': '提案',
 	'suggestions-and-priorities': '提案と優先事項',
+	'summarize-the-problem-in-one-sentence': '問題を一文で要約してください',
 	'summary': '概要',
 	'supplier-portal': 'サプライヤーポータル',
 	'support': 'サポート',
@@ -1598,6 +1667,7 @@ export default {
 	'system-admin-first-name': 'システム管理者の名',
 	'system-admin-last-name': 'システム管理者の姓',
 	'system-admins': 'システム管理者',
+	'system-status': 'システムステータス',
 	'tags': 'タグ',
 	'tags-help-to-describe-your-app-in-the-marketplace-select-the-tags-most-relevant-to-your-app-they-can-be-changed-if-needed':
 		'タグはMarketplaceでアプリを説明するのに役立ちます。アプリに最も関連性の高いタグを選択してください。必要に応じて後で変更できます。',
@@ -1611,6 +1681,7 @@ export default {
 	'technology-partnership-with-integrations':
 		'統合によるテクノロジーパートナーシップ',
 	'telecommunications': '電気通信',
+	'tell-us-more': '詳しく教えてください',
 	'term': '条件',
 	'terminated': '終了',
 	'terms': '利用規約',
@@ -1634,8 +1705,11 @@ export default {
 	'thank-you-for-your-purchase': 'ご購入ありがとうございます。',
 	'thank-you-for-your-request':
 		'リクエストを送信いただきありがとうございます！',
+	'thank-you-we-use-this-information-in-your-ticket':
+		'ありがとうございます。この情報をチケットに使用します。',
 	'the-account-was-successfully-synced-to-jsm':
 		'アカウントはJSMに正常に同期されました。',
+	'the-account-x': 'アカウント ({0})',
 	'the-activation-code-was-not-found':
 		'アクティベーションコードが見つかりませんでした。',
 	'the-activation-token-is-not-valid':
@@ -1665,6 +1739,7 @@ export default {
 		'DXPアプリはモジュールベースであり、Liferay DXPの7.4ビルドと互換性があります。',
 	'the-dxp-app-is-module-based-and-is-compatible-with-7-4-builds-of-liferay-dxp-self-managed-liferay-cloud-formerly-dxp-cloud':
 		'DXPアプリはモジュールベースであり、Liferayセルフマネージドの7.4ビルドと互換性があります。',
+	'the-environment-and-system-status-below': '下の環境とシステムステータス',
 	'the-environment-was-activated': '環境がアクティベートされました。',
 	'the-environment-was-unlinked': '環境のリンクが解除されました。',
 	'the-file-has-already-been-uploaded':
@@ -1672,6 +1747,8 @@ export default {
 	'the-file-is-downloading-automatically-if-you-encounter-any-issues-click-the-download-button-below-to-start-the-download-manually':
 		'ファイルは自動的にダウンロードされます。問題が発生した場合は、下のダウンロードボタンをクリックして手動でダウンロードを開始してください。',
 	'the-file-may-have-been-deleted': 'ファイルが削除された可能性があります。',
+	'the-fix-was-not-requested-try-again':
+		'修正をリクエストできませんでした。もう一度お試しください。',
 	'the-installation-process-is-ongoing-and-may-take-some-time-navigating-to-other-sections-will-not-cancel-the-process':
 		'インストール処理が進行中であり、時間がかかる場合があります...他のセクションに移動しても処理はキャンセルされません。',
 	'the-installation-process-is-underway-and-should-be-completed-shortly':
@@ -1680,19 +1757,26 @@ export default {
 		'Liferay Marketplaceでは、アプリやソリューションを単一のユースケースから複数のユースケースへと収益化し、新しい顧客機会に関与して継続的な収益を生み出すことができます。',
 	'the-liferay-marketplace-is-the-premier-place-for-liferay-customers-to-find-pre-built-pre-approved-app-extensions-to-quickly-extend-the-liferay-platform-to-new-and-legacy-technologies':
 		'Liferay Marketplaceは、Liferayの顧客が事前に構築および承認されたアプリ拡張機能を見つけ、Liferayプラットフォームを新しいテクノロジーやレガシーテクノロジーへと迅速に拡張するための主要な場所です。',
+	'the-liferay-version-x': 'Liferayバージョン ({0})',
 	'the-monthly-view-supports-a-date-range-of-up-to-ten-years':
 		'月次ビューでは最大10年間の期間がサポートされます。',
+	'the-offering-x': 'オファリング ({0})',
 	'the-order-must-be-completed-before-licensing-this-app.':
 		'このアプリのライセンスを取得する前に、注文を完了する必要があります。',
 	'the-published-version-is-x': '公開されたバージョンは{0}です。',
 	'the-requested-activation-key-is-not-yet-available':
 		'リクエストされたアクティベーションキーはまだ利用できません。',
+	'the-results-are-ready': '結果の準備ができました。',
 	'the-selected-project-does-not-meet-the-necessary-resource-requirements-for-this-app-please-contact-sales-to-request-additional-resources':
 		'選択したプロジェクトは、このアプリに必要なリソース要件を満たしていません。追加のリソースをリクエストするには営業担当者にお問い合わせください。',
+	'the-site-is-slow': 'サイトが遅い。',
 	'the-start-and-end-dates-must-be-different':
 		'開始日と終了日は異なる必要があります。',
 	'the-start-date-must-be-earlier-than-the-end-date':
 		'開始日は終了日よりも前である必要があります。',
+	'the-system-status-sets-the-priority-of-the-ticket':
+		'システムステータスはチケットの優先度を決定します。',
+	'the-ticket-also-gets-x': 'チケットには次の情報も含まれます: {0}。',
 	'the-ticket-was-not-created-the-ticket-service-is-not-available':
 		'チケットサービスを利用できないため、チケットは作成されませんでした。しばらくしてからもう一度お試しください。',
 	'the-ticket-was-not-created-this-project-is-not-set-up-for-support-yet':
@@ -1713,6 +1797,8 @@ export default {
 		'このプロジェクトにはプロジェクト管理者がいません。チームメンバーを追加または管理するには、アカウント管理者にお問い合わせください: {0}。',
 	'there-was-an-unexpected-error-while-attempting-to-deactivate-the-key-please-try-again-in-a-few-moments':
 		'キーの無効化を試みている最中に予期しないエラーが発生しました。しばらくしてからもう一度お試しください。',
+	'these-details-come-from-your-one-liferay-account-please-make-sure-they-match-the-project-this-request-is-about':
+		'これらの情報はOne Liferayアカウントから取得しています。このリクエストの対象プロジェクトと一致していることを確認してください。',
 	'this-account-has-no-default-billing-address-so-a-connected-dxp-cannot-install-products-for-it':
 		'このアカウントにはデフォルトの請求先住所が設定されていないため、接続されたDXPに製品をインストールすることはできません。',
 	'this-action-cannot-be-undone': 'この操作は元に戻せません。',
@@ -1734,6 +1820,7 @@ export default {
 		'この招待の有効期限が切れました。アカウント管理者に新しい招待の送信を依頼してください。',
 	'this-invitation-link-is-not-valid-it-may-have-already-been-used-or-replaced-by-a-newer-invitation':
 		'この招待リンクは無効です。既に使用されているか、新しい招待に置き換えられている可能性があります。',
+	'this-is-not-my-problem': 'これは自分の問題ではありません',
 	'this-is-the-email-address-that-will-receive-the-ai-hub-account-management-invite':
 		'これは、AI Hubアカウント管理の招待を受け取るメールアドレスです。',
 	'this-is-the-first-version-of-the-app-to-be-published':
@@ -1746,6 +1833,8 @@ export default {
 		'これにより、利用可能な機能が制限される場合があります。',
 	'this-order-must-be-completed-before-downloading-this-app.':
 		'このアプリをダウンロードする前に、注文を完了する必要があります。',
+	'this-problem-is-urgent-a-support-engineer-must-look-at-it-now':
+		'この問題は緊急です。サポートエンジニアがすぐに確認する必要があります。',
 	'this-product-is-no-longer-available': 'この製品は現在利用できません。',
 	'this-product-is-only-available-for-ai-hub-customers':
 		'この製品はAI Hubのお客様のみご利用いただけます。',
@@ -1761,6 +1850,7 @@ export default {
 		'このプロジェクトは従来の課金モデルを使用しています。',
 	'this-purchase-will-be-billed-under-your-existing-payment-agreement-the-payment-method-cannot-be-changed-and-no-online-payment-is-required':
 		'この購入は既存の支払い契約に基づいて請求されます。支払い方法を変更することはできず、オンライン決済は不要です。',
+	'this-solved-it': '解決しました',
 	'this-submission-is-currently-under-review-by-liferay-once-the-process-is-complete-it-will-be-published-on-the-marketplace-in-the-meantime-no-information-or-data-from-this-app-submission-can-be-updated':
 		'この申請は現在Liferayによって審査中です。処理が完了すると、Marketplaceで公開されます。それまでの間、このアプリ申請の情報やデータを更新することはできません。',
 	'this-table-allows-you-to-create-manage-and-track-your-business-events-please-note-that-business-events-closed-for-more-than-a-year-will-not-be-displayed-here':
@@ -1770,12 +1860,15 @@ export default {
 		'このユーザーは既にプロジェクトのメンバーです。',
 	'ticket': 'チケット',
 	'ticket-attachments': 'チケットの添付ファイル',
+	'ticket-summary': '概要',
+	'ticket-x-created': 'チケット{0}を作成しました',
 	'tickets-impacting-this-event': 'このイベントに影響するチケット',
 	'tier-name': '層の名前',
 	'time': '時間',
 	'time-zone': 'タイムゾーン',
 	'times-already-extended': 'これまでの延長回数',
 	'timezone': 'タイムゾーン',
+	'tips-to-make-this-clearer': 'よりわかりやすくするためのヒント',
 	'title': 'タイトル',
 	'to': '～',
 	'to-be-renewed': '更新予定',
@@ -1834,6 +1927,7 @@ export default {
 	'try-again': 'もう一度やり直してください',
 	'try-again-later': '後でもう一度試してください。',
 	'try-beta': 'ベータ版を試す',
+	'try-the-failed-files-again': '失敗したファイルをもう一度試す',
 	'type': 'タイプ',
 	'uat': 'UAT',
 	'unable-to-accept-the-invitation': '招待を承諾できませんでした。',
@@ -1875,6 +1969,9 @@ export default {
 	'unlock-exclusive-benefits-with-a-business-account':
 		'ビジネスアカウントで限定特典をご利用いただけます！',
 	'unpaid': '未払い',
+	'unstable': '不安定',
+	'update-the-details-for-this-request':
+		'このリクエストの詳細を更新してください。',
 	'upgrade': 'アップグレード',
 	'upload': 'アップロード',
 	'upload-at-least-one-image-or-add-a-video-url':
@@ -1933,6 +2030,8 @@ export default {
 	'view-license-details': 'ライセンスの詳細を表示',
 	'view-request': 'リクエストを表示',
 	'view-the-documentation': 'ドキュメントを表示',
+	'view-ticket-x': 'チケット{0}を表示',
+	'view-x-in-liferay-jira': 'Liferay Jiraで{0}を表示',
 	'viewer': '閲覧者',
 	'virtual-cluster': '仮想クラスター',
 	'virtual-cluster-keys-do-not-include-add-ons':
@@ -1941,7 +2040,12 @@ export default {
 	'volume-of-logs-in-gib-pertaining-to-the-customer-application-ingested-by-liferays-cloud-infrastructure-this-can-include-logs-from-the-default-services-custom-services-or-liferays-cloud-platform-itself':
 		'Liferayのクラウドインフラストラクチャーが取り込んだ顧客アプリケーションに関連するログの量（GiB単位）。これにはデフォルトのサービス、カスタムサービス、Liferayのクラウドプラットフォーム自体からのログが含まれます。',
 	'vr': 'VR',
+	'wait-until-your-files-are-added-to-start-another-request':
+		'別のリクエストを開始するには、ファイルの追加が完了するまでお待ちください。',
+	'waiting': '待機中',
 	'warning': '警告',
+	'we-added-your-account-project-liferay-version-and-environment-tell-us-about-the-problem-and-a-support-engineer-will-pick-it-up':
+		'アカウント、プロジェクト、Liferayバージョン、環境を追加しました。問題についてお知らせください。サポートエンジニアが対応します。',
 	'we-apologize-for-the-inconvenience-but-we-ve-detected-a-system-error-with-this-project':
 		'ご不便をおかけして申し訳ございませんが、このプロジェクトでシステムエラーが検出されました。この問題を解決するために、サポートチケットを作成してください。',
 	'we-are-happy-to-have-you-interested-in-the-liferay-marketplace-at-the-moment-we-are-working-on-enhancing-the-experience-for-our-customers-in-the-marketplace-and-access-is-invite-only-if-you-are-an-existing-liferay-customer-please-keep-an-eye-out-for-an-announcement-related-to-the-new-marketplace-in-the-coming-months':
@@ -1954,12 +2058,22 @@ export default {
 		'アプリをインストールできませんでした。もう一度お試しください。問題が解決しない場合は、{0}に連絡してサポートを受けてください。',
 	'we-couldnt-set-up-your-environment-please-contact-support':
 		'環境を設定できませんでした。サポートにお問い合わせください。',
+	'we-created-ticket-x-for-the-fix-we-will-update-you-there':
+		'修正のためにチケット{0}を作成しました。進捗はチケットでお知らせします。',
+	'we-created-x-to-request-the-fix-for-y':
+		'{1}の修正をリクエストするために{0}を作成しました。',
+	'we-did-not-find-an-answer-or-a-known-issue-so-we-prepared-a-ticket-for-you':
+		'回答も既知の問題も見つからなかったため、チケットを準備しました。',
+	'we-do-not-know-your-version-yet-add-it-so-that-we-find-the-correct-answer':
+		'ご利用のバージョンがまだわかりません。正しい回答を見つけるために入力してください。',
 	'we-ll-need-a-few-details-to-finish-building-your-liferay-paas-environment':
 		'Liferay PaaS 環境の作成を完了するには、いくつかの詳細情報が必要です。',
 	'we-ll-need-a-few-details-to-finish-creating-your-analytics-cloud-workspace':
 		'Analytics Cloud ワークスペースの作成を完了するには、いくつかの詳細情報が必要です。',
 	'we-ll-need-a-few-details-to-finish-creating-your-liferay-saas-workspace':
 		'Liferay SaaS ワークスペースの作成を完了するには、いくつかの詳細情報が必要です。',
+	'we-prepared-these-details-based-on-your-description-please-review-them-and-correct-anything-that-is-not-accurate':
+		'これらの詳細は説明に基づいて準備しました。内容を確認し、正確でない部分は修正してください。',
 	'we-understand-that-plans-change-please-let-us-know-why-the-planned-event-date-for-this-event-is-being-updated':
 		'計画が変更されることを理解しています。このイベントの予定日をなぜ更新するのかご共有ください。',
 	'we-were-unable-to-complete-your-invitation-try-the-link-again-or-ask-an-account-administrator-for-a-new-one':
@@ -1968,11 +2082,17 @@ export default {
 		'<b>{0}</b>の支払いを処理できませんでした。お支払い情報を確認してもう一度お試しください。',
 	'we-were-unable-to-process-the-payment-for-your-liferay-tokens-please-review-your-payment-details-and-try-again':
 		'Liferayトークンの支払いを処理できませんでした。お支払い情報を確認してもう一度お試しください。',
+	'we-will-notify-you-in-one-liferay-and-on-your-ticket-when-the-fix-is-ready':
+		'修正の準備ができたら、One Liferayとチケットでお知らせします。',
+	'weak': '悪い例',
 	'website': 'Webサイト',
 	'weve-sent-the-order-form-to-your-email-via-docusign-please-review-sign-and-return-it-to-confirm-your-subscription-once-received-well-provision-your-ai-hub-and-notify-you-by-email':
 		'DocuSign経由で注文フォームをメールに送信しました。サブスクリプションを確認するために、確認、署名して返送してください。受領後、AI Hubをプロビジョニングし、メールでお知らせします。',
 	'what-features-would-you-like-in-the-final-release':
 		'最終リリースにどのような機能が必要ですか？',
+	'what-seems-to-be-the-problem': 'どのような問題ですか？',
+	'what-this-assistant-already-checked': 'このアシスタントが確認済みの内容',
+	'what-we-found': '見つかった内容',
 	'when-adding-app-versions-you-can-use-your-own-numbering-system-but-be-sure-it-is-consistent-and-understandable-by-the-customer':
 		'アプリのバージョンを追加する際は、独自の番号体系を使用できますが、顧客にとって一貫性があり理解しやすいものにしてください。',
 	'workflow-action': 'ワークフローアクション',
@@ -2007,6 +2127,7 @@ export default {
 	'x-items': '{0} 項目',
 	'x-me': '{0}（自分）',
 	'x-more': '他+{0}件',
+	'x-of-at-least-x-characters': '{0}文字（{1}文字以上）',
 	'x-of-x': '{0} / {1}',
 	'x-of-x-available': '{0} / {1} 件を使用可能',
 	'x-of-x-invitations-were-sent': '{0} / {1}件の招待が送信されました。',
@@ -2031,6 +2152,8 @@ export default {
 		'現在、リストボックス内のテキスト要素にいます。',
 	'you-are-finalizing-your-connection-with-the-marketplace':
 		'Marketplaceとの接続を完了しています。接続が完全に完了するまでウィンドウを閉じないでください。完了すると自動的に閉じます。',
+	'you-asked-for-a-support-engineer-a-support-engineer-continues-from-here':
+		'サポートエンジニアをご希望です。ここからはサポートエンジニアが対応します。',
 	'you-can-only-upload-up-to-x-images':
 		'アップロードできる画像は最大{0}枚です。',
 	'you-can-paste-links-directly-from-youtube':
@@ -2089,6 +2212,7 @@ export default {
 	'your-attachment-is-uploaded-however-we-encountered-a-problem-posting-your-comment-the-system-is-automatically-retrying-to-send-it':
 		'添付ファイルがアップロードされました。 コメントを投稿する際に問題が発生しましたが、システムが自動的に送信を再試行しています。',
 	'your-current-liferay-version': '現在のLiferayのバージョン',
+	'your-files-were-added-to-the-ticket': 'ファイルをチケットに追加しました。',
 	'your-free-activation-key-has-been-generated':
 		'無料のアクティベーションキーが生成されました！',
 	'your-liferay-data-platform-workspace-is-being-provisioned-an-email-will-be-sent-with-everything-you-need-to-access-it-once-it-is-ready-if-the-email-does-not-arrive-within-a-few-minutes-check-your-spam-folder':
@@ -2110,6 +2234,8 @@ export default {
 		'トライアルはLiferayによってプロビジョニングされます。',
 	'your-use-of-liferay-dxp-is-subject-to-these-terms-and-the-liferay-end-user-license-agreement-set-forth-at':
 		'お客様によるLiferay DXPの使用は、これらの規約および以下に記載されているLiferayエンドユーザーライセンス契約に従うものとします: ',
+	'your-version-x-already-includes-this-fix-create-a-ticket-if-you-still-see-the-problem':
+		'ご利用のバージョン{0}にはこの修正がすでに含まれています。まだ問題が発生する場合は、チケットを作成してください。',
 	'zip-area-code': '郵便番号 / 市外局番',
 	'zip-code': '郵便番号',
 	'zip-files-must-be-in-universal-file-format-archive-luffa-the-specially-structured-zip-encoded-archive-used-to-package-client-extension-project-outputs-this-format-must-support-the-following-use-cases-deliver-batch-engine-data-files-compatible-with-all-deployment-targets-deliver-dxp-configuration-resource-compatible-with-all-deployment-targets-deliver-static-resources-compatible-with-all-deployment-targets-deliver-the-infrastructure-metadata-necessary-to-deploy-to-lxc-sm-for-more-information-see':

@@ -67,6 +67,8 @@ export default {
 		'Adicione uma descrição do arquivo relacionada a este ticket.',
 	'add-a-minimum-of-x-blocks': 'Adicione no mínimo {0} blocos',
 	'add-another-admin': 'Adicionar Outro Administrador',
+	'add-anything-that-helps-support-steps-to-reproduce-the-exact-error-when-it-started':
+		'Adicione tudo o que ajude o Suporte: passos para reproduzir, o erro exato, quando começou.',
 	'add-content-block': 'Adicionar bloco de conteúdo',
 	'add-currency': 'Adicionar Moeda',
 	'add-developer-licenses': 'Adicionar licenças de desenvolvedor',
@@ -79,8 +81,12 @@ export default {
 		'Adicione um endereço IP por linha. Endereços IPv6 não são suportados.',
 	'add-one-mac-address-per-line': 'Adicione um endereço MAC por linha.',
 	'add-packages': 'Adicionar pacote(s)',
+	'add-the-answers-to-these-questions-to-your-description':
+		'Adicione as respostas a estas perguntas à sua descrição.',
 	'add-to-project': 'Adicionar ao projeto',
 	'add-up-to-x-images': 'Adicione até {0} imagens',
+	'added': 'Adicionado',
+	'adding-your-files-to-the-ticket': 'Adicionando seus arquivos ao ticket',
 	'additional-admin': 'Administrador adicional',
 	'additional-apps-requested': 'Aplicativos adicionais solicitados',
 	'additional-ram-in-gb-allocated-to-customers-extension-environments-with-the-liferay-cloud-infrastructure-to-run-client-extensions':
@@ -98,6 +104,8 @@ export default {
 	'agreements': 'Contratos',
 	'ai': 'IA',
 	'ai-assistant': 'Assistente de IA',
+	'ai-did-not-find-a-reliable-answer-a-support-engineer-can-help-you':
+		'A IA não encontrou uma resposta confiável. Um engenheiro de suporte pode ajudar você.',
 	'ai-hub': 'AI Hub',
 	'ai-hub-account-details': 'Detalhes da conta do AI Hub',
 	'ai-hub-account-name': 'Nome da conta do AI Hub',
@@ -105,6 +113,10 @@ export default {
 	'ai-hub-information': 'Informações do AI Hub',
 	'ai-hub-region': 'Região do AI Hub',
 	'ai-hub-url': 'URL do AI Hub',
+	'ai-suggestions-are-not-available-enter-the-missing-details-to-create-the-ticket':
+		'As sugestões da IA não estão disponíveis. Insira os detalhes que faltam para criar o ticket.',
+	'ai-wrote-this-answer-check-it-before-you-act-on-it':
+		'A IA escreveu esta resposta. Verifique a resposta antes de aplicá-la.',
 	'all': 'Todos',
 	'all-commerce-modules-are-enabled-by-default':
 		'Todos os módulos do Commerce estão ativados por padrão.',
@@ -259,6 +271,7 @@ export default {
 	'before': 'Antes',
 	'beta': 'Beta',
 	'beta-product-feedback-form': 'Formulário de feedback do produto Beta',
+	'better': 'Melhor',
 	'billing-address': 'Endereço de cobrança',
 	'billing-email': 'E-mail de cobrança',
 	'billing-period': 'Período de Faturamento',
@@ -302,6 +315,10 @@ export default {
 	'category': 'Categoria',
 	'change': 'Alterar',
 	'change-planned-event-date': 'Alterar Data Prevista do Evento',
+	'check-the-box-above-to-confirm-that-your-files-contain-no-personal-data':
+		'Marque a caixa acima para confirmar que os seus arquivos não contêm dados pessoais.',
+	'check-the-highlighted-fields-to-create-your-ticket':
+		'Verifique os campos destacados para criar o seu ticket.',
 	'checking-liferay-documentation': 'Consultando a documentação da Liferay',
 	'checkout': 'Comprar',
 	'china': 'China',
@@ -363,9 +380,15 @@ export default {
 	'compatible-versions': 'Versões compatíveis',
 	'complete-publisher-account-request':
 		'Concluir solicitação de conta de publicador',
+	'complete-the-information-above-to-continue':
+		'Preencha as informações acima para continuar.',
+	'complete-the-support-context-before-you-create-the-ticket':
+		'Preencha o contexto de suporte antes de criar o ticket.',
 	'completed': 'Concluído',
+	'completely-shutdown': 'Completamente desligado',
 	'complimentary': 'Cortesia',
 	'complimentary-key': 'Chave de cortesia',
+	'component': 'Componente',
 	'composite-app': 'Aplicativo composto',
 	'confirm': 'Confirmar',
 	'confirm-deactivate-keys': 'Confirmar desativação das chaves',
@@ -431,9 +454,11 @@ export default {
 		'Crie novas licenças e elas aparecerão aqui.',
 	'create-new-ticket': 'Criar Novo Ticket',
 	'create-template': 'Criar modelo',
+	'create-ticket': 'Criar ticket',
 	'create-trial': 'Criar avaliação',
 	'created-at': 'Criado em',
 	'created-by': 'Criado por',
+	'creating-your-ticket': 'Criando o seu ticket',
 	'critical-incident-contacts': 'Critical Incident Contacts',
 	'crm': 'CRM',
 	'currency-code': 'Código da moeda',
@@ -499,6 +524,7 @@ export default {
 	'describe': 'Descrever',
 	'describe-the-problem-and-we-will-look-for-a-solution-if-you-still-need-help-we-will-prepare-a-support-ticket-for-you':
 		'Descreva o problema e nós buscaremos uma solução. Se você ainda precisar de ajuda, prepararemos um ticket de suporte para você.',
+	'describe-your-problem': 'Descreva o seu problema',
 	'description': 'Descrição',
 	'design-the-storefront-for-your-solution-this-will-set-the-information-displayed-on-the-solutions-page-this-section-is-dedicated-to-creating-the-solutions-detail-content':
 		'Projete a vitrine para sua solução. Isso definirá as informações exibidas na página da solução. Esta seção é dedicada à criação do conteúdo de detalhes da solução.',
@@ -666,13 +692,22 @@ export default {
 	'file-not-available-for-download': 'Arquivo não disponível para download.',
 	'file-to-download-doesnt-exist-anymore':
 		'O arquivo para download não existe mais.',
+	'files-added-x-of-y': 'Arquivos adicionados: {0} de {1}',
+	'files-that-could-not-be-added-x':
+		'Arquivos que não puderam ser adicionados: {0}',
+	'files-you-added-when-describing-your-problem-remove-any-you-do-not-want-to-send-or-add-more':
+		'Arquivos que você adicionou ao descrever o problema. Remova os que não quiser enviar ou adicione mais.',
 	'filter': 'Filtro',
 	'filter-by': 'Filtrado por',
 	'filters': 'Filtros',
 	'finance-dashboard': 'Painel financeiro',
 	'financial-portal': 'Portal financeiro',
+	'find-an-answer': 'Encontrar uma resposta',
 	'finish-activation': 'Concluir Ativação',
 	'first-name': 'Nome',
+	'fix-available': 'Correção disponível',
+	'fix-available-in-x': 'Correção disponível na {0}',
+	'fix-in-progress': 'Correção em andamento',
 	'fix-requested': 'Correção solicitada',
 	'for-businesses-with-a-vat-tax-number-this-account-type-support-multiple-users':
 		'Para empresas com CNPJ/número fiscal; este tipo de conta suporta vários usuários.',
@@ -692,8 +727,10 @@ export default {
 	'free': 'Gratuito',
 	'friendly-workspace-url': 'URL amigável do espaço de trabalho',
 	'from': 'De',
+	'from-your-one-liferay-account': 'Da sua conta do One Liferay.',
 	'fulfillment-date': 'Data de atendimento',
 	'full-name': 'Nome Completo',
+	'fully-functional': 'Totalmente funcional',
 	'future': 'Futuro',
 	'gamification': 'Gamificação',
 	'general-info': 'Informações gerais',
@@ -708,6 +745,7 @@ export default {
 	'getting-started-with-liferay-enterprise-search-article':
 		'Artigo de introdução ao Liferay Enterprise Search.',
 	'github-username': 'Nome de usuário do GitHub',
+	'glad-that-helped': 'Que bom que ajudou',
 	'global': 'Global',
 	'go-back-to-marketplace': 'Voltar ao Marketplace',
 	'go-live': 'Go Live',
@@ -745,6 +783,7 @@ export default {
 	'how-easy-to-use-is-the-product': 'O quanto o produto é fácil de usar?',
 	'how-satisfied-are-you-with-the-product':
 		'O quanto você está satisfeito com o produto?',
+	'how-to-describe-your-problem': 'Como descrever o seu problema',
 	'how-useful-is-the-product-for-your-workflow':
 		'O quanto o produto é útil para seu fluxo de trabalho?',
 	'hungary': 'Hungria',
@@ -759,6 +798,7 @@ export default {
 		'Li e concordo com o Contrato de Usuário Final da Liferay',
 	'i-have-read-and-agree-to-the-terms-and-conditions-above':
 		'Li e concordo com os termos e condições acima',
+	'i-still-see-the-problem': 'Ainda tenho o problema',
 	'id': 'ID',
 	'identity': 'Identidade',
 	'identity-management-and-governance': 'Gestão de identidade e governança',
@@ -766,6 +806,8 @@ export default {
 		'Gerenciamento e governança de identidade',
 	'if-the-app-is-compatible-with-different-updates-of-74-please-upload-multiple-packages-for-each-update-or-update-the-compatibility-range':
 		'Se o aplicativo for compatível com diferentes atualizações do 7.4, faça o upload de vários pacotes para cada atualização ou atualize o intervalo de compatibilidade.',
+	'if-the-problem-occurs-again-you-can-start-a-new-request-at-any-time':
+		'Se o problema ocorrer novamente, você pode iniciar uma nova solicitação a qualquer momento.',
 	'if-there-is-no-project-admin-on-this-project-to-add-or-manage-team-members-contact-your-account-admin':
 		'Não há nenhum administrador de projeto neste projeto. Para adicionar ou gerenciar membros da equipe, entre em contato com o administrador da sua conta.',
 	'if-you-are-requesting-the-account-on-behalf-of-a-business-,-please-note-the-business-name':
@@ -784,6 +826,7 @@ export default {
 		'No futuro, você poderá enviar o código-fonte do seu aplicativo para obter suporte adicional e oportunidades de parceria com a Liferay.',
 	'inactive': 'Inactive',
 	'incident-report-contacts': 'Contatos para relatórios de incidentes',
+	'included-in-your-version': 'Incluída na sua versão',
 	'includes-1-add-on-bucket-x-on-top-of-the-y-base-allotment-per-month':
 		'Inclui 1 pacote adicional (+{0}) além da cota básica de {1} por mês.',
 	'includes-x-add-on-buckets-y-on-top-of-the-z-base-allotment-per-month':
@@ -907,8 +950,10 @@ export default {
 	'liferay-tokens-was-purchased-successfully':
 		'Os Liferay Tokens foram comprados com sucesso',
 	'liferay-version': 'Versão do Liferay',
+	'likely-answer': 'Resposta provável',
 	'limit-reached': 'Limite atingido',
 	'limited': 'Limitado',
+	'limited-capabilities': 'Capacidades limitadas',
 	'list-with-latest-published-apps':
 		'Lista com os aplicativos publicados mais recentes',
 	'load-x-more': 'Carregar mais {0}',
@@ -1074,6 +1119,7 @@ export default {
 	'no-contracts-available-for-x': 'Nenhum contrato disponível para {0}',
 	'no-data-found': 'Nenhum dado encontrado.',
 	'no-environment-information-yet': 'Ainda não há informações do ambiente',
+	'no-fix-yet': 'Ainda sem correção',
 	'no-further-edits-can-be-made-when-tickets-are-closed-please-open-a-new-support-ticket-if-assistance-is-needed':
 		'Nenhuma outra edição pode ser feita quando os tickets estão encerrados. Por favor, abra um novo ticket de suporte caso precise de ajuda.',
 	'no-history-of-activity-was-found':
@@ -1105,6 +1151,7 @@ export default {
 	'none': 'Nenhum',
 	'not-activated': 'Não ativado',
 	'not-installed': 'Não instalado',
+	'not-quite': 'Não exatamente',
 	'not-required': 'Não obrigatório',
 	'not-seeing-a-specific-account': 'Não está vendo uma conta específica?',
 	'not-seeing-a-specific-contract': 'Não está vendo um contrato específico?',
@@ -1123,6 +1170,7 @@ export default {
 	'of-service': 'de serviço.',
 	'of-target': 'da meta',
 	'of-x': 'de {0}',
+	'offering': 'Oferta',
 	'offline-activation': 'Ativação offline',
 	'offline-payment': 'Pagamento offline',
 	'offline-payments-using-the-invoice': 'Pagamentos offline usando a fatura',
@@ -1146,12 +1194,15 @@ export default {
 		'Apenas arquivos JAR e WAR são permitidos. O tamanho máximo do arquivo é de 500 MB.',
 	'only-jar-zip-files-are-allowed-max-file-size-is-500mb':
 		'Apenas arquivos JAR e ZIP são permitidos. O tamanho máximo do arquivo é de 500 MB.',
+	'only-liferay-can-make-this-change-a-support-engineer-continues-from-here':
+		'Somente a Liferay pode fazer esta alteração. Um engenheiro de suporte continua a partir daqui.',
 	'only-zip-files-are-allowed-max-file-size-is-500mb':
 		'Apenas arquivos ZIP são permitidos. O tamanho máximo do arquivo é de 500 MB.',
 	'oops-something-went-wrong': 'Opa! Algo deu errado.',
 	'open': 'Aberto',
 	'open-a-support-ticket': 'abra um ticket de suporte',
 	'open-in-marketplace': 'Abrir no Marketplace',
+	'open-the-file-uploader': 'Abrir o carregador de arquivos',
 	'opens-in-a-new-tab': 'Abre em uma nova aba',
 	'optional': 'Opcional',
 	'order-confirmation': 'Confirmação do Pedido',
@@ -1186,6 +1237,8 @@ export default {
 	'partner-roles': 'Funções de parceiro',
 	'paste-the-exact-error-message-in-quotes':
 		'Cole a mensagem de erro exata entre aspas.',
+	'paste-the-exact-error-message-or-log-lines-do-not-paraphrase-them':
+		'Cole a mensagem de erro ou as linhas do log exatamente como aparecem. Não as reescreva.',
 	'paste-your-activation-token-here': 'Cole seu token de ativação aqui',
 	'pay-with-bank-transfer': 'Pagar com transferência bancária',
 	'pay-with-card': 'Pagar com cartão',
@@ -1411,6 +1464,7 @@ export default {
 	'request-description': 'Descrição da solicitação',
 	'request-details': 'Detalhes de solicitação',
 	'request-sent-successfully': 'Solicitação enviada com sucesso',
+	'request-the-fix': 'Solicitar a correção',
 	'requested': 'Solicitado',
 	'requester': 'Requerente',
 	'resend-invitation': 'Reenviar convite',
@@ -1447,8 +1501,18 @@ export default {
 	'save-changes': 'Salvar Alterações',
 	'save-this-address-for-future-orders':
 		'Salvar este endereço para pedidos futuros',
+	'say-what-happened-what-you-expected-when-it-started-and-who-is-affected':
+		'Conte o que aconteceu, o que você esperava, quando começou e quem é afetado.',
+	'say-what-you-expected-to-happen-instead':
+		'Diga o que você esperava que acontecesse em vez disso.',
+	'say-what-you-saw-not-what-you-think-caused-it':
+		'Diga o que você viu, não o que você acha que causou o problema.',
+	'say-when-it-started-and-what-changed-an-upgrade-a-deployment-a-setting':
+		'Diga quando começou e o que mudou: uma atualização, uma implantação, uma configuração.',
 	'say-when-it-started-or-what-changed':
 		'Informe quando começou ou o que mudou.',
+	'say-who-is-affected-and-how-badly-one-user-a-team-all-of-production':
+		'Diga quem é afetado e com que gravidade: um usuário, uma equipe, toda a produção.',
 	'say-who-or-what-is-affected': 'Informe quem ou o que é afetado.',
 	'scheduled': 'Agendado',
 	'scroll-to-bottom': 'Rolar para baixo',
@@ -1521,6 +1585,7 @@ export default {
 	'setting-up-your-free-version-ldp':
 		'Configurando sua versão gratuita do LDP 🚀',
 	'settings': 'Configurações',
+	'severely-impacted': 'Gravemente afetado',
 	'share-beta-feedback': 'Compartilhar feedback do Beta',
 	'share-your-feedback': 'Compartilhe seu feedback',
 	'shared-investigator-platform':
@@ -1531,6 +1596,8 @@ export default {
 	'showing-x-to-x-of-x': 'Exibindo {0} a {1} de {2}',
 	'sign-in': 'Entrar',
 	'sign-in-with-a-different-account': 'Entrar com uma conta diferente',
+	'since-the-upgrade-on-nov-28-the-home-page-takes-about-12-seconds-on-production-eu-for-all-users-the-log-shows-no-errors-and-nothing-else-changed':
+		'Desde a atualização de 28 de novembro, a página inicial leva cerca de 12 segundos no Production EU para todos os usuários. O log não mostra erros e nada mais mudou.',
 	'site-initializer': 'Inicializador de site',
 	'sites-and-users': 'Sites e Usuários',
 	'size': 'Tamanho',
@@ -1554,6 +1621,7 @@ export default {
 	'something-went-wrong': 'Algo deu errado.',
 	'sorry-there-are-no-results-found': 'Desculpe, nenhum resultado encontrado',
 	'source': 'Origem',
+	'sources': 'Fontes',
 	'spain': 'Espanha',
 	'specify-your-apps-version-this-will-help-the-user-understand-the-latest-version-of-your-app-offered-on-the-marketplace':
 		'Especifique a versão do seu aplicativo. Isso ajudará o usuário a entender a versão mais recente do seu aplicativo oferecida no Marketplace.',
@@ -1569,6 +1637,7 @@ export default {
 	'standard-license-prices': 'Preços de licença padrão',
 	'standard-licenses-cover-the-following-dxp-environments-production-non-production-uat-and-backup-dr-for-both-standalone-and-virtual-cluster-servers':
 		'As licenças padrão cobrem os seguintes ambientes DXP: produção, não produção (UAT) e backup (DR) para servidores autônomos e de cluster virtual.',
+	'start-another-request': 'Iniciar outra solicitação',
 	'start-date': 'Data de início',
 	'start-date-exp-date': 'Start Date - Exp. Date',
 	'start-trial': 'Iniciar avaliação',
@@ -1596,6 +1665,7 @@ export default {
 	'successfully-removed-roles': 'Funções removidas com sucesso',
 	'suggested': 'Sugerido',
 	'suggestions-and-priorities': 'Sugestões e prioridades',
+	'summarize-the-problem-in-one-sentence': 'Resuma o problema em uma frase',
 	'summary': 'Resumo',
 	'supplier-portal': 'Portal do fornecedor',
 	'support': 'Suporte',
@@ -1614,6 +1684,7 @@ export default {
 	'system-admin-first-name': 'Nome do administrador do sistema',
 	'system-admin-last-name': 'Sobrenome do administrador do sistema',
 	'system-admins': 'Administradores do Sistema',
+	'system-status': 'Status do sistema',
 	'tags': 'Marcadores',
 	'tags-help-to-describe-your-app-in-the-marketplace-select-the-tags-most-relevant-to-your-app-they-can-be-changed-if-needed':
 		'As tags ajudam a descrever seu aplicativo no Marketplace. Selecione as tags mais relevantes para seu aplicativo. Elas podem ser alteradas se necessário.',
@@ -1627,6 +1698,7 @@ export default {
 	'technology-partnership-with-integrations':
 		'Parceria de tecnologia com integrações',
 	'telecommunications': 'Telecomunicações',
+	'tell-us-more': 'Conte mais',
 	'term': 'Termo',
 	'terminated': 'Encerrado',
 	'terms': 'termos',
@@ -1649,8 +1721,11 @@ export default {
 		'Obrigado pelo seu pedido. Registramos sua solicitação e enviaremos a fatura por e-mail com todos os detalhes para concluir seu pagamento. Verifique sua pasta de spam ou promoções se não a vir em sua caixa de entrada. Seu pedido está atualmente com pagamento pendente.',
 	'thank-you-for-your-purchase': 'Obrigado pela sua compra.',
 	'thank-you-for-your-request': 'Obrigado por sua solicitação!',
+	'thank-you-we-use-this-information-in-your-ticket':
+		'Obrigado. Usamos esta informação no seu ticket.',
 	'the-account-was-successfully-synced-to-jsm':
 		'A conta foi sincronizada com sucesso no JSM.',
+	'the-account-x': 'a conta ({0})',
 	'the-activation-code-was-not-found':
 		'O código de ativação não foi encontrado.',
 	'the-activation-token-is-not-valid': 'O token de ativação não é válido.',
@@ -1680,12 +1755,16 @@ export default {
 		'O aplicativo DXP é baseado em módulos e compatível com compilações 7.4 do Liferay DXP.',
 	'the-dxp-app-is-module-based-and-is-compatible-with-7-4-builds-of-liferay-dxp-self-managed-liferay-cloud-formerly-dxp-cloud':
 		'O aplicativo DXP é baseado em módulos e compatível com compilações 7.4 do Liferay autogerenciado.',
+	'the-environment-and-system-status-below':
+		'o ambiente e o status do sistema abaixo',
 	'the-environment-was-activated': 'O ambiente foi ativado.',
 	'the-environment-was-unlinked': 'O ambiente foi desvinculado.',
 	'the-file-has-already-been-uploaded': 'O arquivo já foi carregado.',
 	'the-file-is-downloading-automatically-if-you-encounter-any-issues-click-the-download-button-below-to-start-the-download-manually':
 		'O arquivo está sendo baixado automaticamente. Se encontrar algum problema, clique no botão de download abaixo para iniciar o download manualmente.',
 	'the-file-may-have-been-deleted': 'O arquivo pode ter sido excluído.',
+	'the-fix-was-not-requested-try-again':
+		'A correção não foi solicitada. Tente novamente.',
 	'the-installation-process-is-ongoing-and-may-take-some-time-navigating-to-other-sections-will-not-cancel-the-process':
 		'O processo de instalação está em andamento e pode levar algum tempo... Navegar para outras seções não cancelará o processo.',
 	'the-installation-process-is-underway-and-should-be-completed-shortly':
@@ -1694,19 +1773,26 @@ export default {
 		'O Liferay Marketplace oferece a oportunidade de monetizar seu aplicativo ou soluções de um caso de uso único para vários, ao mesmo tempo em que interage com novas oportunidades de clientes e gera receita recorrente.',
 	'the-liferay-marketplace-is-the-premier-place-for-liferay-customers-to-find-pre-built-pre-approved-app-extensions-to-quickly-extend-the-liferay-platform-to-new-and-legacy-technologies':
 		'O Liferay Marketplace é o principal local para os clientes Liferay encontrarem extensões de aplicativos pré-construídas e pré-aprovadas para estender rapidamente a plataforma Liferay para tecnologias novas e legadas.',
+	'the-liferay-version-x': 'a versão do Liferay ({0})',
 	'the-monthly-view-supports-a-date-range-of-up-to-ten-years':
 		'A visualização mensal suporta um intervalo de datas de até dez anos.',
+	'the-offering-x': 'a oferta ({0})',
 	'the-order-must-be-completed-before-licensing-this-app.':
 		'O pedido deve ser concluído antes de licenciar este aplicativo.',
 	'the-published-version-is-x': 'A versão publicada é {0}.',
 	'the-requested-activation-key-is-not-yet-available':
 		'A chave de ativação solicitada ainda não está disponível.',
+	'the-results-are-ready': 'Os resultados estão prontos.',
 	'the-selected-project-does-not-meet-the-necessary-resource-requirements-for-this-app-please-contact-sales-to-request-additional-resources':
 		'O projeto selecionado não atende aos requisitos de recursos necessários para este aplicativo. Entre em contato com a equipe de vendas para solicitar recursos adicionais.',
+	'the-site-is-slow': 'O site está lento.',
 	'the-start-and-end-dates-must-be-different':
 		'As datas de início e término devem ser diferentes.',
 	'the-start-date-must-be-earlier-than-the-end-date':
 		'A data de início deve ser anterior à data de término.',
+	'the-system-status-sets-the-priority-of-the-ticket':
+		'O status do sistema define a prioridade do ticket.',
+	'the-ticket-also-gets-x': 'O ticket também recebe {0}.',
 	'the-ticket-was-not-created-the-ticket-service-is-not-available':
 		'O ticket não foi criado porque o serviço de tickets não está disponível. Tente novamente mais tarde.',
 	'the-ticket-was-not-created-this-project-is-not-set-up-for-support-yet':
@@ -1727,6 +1813,8 @@ export default {
 		'Não há nenhum administrador de projeto neste projeto. Para adicionar ou gerenciar membros da equipe, entre em contato com o administrador da sua conta: {0}.',
 	'there-was-an-unexpected-error-while-attempting-to-deactivate-the-key-please-try-again-in-a-few-moments':
 		'Ocorreu um erro inesperado ao tentar desativar a chave. Tente novamente em alguns instantes.',
+	'these-details-come-from-your-one-liferay-account-please-make-sure-they-match-the-project-this-request-is-about':
+		'Estes dados vêm da sua conta do One Liferay. Verifique se eles correspondem ao projeto desta solicitação.',
 	'this-account-has-no-default-billing-address-so-a-connected-dxp-cannot-install-products-for-it':
 		'Esta conta não tem um endereço de faturamento padrão, portanto, um DXP conectado não pode instalar produtos para ela.',
 	'this-action-cannot-be-undone': 'Esta operação não pode ser desfeita.',
@@ -1748,6 +1836,7 @@ export default {
 		'Este convite expirou. Peça ao administrador da conta para enviar um novo convite.',
 	'this-invitation-link-is-not-valid-it-may-have-already-been-used-or-replaced-by-a-newer-invitation':
 		'Este link de convite não é válido. Ele pode já ter sido usado ou substituído por um convite mais recente.',
+	'this-is-not-my-problem': 'Este não é o meu problema',
 	'this-is-the-email-address-that-will-receive-the-ai-hub-account-management-invite':
 		'Este é o endereço de e-mail que receberá o convite de gerenciamento de conta do AI Hub.',
 	'this-is-the-first-version-of-the-app-to-be-published':
@@ -1760,6 +1849,8 @@ export default {
 		'Isso pode restringir a funcionalidade disponível para você.',
 	'this-order-must-be-completed-before-downloading-this-app.':
 		'Este pedido deve ser concluído antes de baixar este aplicativo.',
+	'this-problem-is-urgent-a-support-engineer-must-look-at-it-now':
+		'Este problema é urgente. Um engenheiro de suporte precisa analisá-lo agora.',
 	'this-product-is-no-longer-available':
 		'Este produto não está mais disponível.',
 	'this-product-is-only-available-for-ai-hub-customers':
@@ -1775,6 +1866,7 @@ export default {
 		'Este projeto utiliza um modelo de faturamento antigo.',
 	'this-purchase-will-be-billed-under-your-existing-payment-agreement-the-payment-method-cannot-be-changed-and-no-online-payment-is-required':
 		'Esta compra será cobrada de acordo com o seu contrato de pagamento existente. A forma de pagamento não pode ser alterada e nenhum pagamento online é necessário.',
+	'this-solved-it': 'Isto resolveu',
 	'this-submission-is-currently-under-review-by-liferay-once-the-process-is-complete-it-will-be-published-on-the-marketplace-in-the-meantime-no-information-or-data-from-this-app-submission-can-be-updated':
 		'Este envio está atualmente sob revisão da Liferay. Assim que o processo for concluído, ele será publicado no Marketplace. Enquanto isso, nenhuma informação ou dado deste envio de aplicativo poderá ser atualizado.',
 	'this-table-allows-you-to-create-manage-and-track-your-business-events-please-note-that-business-events-closed-for-more-than-a-year-will-not-be-displayed-here':
@@ -1784,12 +1876,15 @@ export default {
 		'Este usuário já é membro do projeto.',
 	'ticket': 'Ticket',
 	'ticket-attachments': 'Anexos do chamado',
+	'ticket-summary': 'Resumo',
+	'ticket-x-created': 'Ticket {0} criado',
 	'tickets-impacting-this-event': 'Tickets que Impactam Este Evento',
 	'tier-name': 'Nome do nível',
 	'time': 'Horário',
 	'time-zone': 'Fuso Horário',
 	'times-already-extended': 'Vezes já estendido',
 	'timezone': 'Fuso horário',
+	'tips-to-make-this-clearer': 'Dicas para deixar mais claro',
 	'title': 'Título',
 	'to': 'para',
 	'to-be-renewed': 'A ser renovado',
@@ -1848,6 +1943,7 @@ export default {
 	'try-again': 'Tentar Novamente',
 	'try-again-later': 'Tente novamente mais tarde.',
 	'try-beta': 'Testar Beta',
+	'try-the-failed-files-again': 'Tentar Novamente os Arquivos que Falharam',
 	'type': 'Tipo',
 	'uat': 'UAT',
 	'unable-to-accept-the-invitation': 'Não foi possível aceitar o convite.',
@@ -1891,6 +1987,9 @@ export default {
 	'unlock-exclusive-benefits-with-a-business-account':
 		'Desbloqueie benefícios exclusivos com uma Conta Empresarial!',
 	'unpaid': 'Não pago',
+	'unstable': 'Instável',
+	'update-the-details-for-this-request':
+		'Atualize os detalhes desta solicitação.',
 	'upgrade': 'Atualização',
 	'upload': 'Enviar',
 	'upload-at-least-one-image-or-add-a-video-url':
@@ -1950,6 +2049,8 @@ export default {
 	'view-license-details': 'Ver detalhes da licença',
 	'view-request': 'Ver solicitação',
 	'view-the-documentation': 'Ver a documentação',
+	'view-ticket-x': 'Ver ticket {0}',
+	'view-x-in-liferay-jira': 'Ver {0} no Liferay Jira',
 	'viewer': 'Visualizador',
 	'virtual-cluster': 'Cluster virtual',
 	'virtual-cluster-keys-do-not-include-add-ons':
@@ -1958,7 +2059,12 @@ export default {
 	'volume-of-logs-in-gib-pertaining-to-the-customer-application-ingested-by-liferays-cloud-infrastructure-this-can-include-logs-from-the-default-services-custom-services-or-liferays-cloud-platform-itself':
 		'Volume de logs (em GiB) referentes ao aplicativo do cliente ingeridos pela infraestrutura Liferay Cloud. Isso pode incluir logs dos serviços padrão, serviços personalizados ou da própria plataforma Liferay Cloud.',
 	'vr': 'RV',
+	'wait-until-your-files-are-added-to-start-another-request':
+		'Aguarde a adição dos seus arquivos para iniciar outra solicitação.',
+	'waiting': 'Aguardando',
 	'warning': 'Aviso',
+	'we-added-your-account-project-liferay-version-and-environment-tell-us-about-the-problem-and-a-support-engineer-will-pick-it-up':
+		'Adicionamos a sua conta, o projeto, a versão do Liferay e o ambiente. Conte-nos sobre o problema e um engenheiro de suporte vai assumir o caso.',
 	'we-apologize-for-the-inconvenience-but-we-ve-detected-a-system-error-with-this-project':
 		'Detectamos um erro de sistema neste projeto. Crie um ticket de suporte para que possamos resolver o problema. Desculpe o transtorno.',
 	'we-are-happy-to-have-you-interested-in-the-liferay-marketplace-at-the-moment-we-are-working-on-enhancing-the-experience-for-our-customers-in-the-marketplace-and-access-is-invite-only-if-you-are-an-existing-liferay-customer-please-keep-an-eye-out-for-an-announcement-related-to-the-new-marketplace-in-the-coming-months':
@@ -1971,12 +2077,22 @@ export default {
 		'Não foi possível instalar seu aplicativo. Tente novamente. Se o problema persistir, entre em contato com {0} para obter assistência.',
 	'we-couldnt-set-up-your-environment-please-contact-support':
 		'Não foi possível configurar seu ambiente. Entre em contato com o suporte.',
+	'we-created-ticket-x-for-the-fix-we-will-update-you-there':
+		'Criamos o ticket {0} para a correção. Você receberá as atualizações nele.',
+	'we-created-x-to-request-the-fix-for-y':
+		'Criamos {0} para solicitar a correção de {1}.',
+	'we-did-not-find-an-answer-or-a-known-issue-so-we-prepared-a-ticket-for-you':
+		'Não encontramos uma resposta nem um problema conhecido, então preparamos um ticket para você.',
+	'we-do-not-know-your-version-yet-add-it-so-that-we-find-the-correct-answer':
+		'Ainda não sabemos a sua versão. Adicione-a para que possamos encontrar a resposta correta.',
 	'we-ll-need-a-few-details-to-finish-building-your-liferay-paas-environment':
 		'Precisaremos de alguns detalhes para concluir a criação do seu ambiente do Liferay PaaS.',
 	'we-ll-need-a-few-details-to-finish-creating-your-analytics-cloud-workspace':
 		'Precisaremos de alguns detalhes para concluir a criação do ambiente de trabalho do Analytics Cloud.',
 	'we-ll-need-a-few-details-to-finish-creating-your-liferay-saas-workspace':
 		'Precisaremos de alguns detalhes para concluir a criação do ambiente de trabalho do Liferay SaaS.',
+	'we-prepared-these-details-based-on-your-description-please-review-them-and-correct-anything-that-is-not-accurate':
+		'Preparamos estes detalhes a partir da sua descrição. Revise-os e corrija o que não estiver correto.',
 	'we-understand-that-plans-change-please-let-us-know-why-the-planned-event-date-for-this-event-is-being-updated':
 		'Entendemos que os planos podem mudar. Por favor, informe-nos o motivo pelo qual a data prevista deste evento está sendo atualizada.',
 	'we-were-unable-to-complete-your-invitation-try-the-link-again-or-ask-an-account-administrator-for-a-new-one':
@@ -1985,11 +2101,17 @@ export default {
 		'Não foi possível processar o pagamento de <b>{0}</b>. Revise os detalhes do seu pagamento e tente novamente.',
 	'we-were-unable-to-process-the-payment-for-your-liferay-tokens-please-review-your-payment-details-and-try-again':
 		'Não foi possível processar o pagamento dos seus Liferay Tokens. Revise os detalhes do seu pagamento e tente novamente.',
+	'we-will-notify-you-in-one-liferay-and-on-your-ticket-when-the-fix-is-ready':
+		'Avisaremos você no One Liferay e no seu ticket quando a correção estiver pronta.',
+	'weak': 'Fraco',
 	'website': 'Web site',
 	'weve-sent-the-order-form-to-your-email-via-docusign-please-review-sign-and-return-it-to-confirm-your-subscription-once-received-well-provision-your-ai-hub-and-notify-you-by-email':
 		'Enviamos o formulário de pedido para o seu e-mail via DocuSign. Revise, assine e devolva-o para confirmar sua assinatura — assim que recebido, provisionaremos seu AI Hub e notificaremos você por e-mail.',
 	'what-features-would-you-like-in-the-final-release':
 		'Quais recursos você gostaria de ver na versão final?',
+	'what-seems-to-be-the-problem': 'Qual parece ser o problema?',
+	'what-this-assistant-already-checked': 'o que este assistente já verificou',
+	'what-we-found': 'O que encontramos',
 	'when-adding-app-versions-you-can-use-your-own-numbering-system-but-be-sure-it-is-consistent-and-understandable-by-the-customer':
 		'Ao adicionar versões do aplicativo, você pode usar seu próprio sistema de numeração, mas certifique-se de que ele seja consistente e compreensível para o cliente.',
 	'workflow-action': 'Ação de fluxo de trabalho',
@@ -2023,6 +2145,7 @@ export default {
 	'x-items': '{0} itens',
 	'x-me': '{0} (eu)',
 	'x-more': '+{0} mais',
+	'x-of-at-least-x-characters': '{0} de pelo menos {1} caracteres',
 	'x-of-x': '{0} de {1}',
 	'x-of-x-available': '{0} de {1} disponíveis',
 	'x-of-x-invitations-were-sent': '{0} de {1} convites foram enviados.',
@@ -2047,6 +2170,8 @@ export default {
 		'Você está atualmente em um elemento de texto, dentro de uma caixa de lista.',
 	'you-are-finalizing-your-connection-with-the-marketplace':
 		'Estamos finalizando sua conexão com o Marketplace. Por favor, não feche a janela até que a conexão seja totalmente concluída, pois ela será fechada automaticamente assim que terminar.',
+	'you-asked-for-a-support-engineer-a-support-engineer-continues-from-here':
+		'Você pediu um engenheiro de suporte. Um engenheiro de suporte continua a partir daqui.',
 	'you-can-only-upload-up-to-x-images':
 		'Você só pode fazer upload de até {0} imagens.',
 	'you-can-paste-links-directly-from-youtube':
@@ -2105,6 +2230,8 @@ export default {
 	'your-attachment-is-uploaded-however-we-encountered-a-problem-posting-your-comment-the-system-is-automatically-retrying-to-send-it':
 		'Seu anexo foi enviado. Encontramos um problema ao publicar seu comentário, entretanto, o sistema está tentando enviá-lo novamente automaticamente.',
 	'your-current-liferay-version': 'Sua Versão Atual do Liferay',
+	'your-files-were-added-to-the-ticket':
+		'Seus arquivos foram adicionados ao ticket.',
 	'your-free-activation-key-has-been-generated':
 		'Sua chave de ativação gratuita foi gerada!',
 	'your-liferay-data-platform-workspace-is-being-provisioned-an-email-will-be-sent-with-everything-you-need-to-access-it-once-it-is-ready-if-the-email-does-not-arrive-within-a-few-minutes-check-your-spam-folder':
@@ -2127,6 +2254,8 @@ export default {
 		'Sua avaliação é provisionada pela Liferay.',
 	'your-use-of-liferay-dxp-is-subject-to-these-terms-and-the-liferay-end-user-license-agreement-set-forth-at':
 		'O uso do Liferay DXP está sujeito a estes termos e ao Contrato de Licença de Usuário Final da Liferay estabelecido em',
+	'your-version-x-already-includes-this-fix-create-a-ticket-if-you-still-see-the-problem':
+		'A sua versão {0} já inclui esta correção. Crie um ticket se você ainda tiver o problema.',
 	'zip-area-code': 'CEP/Código de área',
 	'zip-code': 'CEP',
 	'zip-files-must-be-in-universal-file-format-archive-luffa-the-specially-structured-zip-encoded-archive-used-to-package-client-extension-project-outputs-this-format-must-support-the-following-use-cases-deliver-batch-engine-data-files-compatible-with-all-deployment-targets-deliver-dxp-configuration-resource-compatible-with-all-deployment-targets-deliver-static-resources-compatible-with-all-deployment-targets-deliver-the-infrastructure-metadata-necessary-to-deploy-to-lxc-sm-for-more-information-see':
