@@ -89,7 +89,7 @@ flowchart LR
     Standalone -->|"3 read, 4 write"| OB
     Standalone -->|"3 read, 9 write"| SC
     Support -->|"1 read"| GQ
-    Support -->|"4 read, 1 write"| OB
+    Support -->|"5 read, 1 write"| OB
     Support -->|"11 read, 5 write"| SC
     Support -->|"resumable upload"| GCS
     Standalone -->|"form embed"| MKT
@@ -114,6 +114,7 @@ Each row is one placement of the `liferay-one-custom-element` widget. The `route
 | `/support/business-events` | Support | Business Events | `business-events` | no | not set (portal default) | None in the router. Each page checks project membership (`useHasAllEventsPermissions`). |
 | `/support/large-file-uploader` | Support | Large File Uploader | `ticket-attachments` | yes | Site Member, User | `useRequireSignIn`. Each page checks access through the sidecar access checks. |
 | `/support/ticket-attachments` | Support | Ticket Attachments | `ticket-attachments` | no | Site Member, User | `useRequireSignIn`. Each page checks access through the sidecar access checks. |
+| `/support/ticket-wizard` | Support | Create a Support Ticket | `ticket-wizard` | yes | Site Member, User | `useRequireSignIn`. The page checks project membership (`useHasAllEventsPermissions`). |
 
 ## Route Group Entry Points
 
@@ -133,6 +134,7 @@ Each row is one placement of the `liferay-one-custom-element` widget. The `route
 | `product-purchase` | `pages/ProductPurchase/ProductPurchaseRouter.tsx` | 19 |
 | `publisher-dashboard` | `pages/PublisherDashboard/PublisherDashboardRouter.tsx` | 31 |
 | `ticket-attachments` | `pages/TicketAttachments/TicketAttachmentsRouter.tsx` | 6 |
+| `ticket-wizard` | `pages/TicketWizard/TicketWizardRouter.tsx` | 1 |
 
 ## Layouts and Providers
 
@@ -341,6 +343,12 @@ One table for each route group. "Hooks and Services" lists the hooks and service
 | `/id/:ticketAttachmentId` | `pages/TicketAttachments/TicketAttachmentsDownloader/TicketAttachmentsDownloaderOutlet.tsx` | `useCheckAttachmentAccess` | | `GET /o/c/ticketattachments/{currentTicketAttachmentId}`<br>`GET /o/c/ticketattachments/by-external-reference-code/{currentTicketAttachmentERC}` | `GET /ticket-attachments/by-external-reference-code/{ticketAttachmentERC}/download` → `TicketAttachmentsRestController.getByExternalReferenceCodeDownload`<br>`GET /ticket-attachments/by-id/{ticketAttachmentId}/download` → `TicketAttachmentsRestController.getByIdDownload`<br>`GET /tickets/{jiraIssueKey}/ticket-attachments/download-access-check` → `TicketsTicketAttachmentsRestController.getDownloadAccessCheck`<br>`GET /tickets/{jiraIssueKey}/ticket-attachments/upload-access-check` → `TicketsTicketAttachmentsRestController.getUploadAccessCheck` |
 | `/new/:ticketId` | `pages/TicketAttachments/TicketAttachmentsUploader/TicketAttachmentsUploaderOutlet.tsx` | `useCheckAttachmentAccess`, `useDataQuery`, `useFetch`, `useGCSGetUploadOffset`, `useGCSUploadFile`, `useGenerateFileMd5`, `useJiraTicketURL`, `useTicketAttachmentsCompleteUpload`, `useTicketAttachmentsDelete`, `useTicketAttachmentsInitiateUpload`, and 1 more | `POST /o/graphql` c.projects | `GET /o/c/projectmemberships`<br>`GET /o/c/ticketattachments/{currentTicketAttachmentId}`<br>`DELETE /o/c/ticketattachments/{ticketAttachmentId}` (W)<br>`GET /o/c/ticketattachments/by-external-reference-code/{currentTicketAttachmentERC}` | `POST /ticket-attachments/{ticketAttachmentId}/complete-upload` → `TicketAttachmentsRestController.postCompleteUpload` (W)<br>`POST /ticket-attachments/initiate-upload` → `TicketAttachmentsRestController.postInitiateUpload` (W)<br>`GET /tickets/{jiraIssueKey}/ticket-attachments/download-access-check` → `TicketsTicketAttachmentsRestController.getDownloadAccessCheck`<br>`GET /tickets/{jiraIssueKey}/ticket-attachments/upload-access-check` → `TicketsTicketAttachmentsRestController.getUploadAccessCheck` |
 
+### `ticket-wizard`
+
+| Route | Component | Hooks and Services | Liferay Headless | Object Entries | Sidecar |
+| --- | --- | --- | --- | --- | --- |
+| `/:accountERC/project/:projectERC` | `pages/TicketWizard/TicketWizard.tsx` | `useDataQuery`, `useDebounce`, `useFetch`, `useGetLiferayVersions`, `useHasAllEventsPermissions`, `useJiraTicketURL`, `useProjectEnvironments`, `useProjectsWithOrders`, `useStepTransition`, `useTicketWizard`, `useTicketWizardData` | `POST /o/graphql` c.projects | `GET /o/c/environments`<br>`GET /o/c/projectmemberships` | `GET /jira/product-versions` → `BusinessEventsRestController.getProductVersions` |
+
 ## Sidecar Reverse Index
 
 Each row is one endpoint of a `*RestController` in `liferay-one-etc-spring-boot`. "Permission Check" lists the permission calls in the method body. A check in a private helper does not show. "Called By" lists the route groups and wrappers whose components reach the endpoint. Liferay calls the 17 `/object/action/*` endpoints when an object action fires, so no route calls them.
@@ -413,7 +421,7 @@ Each row is one endpoint of a `*RestController` in `liferay-one-etc-spring-boot`
 | `POST /entitlements/generate` | `EntitlementsRestController.postEntitlementsGenerate` | none in the method | **No caller in the custom element** |
 | `GET /invitations/accept` | `AccountInvitationsRestController.getAccept` | none in the method | `account-invitation` `(widget)` |
 | `GET /jira/business-events/fields/{fieldName}/options` | `BusinessEventsRestController.getBusinessEventsFieldsOptions` | none in the method | `business-events` `/:projectERC/business-events`, `/:projectERC/business-events/:id`, `/:projectERC/business-events/:id/activity-history`, `/:projectERC/business-events/:id/edit`, `/:projectERC/business-events/add` |
-| `GET /jira/product-versions` | `BusinessEventsRestController.getProductVersions` | none in the method | `business-events` `/:projectERC/business-events/:id/edit`, `/:projectERC/business-events/add` |
+| `GET /jira/product-versions` | `BusinessEventsRestController.getProductVersions` | none in the method | `business-events` `/:projectERC/business-events/:id/edit`, `/:projectERC/business-events/add`<br>`ticket-wizard` `/:accountERC/project/:projectERC` |
 | `GET /jira/projects/{externalReferenceCode}/business-events/{id}/versions` | `BusinessEventsRestController.getProjectsBusinessEventsVersions` | `projectPermission.check` | `business-events` `/:projectERC/business-events/:id/activity-history` |
 | `DELETE /jira/projects/{externalReferenceCode}/business-events/{id}` | `BusinessEventsRestController.deleteProjectsBusinessEvents` | `projectPermission.check` | **No caller in the custom element** |
 | `GET /jira/projects/{externalReferenceCode}/business-events/{id}` | `BusinessEventsRestController.getProjectsBusinessEvents` | `projectPermission.check` | `business-events` `/:projectERC/business-events/:id`, `/:projectERC/business-events/:id/activity-history`, `/:projectERC/business-events/:id/edit` |
