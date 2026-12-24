@@ -131,6 +131,7 @@ public class ImpersonationInterceptorTest {
 		throws Exception {
 
 		_assertRefused("POST", "/ticket-wizard/projects/PRJCT-1/analysis");
+		_assertRefused("POST", "/ticket-wizard/projects/PRJCT-1/fix-requests");
 		_assertRefused(
 			"POST",
 			"/ticket-wizard/projects/PRJCT-1/support-engineer-requests");
