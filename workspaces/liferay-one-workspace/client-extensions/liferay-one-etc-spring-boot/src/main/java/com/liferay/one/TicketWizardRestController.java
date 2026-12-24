@@ -5,12 +5,16 @@
 
 package com.liferay.one;
 
+import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.one.model.AnalysisRunStatus;
 import com.liferay.one.model.TicketCreated;
 import com.liferay.one.model.TicketOptions;
 import com.liferay.one.model.TicketProjectEligibility;
 import com.liferay.one.permission.TicketWizardPermission;
+import com.liferay.one.service.TicketWizardAnalysisService;
 import com.liferay.one.service.TicketWizardOptionsService;
 import com.liferay.one.service.TicketWizardService;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,6 +39,19 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class TicketWizardRestController extends OneBaseRestController {
 
+	@DeleteMapping("/projects/{externalReferenceCode}/analysis/{runId}")
+	public void deleteProjectsAnalysis(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode,
+			@PathVariable("runId") String runId)
+		throws Exception {
+
+		_checkAnalysisEnabled();
+		_ticketWizardPermission.check(externalReferenceCode, jwt);
+
+		_ticketWizardAnalysisService.stop(runId, _getUserKey(jwt));
+	}
+
 	@GetMapping("/options")
 	public TicketOptions getOptions(@AuthenticationPrincipal Jwt jwt)
 		throws Exception {
@@ -42,6 +60,19 @@ public class TicketWizardRestController extends OneBaseRestController {
 		getMyUserAccount(jwt);
 
 		return _ticketWizardOptionsService.getTicketOptions();
+	}
+
+	@GetMapping("/projects/{externalReferenceCode}/analysis/{runId}")
+	public AnalysisRunStatus getProjectsAnalysis(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode,
+			@PathVariable("runId") String runId)
+		throws Exception {
+
+		_checkAnalysisEnabled();
+		_ticketWizardPermission.check(externalReferenceCode, jwt);
+
+		return _ticketWizardAnalysisService.getStatus(runId, _getUserKey(jwt));
 	}
 
 	@GetMapping("/projects/{externalReferenceCode}/eligibility")
@@ -64,6 +95,20 @@ public class TicketWizardRestController extends OneBaseRestController {
 
 		return TicketWizardResponseStatusHandler.handle(
 			responseStatusException);
+	}
+
+	@PostMapping("/projects/{externalReferenceCode}/analysis")
+	public AnalysisRunStatus postProjectsAnalysis(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode,
+			@RequestBody String body)
+		throws Exception {
+
+		_checkAnalysisEnabled();
+		_ticketWizardPermission.check(externalReferenceCode, jwt);
+
+		return _ticketWizardAnalysisService.start(
+			body, jwt, externalReferenceCode, _getUserKey(jwt));
 	}
 
 	@PostMapping("/projects/{externalReferenceCode}/support-engineer-requests")
@@ -94,6 +139,15 @@ public class TicketWizardRestController extends OneBaseRestController {
 			body, jwt, externalReferenceCode);
 	}
 
+	private void _checkAnalysisEnabled() {
+		_checkEnabled();
+
+		if (!_analysisEnabled) {
+			throw new ResponseStatusException(
+				HttpStatus.NOT_FOUND, "TICKET_WIZARD_ANALYSIS_DISABLED");
+		}
+	}
+
 	private void _checkEnabled() {
 		if (!_enabled) {
 			throw new ResponseStatusException(
@@ -101,8 +155,26 @@ public class TicketWizardRestController extends OneBaseRestController {
 		}
 	}
 
+	private String _getUserKey(Jwt jwt) throws Exception {
+		UserAccount userAccount = getMyUserAccount(jwt);
+
+		String emailAddress = userAccount.getEmailAddress();
+
+		if ((emailAddress == null) || emailAddress.isBlank()) {
+			throw new PrincipalException();
+		}
+
+		return emailAddress;
+	}
+
+	@Value("${liferay.one.ticket.wizard.analysis.enabled:false}")
+	private boolean _analysisEnabled;
+
 	@Value("${liferay.one.ticket.wizard.enabled:false}")
 	private boolean _enabled;
+
+	@Autowired
+	private TicketWizardAnalysisService _ticketWizardAnalysisService;
 
 	@Autowired
 	private TicketWizardOptionsService _ticketWizardOptionsService;
