@@ -97,6 +97,7 @@ export default {
 	'agent-portal': 'Portal de agentes',
 	'agreements': 'Contratos',
 	'ai': 'IA',
+	'ai-assistant': 'Assistente de IA',
 	'ai-hub': 'AI Hub',
 	'ai-hub-account-details': 'Detalhes da conta do AI Hub',
 	'ai-hub-account-name': 'Nome da conta do AI Hub',
@@ -231,8 +232,10 @@ export default {
 	'attachment': 'Anexo',
 	'attachment-already-exists': 'O anexo já existe',
 	'attachment-deleted-successfully': 'Anexo excluído com sucesso.',
+	'attachments': 'Anexos',
 	'attention-this-cannot-be-undone': 'Atenção: isso não pode ser desfeito.',
 	'attributes': 'Atributos',
+	'australia': 'Austrália',
 	'authenticated-logins-malus': 'Login Autenticado (MALU)',
 	'automation': 'Automação',
 	'available': 'disponível',
@@ -260,6 +263,7 @@ export default {
 	'billing-email': 'E-mail de cobrança',
 	'billing-period': 'Período de Faturamento',
 	'branding': 'Marca',
+	'brazil': 'Brasil',
 	'breadcrumb': 'Caminho de Navegação',
 	'browse-catalog': 'Navegar pelo catálogo',
 	'browse-products': 'Navegar pelos produtos',
@@ -300,6 +304,7 @@ export default {
 	'change-planned-event-date': 'Alterar Data Prevista do Evento',
 	'checking-liferay-documentation': 'Consultando a documentação da Liferay',
 	'checkout': 'Comprar',
+	'china': 'China',
 	'choose-an-option': 'Escolha uma Opção',
 	'choose-block': 'Escolher bloco',
 	'choose-currency': 'Escolher moeda',
@@ -416,6 +421,7 @@ export default {
 		'Crie um aplicativo DXP para ser entregue como download.',
 	'create-a-new-marketplace-acccount-or-join-an-already-existing-one':
 		'Crie uma nova conta do Marketplace ou participe de uma já existente',
+	'create-a-ticket': 'Criar um ticket',
 	'create-a-trial': 'Criar uma avaliação',
 	'create-activation-key': 'Criar chave de ativação',
 	'create-business-event': 'Criar Evento de Negócio',
@@ -491,6 +497,8 @@ export default {
 	'delhi-india': 'Delhi, Índia',
 	'denied': 'Negado',
 	'describe': 'Descrever',
+	'describe-the-problem-and-we-will-look-for-a-solution-if-you-still-need-help-we-will-prepare-a-support-ticket-for-you':
+		'Descreva o problema e nós buscaremos uma solução. Se você ainda precisar de ajuda, prepararemos um ticket de suporte para você.',
 	'description': 'Descrição',
 	'design-the-storefront-for-your-solution-this-will-set-the-information-displayed-on-the-solutions-page-this-section-is-dedicated-to-creating-the-solutions-detail-content':
 		'Projete a vitrine para sua solução. Isso definirá as informações exibidas na página da solução. Esta seção é dedicada à criação do conteúdo de detalhes da solução.',
@@ -529,6 +537,7 @@ export default {
 	'download-your-activation-key-file-below-and-upload-it-to-the-dedicated-portal-within-your-dxp-environment-to-get-started':
 		'Baixe o arquivo de chave de ativação abaixo e faça o upload no portal dedicado do seu ambiente DXP para começar.',
 	'draft': 'Rascunhos',
+	'drag-and-drop-files-here-or': 'Arraste e solte os arquivos aqui ou',
 	'drag-and-drop-to-upload-or': 'Arraste e solte para fazer upload ou',
 	'duration-days': 'Duração (dias)',
 	'duration-of-the-extension': 'Duração da extensão',
@@ -694,10 +703,12 @@ export default {
 	'get-activation-key': 'Obter chave de ativação',
 	'get-app': 'Obter aplicativo',
 	'get-digital-sales-room': 'Obter Digital Sales Room',
+	'get-help-from-liferay-support': 'Obter ajuda do Suporte da Liferay',
 	'get-started': 'Iniciado',
 	'getting-started-with-liferay-enterprise-search-article':
 		'Artigo de introdução ao Liferay Enterprise Search.',
 	'github-username': 'Nome de usuário do GitHub',
+	'global': 'Global',
 	'go-back-to-marketplace': 'Voltar ao Marketplace',
 	'go-live': 'Go Live',
 	'go-to-analytics-cloud': 'Ir para o Analytics Cloud',
@@ -713,6 +724,8 @@ export default {
 	'go-to-product-console': 'Ir ao Console do Produto',
 	'go-to-ssa-trial-listing': 'Ir para a lista de avaliações do SSA',
 	'go-to-the-catalog': 'Ir para o catálogo',
+	'go-to-the-first-line-support-portal':
+		'Ir para o portal do First Line Support',
 	'go-to-trial': 'Ir para a avaliação',
 	'got-it': 'Entendi',
 	'government': 'Governo',
@@ -734,6 +747,7 @@ export default {
 		'O quanto você está satisfeito com o produto?',
 	'how-useful-is-the-product-for-your-workflow':
 		'O quanto o produto é útil para seu fluxo de trabalho?',
+	'hungary': 'Hungria',
 	'i-agree-to-the-processing-of-my-personal-data-for-the-purpose-of-evaluating-my-beta-access-request-in-accordance-with':
 		'Concordo com o processamento dos meus dados pessoais para fins de avaliação da minha solicitação de acesso beta de acordo com',
 	'i-am-aware-i-cannot-edit-any-data-or-information-regarding-this-app-submission-until-liferay-completes-its-review-process-and-i-agree-with-the-liferay-marketplace':
@@ -776,6 +790,7 @@ export default {
 		'Inclui {0} pacotes adicionais (+{1}) além da cota básica de {2} por mês.',
 	'income': 'Receita',
 	'incomplete': 'Incompleto',
+	'india': 'Índia',
 	'industry': 'Setor',
 	'information': 'Informação',
 	'input-one-domain-name-per-instance':
@@ -821,6 +836,7 @@ export default {
 	'ip-addresses': 'Endereços de IP',
 	'it-looks-like-this-project-does-not-have-any-contracts-yet-please-contact-your-administrator-or-liferay-sales-to-set-one-up-before-purchasing':
 		'Parece que este projeto ainda não possui nenhum contrato. Entre em contato com seu administrador ou com a equipe de vendas da Liferay para configurar um antes de comprar.',
+	'japan': 'Japão',
 	'job-title': 'Cargo',
 	'join-an-existing-business-account-e-g-your-company-and-gain-full-access':
 		'Participe de uma conta empresarial existente (ex.: sua empresa) e obtenha acesso total.',
@@ -900,6 +916,8 @@ export default {
 	'login-as-a-user-that-has-access-to-a-project-or-contact-your-project-administrator-to-add-you-to-a-project.':
 		'Entre como um usuário que tem acesso a um projeto ou contate o administrador do projeto para ser adicionado.',
 	'logs': 'Logs',
+	'logs-screenshots-har-files-or-thread-dumps-up-to-x-files-x-each':
+		'Logs, capturas de tela, arquivos HAR ou thread dumps. Até {0} arquivos, {1} cada.',
 	'london-england': 'Londres, Inglaterra',
 	'looking-for-known-issues': 'Procurando problemas conhecidos',
 	'low-code': 'Low-code',
@@ -1134,6 +1152,8 @@ export default {
 	'open': 'Aberto',
 	'open-a-support-ticket': 'abra um ticket de suporte',
 	'open-in-marketplace': 'Abrir no Marketplace',
+	'opens-in-a-new-tab': 'Abre em uma nova aba',
+	'optional': 'Opcional',
 	'order-confirmation': 'Confirmação do Pedido',
 	'order-date': 'Data do Pedido',
 	'order-details': 'Detalhes do pedido',
@@ -1272,6 +1292,7 @@ export default {
 	'production': 'Produção',
 	'products': 'Produtos',
 	'profile': 'Perfil',
+	'progress': 'Progresso',
 	'project': 'Projeto',
 	'project-admin-email': 'E-mail do administrador do projeto',
 	'project-admin-name': 'Nome do administrador do projeto',
@@ -1468,6 +1489,7 @@ export default {
 	'select-contract': 'Selecionar contrato',
 	'select-desired-amount-of-tokens':
 		'Selecione a quantidade desejada de tokens',
+	'select-files': 'Selecionar arquivos',
 	'select-licensing-terms': 'Selecionar termos de licenciamento',
 	'select-products': 'Selecionar produtos',
 	'select-project': 'Selecionar projeto',
@@ -1532,6 +1554,7 @@ export default {
 	'something-went-wrong': 'Algo deu errado.',
 	'sorry-there-are-no-results-found': 'Desculpe, nenhum resultado encontrado',
 	'source': 'Origem',
+	'spain': 'Espanha',
 	'specify-your-apps-version-this-will-help-the-user-understand-the-latest-version-of-your-app-offered-on-the-marketplace':
 		'Especifique a versão do seu aplicativo. Isso ajudará o usuário a entender a versão mais recente do seu aplicativo oferecida no Marketplace.',
 	'ssa-dashboard': 'Painel do SSA',
@@ -1553,6 +1576,7 @@ export default {
 	'state-region': 'Estado/Região',
 	'status': 'Status',
 	'step-x-of-x': 'Etapa {0} de {1}',
+	'step-x-x': 'Etapa {0}: {1}',
 	'storage': 'Armazenamento',
 	'storefront': 'Vitrine',
 	'street-address': 'Endereço',
@@ -1579,6 +1603,7 @@ export default {
 	'support-email': 'E-mail de suporte',
 	'support-email-address': 'Endereço de e-mail do suporte',
 	'support-phone-number': 'Número de telefone de suporte',
+	'support-region-x': 'Região de suporte: {0}',
 	'support-url': 'URL de suporte',
 	'supported-version': 'Versão suportada',
 	'suspended': 'Suspenso',
@@ -1855,6 +1880,7 @@ export default {
 		'Não foi possível atualizar o perfil do publicador',
 	'under-review': 'Em revisão',
 	'uninstall': 'Desinstalar',
+	'united-states': 'Estados Unidos',
 	'united-states-us': 'Estados Unidos (US)',
 	'unknown-member': 'Membro desconhecido',
 	'unlimited': 'Ilimitado',
@@ -1988,6 +2014,9 @@ export default {
 	'x-is-already-a-member-of-this-account': '{0} já é membro desta conta.',
 	'x-is-already-a-member-of-this-account-they-will-be-added-to-this-project-without-an-invitation':
 		'{0} já é membro desta conta. Será adicionado a este projeto sem um convite.',
+	'x-is-larger-than-x': '{0} é maior que {1}.',
+	'x-is-not-a-supported-file-type':
+		'{0} não é um tipo de arquivo compatível.',
 	'x-is-required': '{0} é obrigatório',
 	'x-is-sold-through-our-sales-team-contact-sales-to-get-a-quote-and-choose-the-license-tier-that-fits-your-team':
 		'{0} é vendido por meio da nossa equipe de vendas. Entre em contato com a equipe de vendas para obter uma cotação e escolher o nível de licença adequado para sua equipe.',
@@ -2089,6 +2118,7 @@ export default {
 		'Seu uso de pico neste período de faturamento excedeu os limites contratados. Podem ser aplicadas cobranças por excedente.',
 	'your-request-completed-successfully':
 		'Sua solicitação foi concluída com sucesso.',
+	'your-support-context': 'Seu contexto de suporte',
 	'your-support-partner-handles-the-tickets-of-this-project':
 		'Seu parceiro de suporte cuida dos tickets deste projeto.',
 	'your-tokens-will-be-credited-to-your-ai-hub-account-shortly-we-will-notify-you-by-email-once-they-are-available':

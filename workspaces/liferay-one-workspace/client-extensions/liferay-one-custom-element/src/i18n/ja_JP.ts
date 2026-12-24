@@ -96,6 +96,7 @@ export default {
 	'agent-portal': 'エージェントポータル',
 	'agreements': '契約',
 	'ai': 'AI',
+	'ai-assistant': 'AIアシスタント',
 	'ai-hub': 'AI Hub',
 	'ai-hub-account-details': 'AI Hubアカウントの詳細',
 	'ai-hub-account-name': 'AI Hubアカウント名',
@@ -230,8 +231,10 @@ export default {
 	'attachment': '添付ファイル',
 	'attachment-already-exists': '添付ファイルは既に存在します',
 	'attachment-deleted-successfully': '添付ファイルは正常に削除されました。',
+	'attachments': '添付ファイル',
 	'attention-this-cannot-be-undone': '注意：元に戻すことはできません。',
 	'attributes': '属性',
+	'australia': 'オーストラリア',
 	'authenticated-logins-malus': '認証ログイン（MALU）',
 	'automation': '自動化',
 	'available': '使用可能',
@@ -259,6 +262,7 @@ export default {
 	'billing-email': '請求先メールアドレス',
 	'billing-period': '請求期間',
 	'branding': 'ブランディング',
+	'brazil': 'ブラジル',
 	'breadcrumb': 'パンくずリスト',
 	'browse-catalog': 'カタログを見る',
 	'browse-products': '製品を見る',
@@ -299,6 +303,7 @@ export default {
 	'change-planned-event-date': 'イベント予定日を変更する',
 	'checking-liferay-documentation': 'Liferayのドキュメントを確認しています',
 	'checkout': 'チェックアウト',
+	'china': '中国',
 	'choose-an-option': 'オプションを選択してください',
 	'choose-block': 'ブロックを選択',
 	'choose-currency': '通貨を選択',
@@ -414,6 +419,7 @@ export default {
 		'ダウンロードとして提供されるDXPアプリを作成します。',
 	'create-a-new-marketplace-acccount-or-join-an-already-existing-one':
 		'新しいMarketplaceアカウントを作成するか、既存のアカウントに参加します',
+	'create-a-ticket': 'チケットを作成',
 	'create-a-trial': 'トライアルを作成',
 	'create-activation-key': 'アクティベーションキーの作成',
 	'create-business-event': 'ビジネスイベントを作成',
@@ -488,6 +494,8 @@ export default {
 	'delhi-india': 'インド、デリー',
 	'denied': '拒否',
 	'describe': '説明',
+	'describe-the-problem-and-we-will-look-for-a-solution-if-you-still-need-help-we-will-prepare-a-support-ticket-for-you':
+		'問題を説明していただくと、解決策をお探しします。それでもサポートが必要な場合は、サポートチケットを準備します。',
 	'description': '説明',
 	'design-the-storefront-for-your-solution-this-will-set-the-information-displayed-on-the-solutions-page-this-section-is-dedicated-to-creating-the-solutions-detail-content':
 		'ソリューションのストアフロントをデザインします。これにより、ソリューションページに表示される情報が設定されます。このセクションは、ソリューションの詳細コンテンツの作成に特化しています。',
@@ -526,6 +534,7 @@ export default {
 	'download-your-activation-key-file-below-and-upload-it-to-the-dedicated-portal-within-your-dxp-environment-to-get-started':
 		'以下からアクティベーションキーファイルをダウンロードし、DXP環境内の専用ポータルにアップロードして開始してください。',
 	'draft': '下書き',
+	'drag-and-drop-files-here-or': 'ファイルをここにドラッグ＆ドロップするか、',
 	'drag-and-drop-to-upload-or': 'ファイルをアップロードする、または',
 	'duration-days': '期間（日数）',
 	'duration-of-the-extension': '延長期間',
@@ -688,10 +697,12 @@ export default {
 	'get-activation-key': 'アクティベーションキーを取得',
 	'get-app': 'アプリを入手',
 	'get-digital-sales-room': 'Digital Sales Roomを入手',
+	'get-help-from-liferay-support': 'Liferayサポートに問い合わせる',
 	'get-started': '開始する',
 	'getting-started-with-liferay-enterprise-search-article':
 		'「Liferay Enterprise Searchを始めるにあたって」をお読みください。',
 	'github-username': 'GitHubユーザー名',
+	'global': 'グローバル',
 	'go-back-to-marketplace': 'Marketplaceに戻る',
 	'go-live': 'Go Live',
 	'go-to-analytics-cloud': 'Analytics Cloudに移動',
@@ -707,6 +718,7 @@ export default {
 	'go-to-product-console': '製品コンソールに移動',
 	'go-to-ssa-trial-listing': 'SSAトライアル一覧に移動',
 	'go-to-the-catalog': 'カタログに移動',
+	'go-to-the-first-line-support-portal': 'First Line Supportポータルに移動',
 	'go-to-trial': 'トライアルに移動',
 	'got-it': '了解',
 	'government': '行政',
@@ -727,6 +739,7 @@ export default {
 	'how-satisfied-are-you-with-the-product': '製品の満足度はいかがですか？',
 	'how-useful-is-the-product-for-your-workflow':
 		'製品はワークフローにどれくらい役立っていますか？',
+	'hungary': 'ハンガリー',
 	'i-agree-to-the-processing-of-my-personal-data-for-the-purpose-of-evaluating-my-beta-access-request-in-accordance-with':
 		'以下に従ってベータアクセスのリクエストを評価する目的で、個人データの処理に同意します: ',
 	'i-am-aware-i-cannot-edit-any-data-or-information-regarding-this-app-submission-until-liferay-completes-its-review-process-and-i-agree-with-the-liferay-marketplace':
@@ -768,6 +781,7 @@ export default {
 		'月額基本割り当て{2}に加えて、{0}個のアドオンバケット（+{1}）が含まれます。',
 	'income': '収入',
 	'incomplete': '未完了',
+	'india': 'インド',
 	'industry': '業界',
 	'information': '情報',
 	'input-one-domain-name-per-instance':
@@ -811,6 +825,7 @@ export default {
 	'ip-addresses': 'IP アドレス',
 	'it-looks-like-this-project-does-not-have-any-contracts-yet-please-contact-your-administrator-or-liferay-sales-to-set-one-up-before-purchasing':
 		'このプロジェクトにはまだ契約がないようです。購入する前に、管理者またはLiferayの営業担当者に連絡して契約を設定してください。',
+	'japan': '日本',
 	'job-title': '役職',
 	'join-an-existing-business-account-e-g-your-company-and-gain-full-access':
 		'既存のビジネスアカウント（例: 自社）に参加して、完全なアクセス権を取得します。',
@@ -888,6 +903,8 @@ export default {
 	'login-as-a-user-that-has-access-to-a-project-or-contact-your-project-administrator-to-add-you-to-a-project.':
 		'プロジェクトにアクセスできるユーザーとしてログインするか、プロジェクト管理者に追加を依頼してください。',
 	'logs': 'ログ',
+	'logs-screenshots-har-files-or-thread-dumps-up-to-x-files-x-each':
+		'ログ、スクリーンショット、HARファイル、スレッドダンプ。最大{0}ファイル、各{1}まで。',
 	'london-england': 'ロンドン、英国',
 	'looking-for-known-issues': '既知の問題を探しています',
 	'low-code': 'ローコード',
@@ -1120,6 +1137,8 @@ export default {
 	'open': 'オープン',
 	'open-a-support-ticket': 'サポートチケットを作成してください。',
 	'open-in-marketplace': 'Marketplaceで開く',
+	'opens-in-a-new-tab': '新しいタブで開きます',
+	'optional': '任意',
 	'order-confirmation': '注文確認',
 	'order-date': '注文日',
 	'order-details': '注文の詳細',
@@ -1257,6 +1276,7 @@ export default {
 	'production': '本番環境',
 	'products': 'プロダクト',
 	'profile': 'プロフィール編集',
+	'progress': '進行状況',
 	'project': 'プロジェクト',
 	'project-admin-email': 'プロジェクト管理者のメールアドレス',
 	'project-admin-name': 'プロジェクト管理者名',
@@ -1454,6 +1474,7 @@ export default {
 	'select-content-block': 'コンテンツブロックを選択',
 	'select-contract': '契約を選択',
 	'select-desired-amount-of-tokens': '希望のトークン数を選択',
+	'select-files': 'ファイルを選択',
 	'select-licensing-terms': 'ライセンス規約を選択',
 	'select-products': '製品を選択',
 	'select-project': 'プロジェクトを選択',
@@ -1518,6 +1539,7 @@ export default {
 	'sorry-there-are-no-results-found':
 		'残念ながら一致する結果が見つかりませんでした',
 	'source': 'ソース',
+	'spain': 'スペイン',
 	'specify-your-apps-version-this-will-help-the-user-understand-the-latest-version-of-your-app-offered-on-the-marketplace':
 		'アプリのバージョンを指定します。これにより、ユーザーはMarketplaceで提供されているアプリの最新バージョンを把握できます。',
 	'ssa-dashboard': 'SSAダッシュボード',
@@ -1538,6 +1560,7 @@ export default {
 	'state-region': '都道府県/地域',
 	'status': 'ステータス',
 	'step-x-of-x': 'ステップ {0} / {1}',
+	'step-x-x': 'ステップ{0}: {1}',
 	'storage': 'ストレージ',
 	'storefront': 'ストアフロント',
 	'street-address': '住所 (町名、番地など)',
@@ -1564,6 +1587,7 @@ export default {
 	'support-email': 'サポートメールアドレス',
 	'support-email-address': 'サポートのメールアドレス',
 	'support-phone-number': 'サポート電話番号',
+	'support-region-x': 'サポート地域: {0}',
 	'support-url': 'サポートURL',
 	'supported-version': 'サポートされているバージョン',
 	'suspended': '一時停止',
@@ -1840,6 +1864,7 @@ export default {
 		'パブリッシャープロフィールを更新できませんでした',
 	'under-review': '審査中',
 	'uninstall': 'アンインストール',
+	'united-states': 'アメリカ合衆国',
 	'united-states-us': 'アメリカ合衆国 (US)',
 	'unknown-member': '不明なメンバー',
 	'unlimited': '無制限',
@@ -1973,6 +1998,9 @@ export default {
 		'{0}は既にこのアカウントのメンバーです。',
 	'x-is-already-a-member-of-this-account-they-will-be-added-to-this-project-without-an-invitation':
 		'{0}は既にこのアカウントのメンバーです。招待なしでこのプロジェクトに追加されます。',
+	'x-is-larger-than-x': '{0}は{1}を超えています。',
+	'x-is-not-a-supported-file-type':
+		'{0}はサポートされていないファイル形式です。',
 	'x-is-required': '{0}は必須です',
 	'x-is-sold-through-our-sales-team-contact-sales-to-get-a-quote-and-choose-the-license-tier-that-fits-your-team':
 		'{0}は営業チームを通じて販売されます。見積もりを取得し、チームに合ったライセンス層を選択するには、営業担当者にお問い合わせください。',
@@ -2073,6 +2101,7 @@ export default {
 	'your-peak-usage-for-this-billing-period-exceeded-your-entitlement-limits-overage-charges-may-apply':
 		'この請求期間のピーク使用量がエンタイトルメントの上限を超過しました。超過料金が発生する場合があります。',
 	'your-request-completed-successfully': '申請が正常に完了しました。',
+	'your-support-context': 'サポートのコンテキスト',
 	'your-support-partner-handles-the-tickets-of-this-project':
 		'このプロジェクトのチケットは、サポートパートナーが対応します。',
 	'your-tokens-will-be-credited-to-your-ai-hub-account-shortly-we-will-notify-you-by-email-once-they-are-available':
