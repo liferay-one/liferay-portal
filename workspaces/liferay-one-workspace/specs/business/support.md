@@ -11,6 +11,7 @@ Terms used in this file:
 - **Ticket attachment**: a large file that a user adds to a ticket through Liferay One instead of through Jira. The file is in Google Cloud Storage, and a ticket attachment record tracks it.
 - **Draft comment**: the Jira comment for a ticket attachment that the system could not post. The system keeps it and tries again.
 - **Ticket wizard**: the page where a user describes a problem and gets an answer, a known issue, or a ticket. It has five steps: Context, Describe, Solution, Ticket, and Done.
+- **Known issue**: a product defect that Liferay already tracks in Jira. The ticket wizard shows it when it matches the description.
 - **Business event**: a planned change for a project, for example an upgrade or a go live date. The system stores each business event as an asset object in Jira Assets.
 - **Asset object**: one record in Jira Assets, with attributes that the Jira schema defines.
 
