@@ -212,6 +212,25 @@ public class EnvironmentServiceTest {
 	}
 
 	@Test
+	public void testGetProjectEnvironments() throws Exception {
+		Mockito.doReturn(
+			List.of()
+		).when(
+			_environmentService
+		).getEnvironments(
+			Mockito.anyString()
+		);
+
+		_environmentService.getProjectEnvironments("x'y");
+
+		Mockito.verify(
+			_environmentService
+		).getEnvironments(
+			"r_projectToEnvironment_c_projectERC eq 'x''y'"
+		);
+	}
+
+	@Test
 	public void testPutEnvironmentPutsByExternalReferenceCode()
 		throws Exception {
 
