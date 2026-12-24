@@ -2095,6 +2095,8 @@ export default {
 		'Preparamos estes detalhes a partir da sua descrição. Revise-os e corrija o que não estiver correto.',
 	'we-understand-that-plans-change-please-let-us-know-why-the-planned-event-date-for-this-event-is-being-updated':
 		'Entendemos que os planos podem mudar. Por favor, informe-nos o motivo pelo qual a data prevista deste evento está sendo atualizada.',
+	'we-use-ai-to-analyze-your-request-and-it-can-make-mistakes-please-check-any-answer-it-gives-before-you-act-on-it':
+		'Usamos IA para analisar a sua solicitação, e ela pode cometer erros. Verifique qualquer resposta dela antes de aplicá-la.',
 	'we-were-unable-to-complete-your-invitation-try-the-link-again-or-ask-an-account-administrator-for-a-new-one':
 		'Não foi possível concluir seu convite. Tente o link novamente ou peça a um administrador da conta um novo convite.',
 	'we-were-unable-to-process-the-payment-for-x-please-review-your-payment-details-and-try-again':

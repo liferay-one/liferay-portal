@@ -2938,6 +2938,8 @@ export default {
 		'We prepared these details based on your description. Please review them and correct anything that is not accurate.',
 	'we-understand-that-plans-change-please-let-us-know-why-the-planned-event-date-for-this-event-is-being-updated':
 		'We understand that plans change. Please let us know why the planned event date for this event is being updated.',
+	'we-use-ai-to-analyze-your-request-and-it-can-make-mistakes-please-check-any-answer-it-gives-before-you-act-on-it':
+		'We use AI to analyze your request, and it can make mistakes. Please check any answer it gives before you act on it.',
 	'we-were-unable-to-complete-your-invitation-try-the-link-again-or-ask-an-account-administrator-for-a-new-one':
 		'We were unable to complete your invitation. Try the link again or ask an account administrator for a new one.',
 	'we-were-unable-to-process-the-payment-for-x-please-review-your-payment-details-and-try-again':

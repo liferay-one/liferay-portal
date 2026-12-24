@@ -2076,6 +2076,8 @@ export default {
 		'これらの詳細は説明に基づいて準備しました。内容を確認し、正確でない部分は修正してください。',
 	'we-understand-that-plans-change-please-let-us-know-why-the-planned-event-date-for-this-event-is-being-updated':
 		'計画が変更されることを理解しています。このイベントの予定日をなぜ更新するのかご共有ください。',
+	'we-use-ai-to-analyze-your-request-and-it-can-make-mistakes-please-check-any-answer-it-gives-before-you-act-on-it':
+		'リクエストの分析にはAIを使用しており、AIは間違えることがあります。実行する前に、AIの回答を必ず確認してください。',
 	'we-were-unable-to-complete-your-invitation-try-the-link-again-or-ask-an-account-administrator-for-a-new-one':
 		'招待を完了できませんでした。リンクをもう一度試すか、アカウント管理者に新しいリンクを依頼してください。',
 	'we-were-unable-to-process-the-payment-for-x-please-review-your-payment-details-and-try-again':
