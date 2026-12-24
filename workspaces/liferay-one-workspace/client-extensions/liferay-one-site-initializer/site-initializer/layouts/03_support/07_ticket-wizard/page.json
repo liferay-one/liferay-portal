@@ -1,0 +1,36 @@
+{
+	"friendlyURL": "/support/ticket-wizard",
+	"hidden": true,
+	"name": "Create a Support Ticket",
+	"name_i18n": {
+		"en_US": "Create a Support Ticket",
+		"es_ES": "Crear un ticket de soporte",
+		"ja_JP": "サポートチケットを作成",
+		"pt_BR": "Criar um ticket de suporte"
+	},
+	"permissions": [
+		{
+			"actionIds": [
+			],
+			"roleName": "Guest",
+			"scope": 4
+		},
+		{
+			"actionIds": [
+				"VIEW"
+			],
+			"roleName": "Site Member",
+			"scope": 4
+		},
+		{
+			"actionIds": [
+				"VIEW"
+			],
+			"roleName": "User",
+			"scope": 4
+		}
+	],
+	"private": false,
+	"system": false,
+	"type": "Content"
+}
