@@ -6,7 +6,9 @@
 package com.liferay.one;
 
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
+import com.liferay.one.service.TicketAnalysisService;
 import com.liferay.one.service.UserAccountService;
+import com.liferay.one.util.AgentAPIKeyValidator;
 
 import java.util.UUID;
 
@@ -52,6 +54,17 @@ public class TicketWizardResponseStatusHandlerTest {
 	@BeforeEach
 	public void setUp() throws Exception {
 		ReflectionTestUtils.setField(
+			_agentAPIKeyValidator, "_apiKey",
+			String.valueOf(UUID.randomUUID()));
+
+		ReflectionTestUtils.setField(
+			_ticketWizardAgentRestController, "_agentAPIKeyValidator",
+			_agentAPIKeyValidator);
+		ReflectionTestUtils.setField(
+			_ticketWizardAgentRestController, "_ticketAnalysisService",
+			_ticketAnalysisService);
+
+		ReflectionTestUtils.setField(
 			_ticketWizardRestController, "_enabled", true);
 		ReflectionTestUtils.setField(
 			_ticketWizardRestController, "_userAccountService",
@@ -74,7 +87,7 @@ public class TicketWizardResponseStatusHandlerTest {
 				_jwt, String.valueOf(UUID.randomUUID())));
 
 		_mockMvc = MockMvcBuilders.standaloneSetup(
-			_ticketWizardRestController
+			_ticketWizardAgentRestController, _ticketWizardRestController
 		).setCustomArgumentResolvers(
 			new AuthenticationPrincipalArgumentResolver()
 		).build();
@@ -88,6 +101,8 @@ public class TicketWizardResponseStatusHandlerTest {
 	@Test
 	public void testHandle(CapturedOutput capturedOutput) throws Exception {
 		_assertHandleWhenTheSwitchIsOff(capturedOutput);
+		_assertHandleAnAgentBodyOfMoreThanTwoMegabytes(capturedOutput);
+		_assertHandleAnAgentServerError(capturedOutput);
 	}
 
 	@Test
@@ -96,6 +111,89 @@ public class TicketWizardResponseStatusHandlerTest {
 		_assertHandleException(HttpStatus.BAD_REQUEST);
 		_assertHandleException(HttpStatus.NOT_FOUND);
 		_assertHandleException(HttpStatus.TOO_MANY_REQUESTS);
+	}
+
+	private void _assertError(CapturedOutput capturedOutput, String reason) {
+		String output = capturedOutput.getAll();
+
+		Assertions.assertTrue(output.contains("ERROR"));
+		Assertions.assertTrue(output.contains("ResponseStatusException: 502"));
+		Assertions.assertTrue(output.contains("\tat "));
+		Assertions.assertTrue(output.contains(reason));
+	}
+
+	private void _assertHandleAnAgentBodyOfMoreThanTwoMegabytes(
+			CapturedOutput capturedOutput)
+		throws Exception {
+
+		StatusResultMatchers statusResultMatchers =
+			MockMvcResultMatchers.status();
+
+		MvcResult mvcResult = _mockMvc.perform(
+			MockMvcRequestBuilders.post(
+				"/agent/matches"
+			).content(
+				new byte[(2 * 1024 * 1024) + 1]
+			)
+		).andExpect(
+			statusResultMatchers.isPayloadTooLarge()
+		).andReturn();
+
+		MockHttpServletResponse mockHttpServletResponse =
+			mvcResult.getResponse();
+
+		JSONObject jsonObject = new JSONObject(
+			mockHttpServletResponse.getContentAsString());
+
+		Assertions.assertEquals(
+			"BODY_TOO_LARGE", jsonObject.getString("detail"));
+		Assertions.assertEquals(413, jsonObject.getInt("status"));
+
+		_assertWarning(capturedOutput, "413: BODY_TOO_LARGE");
+	}
+
+	private void _assertHandleAnAgentServerError(CapturedOutput capturedOutput)
+		throws Exception {
+
+		Mockito.when(
+			_ticketAnalysisService.onMatches(
+				Mockito.anyList(), Mockito.anyString())
+		).thenThrow(
+			new ResponseStatusException(
+				HttpStatus.BAD_GATEWAY, "AGENT_UNAVAILABLE")
+		);
+
+		StatusResultMatchers statusResultMatchers =
+			MockMvcResultMatchers.status();
+
+		_mockMvc.perform(
+			MockMvcRequestBuilders.post(
+				"/agent/matches"
+			).content(
+				new JSONObject(
+				).put(
+					"apiKey",
+					ReflectionTestUtils.getField(
+						_agentAPIKeyValidator, "_apiKey")
+				).put(
+					"chatId", ""
+				).put(
+					"response", String.valueOf(UUID.randomUUID())
+				).put(
+					"triage", String.valueOf(UUID.randomUUID())
+				).put(
+					"user",
+					new JSONObject(
+					).put(
+						"emailAddress", _emailAddress
+					)
+				).toString()
+			)
+		).andExpect(
+			statusResultMatchers.isBadGateway()
+		);
+
+		_assertError(capturedOutput, "AGENT_UNAVAILABLE");
 	}
 
 	private void _assertHandleException(HttpStatus httpStatus) {
@@ -110,6 +208,10 @@ public class TicketWizardResponseStatusHandlerTest {
 		ResponseEntity<?> expectedResponseEntity =
 			oneBaseRestController.handleException(responseStatusException);
 
+		_assertResponseEntity(
+			expectedResponseEntity,
+			_ticketWizardAgentRestController.handleException(
+				responseStatusException));
 		_assertResponseEntity(
 			expectedResponseEntity,
 			_ticketWizardRestController.handleException(
@@ -184,9 +286,16 @@ public class TicketWizardResponseStatusHandlerTest {
 		return count;
 	}
 
+	private final AgentAPIKeyValidator _agentAPIKeyValidator =
+		new AgentAPIKeyValidator();
 	private final String _emailAddress = String.valueOf(UUID.randomUUID());
 	private final Jwt _jwt = Mockito.mock(Jwt.class);
 	private MockMvc _mockMvc;
+	private final TicketAnalysisService _ticketAnalysisService = Mockito.mock(
+		TicketAnalysisService.class);
+	private final TicketWizardAgentRestController
+		_ticketWizardAgentRestController =
+			new TicketWizardAgentRestController();
 	private final TicketWizardRestController _ticketWizardRestController =
 		new TicketWizardRestController();
 	private final UserAccountService _userAccountService = Mockito.mock(
