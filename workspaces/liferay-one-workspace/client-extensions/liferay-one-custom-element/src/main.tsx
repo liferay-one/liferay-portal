@@ -59,6 +59,9 @@ const routers: Record<string, React.LazyExoticComponent<RouterComponent>> = {
 	'ticket-attachments': React.lazy(
 		() => import('~/pages/TicketAttachments/TicketAttachmentsRouter')
 	),
+	'ticket-wizard': React.lazy(
+		() => import('~/pages/TicketWizard/TicketWizardRouter')
+	),
 };
 
 persistSWRCache();

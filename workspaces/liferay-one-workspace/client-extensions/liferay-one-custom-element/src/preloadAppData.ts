@@ -31,7 +31,11 @@ const ACTIVATION_SECTION = 'activation';
 
 const MY_ACCOUNT_ROUTE = 'my-account';
 
-const PROJECT_LIST_ROUTES = new Set(['business-events', 'ticket-attachments']);
+const PROJECT_LIST_ROUTES = new Set([
+	'business-events',
+	'ticket-attachments',
+	'ticket-wizard',
+]);
 
 const TICKET_ATTACHMENTS_PROJECT_LIST_PATHS = new Set(['', 'new']);
 
