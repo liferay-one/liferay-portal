@@ -64,6 +64,14 @@ public class ImpersonationInterceptorTest {
 	}
 
 	@Test
+	public void testPreHandleAllowsTicketWizardAnalysisStopWhileImpersonating()
+		throws Exception {
+
+		_assertAllowed(
+			"DELETE", "/ticket-wizard/projects/PRJCT-1/analysis/run-1", "200");
+	}
+
+	@Test
 	public void testPreHandleAllowsWriteRequestWhileImpersonating()
 		throws Exception {
 
@@ -116,6 +124,17 @@ public class ImpersonationInterceptorTest {
 		}
 
 		_assertRefused("DELETE", "/trial/1");
+	}
+
+	@Test
+	public void testPreHandleRefusesTicketWizardWriteRequestWhileImpersonating()
+		throws Exception {
+
+		_assertRefused("POST", "/ticket-wizard/projects/PRJCT-1/analysis");
+		_assertRefused(
+			"POST",
+			"/ticket-wizard/projects/PRJCT-1/support-engineer-requests");
+		_assertRefused("POST", "/ticket-wizard/projects/PRJCT-1/tickets");
 	}
 
 	@Test

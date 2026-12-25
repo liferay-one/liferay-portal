@@ -21,6 +21,7 @@ import com.liferay.one.jira.service.AccountAssetService;
 import com.liferay.one.jira.synchronizer.AccountSynchronizer;
 import com.liferay.one.license.LicenseKeyCSVExporter;
 import com.liferay.one.model.AccountInvitation;
+import com.liferay.one.model.AccountSupportInfo;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.model.LicenseKey;
@@ -36,6 +37,7 @@ import com.liferay.one.service.AccountInvitationEmailService;
 import com.liferay.one.service.AccountInvitationService;
 import com.liferay.one.service.AccountRoleService;
 import com.liferay.one.service.AccountService;
+import com.liferay.one.service.AccountSupportInfoService;
 import com.liferay.one.service.CommerceOrderService;
 import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.CommerceSkuService;
@@ -83,6 +85,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -500,6 +503,23 @@ public class AccountsRestController extends OneBaseRestController {
 				"records", jsonArray
 			).toString(),
 			HttpStatus.OK);
+	}
+
+	@GetMapping("/{externalReferenceCode}/support-info")
+	public AccountSupportInfo getSupportInfo(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable("externalReferenceCode") String externalReferenceCode)
+		throws Exception {
+
+		if (!_ticketWizardEnabled) {
+			throw new ResponseStatusException(
+				HttpStatus.NOT_FOUND, "TICKET_WIZARD_DISABLED");
+		}
+
+		_accountPermission.check(externalReferenceCode, ActionKeys.VIEW, jwt);
+
+		return _accountSupportInfoService.getAccountSupportInfo(
+			externalReferenceCode);
 	}
 
 	@PostMapping
@@ -1318,6 +1338,9 @@ public class AccountsRestController extends OneBaseRestController {
 	private AccountService _accountService;
 
 	@Autowired
+	private AccountSupportInfoService _accountSupportInfoService;
+
+	@Autowired
 	private AccountSynchronizer _accountSynchronizer;
 
 	@Autowired
@@ -1367,6 +1390,9 @@ public class AccountsRestController extends OneBaseRestController {
 
 	@Autowired
 	private SalesforceSyncService _salesforceSyncService;
+
+	@Value("${liferay.one.ticket.wizard.enabled:false}")
+	private boolean _ticketWizardEnabled;
 
 	@Autowired
 	private UserAccountService _userAccountService;
