@@ -57,6 +57,36 @@ public class JiraAssetObject {
 			"displayValue", _getValue(attributeValueJSONObject));
 	}
 
+	public Map<String, String> getAttributeDisplayValues(String attributeName) {
+		Map<String, String> displayValues = new LinkedHashMap<>();
+
+		String attributeId = _getAttributeId(attributeName);
+
+		if (attributeId == null) {
+			return displayValues;
+		}
+
+		JSONArray objectAttributeValuesJSONArray =
+			_getObjectAttributeValuesJSONArray(attributeId);
+
+		for (int i = 0; i < objectAttributeValuesJSONArray.length(); i++) {
+			JSONObject attributeValueJSONObject =
+				objectAttributeValuesJSONArray.getJSONObject(i);
+
+			String value = _getValue(attributeValueJSONObject);
+
+			if (Validator.isNull(value)) {
+				continue;
+			}
+
+			displayValues.put(
+				value,
+				attributeValueJSONObject.optString("displayValue", value));
+		}
+
+		return displayValues;
+	}
+
 	/**
 	 * Gets the named attribute's value. If not found, will attempt to
 	 * return the id of the referenced object.
