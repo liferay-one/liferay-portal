@@ -30,6 +30,11 @@ const SIGN_IN_PAGES = [
 		path: '/support/ticket-attachments',
 		route: 'ticket-attachments',
 	},
+	{
+		name: 'Ticket Wizard',
+		path: '/support/ticket-wizard',
+		route: 'ticket-wizard',
+	},
 ];
 
 function pageCustomElement(page: Page, route: string) {

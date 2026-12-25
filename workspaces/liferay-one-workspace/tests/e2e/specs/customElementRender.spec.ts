@@ -17,6 +17,7 @@ const MY_ACCOUNT = sitePath('/my-account');
 const PRODUCT_PURCHASE = sitePath('/product-purchase');
 const PUBLISHER_DASHBOARD = sitePath('/my-account/publisher-dashboard');
 const TICKET_ATTACHMENTS = sitePath('/support/ticket-attachments');
+const TICKET_WIZARD = sitePath('/support/ticket-wizard');
 
 const ACCOUNT = 'placeholder-account';
 const ERC = 'placeholder-erc';
@@ -264,6 +265,11 @@ const ROUTE_CHECKS: IRouteCheck[] = [
 		name: 'ticket attachments link to a project',
 		planId: 'ROUTE-TICKET-ATTACHMENTS-PROJECT-PROJECTERC',
 		url: `${TICKET_ATTACHMENTS}/#/project/${PROJECT}`,
+	},
+	{
+		name: 'ticket wizard of a project',
+		planId: 'ROUTE-TICKET-WIZARD-PROJECTERC',
+		url: `${TICKET_WIZARD}/#/${ACCOUNT}/project/${PROJECT}`,
 	},
 
 	{

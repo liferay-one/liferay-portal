@@ -37,6 +37,8 @@ public interface AccountConstants {
 
 	public static final String ATTRIBUTE_NAME_FAX_NUMBER = "Fax Number";
 
+	public static final String ATTRIBUTE_NAME_FLS_MANAGED = "FLS Managed";
+
 	public static final String ATTRIBUTE_NAME_LANGUAGE = "Language";
 
 	public static final String ATTRIBUTE_NAME_NAME = "Name";

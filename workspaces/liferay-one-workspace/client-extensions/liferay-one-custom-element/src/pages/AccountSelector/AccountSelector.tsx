@@ -114,7 +114,7 @@ export default function AccountSelector() {
 		if (
 			externalReferenceCode &&
 			(document.querySelector(
-				'liferay-one-custom-element[route="business-events"]'
+				'liferay-one-custom-element[route="business-events"], liferay-one-custom-element[route="ticket-wizard"]'
 			) ||
 				(document.querySelector(
 					'liferay-one-custom-element[route="ticket-attachments"]'

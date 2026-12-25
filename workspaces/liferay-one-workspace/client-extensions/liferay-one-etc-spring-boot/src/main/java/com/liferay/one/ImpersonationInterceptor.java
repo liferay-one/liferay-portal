@@ -116,7 +116,11 @@ public class ImpersonationInterceptor implements HandlerInterceptor {
 		"/commerce-orders/*/complete-settled", "/console/**",
 		"/digital-sales-room/provisioning/*", "/dxp/provisioning/*",
 		"/entitlements/generate", "/license-keys/type-free",
-		"/liferay-data-platform/provisioning/*", "/trial/**");
+		"/liferay-data-platform/provisioning/*",
+		"/ticket-wizard/projects/*/analysis",
+		"/ticket-wizard/projects/*/fix-requests",
+		"/ticket-wizard/projects/*/support-engineer-requests",
+		"/ticket-wizard/projects/*/tickets", "/trial/**");
 
 	@Value("${liferay.one.impersonation.write.enabled:true}")
 	private boolean _writeEnabled;
