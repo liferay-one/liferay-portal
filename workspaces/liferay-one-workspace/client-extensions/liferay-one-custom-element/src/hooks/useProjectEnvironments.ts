@@ -29,6 +29,7 @@ export type ProjectEnvironment = {
 	name: string;
 	offering: string;
 	ownerEmailAddress: string;
+	productVersion: string;
 	projectExternalReferenceCode: string;
 	projectId: string;
 	region: string;
@@ -60,6 +61,7 @@ type EnvironmentNode = {
 	name?: string;
 	offering?: string;
 	ownerEmailAddress?: string;
+	productVersion?: string;
 	projectId?: string;
 	r_projectToEnvironment_c_projectERC?: string;
 	region?: string;
@@ -110,6 +112,7 @@ export function useProjectEnvironments(
 				name: node.name ?? '',
 				offering: node.offering ?? '',
 				ownerEmailAddress: node.ownerEmailAddress ?? '',
+				productVersion: node.productVersion ?? '',
 				projectExternalReferenceCode:
 					node.r_projectToEnvironment_c_projectERC ?? '',
 				projectId: node.projectId ?? '',

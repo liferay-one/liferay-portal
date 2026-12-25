@@ -298,6 +298,7 @@ export default {
 	'category': 'Categoria',
 	'change': 'Alterar',
 	'change-planned-event-date': 'Alterar Data Prevista do Evento',
+	'checking-liferay-documentation': 'Consultando a documentação da Liferay',
 	'checkout': 'Comprar',
 	'choose-an-option': 'Escolha uma Opção',
 	'choose-block': 'Escolher bloco',
@@ -389,6 +390,7 @@ export default {
 	'content-management-operations': 'Gestão de conteúdo e operações',
 	'content-media-type': 'Tipo de mídia de conteúdo',
 	'content-policy': 'Política de conteúdo',
+	'context': 'Contexto',
 	'continue': 'Continuar',
 	'continue-to-download': 'Continuar para baixar',
 	'continue-to-install': 'Continuar para instalar',
@@ -488,6 +490,7 @@ export default {
 		'A exclusão de um serviço não pode ser desfeita! Confirme a exclusão antes de prosseguir.',
 	'delhi-india': 'Delhi, Índia',
 	'denied': 'Negado',
+	'describe': 'Descrever',
 	'description': 'Descrição',
 	'design-the-storefront-for-your-solution-this-will-set-the-information-displayed-on-the-solutions-page-this-section-is-dedicated-to-creating-the-solutions-detail-content':
 		'Projete a vitrine para sua solução. Isso definirá as informações exibidas na página da solução. Esta seção é dedicada à criação do conteúdo de detalhes da solução.',
@@ -661,6 +664,7 @@ export default {
 	'financial-portal': 'Portal financeiro',
 	'finish-activation': 'Concluir Ativação',
 	'first-name': 'Nome',
+	'fix-requested': 'Correção solicitada',
 	'for-businesses-with-a-vat-tax-number-this-account-type-support-multiple-users':
 		'Para empresas com CNPJ/número fiscal; este tipo de conta suporta vários usuários.',
 	'for-businesses-with-a-vat-tax-number-this-account-type-support-multiple-users-it-also-possible-to-join-an-already-existing-business-account':
@@ -832,6 +836,7 @@ export default {
 		'Desativação da chave solicitada com sucesso',
 	'key-type': 'Tipo de chave',
 	'knowledge-management': 'Gestão do conhecimento',
+	'known-issue': 'Problema conhecido',
 	'kpis': 'KPIs',
 	'last-login': 'Último acesso:',
 	'last-name': 'Sobrenome',
@@ -896,6 +901,7 @@ export default {
 		'Entre como um usuário que tem acesso a um projeto ou contate o administrador do projeto para ser adicionado.',
 	'logs': 'Logs',
 	'london-england': 'Londres, Inglaterra',
+	'looking-for-known-issues': 'Procurando problemas conhecidos',
 	'low-code': 'Low-code',
 	'low-code-configuration': 'Configuração Low-Code',
 	'low-code-configurations-published': 'Configurações Low-Code publicadas',
@@ -1158,6 +1164,8 @@ export default {
 	'paid-by': 'Pago por',
 	'paid-date': 'Data de pagamento',
 	'partner-roles': 'Funções de parceiro',
+	'paste-the-exact-error-message-in-quotes':
+		'Cole a mensagem de erro exata entre aspas.',
 	'paste-your-activation-token-here': 'Cole seu token de ativação aqui',
 	'pay-with-bank-transfer': 'Pagar com transferência bancária',
 	'pay-with-card': 'Pagar com cartão',
@@ -1227,6 +1235,7 @@ export default {
 	'please-select-the-tickets-that-are-impacting-this-event':
 		'Por favor, selecione os tickets que impactam este evento.',
 	'postal-code': 'CEP',
+	'preparing-your-ticket': 'Preparando o seu ticket',
 	'price': 'Preço',
 	'price-model-free-description':
 		'O aplicativo é oferecido no Marketplace gratuitamente.',
@@ -1417,6 +1426,9 @@ export default {
 	'save-changes': 'Salvar Alterações',
 	'save-this-address-for-future-orders':
 		'Salvar este endereço para pedidos futuros',
+	'say-when-it-started-or-what-changed':
+		'Informe quando começou ou o que mudou.',
+	'say-who-or-what-is-affected': 'Informe quem ou o que é afetado.',
 	'scheduled': 'Agendado',
 	'scroll-to-bottom': 'Rolar para baixo',
 	'scroll-to-top': 'Rolar para cima',
@@ -1501,6 +1513,7 @@ export default {
 	'sites-and-users': 'Sites e Usuários',
 	'size': 'Tamanho',
 	'sizing': 'Dimensionamento',
+	'skipped': 'Ignorado',
 	'sku': 'SKU',
 	'solution': 'Solução',
 	'solution-deleted-successfully': 'Solução excluída com sucesso.',
@@ -1557,6 +1570,7 @@ export default {
 	'subtotal-discount': 'Desconto de subtotal',
 	'success': 'Sucesso',
 	'successfully-removed-roles': 'Funções removidas com sucesso',
+	'suggested': 'Sugerido',
 	'suggestions-and-priorities': 'Sugestões e prioridades',
 	'summary': 'Resumo',
 	'supplier-portal': 'Portal do fornecedor',
@@ -1668,6 +1682,14 @@ export default {
 		'As datas de início e término devem ser diferentes.',
 	'the-start-date-must-be-earlier-than-the-end-date':
 		'A data de início deve ser anterior à data de término.',
+	'the-ticket-was-not-created-the-ticket-service-is-not-available':
+		'O ticket não foi criado porque o serviço de tickets não está disponível. Tente novamente mais tarde.',
+	'the-ticket-was-not-created-this-project-is-not-set-up-for-support-yet':
+		'O ticket não foi criado porque este projeto ainda não está configurado para suporte. Entre em contato com seu representante da Liferay.',
+	'the-ticket-was-not-created-try-again':
+		'O ticket não foi criado. Tente novamente.',
+	'the-ticket-was-not-created-your-user-has-no-support-account':
+		'O ticket não foi criado porque seu usuário ainda não tem uma conta de suporte. Entre em contato com seu representante da Liferay.',
 	'the-workspace-url-must-not-have-spaces':
 		'A URL do ambiente de trabalho não deve ter espaços.',
 	'the-workspace-url-should-start-with-/':
@@ -1719,6 +1741,8 @@ export default {
 		'Este produto está disponível apenas para clientes do AI Hub.',
 	'this-project-does-not-have-an-active-subscription-for-this-product-contact-your-liferay-sales-representative':
 		'Este projeto não possui uma assinatura ativa para este produto. Entre em contato com seu representante de vendas da Liferay.',
+	'this-project-has-no-active-support-subscription-contact-your-liferay-representative':
+		'Este projeto não possui uma assinatura de suporte ativa. Entre em contato com seu representante da Liferay.',
 	'this-project-has-no-extension-environments':
 		'Este projeto não possui ambientes de extensão.',
 	'this-project-has-no-members': 'Este projeto ainda não possui membros.',
@@ -2010,6 +2034,8 @@ export default {
 		'Você não pode comprar para as suas contas. Peça a um administrador da conta uma função que possa comprar ou crie uma nova conta.',
 	'you-cannot-upload-more-than-x-files':
 		'Você não pode enviar mais de {0} arquivos.',
+	'you-created-many-tickets-in-the-last-hour-try-again-later':
+		'Você criou muitos tickets na última hora. Tente novamente mais tarde.',
 	'you-do-not-have-access-to-cloud-project':
 		'Você não tem acesso a um projeto em nuvem.',
 	'you-do-not-have-access-to-download-files':
@@ -2063,6 +2089,8 @@ export default {
 		'Seu uso de pico neste período de faturamento excedeu os limites contratados. Podem ser aplicadas cobranças por excedente.',
 	'your-request-completed-successfully':
 		'Sua solicitação foi concluída com sucesso.',
+	'your-support-partner-handles-the-tickets-of-this-project':
+		'Seu parceiro de suporte cuida dos tickets deste projeto.',
 	'your-tokens-will-be-credited-to-your-ai-hub-account-shortly-we-will-notify-you-by-email-once-they-are-available':
 		'Seus tokens serão creditados em sua conta do AI Hub em breve. Notificaremos você por e-mail assim que estiverem disponíveis.',
 	'your-trial-is-provisioned-by-liferay':

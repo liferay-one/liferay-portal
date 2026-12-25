@@ -5,11 +5,11 @@
 
 import {act, renderHook} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {generateFileMd5} from '~/pages/TicketAttachments/utils/generateFileMd5';
+import {generateFileMd5} from '~/utils/generateFileMd5';
 
 import useGenerateFileMd5 from './useGenerateFileMd5';
 
-vi.mock('~/pages/TicketAttachments/utils/generateFileMd5', () => ({
+vi.mock('~/utils/generateFileMd5', () => ({
 	generateFileMd5: vi.fn(),
 }));
 

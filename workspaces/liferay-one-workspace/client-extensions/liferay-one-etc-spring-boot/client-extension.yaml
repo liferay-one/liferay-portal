@@ -44,6 +44,7 @@ liferay-one-etc-spring-boot-oaua:
     .serviceScheme: http
     name: Liferay One Etc Spring Boot OAuth Application User Agent
     scopes:
+        -   Liferay.AI.Hub.Cell.REST.everything
         -   Liferay.Headless.Admin.User.everything
         -   c_activationkey.everything.read
         -   c_environment.everything.read
