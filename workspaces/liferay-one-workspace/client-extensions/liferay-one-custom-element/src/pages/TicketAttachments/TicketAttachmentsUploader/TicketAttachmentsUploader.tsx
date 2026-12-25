@@ -9,7 +9,10 @@ import ClayIcon from '@clayui/icon';
 import DOMPurify from 'dompurify';
 import {useCallback, useState} from 'react';
 import {useParams} from 'react-router';
+import useGCSUploadFile from '~/hooks/useGCSUploadFile';
+import useGenerateFileMd5 from '~/hooks/useGenerateFileMd5';
 import useJiraTicketURL from '~/hooks/useJiraTicketURL';
+import useTicketAttachmentsInitiateUpload from '~/hooks/useTicketAttachmentsInitiateUpload';
 import i18n from '~/i18n';
 import DropzoneUpload from '~/pages/TicketAttachments/components/DropzoneUpload/DropzoneUpload';
 import FileList from '~/pages/TicketAttachments/components/FileList/FileList';
@@ -17,10 +20,7 @@ import CommentPostFailed from '~/pages/TicketAttachments/components/TicketAttach
 import ServerUnavailable from '~/pages/TicketAttachments/components/TicketAttachmentsMessages/ServerUnavailable';
 import UploadConfirmation from '~/pages/TicketAttachments/components/TicketAttachmentsMessages/UploadConfirmation';
 import useCheckAttachmentAccess from '~/pages/TicketAttachments/hooks/useCheckAttachmentAccess';
-import useGCSUploadFile from '~/pages/TicketAttachments/hooks/useGCSUploadFile';
-import useGenerateFileMd5 from '~/pages/TicketAttachments/hooks/useGenerateFileMd5';
 import useTicketAttachmentsDelete from '~/pages/TicketAttachments/hooks/useTicketAttachmentsDelete';
-import useTicketAttachmentsInitiateUpload from '~/pages/TicketAttachments/hooks/useTicketAttachmentsInitiateUpload';
 import {IUpload} from '~/utils/types';
 
 import './TicketAttachmentsUploader.css';

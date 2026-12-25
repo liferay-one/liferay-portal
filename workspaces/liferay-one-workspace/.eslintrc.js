@@ -98,8 +98,8 @@ const config = {
 		},
 		{
 			files: [
-				'client-extensions/liferay-one-custom-element/src/pages/TicketAttachments/hooks/useGCSGetUploadOffset.ts',
-				'client-extensions/liferay-one-custom-element/src/pages/TicketAttachments/hooks/useGCSUploadFile.ts',
+				'client-extensions/liferay-one-custom-element/src/hooks/useGCSGetUploadOffset.ts',
+				'client-extensions/liferay-one-custom-element/src/hooks/useGCSUploadFile.ts',
 				'client-extensions/liferay-one-custom-element/src/pages/TicketAttachments/hooks/useTicketAttachmentsDelete.ts',
 				'client-extensions/liferay-one-custom-element/src/services/fetcher/fetcher.ts',
 				'client-extensions/liferay-one-custom-element/src/services/spring-boot/Invitations.ts',
