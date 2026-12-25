@@ -80,6 +80,7 @@ Use one term for one thing. Do not call a project a workspace, or an entitlement
 - **JSM asset**: the copy of an account, a team, a contact, a role, or a role assignment in the JSM asset schema. Area: `accounts-and-organizations.md`.
 - **Ticket**: an issue in the Help Center or First Line Support project of Jira Service Management. Area: `support.md`.
 - **Ticket attachment**: a large file that a user adds to a ticket through Liferay One. The file is in Google Cloud Storage, and a ticket attachment record tracks it. Area: `support.md`.
+- **Ticket wizard**: the page where a user describes a problem and gets an answer, a known issue, or a ticket. It has five steps: Context, Describe, Solution, Ticket, and Done. Area: `support.md`.
 
 ## Sales and Publishers
 
