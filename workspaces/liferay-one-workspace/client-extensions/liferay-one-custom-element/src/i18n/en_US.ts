@@ -145,6 +145,7 @@ export default {
 	'aggregation-type': 'Aggregation Type',
 	'agreements': 'Agreements',
 	'ai': 'AI',
+	'ai-assistant': 'AI Assistant',
 	'ai-hub': 'AI Hub',
 	'ai-hub-account-details': 'AI Hub Account Details',
 	'ai-hub-account-name': 'AI Hub Account Name',
@@ -339,11 +340,13 @@ export default {
 	'attachment': 'Attachment',
 	'attachment-already-exists': 'Attachment Already Exists',
 	'attachment-deleted-successfully': 'Attachment deleted successfully.',
+	'attachments': 'Attachments',
 	'attention-this-cannot-be-undone': 'Attention: This cannot be undone.',
 	'attributes': 'Attributes',
 	'audit-every-product-its-specifications-skus-and-entitlement-definitions-and-the-problems-found-in-them':
 		'Audit every product, its specifications, SKUs, and entitlement definitions, and the problems found in them.',
 	'audit-trail-6-months': 'Audit Trail (6 Months)',
+	'australia': 'Australia',
 	'authenticated-logins-malus': 'Authenticated Logins (MALUs)',
 	'automation': 'Automation',
 	'available': 'Available',
@@ -379,6 +382,7 @@ export default {
 	'billing-email': 'Billing Email',
 	'billing-period': 'Billing Period',
 	'branding': 'Branding',
+	'brazil': 'Brazil',
 	'breadcrumb': 'Breadcrumb',
 	'bring-your-own-llm': 'Bring Your Own LLM',
 	'broken-links': 'Broken Links',
@@ -425,7 +429,9 @@ export default {
 	'change': 'Change',
 	'change-planned-event-date': 'Change Planned Event Date',
 	'channel': 'Channel',
+	'checking-liferay-documentation': 'Checking Liferay Documentation',
 	'checkout': 'Checkout',
+	'china': 'China',
 	'choose-an-option': 'Choose an Option',
 	'choose-block': 'Choose Block',
 	'choose-currency': 'Choose Currency',
@@ -531,6 +537,7 @@ export default {
 	'content-marketing-platform': 'Content Marketing Platform',
 	'content-media-type': 'Content Media Type',
 	'content-policy': 'Content Policy',
+	'context': 'Context',
 	'continue': 'Continue',
 	'continue-to-download': 'Continue to Download',
 	'continue-to-install': 'Continue to Install',
@@ -570,6 +577,7 @@ export default {
 		'Create a DXP App to be delivered as a download.',
 	'create-a-new-marketplace-acccount-or-join-an-already-existing-one':
 		'Create a new Marketplace acccount or join an already existing one',
+	'create-a-ticket': 'Create a Ticket',
 	'create-a-trial': 'Create a Trial',
 	'create-activation-key': 'Create Activation Key',
 	'create-business-event': 'Create Business Event',
@@ -659,6 +667,9 @@ export default {
 		'Deleting a service cannot be undone! Confirm the deletion before proceeding.',
 	'delhi-india': 'Delhi, India',
 	'denied': 'Denied',
+	'describe': 'Describe',
+	'describe-the-problem-and-we-will-look-for-a-solution-if-you-still-need-help-we-will-prepare-a-support-ticket-for-you':
+		'Describe the problem and we will look for a solution. If you still need help, we will prepare a support ticket for you.',
 	'description': 'Description',
 	'deselect-all': 'Deselect All',
 	'design-the-storefront-for-your-solution-this-will-set-the-information-displayed-on-the-solutions-page-this-section-is-dedicated-to-creating-the-solutions-detail-content':
@@ -709,6 +720,7 @@ export default {
 	'download-your-activation-key-file-below-and-upload-it-to-the-dedicated-portal-within-your-dxp-environment-to-get-started':
 		'Download your activation key file below and upload it to the dedicated portal within your DXP environment to get started.',
 	'draft': 'Draft',
+	'drag-and-drop-files-here-or': 'Drag and drop files here or',
 	'drag-and-drop-to-upload-or': 'Drag and drop to upload or',
 	'duplicate-entitlement-definition-skus':
 		'Duplicate Entitlement Definition SKUs',
@@ -913,6 +925,7 @@ export default {
 	'finish-online-activation': 'Finish Online Activation',
 	'first-name': 'First Name',
 	'fix': 'Fix',
+	'fix-requested': 'Fix Requested',
 	'flagged-only': 'Flagged Only',
 	'for-businesses-with-a-vat-tax-number-this-account-type-support-multiple-users':
 		'For businesses with a VAT/Tax number; this account type support multiple users.',
@@ -952,10 +965,12 @@ export default {
 	'get-activation-key': 'Get Activation Key',
 	'get-app': 'Get App',
 	'get-digital-sales-room': 'Get Digital Sales Room',
+	'get-help-from-liferay-support': 'Get Help from Liferay Support',
 	'get-started': 'Get Started',
 	'getting-started-with-liferay-enterprise-search-article':
 		'Getting Started with Liferay Enterprise Search article.',
 	'github-username': 'GitHub Username',
+	'global': 'Global',
 	'go-back': 'Go Back',
 	'go-back-to-marketplace': 'Go Back to Marketplace',
 	'go-live': 'Go Live',
@@ -973,6 +988,8 @@ export default {
 	'go-to-product-console': 'Go to Product Console',
 	'go-to-ssa-trial-listing': 'Go to SSA Trial Listing',
 	'go-to-the-catalog': 'Go to the Catalog',
+	'go-to-the-first-line-support-portal':
+		'Go to the First Line Support Portal',
 	'go-to-trial': 'Go to Trial',
 	'got-it': 'Got it',
 	'government': 'Government',
@@ -999,6 +1016,7 @@ export default {
 	'how-to-find-the-value': 'How to Find the Value',
 	'how-useful-is-the-product-for-your-workflow':
 		'How useful is the product for your workflow?',
+	'hungary': 'Hungary',
 	'i-agree-to-the-processing-of-my-personal-data-for-the-purpose-of-evaluating-my-beta-access-request-in-accordance-with':
 		'I agree to the processing of my personal data for the purpose of evaluating my beta access request in accordance with',
 	'i-am-aware-i-cannot-edit-any-data-or-information-regarding-this-app-submission-until-liferay-completes-its-review-process-and-i-agree-with-the-liferay-marketplace':
@@ -1049,6 +1067,7 @@ export default {
 		'Includes {0} add-on buckets (+{1}) on top of the {2} base allotment per month.',
 	'income': 'Income',
 	'incomplete': 'Incomplete',
+	'india': 'India',
 	'industry': 'Industry',
 	'info': 'Info',
 	'information': 'Information',
@@ -1097,6 +1116,7 @@ export default {
 		'It looks like this project does not have any contracts yet. Please contact your administrator or Liferay sales to set one up before purchasing.',
 	'item': 'Item',
 	'items': 'Items',
+	'japan': 'Japan',
 	'jira-issue-key': 'Jira Issue Key',
 	'job-title': 'Job Title',
 	'join-an-existing-business-account-e-g-your-company-and-gain-full-access':
@@ -1115,6 +1135,7 @@ export default {
 		'Key deactivation requested successfully',
 	'key-type': 'Key Type',
 	'knowledge-management': 'Knowledge Management',
+	'known-issue': 'Known Issue',
 	'kpis': 'KPIs',
 	'last-check-in-x': 'Last check-in {0}',
 	'last-login': 'Last Login',
@@ -1190,7 +1211,10 @@ export default {
 	'login-as-a-user-that-has-access-to-a-project-or-contact-your-project-administrator-to-add-you-to-a-project.':
 		'Login as a user that has access to a project or contact your project administrator to add you to a project.',
 	'logs': 'Logs',
+	'logs-screenshots-har-files-or-thread-dumps-up-to-x-files-x-each':
+		'Logs, screenshots, HAR files or thread dumps. Up to {0} files, {1} each.',
 	'london-england': 'London, England',
+	'looking-for-known-issues': 'Looking for Known Issues',
 	'low-code': 'Low-code',
 	'low-code-configuration': 'Low-Code Configuration',
 	'low-code-configurations-published': 'Low Code Configurations Published',
@@ -1504,9 +1528,11 @@ export default {
 	'open-order': 'Open Order',
 	'open-project': 'Open Project',
 	'open-project-members': 'Open Project Members',
+	'opens-in-a-new-tab': 'Opens in a new tab',
 	'opportunity-id': 'Opportunity ID',
 	'option-id': 'Option ID',
 	'option-value-id': 'Option Value ID',
+	'optional': 'Optional',
 	'options': 'Options',
 	'order': 'Order',
 	'order-confirmation': 'Order Confirmation',
@@ -1580,6 +1606,8 @@ export default {
 		'Paste the activation token of the DXP installation to download its offline activation package.',
 	'paste-the-activation-token-shown-on-the-dxp-activation-page':
 		'Paste the activation token shown on the DXP activation page',
+	'paste-the-exact-error-message-in-quotes':
+		'Paste the exact error message in quotes.',
 	'paste-the-signed-activation-token-generated-by-your-cloud-native-environment':
 		'Paste the signed activation token generated by your Cloud Native environment',
 	'paste-your-activation-token-here': 'Paste your activation token here',
@@ -1661,6 +1689,7 @@ export default {
 		'Please select the tickets that are impacting this event.',
 	'plus-usage-based-tokens': 'Plus Usage Based Tokens',
 	'postal-code': 'Postal Code',
+	'preparing-your-ticket': 'Preparing Your Ticket',
 	'price': 'Price',
 	'price-model-free-description':
 		'The app is offered in the Marketplace with no charge.',
@@ -1707,6 +1736,7 @@ export default {
 	'products': 'Products',
 	'products-with-problems': 'Products with Problems',
 	'profile': 'Profile',
+	'progress': 'Progress',
 	'project': 'Project',
 	'project-admin-email': 'Project Admin Email',
 	'project-admin-name': 'Project Admin Name',
@@ -1907,6 +1937,9 @@ export default {
 	'save-changes': 'Save Changes',
 	'save-this-address-for-future-orders':
 		'Save this address for future orders',
+	'say-when-it-started-or-what-changed':
+		'Say when it started or what changed.',
+	'say-who-or-what-is-affected': 'Say who or what is affected.',
 	'scheduled': 'Scheduled',
 	'scroll-to-bottom': 'Scroll to Bottom',
 	'scroll-to-top': 'Scroll to Top',
@@ -1948,6 +1981,7 @@ export default {
 	'select-content-block': 'Select Content Block',
 	'select-contract': 'Select Contract',
 	'select-desired-amount-of-tokens': 'Select Desired Amount of Tokens',
+	'select-files': 'Select Files',
 	'select-licensing-terms': 'Select Licensing Terms',
 	'select-products': 'Select Products',
 	'select-project': 'Select Project',
@@ -2043,6 +2077,7 @@ export default {
 	'sites-and-users': 'Sites and Users',
 	'size': 'Size',
 	'sizing': 'Sizing',
+	'skipped': 'Skipped',
 	'sku': 'SKU',
 	'sku-codes': 'SKU Codes',
 	'sku-contributor': 'SKU Contributor',
@@ -2088,6 +2123,7 @@ export default {
 	'something-went-wrong': 'Something went wrong.',
 	'sorry-there-are-no-results-found': 'Sorry, there are no results found.',
 	'source': 'Source',
+	'spain': 'Spain',
 	'specification-values': 'Specification Values',
 	'specifications': 'Specifications',
 	'specifications-have-no-specification-definition':
@@ -2115,6 +2151,7 @@ export default {
 	'state-region': 'State/Region',
 	'status': 'Status',
 	'step-x-of-x': 'Step {0} of {1}',
+	'step-x-x': 'Step {0}: {1}',
 	'storage': 'Storage',
 	'storefront': 'Storefront',
 	'streamline-how-you-create-and-publish-content-add-our-content-marketing-platform-to-your-liferay-platform-now':
@@ -2135,6 +2172,7 @@ export default {
 	'subtotal-discount': 'Subtotal Discount',
 	'success': 'Success',
 	'successfully-removed-roles': 'Successfully removed roles',
+	'suggested': 'Suggested',
 	'suggestions-and-priorities': 'Suggestions & Priorities',
 	'summary': 'Summary',
 	'supplier-portal': 'Supplier Portal',
@@ -2143,6 +2181,7 @@ export default {
 	'support-email': 'Support Email',
 	'support-email-address': 'Support Email Address',
 	'support-phone-number': 'Support Phone Number',
+	'support-region-x': 'Support Region: {0}',
 	'support-url': 'Support URL',
 	'supported-version': 'Supported Version',
 	'suspended': 'Suspended',
@@ -2354,6 +2393,14 @@ export default {
 		'The start date must be less than 30 days ago.',
 	'the-submission-was-sent-but-the-notification-emails-could-not-be-sent':
 		'The submission was sent, but the notification emails could not be sent.',
+	'the-ticket-was-not-created-the-ticket-service-is-not-available':
+		'The ticket was not created because the ticket service is not available. Try again later.',
+	'the-ticket-was-not-created-this-project-is-not-set-up-for-support-yet':
+		'The ticket was not created because this project is not set up for support yet. Contact your Liferay representative.',
+	'the-ticket-was-not-created-try-again':
+		'The ticket was not created. Try again.',
+	'the-ticket-was-not-created-your-user-has-no-support-account':
+		'The ticket was not created because your user has no support account yet. Contact your Liferay representative.',
 	'the-upgrades-of-this-project-could-not-be-loaded':
 		'The upgrades of this project could not be loaded.',
 	'the-usage-definition-does-not-exist':
@@ -2472,6 +2519,8 @@ export default {
 		'This project does not have an active DXP subscription for this installation type.',
 	'this-project-does-not-have-an-active-subscription-for-this-product-contact-your-liferay-sales-representative':
 		'This project does not have an active subscription for this product. Contact your Liferay sales representative.',
+	'this-project-has-no-active-support-subscription-contact-your-liferay-representative':
+		'This project has no active support subscription. Contact your Liferay representative.',
 	'this-project-has-no-extension-environments':
 		'This project has no extension environments.',
 	'this-project-has-no-members': 'This project has no members yet.',
@@ -2601,6 +2650,7 @@ export default {
 	'uninstall': 'Uninstall',
 	'unit': 'Unit',
 	'unit-price': 'Unit Price',
+	'united-states': 'United States',
 	'united-states-us': 'United States (US)',
 	'unknown-member': 'Unknown member',
 	'unlimited': 'Unlimited',
@@ -2819,6 +2869,8 @@ export default {
 		'{0} is already a member of this account. They will be added to this project without an invitation.',
 	'x-is-empty-in-liferay-and-x-in-salesforce':
 		'{0} is empty in Liferay and "{1}" in Salesforce.',
+	'x-is-larger-than-x': '{0} is larger than {1}.',
+	'x-is-not-a-supported-file-type': '{0} is not a supported file type.',
 	'x-is-required': '{0} is required',
 	'x-is-sold-through-our-sales-team-contact-sales-to-get-a-quote-and-choose-the-license-tier-that-fits-your-team':
 		'{0} is sold through our sales team. Contact Sales to get a quote and choose the license tier that fits your team.',
@@ -2890,6 +2942,8 @@ export default {
 		'You cannot recalculate the overage of a usage report after it has an order.',
 	'you-cannot-upload-more-than-x-files':
 		'You cannot upload more than {0} files.',
+	'you-created-many-tickets-in-the-last-hour-try-again-later':
+		'You created many tickets in the last hour. Try again later.',
 	'you-do-not-have-access-to-cloud-project':
 		'You do not have access to a cloud project.',
 	'you-do-not-have-access-to-download-files':
@@ -2945,6 +2999,9 @@ export default {
 		'Your platform just got smarter. Try our new AI Hub and see how Liferay agents can supercharge your Digital Experiences.',
 	'your-request-completed-successfully':
 		'Your request completed successfully',
+	'your-support-context': 'Your Support Context',
+	'your-support-partner-handles-the-tickets-of-this-project':
+		'Your support partner handles the tickets of this project.',
 	'your-tokens-will-be-credited-to-your-ai-hub-account-shortly-we-will-notify-you-by-email-once-they-are-available':
 		'Your tokens will be credited to your AI Hub account shortly. We will notify you by email once they are available.',
 	'your-trial-is-provisioned-by-liferay':
