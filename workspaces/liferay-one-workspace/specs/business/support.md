@@ -10,6 +10,7 @@ Terms used in this file:
 - **Closed ticket**: a ticket with the status Closed, Closed (FLS), or Solution Accepted.
 - **Ticket attachment**: a large file that a user adds to a ticket through Liferay One instead of through Jira. The file is in Google Cloud Storage, and a ticket attachment record tracks it.
 - **Draft comment**: the Jira comment for a ticket attachment that the system could not post. The system keeps it and tries again.
+- **Ticket wizard**: the page where a user describes a problem and gets an answer, a known issue, or a ticket. It has five steps: Context, Describe, Solution, Ticket, and Done.
 - **Business event**: a planned change for a project, for example an upgrade or a go live date. The system stores each business event as an asset object in Jira Assets.
 - **Asset object**: one record in Jira Assets, with attributes that the Jira schema defines.
 
@@ -25,6 +26,19 @@ Terms used in this file:
 | REQ-SUPPORT-006 | The support region and the support language of an account follow the Liferay entity that sells to the account. An account with no selling entity gets the Global region and English. | P1 | — | `CLS-SUPPORTREGIONUTIL`, `CLS-SUPPORTLANGUAGEUTIL` |
 | REQ-SUPPORT-007 | Liferay Brazil gives Portuguese support in Brazil and Spanish support in other countries. Liferay China gives Chinese support in China and English support in other countries. Liferay Japan gives Japanese support. Liferay Spain gives Spanish support, except in Cyprus, Greece, Italy, and Portugal, where it gives English support. | P1 | — | `CLS-SUPPORTLANGUAGEUTIL` |
 | REQ-SUPPORT-008 | Liferay Spain routes the accounts in Cyprus, Greece, and Italy to the Hungary support region. It routes all of its other accounts to the Spain region. | P1 | — | `CLS-SUPPORTREGIONUTIL` |
+| REQ-SUPPORT-009 | A user who can view an account can read the support region and the support language of that account. The system keeps each answer for one hour. The route answers 404 with TICKET_WIZARD_DISABLED until the switch liferay.one.ticket.wizard.enabled is true. | P2 | — | `REST-GET-ACCOUNTS-EXTERNALREFERENCECODE-SUPPORT-INFO`, `SVC-ACCOUNTSUPPORTINFOSERVICE` |
+
+## Ticket Wizard
+
+| ID | Requirement | Priority | Tickets | Verified By |
+| --- | --- | --- | --- | --- |
+| REQ-SUPPORT-140 | A signed in user can read the offerings of the ticket wizard, the components of each offering, whether an offering needs a version, and the system statuses. The system keeps the lists for one hour. When the source of the lists fails, the system uses the last lists that it had. | P2 | — | `REST-GET-TICKET-WIZARD-OPTIONS`, `SVC-TICKETWIZARDOPTIONSSERVICE` |
+| REQ-SUPPORT-141 | The ticket wizard endpoints are off by default and answer 404 with TICKET_WIZARD_DISABLED until the switch liferay.one.ticket.wizard.enabled is true. A ticket can be created through the wizard only by Liferay Staff, by a Provisioning Worker, or by a user who can update the project. | P0 | — | `REST-GET-TICKET-WIZARD-OPTIONS`, `REST-POST-TICKET-WIZARD-PROJECTS-EXTERNALREFERENCECODE-TICKETS`, `PERM-TICKETWIZARDPERMISSION` |
+| REQ-SUPPORT-142 | The service accepts a ticket from the ticket wizard only when each detail is valid. The offering, the component, and the system status must be in the lists of the wizard, and the component must belong to the offering. The version is given only for an offering that has versions. The environment must belong to the project. The description has at most 20,000 characters, and the summary at most 255. The service answers 400 and creates nothing for any other request. | P1 | — | `SVC-TICKETWIZARDSERVICE`, `CLS-TICKETREQUEST` |
+| REQ-SUPPORT-143 | The service writes the text of the customer into the ticket as plain paragraphs and never reads it as Jira markup. The details of the wizard follow the text. A user can create a limited number of tickets each hour, and a repeated request with the same request ID within 10 minutes answers the first ticket and creates no second ticket. | P1 | — | `SVC-TICKETWIZARDSERVICE` |
+| REQ-SUPPORT-144 | While the switch liferay.one.ticket.wizard.ticket.creator is dryrun or not set, the ticket wizard endpoint creates no ticket. It answers a numbered DRYRUN ticket with the warning DRY_RUN. | P1 | — | `CLS-DRYRUNTICKETCREATOR` |
+| REQ-SUPPORT-147 | A customer can ask for a support engineer instead of an answer. The ticket wizard then creates a ticket that starts with a line that says a person must read it. The ticket holds the description of the customer and an optional note, and the service takes the summary from the first line of the text when the customer gives none. The rules of a normal ticket apply: the same switch, permission, limits, and checks of the offering, the component, and the environment. The system status comes from the request, or from liferay.one.ticket.wizard.engineer.system.status.key when the request has none. | P1 | — | `SVC-TICKETWIZARDSERVICE`, `REST-POST-TICKET-WIZARD-SUPPORT-ENGINEER-REQUESTS` |
+| REQ-SUPPORT-167 | While an administrator impersonates a user, the service refuses with status 403 the requests of the ticket wizard that create a ticket in Jira: a ticket and a support engineer request. REQ-PLATFORM-074 lists the other requests that the service refuses. | P0 | — | `CLS-IMPERSONATIONINTERCEPTOR` |
 
 ## Ticket Attachment Access
 

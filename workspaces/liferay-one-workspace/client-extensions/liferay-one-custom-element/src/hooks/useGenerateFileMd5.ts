@@ -4,7 +4,7 @@
  */
 
 import {useCallback, useRef, useState} from 'react';
-import {generateFileMd5} from '~/pages/TicketAttachments/utils/generateFileMd5';
+import {generateFileMd5} from '~/utils/generateFileMd5';
 import {IUpload} from '~/utils/types';
 
 interface IParams {
