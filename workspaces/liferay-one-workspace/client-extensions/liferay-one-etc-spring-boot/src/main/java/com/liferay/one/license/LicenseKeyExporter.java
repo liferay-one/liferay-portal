@@ -285,32 +285,34 @@ public class LicenseKeyExporter {
 		_addElement(
 			rootElement, "account-name", properties.get("accountEntryName"));
 		_addElement(rootElement, "description", properties.get("description"));
+		_addOptionalElement(
+			rootElement, "expiration-date",
+			_formatLicenseDate(properties.get("expirationDate")));
 		_addElement(
 			rootElement, "installation-id", properties.get("installationId"));
+		_addOptionalElement(
+			rootElement, "instance-size", properties.get("instanceSize"));
 		_addElement(rootElement, "license-version", properties.get("version"));
+		_addOptionalElement(
+			rootElement, "max-cluster-nodes",
+			GetterUtil.getInteger(properties.get("maxClusterNodes")));
+		_addOptionalElement(
+			rootElement, "max-http-sessions",
+			GetterUtil.getInteger(properties.get("maxHttpSessions")));
+		_addOptionalElement(
+			rootElement, "perpetual",
+			GetterUtil.getBoolean(properties.get("perpetual")));
+		_addOptionalElement(
+			rootElement, "product-category", properties.get("productCategory"));
 		_addElement(rootElement, "product-id", _getProductId(properties));
 		_addElement(
 			rootElement, "product-name", properties.get("productEntryName"));
 		_addElement(
 			rootElement, "product-version", properties.get("productVersion"));
-		_addElement(rootElement, "status", properties.get("status"));
 		_addElement(
 			rootElement, "start-date",
 			_formatLicenseDate(properties.get("startDate")));
-
-		_addNotNullElement(
-			rootElement, "product-category", properties.get("productCategory"));
-		_addNotNullElement(
-			rootElement, "expiration-date",
-			_formatLicenseDate(properties.get("expirationDate")));
-		_addNotNullElement(
-			rootElement, "max-cluster-nodes",
-			properties.get("maxClusterNodes"));
-		_addNotNullElement(
-			rootElement, "max-http-sessions",
-			properties.get("maxHttpSessions"));
-		_addNotNullElement(
-			rootElement, "instance-size", properties.get("instanceSize"));
+		_addElement(rootElement, "status", properties.get("status"));
 
 		if (ListUtil.isNotEmpty(appsProperties)) {
 			_addAppElements(rootElement.addElement("apps"), appsProperties);
@@ -572,22 +574,24 @@ public class LicenseKeyExporter {
 		for (Map<String, String> appProperties : appsProperties) {
 			Element appElement = appsElement.addElement("app");
 
+			_addOptionalElement(
+				appElement, "expiration-date",
+				_formatLicenseDate(appProperties.get("expirationDate")));
+			_addOptionalElement(
+				appElement, "perpetual",
+				GetterUtil.getBoolean(appProperties.get("perpetual")));
+			_addOptionalElement(
+				appElement, "product-category",
+				appProperties.get("productCategory"));
 			_addElement(
 				appElement, "product-id", appProperties.get("productId"));
 			_addElement(
 				appElement, "product-name",
 				appProperties.get("productEntryName"));
-			_addElement(appElement, "status", appProperties.get("status"));
 			_addElement(
 				appElement, "start-date",
 				_formatLicenseDate(appProperties.get("startDate")));
-
-			_addNotNullElement(
-				appElement, "product-category",
-				appProperties.get("productCategory"));
-			_addNotNullElement(
-				appElement, "expiration-date",
-				_formatLicenseDate(appProperties.get("expirationDate")));
+			_addElement(appElement, "status", appProperties.get("status"));
 		}
 	}
 
@@ -599,7 +603,23 @@ public class LicenseKeyExporter {
 		}
 	}
 
-	private void _addNotNullElement(
+	private void _addOptionalElement(
+		Element parentElement, String name, boolean value) {
+
+		if (value) {
+			_addElement(parentElement, name, StringPool.TRUE);
+		}
+	}
+
+	private void _addOptionalElement(
+		Element parentElement, String name, int value) {
+
+		if (value > 0) {
+			_addElement(parentElement, name, String.valueOf(value));
+		}
+	}
+
+	private void _addOptionalElement(
 		Element parentElement, String name, String value) {
 
 		if (Validator.isNotNull(value)) {

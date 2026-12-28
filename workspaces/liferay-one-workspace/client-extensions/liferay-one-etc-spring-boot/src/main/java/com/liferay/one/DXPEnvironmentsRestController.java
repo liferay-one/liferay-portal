@@ -839,42 +839,38 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	private String _generateLicenseXML(
 			String accountName, List<Map<String, String>> appsProperties,
 			String environmentType, Date expirationDate, String installationId,
-			String licenseStatus, int maxClusterNodes, String productVersion,
-			String sizing, Date startDate)
+			String licenseStatus, int maxClusterNodes, boolean perpetual,
+			String productVersion, String sizing, Date startDate)
 		throws Exception {
 
-		Map<String, String> properties = HashMapBuilder.put(
-			"accountEntryName", accountName
-		).put(
-			"description", "DXP Self-Hosted"
-		).put(
-			"expirationDate", String.valueOf(expirationDate.getTime())
-		).put(
-			"productEntryName", _productNames.get(environmentType)
-		).put(
-			"productVersion", productVersion
-		).put(
-			"startDate", String.valueOf(startDate.getTime())
-		).put(
-			"status", licenseStatus
-		).put(
-			"version",
-			String.valueOf(LicenseVersion.getInstallationLicenseVersion())
-		).build();
-
-		if (Validator.isNotNull(installationId)) {
-			properties.put("installationId", installationId);
-		}
-
-		if (Validator.isNotNull(sizing)) {
-			properties.put("instanceSize", sizing);
-		}
-
-		if (maxClusterNodes > 0) {
-			properties.put("maxClusterNodes", String.valueOf(maxClusterNodes));
-		}
-
-		return _licenseKeyExporter.toXMLVersion7(properties, appsProperties);
+		return _licenseKeyExporter.toXMLVersion7(
+			HashMapBuilder.put(
+				"accountEntryName", accountName
+			).put(
+				"description", "DXP Self-Hosted"
+			).put(
+				"expirationDate", String.valueOf(expirationDate.getTime())
+			).put(
+				"installationId", installationId
+			).put(
+				"instanceSize", sizing
+			).put(
+				"maxClusterNodes", String.valueOf(maxClusterNodes)
+			).put(
+				"perpetual", String.valueOf(perpetual)
+			).put(
+				"productEntryName", _productNames.get(environmentType)
+			).put(
+				"productVersion", productVersion
+			).put(
+				"startDate", String.valueOf(startDate.getTime())
+			).put(
+				"status", licenseStatus
+			).put(
+				"version",
+				String.valueOf(LicenseVersion.getInstallationLicenseVersion())
+			).build(),
+			appsProperties);
 	}
 
 	private String _getActivationCodeLockKey(String activationCode) {
@@ -896,11 +892,13 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	}
 
 	private Map<String, String> _getAppProperties(
-		Date expirationDate, String licenseStatus, String productId,
-		String productName, Date startDate) {
+		Date expirationDate, String licenseStatus, boolean perpetual,
+		String productId, String productName, Date startDate) {
 
 		return HashMapBuilder.put(
 			"expirationDate", String.valueOf(expirationDate.getTime())
+		).put(
+			"perpetual", String.valueOf(perpetual)
 		).put(
 			"productEntryName", productName
 		).put(
@@ -1145,7 +1143,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 					expirationDate,
 					_getLicenseStatus(
 						appEntitlements.get(productId), environment),
-					productId, appJSONObject.getString("productName"),
+					false, productId, appJSONObject.getString("productName"),
 					startDate));
 		}
 
@@ -1162,7 +1160,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		String licenseXML = _generateLicenseXML(
 			projectName, appsProperties, environment.getType(), expirationDate,
-			installationId, licenseStatus, maxClusterNodes,
+			installationId, licenseStatus, maxClusterNodes, false,
 			ProductVersion.extractQuarterlyRelease(dxpVersion),
 			_getSizing(dxpLicenseEntitlements, environment.getType()),
 			startDate);
