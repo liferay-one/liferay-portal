@@ -797,6 +797,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertTrue(
 			appLicenseXML.contains("<status>active</status>"));
 		Assertions.assertFalse(appLicenseXML.contains("<key>"));
+		Assertions.assertFalse(appLicenseXML.contains("<perpetual>"));
 
 		String portalLicenseXML = _getPortalLicenseXML(licenseXML);
 
@@ -815,6 +816,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertFalse(portalLicenseXML.contains("<ip-addresses>"));
 		Assertions.assertFalse(portalLicenseXML.contains("<mac-addresses>"));
 		Assertions.assertFalse(portalLicenseXML.contains("<max-servers>"));
+		Assertions.assertFalse(portalLicenseXML.contains("<perpetual>"));
 
 		String key = _getLicenseKey(licenseXML);
 

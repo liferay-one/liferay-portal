@@ -269,6 +269,14 @@ public class LicenseKeyExporterTest {
 				).put(
 					"installationId", "INSTALLATION-ID"
 				).put(
+					"instanceSize", ""
+				).put(
+					"maxClusterNodes", "0"
+				).put(
+					"maxHttpSessions", "0"
+				).put(
+					"perpetual", "false"
+				).put(
 					"productEntryName", "DXP Production"
 				).put(
 					"productId", "DXP"
@@ -290,6 +298,7 @@ public class LicenseKeyExporterTest {
 		Assertions.assertFalse(licenseJSONObject.has("instance-size"));
 		Assertions.assertFalse(licenseJSONObject.has("max-cluster-nodes"));
 		Assertions.assertFalse(licenseJSONObject.has("max-http-sessions"));
+		Assertions.assertFalse(licenseJSONObject.has("perpetual"));
 		Assertions.assertFalse(licenseJSONObject.has("product-category"));
 	}
 
@@ -302,6 +311,8 @@ public class LicenseKeyExporterTest {
 					HashMapBuilder.put(
 						"expirationDate", "2000000000000"
 					).put(
+						"perpetual", "true"
+					).put(
 						"productCategory", "trial"
 					).put(
 						"productEntryName", "Liferay Commerce"
@@ -313,6 +324,8 @@ public class LicenseKeyExporterTest {
 						"status", "active"
 					).build(),
 					HashMapBuilder.put(
+						"perpetual", "false"
+					).put(
 						"productEntryName", "Liferay Analytics"
 					).put(
 						"productId", "APP-2"
@@ -335,6 +348,7 @@ public class LicenseKeyExporterTest {
 		Assertions.assertEquals(
 			"Wednesday, May 18, 2033 3:33:20 AM GMT",
 			appJSONObject.getString("expiration-date"));
+		Assertions.assertTrue(appJSONObject.getBoolean("perpetual"));
 		Assertions.assertEquals(
 			"trial", appJSONObject.getString("product-category"));
 		Assertions.assertEquals("APP-1", appJSONObject.getString("product-id"));
@@ -348,6 +362,7 @@ public class LicenseKeyExporterTest {
 		appJSONObject = appJSONArray.getJSONObject(1);
 
 		Assertions.assertFalse(appJSONObject.has("expiration-date"));
+		Assertions.assertFalse(appJSONObject.has("perpetual"));
 		Assertions.assertFalse(appJSONObject.has("product-category"));
 		Assertions.assertEquals("APP-2", appJSONObject.getString("product-id"));
 		Assertions.assertEquals("suspended", appJSONObject.getString("status"));
@@ -368,11 +383,11 @@ public class LicenseKeyExporterTest {
 
 		Assertions.assertEquals(
 			List.of(
-				"license", "account-name", "description", "installation-id",
-				"license-version", "product-id", "product-name",
-				"product-version", "status", "start-date", "product-category",
-				"expiration-date", "max-cluster-nodes", "max-http-sessions",
-				"instance-size", "key"),
+				"license", "account-name", "description", "expiration-date",
+				"installation-id", "instance-size", "license-version",
+				"max-cluster-nodes", "max-http-sessions", "perpetual",
+				"product-category", "product-id", "product-name",
+				"product-version", "start-date", "status", "key"),
 			elementNames);
 
 		Matcher keyMatcher = _keyPattern.matcher(xml);
@@ -400,6 +415,7 @@ public class LicenseKeyExporterTest {
 			3, licenseJSONObject.getInt("max-cluster-nodes"));
 		Assertions.assertEquals(
 			100, licenseJSONObject.getInt("max-http-sessions"));
+		Assertions.assertTrue(licenseJSONObject.getBoolean("perpetual"));
 		Assertions.assertEquals(
 			"free", licenseJSONObject.getString("product-category"));
 		Assertions.assertEquals(
@@ -471,6 +487,8 @@ public class LicenseKeyExporterTest {
 			"maxClusterNodes", "3"
 		).put(
 			"maxHttpSessions", "100"
+		).put(
+			"perpetual", "true"
 		).put(
 			"productCategory", "free"
 		).put(
