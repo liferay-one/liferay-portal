@@ -285,12 +285,10 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		_validateInstallationId(installationId, jwtClaimsSet);
 		_validateInstallationPublicKey(installationId, publicKey);
 
-		String bootId = jwtClaimsSet.getStringClaim("bootId");
-
 		return _keyedLock.withLock(
 			_getActivationCodeLockKey(activationCode),
 			() -> _activateOnline(
-				activationCode, bootId, installationId, publicKey));
+				activationCode, installationId, jwtClaimsSet, publicKey));
 	}
 
 	@PostMapping("/dxp/installations/{installationId}/manifest")
@@ -357,13 +355,15 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			environment.getProjectExternalReferenceCode()
 		);
 
-		_updateCheckIn(dxpVersion, environment);
+		if (_isDeveloper(environment) &&
+			Validator.isNull(jwtClaimsSet.getStringClaim("bootId"))) {
 
-		if (_isDeveloper(environment)) {
-			_updateDeveloperCheckIn(
-				jwtClaimsSet.getStringClaim("bootId"), dxpVersion, environment,
-				installationId);
+			throw new InvalidDXPRequestException(
+				"The request is missing a required value");
 		}
+
+		_updateCheckIn(dxpVersion, environment);
+		_updateEnvironmentCluster(environment, installationId, jwtClaimsSet);
 
 		JSONObject manifestJSONObject = _getManifestJSONObject(
 			EnvironmentConstants.ACTIVATION_MODE_ONLINE, dxpVersion,
@@ -643,8 +643,11 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	}
 
 	private ResponseEntity<?> _activateDeveloper(
-			String bootId, Environment environment, String installationId)
+			Environment environment, String installationId,
+			JWTClaimsSet jwtClaimsSet)
 		throws Exception {
+
+		String bootId = jwtClaimsSet.getStringClaim("bootId");
 
 		if (Validator.isNull(bootId)) {
 			throw new InvalidDXPRequestException(
@@ -659,11 +662,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				"The developer entitlement of the activation code has ended");
 		}
 
-		Instant nowInstant = Instant.now();
-
-		Set<String> bootIds = _environmentClusterService.getBootIds(
-			environment,
-			nowInstant.minusMillis(_DEVELOPER_BOOT_ID_EXPIRATION_TIME));
+		Set<String> bootIds = _environmentClusterService.getRunningBootIds(
+			environment);
 
 		if (!bootIds.contains(bootId) &&
 			(bootIds.size() >= _DEVELOPER_MAX_BOOT_IDS)) {
@@ -673,8 +673,9 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				StringBundler.concat(
 					"The activation code is already used by ",
 					_DEVELOPER_MAX_BOOT_IDS,
-					" developer servers that checked in during the last 6 ",
-					"hours"));
+					" developer servers that checked in during the last ",
+					EnvironmentClusterService.RUNNING_TIME / Time.HOUR,
+					" hours"));
 
 			problemDetail.setProperty(
 				"errorCode", _ERROR_CODE_SERVER_LIMIT_EXCEEDED);
@@ -682,8 +683,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			return new ResponseEntity<>(problemDetail, HttpStatus.FORBIDDEN);
 		}
 
-		_environmentClusterService.updateCheckIn(
-			bootId, environment, installationId, nowInstant, null);
+		_updateEnvironmentCluster(environment, installationId, jwtClaimsSet);
 
 		return new ResponseEntity<>(HttpStatus.OK);
 	}
@@ -790,8 +790,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 	}
 
 	private ResponseEntity<?> _activateOnline(
-			String activationCode, String bootId, String installationId,
-			String publicKey)
+			String activationCode, String installationId,
+			JWTClaimsSet jwtClaimsSet, String publicKey)
 		throws Exception {
 
 		Environment environment =
@@ -809,7 +809,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 
 		if (_isDeveloper(environment)) {
-			return _activateDeveloper(bootId, environment, installationId);
+			return _activateDeveloper(
+				environment, installationId, jwtClaimsSet);
 		}
 
 		if (!Objects.equals(
@@ -825,6 +826,9 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 							" is already activated with the same installation ",
 							"ID and public key"));
 				}
+
+				_updateEnvironmentCluster(
+					environment, installationId, jwtClaimsSet);
 
 				return new ResponseEntity<>(HttpStatus.OK);
 			}
@@ -861,6 +865,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 					" with installation ID ", installationId, " for project ",
 					environment.getProjectExternalReferenceCode()));
 		}
+
+		_updateEnvironmentCluster(environment, installationId, jwtClaimsSet);
 
 		return new ResponseEntity<>(HttpStatus.OK);
 	}
@@ -1605,19 +1611,27 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 	}
 
-	private void _updateDeveloperCheckIn(
-			String bootId, String dxpVersion, Environment environment,
-			String installationId)
-		throws Exception {
+	private void _updateEnvironmentCluster(
+		Environment environment, String installationId,
+		JWTClaimsSet jwtClaimsSet) {
 
-		if (Validator.isNull(bootId)) {
-			throw new InvalidDXPRequestException(
-				"The request is missing a required value");
-		}
+		String bootId = null;
 
 		try {
+			bootId = jwtClaimsSet.getStringClaim("bootId");
+
+			if (Validator.isNull(bootId)) {
+				return;
+			}
+
+			Long startTime = jwtClaimsSet.getLongClaim("startTime");
+
 			_environmentClusterService.updateCheckIn(
-				bootId, environment, installationId, Instant.now(), dxpVersion);
+				bootId, jwtClaimsSet.getIntegerClaim("clusterNodeCount"),
+				environment, jwtClaimsSet.getStringClaim("hostName"),
+				installationId, Instant.now(),
+				jwtClaimsSet.getStringClaim("dxpVersion"),
+				(startTime == null) ? null : Instant.ofEpochMilli(startTime));
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -1719,9 +1733,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		zipOutputStream.closeEntry();
 	}
-
-	private static final long _DEVELOPER_BOOT_ID_EXPIRATION_TIME =
-		6 * Time.HOUR;
 
 	private static final int _DEVELOPER_MAX_BOOT_IDS = 10;
 

@@ -3980,6 +3980,28 @@
 					"state": false,
 					"system": false,
 					"type": "String"
+				},
+				{
+					"DBType": "Date",
+					"businessType": "DateTime",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_START_TIME",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Start Time"
+					},
+					"name": "startTime",
+					"objectFieldSettings": [
+						{
+							"name": "timeStorage",
+							"value": "convertToUTC"
+						}
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "Date"
 				}
 			],
 			"objectFolderExternalReferenceCode": "C_LIFERAY_ONE_FOLDER",
@@ -4032,10 +4054,17 @@
 						},
 						{
 							"label": {
+								"en_US": "Start Time"
+							},
+							"objectFieldName": "startTime",
+							"priority": 5
+						},
+						{
+							"label": {
 								"en_US": "Last Heartbeat At"
 							},
 							"objectFieldName": "lastHeartbeatAt",
-							"priority": 5
+							"priority": 6
 						}
 					]
 				}

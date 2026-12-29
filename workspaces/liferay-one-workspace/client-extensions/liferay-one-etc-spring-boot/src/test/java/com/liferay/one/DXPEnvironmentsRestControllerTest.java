@@ -504,7 +504,19 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_installationId, _createActivationBody(_keyPair, _keyPair));
+				_installationId,
+				_createSignedJWT(
+					_keyPair,
+					_addEnvironmentClusterClaims(
+						new JWTClaimsSet.Builder(
+						).claim(
+							"activationCode", _ACTIVATION_CODE
+						).claim(
+							"installationId", _installationId
+						).claim(
+							"publicKey", _getPublicKey(_keyPair)
+						)
+					).build()));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -514,6 +526,8 @@ public class DXPEnvironmentsRestControllerTest {
 			EnvironmentConstants.ACTIVATION_MODE_ONLINE, _ENVIRONMENT_ID,
 			_installationId, _getPublicKey(_keyPair)
 		);
+
+		_verifyEnvironmentCluster(null);
 	}
 
 	@Test
@@ -581,9 +595,10 @@ public class DXPEnvironmentsRestControllerTest {
 		Mockito.verify(
 			_environmentClusterService
 		).updateCheckIn(
-			ArgumentMatchers.eq("BOOT-1"), ArgumentMatchers.any(),
+			ArgumentMatchers.eq("BOOT-1"), ArgumentMatchers.isNull(),
+			ArgumentMatchers.any(), ArgumentMatchers.isNull(),
 			ArgumentMatchers.eq(_installationId), ArgumentMatchers.any(),
-			ArgumentMatchers.isNull()
+			ArgumentMatchers.isNull(), ArgumentMatchers.isNull()
 		);
 
 		_verifyNotActivated();
@@ -603,7 +618,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertEquals(
 			HttpStatus.UNPROCESSABLE_ENTITY, responseEntity.getStatusCode());
 
-		_verifyNoDeveloperCheckIn();
+		_verifyNoEnvironmentCluster();
 	}
 
 	@Test
@@ -639,7 +654,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(
 			"The activation code is already used by 10 developer servers " +
-				"that checked in during the last 6 hours",
+				"that checked in during the last 7 hours",
 			problemDetail.getDetail());
 
 		Map<String, Object> properties = problemDetail.getProperties();
@@ -647,7 +662,7 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertEquals(
 			"SERVER_LIMIT_EXCEEDED", properties.get("errorCode"));
 
-		_verifyNoDeveloperCheckIn();
+		_verifyNoEnvironmentCluster();
 	}
 
 	@Test
@@ -838,6 +853,8 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertEquals(
 			_ACCOUNT_ID, logJSONObject.getLong("accountEntryId"));
 		Assertions.assertFalse(logJSONObject.has("bootId"));
+
+		_verifyNoEnvironmentCluster();
 		Assertions.assertEquals(
 			"2027.q1.0", logJSONObject.getString("dxpVersion"));
 		Assertions.assertEquals(
@@ -1238,9 +1255,10 @@ public class DXPEnvironmentsRestControllerTest {
 		Mockito.verify(
 			_environmentClusterService
 		).updateCheckIn(
-			ArgumentMatchers.eq("BOOT-1"), ArgumentMatchers.any(),
+			ArgumentMatchers.eq("BOOT-1"), ArgumentMatchers.isNull(),
+			ArgumentMatchers.any(), ArgumentMatchers.isNull(),
 			ArgumentMatchers.eq(_installationId), ArgumentMatchers.any(),
-			ArgumentMatchers.eq("2027.q1.0")
+			ArgumentMatchers.eq("2027.q1.0"), ArgumentMatchers.isNull()
 		);
 	}
 
@@ -1255,6 +1273,69 @@ public class DXPEnvironmentsRestControllerTest {
 			() -> _dxpEnvironmentsRestController.postDXPInstallationsManifest(
 				_installationId, _createDeveloperManifestBody(null),
 				_mockHttpServletRequest));
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithEnvironmentCluster()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+		_mockApp();
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId,
+				_createSignedJWT(
+					_keyPair,
+					_addEnvironmentClusterClaims(
+						new JWTClaimsSet.Builder(
+						).claim(
+							"dxpVersion", "2027.q1.0"
+						).claim(
+							"installationId", _installationId
+						)
+					).build()),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		_verifyEnvironmentCluster("2027.q1.0");
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithEnvironmentClusterThatCannotBeSaved()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+		_mockApp();
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_environmentClusterService
+		).updateCheckIn(
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any(), ArgumentMatchers.any()
+		);
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId,
+				_createSignedJWT(
+					_keyPair,
+					_addEnvironmentClusterClaims(
+						new JWTClaimsSet.Builder(
+						).claim(
+							"dxpVersion", "2027.q1.0"
+						).claim(
+							"installationId", _installationId
+						)
+					).build()),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 	}
 
 	@Test
@@ -2060,6 +2141,22 @@ public class DXPEnvironmentsRestControllerTest {
 		_verifyNotActivated();
 	}
 
+	private JWTClaimsSet.Builder _addEnvironmentClusterClaims(
+		JWTClaimsSet.Builder builder) {
+
+		return builder.claim(
+			"bootId", "BOOT-1"
+		).claim(
+			"clusterNodeCount", 2
+		).claim(
+			"hostName", "dxp-prod-01.example.com"
+		).claim(
+			"startTime", _START_TIME
+		).expirationTime(
+			_getExpirationDate()
+		);
+	}
+
 	private String _createActivationBody(
 			KeyPair publicKeyPair, KeyPair signingKeyPair)
 		throws Exception {
@@ -2557,8 +2654,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 	private void _mockBootIds(Set<String> bootIds) throws Exception {
 		Mockito.when(
-			_environmentClusterService.getBootIds(
-				ArgumentMatchers.any(), ArgumentMatchers.any())
+			_environmentClusterService.getRunningBootIds(ArgumentMatchers.any())
 		).thenReturn(
 			bootIds
 		);
@@ -2652,13 +2748,28 @@ public class DXPEnvironmentsRestControllerTest {
 		return zipEntries;
 	}
 
-	private void _verifyNoDeveloperCheckIn() throws Exception {
+	private void _verifyEnvironmentCluster(String dxpVersion) throws Exception {
+		Mockito.verify(
+			_environmentClusterService
+		).updateCheckIn(
+			ArgumentMatchers.eq("BOOT-1"), ArgumentMatchers.eq(2),
+			ArgumentMatchers.argThat(
+				environment -> environment.getId() == _ENVIRONMENT_ID),
+			ArgumentMatchers.eq("dxp-prod-01.example.com"),
+			ArgumentMatchers.eq(_installationId), ArgumentMatchers.any(),
+			ArgumentMatchers.eq(dxpVersion),
+			ArgumentMatchers.eq(Instant.ofEpochMilli(_START_TIME))
+		);
+	}
+
+	private void _verifyNoEnvironmentCluster() throws Exception {
 		Mockito.verify(
 			_environmentClusterService, Mockito.never()
 		).updateCheckIn(
-			ArgumentMatchers.anyString(), ArgumentMatchers.any(),
-			ArgumentMatchers.anyString(), ArgumentMatchers.any(),
-			ArgumentMatchers.any()
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any(), ArgumentMatchers.any(),
+			ArgumentMatchers.any(), ArgumentMatchers.any()
 		);
 	}
 
@@ -2700,6 +2811,8 @@ public class DXPEnvironmentsRestControllerTest {
 	private static final String _PROJECT_NAME = "Acme Project";
 
 	private static final String _SKU_EXTERNAL_REFERENCE_CODE = "SKU-3000";
+
+	private static final long _START_TIME = 1798761600123L;
 
 	private static final long _USER_ID = 7000L;
 
