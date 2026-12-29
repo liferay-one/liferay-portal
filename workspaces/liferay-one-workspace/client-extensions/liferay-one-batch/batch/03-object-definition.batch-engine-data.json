@@ -3860,6 +3860,201 @@
 		},
 		{
 			"active": true,
+			"className": "com.liferay.object.model.ObjectDefinition#C_ENVIRONMENT_CLUSTER",
+			"enableCategorization": false,
+			"externalReferenceCode": "C_ENVIRONMENT_CLUSTER",
+			"friendlyURLSeparator": "l",
+			"label": {
+				"en_US": "Environment Cluster"
+			},
+			"name": "EnvironmentCluster",
+			"objectFields": [
+				{
+					"DBType": "String",
+					"businessType": "Text",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_BOOT_ID",
+					"indexed": true,
+					"indexedAsKeyword": true,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Boot ID"
+					},
+					"name": "bootId",
+					"objectFieldSettings": [
+					],
+					"required": true,
+					"state": false,
+					"system": false,
+					"type": "String"
+				},
+				{
+					"DBType": "Integer",
+					"businessType": "Integer",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_CLUSTER_NODE_COUNT",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Cluster Node Count"
+					},
+					"name": "clusterNodeCount",
+					"objectFieldSettings": [
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "Integer"
+				},
+				{
+					"DBType": "String",
+					"businessType": "Text",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_HOST_NAME",
+					"indexed": true,
+					"indexedAsKeyword": true,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Host Name"
+					},
+					"name": "hostName",
+					"objectFieldSettings": [
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "String"
+				},
+				{
+					"DBType": "String",
+					"businessType": "Text",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_INSTALLATION_ID",
+					"indexed": true,
+					"indexedAsKeyword": true,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Installation ID"
+					},
+					"name": "installationId",
+					"objectFieldSettings": [
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "String"
+				},
+				{
+					"DBType": "Date",
+					"businessType": "DateTime",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_LAST_HEARTBEAT_AT",
+					"indexed": true,
+					"indexedAsKeyword": false,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Last Heartbeat At"
+					},
+					"name": "lastHeartbeatAt",
+					"objectFieldSettings": [
+						{
+							"name": "timeStorage",
+							"value": "convertToUTC"
+						}
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "Date"
+				},
+				{
+					"DBType": "String",
+					"businessType": "Text",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_PRODUCT_VERSION",
+					"indexed": true,
+					"indexedAsKeyword": true,
+					"indexedLanguageId": "",
+					"label": {
+						"en_US": "Product Version"
+					},
+					"name": "productVersion",
+					"objectFieldSettings": [
+					],
+					"required": false,
+					"state": false,
+					"system": false,
+					"type": "String"
+				}
+			],
+			"objectFolderExternalReferenceCode": "C_LIFERAY_ONE_FOLDER",
+			"objectRelationships": [
+			],
+			"objectValidationRules": [
+			],
+			"objectViews": [
+				{
+					"defaultObjectView": true,
+					"name": {
+						"en_US": "Default View"
+					},
+					"objectDefinitionExternalReferenceCode": "C_ENVIRONMENT_CLUSTER",
+					"objectViewColumns": [
+						{
+							"label": {
+								"en_US": "Boot ID"
+							},
+							"objectFieldName": "bootId",
+							"priority": 0
+						},
+						{
+							"label": {
+								"en_US": "Installation ID"
+							},
+							"objectFieldName": "installationId",
+							"priority": 1
+						},
+						{
+							"label": {
+								"en_US": "Host Name"
+							},
+							"objectFieldName": "hostName",
+							"priority": 2
+						},
+						{
+							"label": {
+								"en_US": "Cluster Node Count"
+							},
+							"objectFieldName": "clusterNodeCount",
+							"priority": 3
+						},
+						{
+							"label": {
+								"en_US": "Product Version"
+							},
+							"objectFieldName": "productVersion",
+							"priority": 4
+						},
+						{
+							"label": {
+								"en_US": "Last Heartbeat At"
+							},
+							"objectFieldName": "lastHeartbeatAt",
+							"priority": 5
+						}
+					]
+				}
+			],
+			"panelCategoryKey": "applications_menu.applications.content",
+			"pluralLabel": {
+				"en_US": "Environment Clusters"
+			},
+			"portlet": true,
+			"scope": "company",
+			"status": {
+				"code": 0,
+				"label": "approved",
+				"label_i18n": "Approved"
+			},
+			"titleObjectFieldName": "bootId"
+		},
+		{
+			"active": true,
 			"enableCategorization": false,
 			"externalReferenceCode": "C_GET_APP_INFORMATION",
 			"friendlyURLSeparator": "l",

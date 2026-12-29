@@ -110,6 +110,17 @@
 		},
 		{
 			"deletionType": "cascade",
+			"externalReferenceCode": "R_ENVIRONMENT_TO_ENVIRONMENT_CLUSTER",
+			"label": {
+				"en_US": "Environment to Environment Cluster"
+			},
+			"name": "environmentToEnvironmentCluster",
+			"objectDefinitionExternalReferenceCode1": "C_ENVIRONMENT",
+			"objectDefinitionExternalReferenceCode2": "C_ENVIRONMENT_CLUSTER",
+			"type": "oneToMany"
+		},
+		{
+			"deletionType": "cascade",
 			"externalReferenceCode": "R_ENVIRONMENT_TO_USAGE_EVENT",
 			"label": {
 				"en_US": "Environment to Usage Event"
