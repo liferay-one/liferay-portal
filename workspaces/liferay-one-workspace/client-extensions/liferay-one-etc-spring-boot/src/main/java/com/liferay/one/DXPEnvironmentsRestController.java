@@ -30,7 +30,6 @@ import com.liferay.one.service.EnvironmentService;
 import com.liferay.one.service.LicenseKeyGenerateFormService;
 import com.liferay.one.service.ProjectService;
 import com.liferay.one.util.ActivationCodeUtil;
-import com.liferay.one.util.ClusterNodesUtil;
 import com.liferay.one.util.CommerceProductUtil;
 import com.liferay.one.util.JWTSignatureValidator;
 import com.liferay.one.util.KeyedLock;
@@ -1153,7 +1152,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			entitlements,
 			entitlement -> _getLicenseRank(entitlement) == licenseRank);
 
-		int maxClusterNodes = ClusterNodesUtil.getMaxClusterNodes(
+		int maxClusterNodes = EnvironmentQuotaService.getDXPMaxClusterNodes(
 			dxpLicenseEntitlements, environment.getType());
 
 		String licenseStatus = _getLicenseStatus(dxpEntitlement, environment);

@@ -13,6 +13,7 @@ import com.liferay.one.model.Environment;
 import com.liferay.one.model.EnvironmentQuota;
 import com.liferay.one.util.ClusterNodesUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 
 import java.time.Instant;
 
@@ -34,6 +35,16 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class EnvironmentQuotaService {
+
+	public static int getDXPMaxClusterNodes(
+		List<Entitlement> entitlements, String type) {
+
+		if (!_clusterableDXPTypes.contains(type)) {
+			return 1;
+		}
+
+		return Math.max(1, _getDXPTotalCount(entitlements, type));
+	}
 
 	public static boolean isDXPEntitlementType(
 		Entitlement entitlement, String type) {
@@ -107,17 +118,9 @@ public class EnvironmentQuotaService {
 				projectExternalReferenceCode));
 	}
 
-	private long _getContractId(Set<Long> contractIds) {
-		if (contractIds.size() != 1) {
-			return 0;
-		}
+	private static int _getCurrentTermTotalCount(
+		List<Entitlement> entitlements) {
 
-		Iterator<Long> iterator = contractIds.iterator();
-
-		return iterator.next();
-	}
-
-	private int _getCurrentTermTotalCount(List<Entitlement> entitlements) {
 		Instant latestEndDateInstant = null;
 
 		for (Entitlement entitlement : entitlements) {
@@ -148,31 +151,17 @@ public class EnvironmentQuotaService {
 		return totalCount;
 	}
 
-	private EnvironmentQuota _getDXPEnvironmentQuota(
-		List<Entitlement> entitlements, List<Environment> environments,
-		String type) {
+	private static int _getDXPTotalCount(
+		List<Entitlement> entitlements, String type) {
 
-		Set<Long> contractIds = new HashSet<>();
 		Map<Long, List<Entitlement>> definitionEntitlements =
 			new LinkedHashMap<>();
-		boolean unlimited = false;
 
 		for (Entitlement entitlement : entitlements) {
-			if (!isDXPEntitlementType(entitlement, type)) {
-				continue;
-			}
-
-			long contractId = entitlement.getContractId();
-
-			if (contractId > 0) {
-				contractIds.add(contractId);
-			}
-
-			if (Objects.equals(
+			if (!isDXPEntitlementType(entitlement, type) ||
+				Objects.equals(
 					EntitlementConstants.GRANT_TYPE_UNLIMITED,
 					entitlement.getGrantType())) {
-
-				unlimited = true;
 
 				continue;
 			}
@@ -198,12 +187,10 @@ public class EnvironmentQuotaService {
 			totalCount += _getCurrentTermTotalCount(curEntitlements);
 		}
 
-		return _toEnvironmentQuota(
-			_getContractId(contractIds), entitlements, environments, totalCount,
-			type, unlimited);
+		return totalCount;
 	}
 
-	private Instant _getEndDateInstant(Entitlement entitlement) {
+	private static Instant _getEndDateInstant(Entitlement entitlement) {
 		Instant effectiveEndDateInstant =
 			entitlement.getEffectiveEndDateInstant();
 
@@ -212,6 +199,44 @@ public class EnvironmentQuotaService {
 		}
 
 		return effectiveEndDateInstant;
+	}
+
+	private long _getContractId(Set<Long> contractIds) {
+		if (contractIds.size() != 1) {
+			return 0;
+		}
+
+		Iterator<Long> iterator = contractIds.iterator();
+
+		return iterator.next();
+	}
+
+	private EnvironmentQuota _getDXPEnvironmentQuota(
+		List<Entitlement> entitlements, List<Environment> environments,
+		String type) {
+
+		if (!ListUtil.exists(
+				entitlements,
+				entitlement -> isDXPEntitlementType(entitlement, type))) {
+
+			return _toEnvironmentQuota(0, environments, 1, 0, type, false);
+		}
+
+		if (_clusterableDXPTypes.contains(type)) {
+			return _toEnvironmentQuota(
+				0, environments, getDXPMaxClusterNodes(entitlements, type), 1,
+				type, false);
+		}
+
+		return _toEnvironmentQuota(
+			0, environments, 1, _getDXPTotalCount(entitlements, type), type,
+			ListUtil.exists(
+				entitlements,
+				entitlement ->
+					isDXPEntitlementType(entitlement, type) &&
+					Objects.equals(
+						EntitlementConstants.GRANT_TYPE_UNLIMITED,
+						entitlement.getGrantType())));
 	}
 
 	private EnvironmentQuota _getEnvironmentQuota(
@@ -253,7 +278,8 @@ public class EnvironmentQuotaService {
 		}
 
 		return _toEnvironmentQuota(
-			_getContractId(contractIds), entitlements, environments, totalCount,
+			_getContractId(contractIds), environments,
+			ClusterNodesUtil.getMaxClusterNodes(entitlements, type), totalCount,
 			type, unlimited);
 	}
 
@@ -287,9 +313,8 @@ public class EnvironmentQuotaService {
 	}
 
 	private EnvironmentQuota _toEnvironmentQuota(
-		long contractId, List<Entitlement> entitlements,
-		List<Environment> environments, int totalCount, String type,
-		boolean unlimited) {
+		long contractId, List<Environment> environments, int maxClusterNodes,
+		int totalCount, String type, boolean unlimited) {
 
 		List<Environment> typeEnvironments = new ArrayList<>();
 		int usedCount = 0;
@@ -311,11 +336,12 @@ public class EnvironmentQuotaService {
 		}
 
 		return new EnvironmentQuota(
-			contractId, typeEnvironments,
-			ClusterNodesUtil.getMaxClusterNodes(entitlements, type), totalCount,
-			type, unlimited, usedCount);
+			contractId, typeEnvironments, maxClusterNodes, totalCount, type,
+			unlimited, usedCount);
 	}
 
+	private static final Set<String> _clusterableDXPTypes = Set.of(
+		EnvironmentConstants.TYPE_BACKUP, EnvironmentConstants.TYPE_PRODUCTION);
 	private static final Map<String, String>
 		_entitlementNamesByEnvironmentType = Collections.unmodifiableMap(
 			LinkedHashMapBuilder.put(

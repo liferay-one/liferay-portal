@@ -1281,6 +1281,64 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	@Test
+	public void testPostDXPInstallationsManifestWithProductionEntitlementQuantity()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+
+		Mockito.when(
+			_entitlementService.getProjectEntitlements(
+				_PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			List.of(
+				new Entitlement(
+					new JSONObject(
+					).put(
+						"effectiveEndDate", "2030-01-01T00:00:00Z"
+					).put(
+						"id", 1L
+					).put(
+						"licenseKeyFamily",
+						LicenseKeyGenerationConstants.LICENSE_KEY_FAMILY_DXP
+					).put(
+						"licenseKeyType", EnvironmentConstants.TYPE_PRODUCTION
+					).put(
+						"maxQuantity", 3
+					).put(
+						"name", "DXP Self-Hosted Production Sizing 3"
+					).put(
+						"startDate", "2026-01-01T00:00:00Z"
+					).put(
+						"terminationStatus",
+						EntitlementConstants.TERMINATION_STATUS_ACTIVE
+					)))
+		);
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject jsonObject = new JSONObject(
+			(String)responseEntity.getBody());
+
+		Assertions.assertEquals(3, jsonObject.getInt("maxClusterNodes"));
+
+		String licenseXML = _getPortalLicenseXML(
+			new String(
+				Base64.getDecoder(
+				).decode(
+					jsonObject.getString("licenseXML")
+				),
+				StandardCharsets.UTF_8));
+
+		Assertions.assertTrue(
+			licenseXML.contains("<max-cluster-nodes>3</max-cluster-nodes>"));
+	}
+
+	@Test
 	public void testPostDXPInstallationsManifestWithTerminatedAppEntitlement()
 		throws Exception {
 

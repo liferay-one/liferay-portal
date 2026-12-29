@@ -47,12 +47,16 @@ public class EnvironmentQuotaServiceTest {
 
 		_whenDXPProject(
 			Arrays.asList(
-				_createDXPEntitlement(1L, "2027-08-09T00:00:00Z", 1.0),
-				_createDXPEntitlement(1L, "2027-08-09T00:00:00Z", 2.0)));
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 1.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION),
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 2.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION)));
 
 		EnvironmentQuota environmentQuota =
 			_environmentQuotaService.getDXPEnvironmentQuota(
-				"PRJCT-1", EnvironmentConstants.TYPE_PRODUCTION);
+				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
 
 		Assertions.assertEquals(3, environmentQuota.getTotalCount());
 	}
@@ -63,16 +67,67 @@ public class EnvironmentQuotaServiceTest {
 
 		_whenDXPProject(
 			Arrays.asList(
-				_createDXPEntitlement(1L, "2027-08-09T00:00:00Z", 1.0),
-				_createDXPEntitlement(2L, "2027-08-09T00:00:00Z", 1.0),
-				_createDXPEntitlement(0L, "2027-08-09T00:00:00Z", 1.0),
-				_createDXPEntitlement(0L, "2027-08-09T00:00:00Z", 1.0)));
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 1.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION),
+				_createDXPEntitlement(
+					2L, "2027-08-09T00:00:00Z", 1.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION),
+				_createDXPEntitlement(
+					0L, "2027-08-09T00:00:00Z", 1.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION),
+				_createDXPEntitlement(
+					0L, "2027-08-09T00:00:00Z", 1.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION)));
+
+		EnvironmentQuota environmentQuota =
+			_environmentQuotaService.getDXPEnvironmentQuota(
+				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
+
+		Assertions.assertEquals(4, environmentQuota.getTotalCount());
+	}
+
+	@Test
+	public void testGetDXPEnvironmentQuotaAllowsOneBackupEnvironment()
+		throws Exception {
+
+		_whenDXPProject(
+			Arrays.asList(
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 1.0,
+					EnvironmentConstants.TYPE_BACKUP),
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 2.0,
+					EnvironmentConstants.TYPE_BACKUP)));
+
+		EnvironmentQuota environmentQuota =
+			_environmentQuotaService.getDXPEnvironmentQuota(
+				"PRJCT-1", EnvironmentConstants.TYPE_BACKUP);
+
+		Assertions.assertEquals(3, environmentQuota.getMaxClusterNodes());
+		Assertions.assertEquals(1, environmentQuota.getTotalCount());
+	}
+
+	@Test
+	public void testGetDXPEnvironmentQuotaAllowsOneProductionEnvironment()
+		throws Exception {
+
+		_whenDXPProject(
+			Arrays.asList(
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 2.0,
+					EnvironmentConstants.TYPE_PRODUCTION),
+				_createDXPEntitlement(
+					2L, "2027-08-09T00:00:00Z", 3.0,
+					EnvironmentConstants.TYPE_PRODUCTION)));
 
 		EnvironmentQuota environmentQuota =
 			_environmentQuotaService.getDXPEnvironmentQuota(
 				"PRJCT-1", EnvironmentConstants.TYPE_PRODUCTION);
 
-		Assertions.assertEquals(4, environmentQuota.getTotalCount());
+		Assertions.assertEquals(5, environmentQuota.getMaxClusterNodes());
+		Assertions.assertEquals(1, environmentQuota.getTotalCount());
+		Assertions.assertFalse(environmentQuota.isUnlimited());
 	}
 
 	@Test
@@ -81,14 +136,36 @@ public class EnvironmentQuotaServiceTest {
 
 		_whenDXPProject(
 			Arrays.asList(
-				_createDXPEntitlement(1L, "2027-08-09T00:00:00Z", 1.0),
-				_createDXPEntitlement(1L, "2028-08-09T00:00:00Z", 1.0)));
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 1.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION),
+				_createDXPEntitlement(
+					1L, "2028-08-09T00:00:00Z", 1.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION)));
 
 		EnvironmentQuota environmentQuota =
 			_environmentQuotaService.getDXPEnvironmentQuota(
-				"PRJCT-1", EnvironmentConstants.TYPE_PRODUCTION);
+				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
 
 		Assertions.assertEquals(1, environmentQuota.getTotalCount());
+	}
+
+	@Test
+	public void testGetDXPEnvironmentQuotaGivesNonproductionOneClusterNode()
+		throws Exception {
+
+		_whenDXPProject(
+			Arrays.asList(
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 3.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION)));
+
+		EnvironmentQuota environmentQuota =
+			_environmentQuotaService.getDXPEnvironmentQuota(
+				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
+
+		Assertions.assertEquals(1, environmentQuota.getMaxClusterNodes());
+		Assertions.assertEquals(3, environmentQuota.getTotalCount());
 	}
 
 	@Test
@@ -97,14 +174,46 @@ public class EnvironmentQuotaServiceTest {
 
 		_whenDXPProject(
 			Arrays.asList(
-				_createDXPEntitlement(1L, "2027-08-09T00:00:00Z", 5.0),
-				_createDXPEntitlement(1L, null, 2.0)));
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 5.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION),
+				_createDXPEntitlement(
+					1L, null, 2.0, EnvironmentConstants.TYPE_NONPRODUCTION)));
+
+		EnvironmentQuota environmentQuota =
+			_environmentQuotaService.getDXPEnvironmentQuota(
+				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
+
+		Assertions.assertEquals(2, environmentQuota.getTotalCount());
+	}
+
+	@Test
+	public void testGetDXPEnvironmentQuotaWithoutProductionEntitlementIsUnavailable()
+		throws Exception {
+
+		_whenDXPProject(List.of());
 
 		EnvironmentQuota environmentQuota =
 			_environmentQuotaService.getDXPEnvironmentQuota(
 				"PRJCT-1", EnvironmentConstants.TYPE_PRODUCTION);
 
-		Assertions.assertEquals(2, environmentQuota.getTotalCount());
+		Assertions.assertEquals(0, environmentQuota.getTotalCount());
+		Assertions.assertFalse(environmentQuota.isAvailable());
+	}
+
+	@Test
+	public void testGetDXPMaxClusterNodesCountsARenewalOnce() {
+		Assertions.assertEquals(
+			3,
+			EnvironmentQuotaService.getDXPMaxClusterNodes(
+				Arrays.asList(
+					_createDXPEntitlement(
+						1L, "2027-08-09T00:00:00Z", 3.0,
+						EnvironmentConstants.TYPE_PRODUCTION),
+					_createDXPEntitlement(
+						1L, "2028-08-09T00:00:00Z", 3.0,
+						EnvironmentConstants.TYPE_PRODUCTION)),
+				EnvironmentConstants.TYPE_PRODUCTION));
 	}
 
 	@Test
@@ -278,7 +387,7 @@ public class EnvironmentQuotaServiceTest {
 
 	private Entitlement _createDXPEntitlement(
 		long entitlementDefinitionId, String effectiveEndDate,
-		Double maxQuantity) {
+		Double maxQuantity, String type) {
 
 		return new Entitlement(
 			new JSONObject(
@@ -289,7 +398,7 @@ public class EnvironmentQuotaServiceTest {
 			).put(
 				"licenseKeyFamily", "DXP"
 			).put(
-				"licenseKeyType", EnvironmentConstants.TYPE_PRODUCTION
+				"licenseKeyType", type
 			).put(
 				"maxQuantity", maxQuantity
 			).put(
