@@ -178,10 +178,12 @@ public class ProvisioningEnvironmentServiceTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.times(3)
-		).addCloudNativeEnvironment(
+		).addPendingEnvironment(
 			Mockito.eq(_ACCOUNT_ID), activationCodeArgumentCaptor.capture(),
-			Mockito.eq(_CONTRACT_ERC), Mockito.eq(_PROJECT_ERC),
-			typeArgumentCaptor.capture()
+			Mockito.eq(_CONTRACT_ERC),
+			Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
+			Mockito.eq(_PROJECT_ERC), typeArgumentCaptor.capture(),
+			Mockito.eq(0L)
 		);
 
 		Assertions.assertEquals(
@@ -318,10 +320,11 @@ public class ProvisioningEnvironmentServiceTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.times(3)
-		).addCloudNativeEnvironment(
+		).addPendingEnvironment(
 			Mockito.eq(_ACCOUNT_ID), Mockito.anyString(),
-			Mockito.eq(_CONTRACT_ERC), Mockito.eq(_PROJECT_ERC),
-			Mockito.anyString()
+			Mockito.eq(_CONTRACT_ERC),
+			Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
+			Mockito.eq(_PROJECT_ERC), Mockito.anyString(), Mockito.eq(0L)
 		);
 	}
 
@@ -398,10 +401,12 @@ public class ProvisioningEnvironmentServiceTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.times(2)
-		).addCloudNativeEnvironment(
+		).addPendingEnvironment(
 			Mockito.eq(_ACCOUNT_ID), Mockito.anyString(),
-			Mockito.eq(_CONTRACT_ERC), Mockito.eq(_PROJECT_ERC),
-			typeArgumentCaptor.capture()
+			Mockito.eq(_CONTRACT_ERC),
+			Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
+			Mockito.eq(_PROJECT_ERC), typeArgumentCaptor.capture(),
+			Mockito.eq(0L)
 		);
 
 		Assertions.assertEquals(
@@ -436,10 +441,12 @@ public class ProvisioningEnvironmentServiceTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.times(3)
-		).addCloudNativeEnvironment(
+		).addPendingEnvironment(
 			Mockito.eq(_ACCOUNT_ID), Mockito.anyString(),
 			Mockito.eq(contractExternalReferenceCode),
-			Mockito.eq(projectExternalReferenceCode), Mockito.anyString()
+			Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
+			Mockito.eq(projectExternalReferenceCode), Mockito.anyString(),
+			Mockito.eq(0L)
 		);
 
 		Mockito.verify(
@@ -461,9 +468,11 @@ public class ProvisioningEnvironmentServiceTest {
 			new RuntimeException()
 		).when(
 			_environmentService
-		).addCloudNativeEnvironment(
+		).addPendingEnvironment(
 			Mockito.anyLong(), Mockito.anyString(), Mockito.anyString(),
-			Mockito.anyString(), Mockito.eq(EnvironmentConstants.TYPE_UAT)
+			Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
+			Mockito.anyString(), Mockito.eq(EnvironmentConstants.TYPE_UAT),
+			Mockito.eq(0L)
 		);
 
 		_provisioningEnvironmentService.
@@ -520,10 +529,11 @@ public class ProvisioningEnvironmentServiceTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.times(3)
-		).addCloudNativeEnvironment(
+		).addPendingEnvironment(
 			Mockito.eq(_ACCOUNT_ID), Mockito.anyString(),
-			Mockito.eq(_CONTRACT_ERC), Mockito.eq(_PROJECT_ERC),
-			Mockito.anyString()
+			Mockito.eq(_CONTRACT_ERC),
+			Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
+			Mockito.eq(_PROJECT_ERC), Mockito.anyString(), Mockito.eq(0L)
 		);
 
 		Mockito.verify(
@@ -748,9 +758,10 @@ public class ProvisioningEnvironmentServiceTest {
 	private void _verifyAddedEnvironments(int count) throws Exception {
 		Mockito.verify(
 			_environmentService, Mockito.times(count)
-		).addCloudNativeEnvironment(
+		).addPendingEnvironment(
 			Mockito.anyLong(), Mockito.anyString(), Mockito.anyString(),
-			Mockito.anyString(), Mockito.anyString()
+			Mockito.anyString(), Mockito.anyString(), Mockito.anyString(),
+			Mockito.anyLong()
 		);
 	}
 

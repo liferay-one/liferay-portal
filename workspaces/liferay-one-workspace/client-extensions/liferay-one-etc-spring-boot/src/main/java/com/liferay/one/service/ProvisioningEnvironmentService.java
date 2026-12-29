@@ -185,10 +185,11 @@ public class ProvisioningEnvironmentService {
 			}
 
 			try {
-				_environmentService.addCloudNativeEnvironment(
+				_environmentService.addPendingEnvironment(
 					account.getId(), ActivationCodeUtil.generate(),
-					contractExternalReferenceCode, projectExternalReferenceCode,
-					type);
+					contractExternalReferenceCode,
+					EnvironmentConstants.OFFERING_CLOUD_NATIVE,
+					projectExternalReferenceCode, type, 0);
 			}
 			catch (Exception exception) {
 				added = false;

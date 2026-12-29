@@ -39,6 +39,10 @@ public class EnvironmentQuotaService {
 	public static int getDXPMaxClusterNodes(
 		List<Entitlement> entitlements, String type) {
 
+		if (Objects.equals(type, EnvironmentConstants.TYPE_DEVELOPER)) {
+			return 1;
+		}
+
 		return Math.max(1, _getDXPTotalCount(entitlements, type));
 	}
 

@@ -62,6 +62,8 @@ public class EnvironmentConstants {
 
 	public static final String TYPE_BACKUP = "backup";
 
+	public static final String TYPE_DEVELOPER = "developer";
+
 	public static final String TYPE_NONPRODUCTION = "non-production";
 
 	public static final String TYPE_PRODUCTION = "production";

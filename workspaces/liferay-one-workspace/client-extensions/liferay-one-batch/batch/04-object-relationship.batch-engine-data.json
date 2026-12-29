@@ -336,6 +336,17 @@
 			"objectDefinitionExternalReferenceCode1": "C_USAGE_DEFINITION",
 			"objectDefinitionExternalReferenceCode2": "C_USAGE_REPORT",
 			"type": "oneToMany"
+		},
+		{
+			"deletionType": "disassociate",
+			"externalReferenceCode": "R_USER_TO_ENVIRONMENT",
+			"label": {
+				"en_US": "User to Environment"
+			},
+			"name": "userToEnvironment",
+			"objectDefinitionExternalReferenceCode1": "L_USER",
+			"objectDefinitionExternalReferenceCode2": "C_ENVIRONMENT",
+			"type": "oneToMany"
 		}
 	]
 }

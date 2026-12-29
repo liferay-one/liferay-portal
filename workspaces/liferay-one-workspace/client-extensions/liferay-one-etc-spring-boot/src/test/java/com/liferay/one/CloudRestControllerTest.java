@@ -2453,9 +2453,9 @@ public class CloudRestControllerTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.never()
-		).addCloudNativeEnvironment(
-			Mockito.anyLong(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any()
+		).addPendingEnvironment(
+			Mockito.anyLong(), Mockito.any(), Mockito.any(),
+			Mockito.anyString(), Mockito.any(), Mockito.any(), Mockito.anyLong()
 		);
 	}
 
@@ -2481,10 +2481,11 @@ public class CloudRestControllerTest {
 		);
 
 		Mockito.when(
-			_environmentService.addCloudNativeEnvironment(
+			_environmentService.addPendingEnvironment(
 				Mockito.eq(_ACCOUNT_ID), Mockito.anyString(), Mockito.isNull(),
+				Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
 				Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
-				Mockito.eq(EnvironmentConstants.TYPE_UAT))
+				Mockito.eq(EnvironmentConstants.TYPE_UAT), Mockito.eq(0L))
 		).thenReturn(
 			_createCloudNativeEnvironment(
 				EnvironmentConstants.ACTIVATION_STATUS_PENDING, "",
@@ -2532,10 +2533,12 @@ public class CloudRestControllerTest {
 		);
 
 		Mockito.when(
-			_environmentService.addCloudNativeEnvironment(
+			_environmentService.addPendingEnvironment(
 				Mockito.eq(_ACCOUNT_ID), Mockito.anyString(), Mockito.isNull(),
+				Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
 				Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
-				Mockito.eq(EnvironmentConstants.TYPE_PRODUCTION))
+				Mockito.eq(EnvironmentConstants.TYPE_PRODUCTION),
+				Mockito.eq(0L))
 		).thenReturn(
 			_createCloudNativeEnvironment(
 				EnvironmentConstants.ACTIVATION_STATUS_PENDING, "",
@@ -2552,10 +2555,11 @@ public class CloudRestControllerTest {
 
 		Mockito.verify(
 			_environmentService
-		).addCloudNativeEnvironment(
+		).addPendingEnvironment(
 			Mockito.eq(_ACCOUNT_ID), Mockito.anyString(), Mockito.isNull(),
+			Mockito.eq(EnvironmentConstants.OFFERING_CLOUD_NATIVE),
 			Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
-			Mockito.eq(EnvironmentConstants.TYPE_PRODUCTION)
+			Mockito.eq(EnvironmentConstants.TYPE_PRODUCTION), Mockito.eq(0L)
 		);
 	}
 
@@ -2592,9 +2596,9 @@ public class CloudRestControllerTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.never()
-		).addCloudNativeEnvironment(
-			Mockito.anyLong(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any()
+		).addPendingEnvironment(
+			Mockito.anyLong(), Mockito.any(), Mockito.any(),
+			Mockito.anyString(), Mockito.any(), Mockito.any(), Mockito.anyLong()
 		);
 	}
 
@@ -2625,9 +2629,9 @@ public class CloudRestControllerTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.never()
-		).addCloudNativeEnvironment(
-			Mockito.anyLong(), Mockito.any(), Mockito.any(), Mockito.any(),
-			Mockito.any()
+		).addPendingEnvironment(
+			Mockito.anyLong(), Mockito.any(), Mockito.any(),
+			Mockito.anyString(), Mockito.any(), Mockito.any(), Mockito.anyLong()
 		);
 	}
 

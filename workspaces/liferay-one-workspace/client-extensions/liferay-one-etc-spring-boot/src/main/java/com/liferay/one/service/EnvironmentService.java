@@ -57,27 +57,42 @@ public class EnvironmentService extends OneBaseService {
 			});
 	}
 
-	public Environment addCloudNativeEnvironment(
-			long accountEntryId, String activationCode,
-			String contractExternalReferenceCode,
-			String projectExternalReferenceCode, String type)
+	public Environment addActiveEnvironment(
+			long accountEntryId, String activationCode, String activationMode,
+			String contractExternalReferenceCode, String externalEnvironmentId,
+			String offering, String projectExternalReferenceCode,
+			String publicKey, String type, long userId)
 		throws Exception {
 
-		return _addCodeActivatedEnvironment(
-			accountEntryId, activationCode, contractExternalReferenceCode,
-			EnvironmentConstants.OFFERING_CLOUD_NATIVE,
-			projectExternalReferenceCode, type);
+		JSONObject environmentJSONObject = _createEnvironmentJSONObject(
+			accountEntryId, activationCode,
+			EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+			contractExternalReferenceCode, offering,
+			projectExternalReferenceCode, type, userId);
+
+		environmentJSONObject.put(
+			"activationMode", activationMode
+		).put(
+			"externalEnvironmentId", externalEnvironmentId
+		).put(
+			"publicKey", JWTSignatureValidator.toBase64PublicKey(publicKey)
+		);
+
+		return _addEnvironment(environmentJSONObject);
 	}
 
-	public Environment addDXPEnvironment(
+	public Environment addPendingEnvironment(
 			long accountEntryId, String activationCode,
-			String projectExternalReferenceCode, String type)
+			String contractExternalReferenceCode, String offering,
+			String projectExternalReferenceCode, String type, long userId)
 		throws Exception {
 
-		return _addCodeActivatedEnvironment(
-			accountEntryId, activationCode, null,
-			EnvironmentConstants.OFFERING_DXP, projectExternalReferenceCode,
-			type);
+		return _addEnvironment(
+			_createEnvironmentJSONObject(
+				accountEntryId, activationCode,
+				EnvironmentConstants.ACTIVATION_STATUS_PENDING,
+				contractExternalReferenceCode, offering,
+				projectExternalReferenceCode, type, userId));
 	}
 
 	public Environment fetchActivationEnvironment(
@@ -139,6 +154,22 @@ public class EnvironmentService extends OneBaseService {
 		}
 
 		return environment;
+	}
+
+	public Environment fetchDXPDeveloperEnvironment(
+			String projectExternalReferenceCode, long userId)
+		throws Exception {
+
+		return fetchEnvironment(
+			StringBundler.concat(
+				"(activationStatus ne '",
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				"') and (offering eq '", EnvironmentConstants.OFFERING_DXP,
+				"') and (r_projectToEnvironment_c_projectERC eq '",
+				escapeODataString(projectExternalReferenceCode),
+				"') and (r_userToEnvironment_userId eq '", userId,
+				"') and (type eq '", EnvironmentConstants.TYPE_DEVELOPER,
+				"')"));
 	}
 
 	public Environment fetchDXPEnvironmentByActivationCode(
@@ -401,17 +432,29 @@ public class EnvironmentService extends OneBaseService {
 		return new Environment(new JSONObject(response));
 	}
 
-	private Environment _addCodeActivatedEnvironment(
-			long accountEntryId, String activationCode,
-			String contractExternalReferenceCode, String offering,
-			String projectExternalReferenceCode, String type)
+	private Environment _addEnvironment(JSONObject environmentJSONObject)
 		throws Exception {
+
+		String response = post(
+			getAuthorization(), environmentJSONObject.toString(),
+			UriComponentsBuilder.fromPath(
+				"/o/c/environments"
+			).build(
+			).toUri());
+
+		return new Environment(new JSONObject(response));
+	}
+
+	private JSONObject _createEnvironmentJSONObject(
+		long accountEntryId, String activationCode, String activationStatus,
+		String contractExternalReferenceCode, String offering,
+		String projectExternalReferenceCode, String type, long userId) {
 
 		JSONObject environmentJSONObject = new JSONObject(
 		).put(
 			"activationCode", activationCode
 		).put(
-			"activationStatus", EnvironmentConstants.ACTIVATION_STATUS_PENDING
+			"activationStatus", activationStatus
 		).put(
 			"offering", offering
 		).put(
@@ -432,14 +475,11 @@ public class EnvironmentService extends OneBaseService {
 				projectExternalReferenceCode);
 		}
 
-		String response = post(
-			getAuthorization(), environmentJSONObject.toString(),
-			UriComponentsBuilder.fromPath(
-				"/o/c/environments"
-			).build(
-			).toUri());
+		if (userId > 0) {
+			environmentJSONObject.put("r_userToEnvironment_userId", userId);
+		}
 
-		return new Environment(new JSONObject(response));
+		return environmentJSONObject;
 	}
 
 	private Environment _fetchEnvironmentByExternalReferenceCode(

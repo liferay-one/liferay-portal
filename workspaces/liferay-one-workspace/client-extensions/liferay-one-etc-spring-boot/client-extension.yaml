@@ -25,6 +25,7 @@ liferay-one-etc-spring-boot-oahs:
         -   c_entitlementdefinitionsku.everything
         -   c_environment.everything
         -   c_environmentadmin.everything
+        -   c_environmentcluster.everything
         -   c_licensekey.everything
         -   c_productversion.everything
         -   c_project.everything

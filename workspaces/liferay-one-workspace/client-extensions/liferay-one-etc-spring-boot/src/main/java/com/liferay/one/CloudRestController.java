@@ -899,11 +899,12 @@ public class CloudRestController extends OneBaseRestController {
 						projectExternalReferenceCode, type);
 				}
 
-				return _environmentService.addCloudNativeEnvironment(
+				return _environmentService.addPendingEnvironment(
 					project.getAccountId(), ActivationCodeUtil.generate(),
 					_getContractExternalReferenceCode(
 						environmentQuota.getContractId()),
-					projectExternalReferenceCode, type);
+					EnvironmentConstants.OFFERING_CLOUD_NATIVE,
+					projectExternalReferenceCode, type, 0);
 			});
 
 		if (_log.isInfoEnabled()) {

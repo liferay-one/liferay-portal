@@ -217,6 +217,18 @@ public class EnvironmentQuotaServiceTest {
 	}
 
 	@Test
+	public void testGetDXPMaxClusterNodesGivesDeveloperOneClusterNode() {
+		Assertions.assertEquals(
+			1,
+			EnvironmentQuotaService.getDXPMaxClusterNodes(
+				Arrays.asList(
+					_createDXPEntitlement(
+						1L, "2027-08-09T00:00:00Z", 5.0,
+						EnvironmentConstants.TYPE_DEVELOPER)),
+				EnvironmentConstants.TYPE_DEVELOPER));
+	}
+
+	@Test
 	public void testGetEnvironmentQuotaCountsActivationCodesOfTheType()
 		throws Exception {
 
