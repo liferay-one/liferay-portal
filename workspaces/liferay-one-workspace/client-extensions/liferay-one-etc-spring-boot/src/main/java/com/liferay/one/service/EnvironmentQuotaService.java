@@ -73,12 +73,9 @@ public class EnvironmentQuotaService {
 	}
 
 	public List<EnvironmentQuota> getDXPEnvironmentQuotas(
-			String projectExternalReferenceCode)
+			List<Entitlement> entitlements, String projectExternalReferenceCode)
 		throws Exception {
 
-		List<Entitlement> entitlements =
-			_entitlementService.getActiveEntitlements(
-				projectExternalReferenceCode);
 		List<Environment> environments = _environmentService.getDXPEnvironments(
 			projectExternalReferenceCode);
 

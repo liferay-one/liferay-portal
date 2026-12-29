@@ -125,7 +125,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		for (EnvironmentQuota environmentQuota :
 				_environmentQuotaService.getDXPEnvironmentQuotas(
-					projectExternalReferenceCode)) {
+					entitlements, projectExternalReferenceCode)) {
 
 			JSONArray activationCodesJSONArray = new JSONArray();
 
