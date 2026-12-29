@@ -39,10 +39,6 @@ public class EnvironmentQuotaService {
 	public static int getDXPMaxClusterNodes(
 		List<Entitlement> entitlements, String type) {
 
-		if (!_clusterableDXPTypes.contains(type)) {
-			return 1;
-		}
-
 		return Math.max(1, _getDXPTotalCount(entitlements, type));
 	}
 
@@ -219,21 +215,9 @@ public class EnvironmentQuotaService {
 			return _toEnvironmentQuota(0, environments, 1, 0, type, false);
 		}
 
-		if (_clusterableDXPTypes.contains(type)) {
-			return _toEnvironmentQuota(
-				0, environments, getDXPMaxClusterNodes(entitlements, type), 1,
-				type, false);
-		}
-
 		return _toEnvironmentQuota(
-			0, environments, 1, _getDXPTotalCount(entitlements, type), type,
-			ListUtil.exists(
-				entitlements,
-				entitlement ->
-					isDXPEntitlementType(entitlement, type) &&
-					Objects.equals(
-						EntitlementConstants.GRANT_TYPE_UNLIMITED,
-						entitlement.getGrantType())));
+			0, environments, getDXPMaxClusterNodes(entitlements, type), 1, type,
+			false);
 	}
 
 	private EnvironmentQuota _getEnvironmentQuota(
@@ -337,8 +321,6 @@ public class EnvironmentQuotaService {
 			unlimited, usedCount);
 	}
 
-	private static final Set<String> _clusterableDXPTypes = Set.of(
-		EnvironmentConstants.TYPE_BACKUP, EnvironmentConstants.TYPE_PRODUCTION);
 	private static final Map<String, String>
 		_entitlementNamesByEnvironmentType = Collections.unmodifiableMap(
 			LinkedHashMapBuilder.put(

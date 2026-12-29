@@ -58,7 +58,7 @@ public class EnvironmentQuotaServiceTest {
 			_environmentQuotaService.getDXPEnvironmentQuota(
 				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
 
-		Assertions.assertEquals(3, environmentQuota.getTotalCount());
+		Assertions.assertEquals(3, environmentQuota.getMaxClusterNodes());
 	}
 
 	@Test
@@ -84,7 +84,7 @@ public class EnvironmentQuotaServiceTest {
 			_environmentQuotaService.getDXPEnvironmentQuota(
 				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
 
-		Assertions.assertEquals(4, environmentQuota.getTotalCount());
+		Assertions.assertEquals(4, environmentQuota.getMaxClusterNodes());
 	}
 
 	@Test
@@ -103,6 +103,24 @@ public class EnvironmentQuotaServiceTest {
 		EnvironmentQuota environmentQuota =
 			_environmentQuotaService.getDXPEnvironmentQuota(
 				"PRJCT-1", EnvironmentConstants.TYPE_BACKUP);
+
+		Assertions.assertEquals(3, environmentQuota.getMaxClusterNodes());
+		Assertions.assertEquals(1, environmentQuota.getTotalCount());
+	}
+
+	@Test
+	public void testGetDXPEnvironmentQuotaAllowsOneNonproductionEnvironment()
+		throws Exception {
+
+		_whenDXPProject(
+			Arrays.asList(
+				_createDXPEntitlement(
+					1L, "2027-08-09T00:00:00Z", 3.0,
+					EnvironmentConstants.TYPE_NONPRODUCTION)));
+
+		EnvironmentQuota environmentQuota =
+			_environmentQuotaService.getDXPEnvironmentQuota(
+				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
 
 		Assertions.assertEquals(3, environmentQuota.getMaxClusterNodes());
 		Assertions.assertEquals(1, environmentQuota.getTotalCount());
@@ -147,25 +165,7 @@ public class EnvironmentQuotaServiceTest {
 			_environmentQuotaService.getDXPEnvironmentQuota(
 				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
 
-		Assertions.assertEquals(1, environmentQuota.getTotalCount());
-	}
-
-	@Test
-	public void testGetDXPEnvironmentQuotaGivesNonproductionOneClusterNode()
-		throws Exception {
-
-		_whenDXPProject(
-			Arrays.asList(
-				_createDXPEntitlement(
-					1L, "2027-08-09T00:00:00Z", 3.0,
-					EnvironmentConstants.TYPE_NONPRODUCTION)));
-
-		EnvironmentQuota environmentQuota =
-			_environmentQuotaService.getDXPEnvironmentQuota(
-				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
-
 		Assertions.assertEquals(1, environmentQuota.getMaxClusterNodes());
-		Assertions.assertEquals(3, environmentQuota.getTotalCount());
 	}
 
 	@Test
@@ -184,7 +184,7 @@ public class EnvironmentQuotaServiceTest {
 			_environmentQuotaService.getDXPEnvironmentQuota(
 				"PRJCT-1", EnvironmentConstants.TYPE_NONPRODUCTION);
 
-		Assertions.assertEquals(2, environmentQuota.getTotalCount());
+		Assertions.assertEquals(2, environmentQuota.getMaxClusterNodes());
 	}
 
 	@Test
