@@ -96,7 +96,7 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 
 		TicketCheck ticketCheck = _checkTicket(null, ticketAttachment);
 
-		if (ticketCheck != TicketCheck.MATCH) {
+		if (ticketCheck == TicketCheck.MISMATCH) {
 			return _getResponseEntity(ticketCheck);
 		}
 
@@ -254,9 +254,10 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 
 		TicketCheck ticketCheck = _checkTicket(null, ticketAttachment);
 
-		if (ticketCheck == TicketCheck.MISMATCH) {
-			return new ResponseEntity<>(
-				"INVALID_TICKET_NUMBER", HttpStatus.NOT_FOUND);
+		if ((ticketCheck == TicketCheck.MISMATCH) ||
+			(ticketCheck == TicketCheck.MISSING)) {
+
+			return _getResponseEntity(ticketCheck);
 		}
 
 		ticketAttachment = _ticketAttachmentService.approveTicketAttachment(
@@ -459,7 +460,9 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 					continue;
 				}
 
-				if (ticketCheck == TicketCheck.MISMATCH) {
+				if ((ticketCheck == TicketCheck.MISMATCH) ||
+					(ticketCheck == TicketCheck.MISSING)) {
+
 					if (_log.isWarnEnabled()) {
 						_log.warn(
 							StringBundler.concat(
@@ -670,7 +673,7 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 		}
 
 		if (jiraSupportIssue == null) {
-			return TicketCheck.MISMATCH;
+			return TicketCheck.MISSING;
 		}
 
 		JiraOrganization jiraOrganization =
@@ -898,13 +901,13 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 	}
 
 	private ResponseEntity<String> _getResponseEntity(TicketCheck ticketCheck) {
-		if (ticketCheck == TicketCheck.MISMATCH) {
+		if (ticketCheck == TicketCheck.UNKNOWN) {
 			return new ResponseEntity<>(
-				"INVALID_TICKET_NUMBER", HttpStatus.NOT_FOUND);
+				"UNEXPECTED_ERROR", HttpStatus.SERVICE_UNAVAILABLE);
 		}
 
 		return new ResponseEntity<>(
-			"UNEXPECTED_ERROR", HttpStatus.SERVICE_UNAVAILABLE);
+			"INVALID_TICKET_NUMBER", HttpStatus.NOT_FOUND);
 	}
 
 	private boolean _hasCreatorUpdatePermission(
@@ -1005,7 +1008,7 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 
 	private enum TicketCheck {
 
-		MATCH, MISMATCH, UNKNOWN
+		MATCH, MISMATCH, MISSING, UNKNOWN
 
 	}
 
