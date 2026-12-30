@@ -67,21 +67,21 @@ public class EnvironmentClusterServiceTest {
 
 		String filterString = _environmentClusterService.filterString;
 
-		Assertions.assertTrue(filterString.startsWith("lastHeartbeatAt lt "));
+		Assertions.assertTrue(filterString.startsWith("lastCheckInDate lt "));
 
-		Instant lastHeartbeatAtInstant = Instant.parse(
-			filterString.substring("lastHeartbeatAt lt ".length()));
+		Instant lastCheckInDateInstant = Instant.parse(
+			filterString.substring("lastCheckInDate lt ".length()));
 
-		Assertions.assertEquals(0, lastHeartbeatAtInstant.getNano());
+		Assertions.assertEquals(0, lastCheckInDateInstant.getNano());
 		Assertions.assertFalse(
-			lastHeartbeatAtInstant.isBefore(
+			lastCheckInDateInstant.isBefore(
 				startInstant.minus(
 					Duration.ofDays(30)
 				).truncatedTo(
 					ChronoUnit.SECONDS
 				)));
 		Assertions.assertFalse(
-			lastHeartbeatAtInstant.isAfter(
+			lastCheckInDateInstant.isAfter(
 				endInstant.minus(Duration.ofDays(30))));
 	}
 
@@ -117,20 +117,20 @@ public class EnvironmentClusterServiceTest {
 					"'2000' or r_environmentToEnvironmentCluster_c_" +
 						"environmentId eq '2001')"));
 
-		Instant lastHeartbeatAtInstant = Instant.parse(
+		Instant lastCheckInDateInstant = Instant.parse(
 			filterString.substring(
-				"(lastHeartbeatAt ge ".length(), filterString.indexOf(")")));
+				"(lastCheckInDate ge ".length(), filterString.indexOf(")")));
 
-		Assertions.assertEquals(0, lastHeartbeatAtInstant.getNano());
+		Assertions.assertEquals(0, lastCheckInDateInstant.getNano());
 		Assertions.assertFalse(
-			lastHeartbeatAtInstant.isBefore(
+			lastCheckInDateInstant.isBefore(
 				startInstant.minus(
 					Duration.ofHours(7)
 				).truncatedTo(
 					ChronoUnit.SECONDS
 				)));
 		Assertions.assertFalse(
-			lastHeartbeatAtInstant.isAfter(
+			lastCheckInDateInstant.isAfter(
 				endInstant.minus(Duration.ofHours(7))));
 	}
 
@@ -165,7 +165,7 @@ public class EnvironmentClusterServiceTest {
 		Assertions.assertEquals(
 			"INSTALLATION-1", jsonObject.getString("installationId"));
 		Assertions.assertEquals(
-			"2027-01-02T03:04:05Z", jsonObject.getString("lastHeartbeatAt"));
+			"2027-01-02T03:04:05Z", jsonObject.getString("lastCheckInDate"));
 		Assertions.assertEquals(
 			"2027.q1.0", jsonObject.getString("productVersion"));
 		Assertions.assertEquals(
@@ -173,7 +173,7 @@ public class EnvironmentClusterServiceTest {
 			jsonObject.getLong(
 				"r_environmentToEnvironmentCluster_c_environmentId"));
 		Assertions.assertEquals(
-			"2027-01-01T00:00:00Z", jsonObject.getString("startTime"));
+			"2027-01-01T00:00:00Z", jsonObject.getString("startDate"));
 	}
 
 	@Test
@@ -189,7 +189,7 @@ public class EnvironmentClusterServiceTest {
 		Assertions.assertFalse(jsonObject.has("clusterNodeCount"));
 		Assertions.assertFalse(jsonObject.has("hostName"));
 		Assertions.assertFalse(jsonObject.has("productVersion"));
-		Assertions.assertFalse(jsonObject.has("startTime"));
+		Assertions.assertFalse(jsonObject.has("startDate"));
 	}
 
 	private Environment _createEnvironment() {

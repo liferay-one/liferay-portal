@@ -9,6 +9,7 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.constants.CommerceOrderConstants;
 import com.liferay.one.constants.EntitlementConstants;
+import com.liferay.one.constants.LicenseKeyGenerationConstants;
 import com.liferay.one.exception.DuplicateEntitlementException;
 import com.liferay.one.exception.NoSuchEntitlementException;
 import com.liferay.one.model.ActivationKeyScope;
@@ -706,6 +707,21 @@ public class EntitlementService extends OneBaseService {
 				"(endDate eq null or endDate ge ", startInstant, ") and (",
 				StringUtil.merge(statements, " or "),
 				") and (startDate eq null or startDate lt ", endInstant, ")"));
+	}
+
+	public boolean hasActiveDXPEntitlement(
+			String projectExternalReferenceCode, String type)
+		throws Exception {
+
+		List<Entitlement> entitlements = _getActiveEntitlements(
+			StringBundler.concat(
+				"(licenseKeyFamily eq '",
+				LicenseKeyGenerationConstants.LICENSE_KEY_FAMILY_DXP,
+				"') and (licenseKeyType eq '", escapeODataString(type),
+				"') and (r_projectToEntitlement_c_projectERC eq '",
+				escapeODataString(projectExternalReferenceCode), "')"));
+
+		return !entitlements.isEmpty();
 	}
 
 	public boolean hasActiveEntitlement(

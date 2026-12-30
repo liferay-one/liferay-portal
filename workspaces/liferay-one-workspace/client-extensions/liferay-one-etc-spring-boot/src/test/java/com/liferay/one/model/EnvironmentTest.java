@@ -5,6 +5,8 @@
 
 package com.liferay.one.model;
 
+import com.liferay.one.constants.EnvironmentConstants;
+
 import java.time.Instant;
 
 import java.util.Collections;
@@ -76,7 +78,7 @@ public class EnvironmentTest {
 			).put(
 				"id", 8L
 			).put(
-				"lastHeartbeatAt", "2026-05-01T10:00:00Z"
+				"lastCheckInDate", "2026-05-01T10:00:00Z"
 			).put(
 				"name", "Production"
 			).put(
@@ -111,7 +113,7 @@ public class EnvironmentTest {
 		Assertions.assertEquals(8L, environment.getId());
 		Assertions.assertEquals(
 			Instant.parse("2026-05-01T10:00:00Z"),
-			environment.getLastHeartbeatAtInstant());
+			environment.getLastCheckInDateInstant());
 		Assertions.assertEquals("Production", environment.getName());
 		Assertions.assertEquals("saas", environment.getOffering());
 		Assertions.assertEquals("2027.Q1.0", environment.getProductVersion());
@@ -124,11 +126,37 @@ public class EnvironmentTest {
 	}
 
 	@Test
-	public void testLastHeartbeatAtInstantIsNullWhenBlank() {
+	public void testIsDeactivated() {
+		Assertions.assertTrue(
+			_createEnvironment(
+				"activationStatus",
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE
+			).isDeactivated());
+		Assertions.assertFalse(
+			_createEnvironment(
+				"activationStatus",
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE
+			).isDeactivated());
+	}
+
+	@Test
+	public void testIsDeveloper() {
+		Assertions.assertTrue(
+			_createEnvironment(
+				"type", EnvironmentConstants.TYPE_DEVELOPER
+			).isDeveloper());
+		Assertions.assertFalse(
+			_createEnvironment(
+				"type", EnvironmentConstants.TYPE_PRODUCTION
+			).isDeveloper());
+	}
+
+	@Test
+	public void testLastCheckInDateInstantIsNullWhenBlank() {
 		Assertions.assertNull(
 			_createEnvironment(
-				"lastHeartbeatAt", ""
-			).getLastHeartbeatAtInstant());
+				"lastCheckInDate", ""
+			).getLastCheckInDateInstant());
 	}
 
 	private Environment _createEnvironment(String key, String value) {

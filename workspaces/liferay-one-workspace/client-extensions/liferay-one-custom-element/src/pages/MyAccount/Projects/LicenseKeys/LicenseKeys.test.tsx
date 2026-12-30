@@ -159,7 +159,7 @@ function mockDXPActivationCodes(
 	activationCodes: {
 		activationStatus: string;
 		installationId: string;
-		lastHeartbeatAt?: string;
+		lastCheckInDate?: string;
 		productVersion?: string;
 	}[]
 ) {
@@ -366,7 +366,7 @@ describe('[ROUTE-MY-ACCOUNT-ACTIVATION] LicenseKeys', () => {
 			{
 				activationStatus: 'active',
 				installationId: 'INSTALLATION-ACTIVE',
-				lastHeartbeatAt: '2026-11-19T20:00:00Z',
+				lastCheckInDate: '2026-11-19T20:00:00Z',
 				productVersion: '2027.Q1.0',
 			},
 		]);
@@ -391,7 +391,7 @@ describe('[ROUTE-MY-ACCOUNT-ACTIVATION] LicenseKeys', () => {
 			{
 				activationStatus: 'active',
 				installationId: 'INSTALLATION-ACTIVE',
-				lastHeartbeatAt: '2026-11-19T20:00:00Z',
+				lastCheckInDate: '2026-11-19T20:00:00Z',
 				productVersion: '2027.Q1.0',
 			},
 		]);

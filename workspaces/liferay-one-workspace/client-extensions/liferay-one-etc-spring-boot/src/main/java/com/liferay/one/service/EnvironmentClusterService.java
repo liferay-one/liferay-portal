@@ -45,7 +45,7 @@ public class EnvironmentClusterService extends OneBaseService {
 		for (long environmentClusterId :
 				getAllProjectedItems(
 					"/o/c/environmentclusters", "id",
-					"lastHeartbeatAt lt " + _toString(instant),
+					"lastCheckInDate lt " + _toString(instant),
 					jsonObject -> jsonObject.getLong("id"))) {
 
 			_deleteEnvironmentCluster(environmentClusterId);
@@ -61,7 +61,7 @@ public class EnvironmentClusterService extends OneBaseService {
 
 		StringBundler sb = new StringBundler((environments.size() * 4) + 3);
 
-		sb.append("(lastHeartbeatAt ge ");
+		sb.append("(lastCheckInDate ge ");
 		sb.append(
 			_toString(
 				Instant.now(
@@ -93,8 +93,8 @@ public class EnvironmentClusterService extends OneBaseService {
 	public void updateCheckIn(
 			String bootId, Integer clusterNodeCount, Environment environment,
 			String hostName, String installationId,
-			Instant lastHeartbeatAtInstant, String productVersion,
-			Instant startTimeInstant)
+			Instant lastCheckInDateInstant, String productVersion,
+			Instant startDateInstant)
 		throws Exception {
 
 		put(
@@ -109,14 +109,14 @@ public class EnvironmentClusterService extends OneBaseService {
 			).put(
 				"installationId", installationId
 			).put(
-				"lastHeartbeatAt", _toString(lastHeartbeatAtInstant)
+				"lastCheckInDate", _toString(lastCheckInDateInstant)
 			).put(
 				"productVersion", productVersion
 			).put(
 				"r_environmentToEnvironmentCluster_c_environmentId",
 				environment.getId()
 			).put(
-				"startTime", _toString(startTimeInstant)
+				"startDate", _toString(startDateInstant)
 			).toString(),
 			UriComponentsBuilder.fromPath(
 				"/o/c/environmentclusters/by-external-reference-code" +

@@ -5,6 +5,7 @@
 
 package com.liferay.one.model;
 
+import com.liferay.one.constants.EnvironmentConstants;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.time.Instant;
@@ -12,6 +13,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -40,6 +42,16 @@ public final class Environment {
 		_externalEnvironmentId = jsonObject.optString("externalEnvironmentId");
 		_externalReferenceCode = jsonObject.optString("externalReferenceCode");
 		_id = jsonObject.getLong("id");
+
+		String lastCheckInDate = jsonObject.optString("lastCheckInDate");
+
+		if (Validator.isNull(lastCheckInDate)) {
+			_lastCheckInDateInstant = null;
+		}
+		else {
+			_lastCheckInDateInstant = Instant.parse(lastCheckInDate);
+		}
+
 		_name = jsonObject.optString("name");
 		_offering = jsonObject.optString("offering");
 		_productVersion = jsonObject.optString("productVersion");
@@ -50,15 +62,6 @@ public final class Environment {
 		_requestedVersion = jsonObject.optString("requestedVersion");
 		_type = jsonObject.optString("type");
 		_userId = jsonObject.optLong("r_userToEnvironment_userId");
-
-		String lastHeartbeatAt = jsonObject.optString("lastHeartbeatAt");
-
-		if (Validator.isNull(lastHeartbeatAt)) {
-			_lastHeartbeatAtInstant = null;
-		}
-		else {
-			_lastHeartbeatAtInstant = Instant.parse(lastHeartbeatAt);
-		}
 	}
 
 	public long getAccountEntryId() {
@@ -101,8 +104,8 @@ public final class Environment {
 		return _id;
 	}
 
-	public Instant getLastHeartbeatAtInstant() {
-		return _lastHeartbeatAtInstant;
+	public Instant getLastCheckInDateInstant() {
+		return _lastCheckInDateInstant;
 	}
 
 	public String getName() {
@@ -141,13 +144,19 @@ public final class Environment {
 		return _userId;
 	}
 
+	public boolean isDeactivated() {
+		return Objects.equals(
+			_activationStatus, EnvironmentConstants.ACTIVATION_STATUS_INACTIVE);
+	}
+
+	public boolean isDeveloper() {
+		return Objects.equals(_type, EnvironmentConstants.TYPE_DEVELOPER);
+	}
+
 	private List<Long> _toLongs(String json) {
 		if (Validator.isNull(json)) {
 			return Collections.emptyList();
 		}
-
-		// An unreadable value leaves the environment without a bundle rather
-		// than failing every endpoint that lists environments for its project.
 
 		try {
 			JSONArray jsonArray = new JSONArray(json);
@@ -183,7 +192,7 @@ public final class Environment {
 	private final String _externalEnvironmentId;
 	private final String _externalReferenceCode;
 	private final long _id;
-	private final Instant _lastHeartbeatAtInstant;
+	private final Instant _lastCheckInDateInstant;
 	private final String _name;
 	private final String _offering;
 	private final String _productVersion;

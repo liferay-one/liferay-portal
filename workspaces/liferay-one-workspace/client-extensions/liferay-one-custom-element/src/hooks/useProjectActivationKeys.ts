@@ -37,7 +37,7 @@ export type ProjectActivationKey = {
 	expirationDate: string;
 	expirationDateValue: string;
 	id: string;
-	lastHeartbeatAt?: string;
+	lastCheckInDate?: string;
 	licenseKeyFamily: string;
 	licenseKeyId?: string;
 	name: string;

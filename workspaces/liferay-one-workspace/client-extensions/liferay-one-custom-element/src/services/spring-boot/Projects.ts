@@ -23,7 +23,7 @@ export type DXPActivationCode = {
 	activationStatus: string;
 	environmentId: string;
 	installationId: string;
-	lastHeartbeatAt?: string;
+	lastCheckInDate?: string;
 	productVersion?: string;
 };
 

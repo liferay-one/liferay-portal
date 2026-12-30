@@ -3367,14 +3367,14 @@
 				{
 					"DBType": "Date",
 					"businessType": "DateTime",
-					"externalReferenceCode": "C_ENVIRONMENT_LAST_HEARTBEAT_AT",
+					"externalReferenceCode": "C_ENVIRONMENT_LAST_CHECK_IN_DATE",
 					"indexed": true,
 					"indexedAsKeyword": false,
 					"indexedLanguageId": "",
 					"label": {
-						"en_US": "Last Heartbeat At"
+						"en_US": "Last Check In Date"
 					},
-					"name": "lastHeartbeatAt",
+					"name": "lastCheckInDate",
 					"objectFieldSettings": [
 						{
 							"name": "timeStorage",
@@ -3944,14 +3944,14 @@
 				{
 					"DBType": "Date",
 					"businessType": "DateTime",
-					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_LAST_HEARTBEAT_AT",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_LAST_CHECK_IN_DATE",
 					"indexed": true,
 					"indexedAsKeyword": false,
 					"indexedLanguageId": "",
 					"label": {
-						"en_US": "Last Heartbeat At"
+						"en_US": "Last Check In Date"
 					},
-					"name": "lastHeartbeatAt",
+					"name": "lastCheckInDate",
 					"objectFieldSettings": [
 						{
 							"name": "timeStorage",
@@ -3984,14 +3984,14 @@
 				{
 					"DBType": "Date",
 					"businessType": "DateTime",
-					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_START_TIME",
+					"externalReferenceCode": "C_ENVIRONMENT_CLUSTER_START_DATE",
 					"indexed": true,
 					"indexedAsKeyword": false,
 					"indexedLanguageId": "",
 					"label": {
-						"en_US": "Start Time"
+						"en_US": "Start Date"
 					},
-					"name": "startTime",
+					"name": "startDate",
 					"objectFieldSettings": [
 						{
 							"name": "timeStorage",
@@ -4054,16 +4054,16 @@
 						},
 						{
 							"label": {
-								"en_US": "Start Time"
+								"en_US": "Start Date"
 							},
-							"objectFieldName": "startTime",
+							"objectFieldName": "startDate",
 							"priority": 5
 						},
 						{
 							"label": {
-								"en_US": "Last Heartbeat At"
+								"en_US": "Last Check In Date"
 							},
-							"objectFieldName": "lastHeartbeatAt",
+							"objectFieldName": "lastCheckInDate",
 							"priority": 6
 						}
 					]

@@ -959,7 +959,7 @@ Object name `Environment`. REST `/o/c/environments`. Title field `hostName`. Acc
 | `githubUsername` | Text | |
 | `hostName` | Text | |
 | `ipAddresses` | LongText | |
-| `lastHeartbeatAt` | DateTime | |
+| `lastCheckInDate` | DateTime | |
 | `macAddresses` | LongText | |
 | `name` | Text | |
 | `offering` | Text | |

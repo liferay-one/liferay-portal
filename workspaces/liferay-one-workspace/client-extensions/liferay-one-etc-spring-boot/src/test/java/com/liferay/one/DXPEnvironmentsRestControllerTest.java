@@ -287,7 +287,10 @@ public class DXPEnvironmentsRestControllerTest {
 					_ACTIVATION_CODE,
 					activationCodeJSONObject.getString("activationCode"));
 				Assertions.assertFalse(
-					activationCodeJSONObject.has("lastHeartbeatAt"));
+					activationCodeJSONObject.has("lastCheckInDate"));
+				Assertions.assertEquals(
+					EnvironmentConstants.TYPE_PRODUCTION,
+					activationCodeJSONObject.getString("type"));
 				Assertions.assertFalse(
 					activationCodeJSONObject.has("productVersion"));
 
@@ -333,7 +336,7 @@ public class DXPEnvironmentsRestControllerTest {
 						"activationStatus",
 						EnvironmentConstants.ACTIVATION_STATUS_ACTIVE
 					).put(
-						"lastHeartbeatAt", "2026-11-19T20:00:00Z"
+						"lastCheckInDate", "2026-11-19T20:00:00Z"
 					).put(
 						"productVersion", "2027.Q1.0"
 					)))
@@ -368,7 +371,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 			Assertions.assertEquals(
 				"2026-11-19T20:00:00Z",
-				activationCodeJSONObject.getString("lastHeartbeatAt"));
+				activationCodeJSONObject.getString("lastCheckInDate"));
 			Assertions.assertEquals(
 				"2027.Q1.0",
 				activationCodeJSONObject.getString("productVersion"));
@@ -610,8 +613,7 @@ public class DXPEnvironmentsRestControllerTest {
 		ProblemDetail problemDetail = (ProblemDetail)responseEntity.getBody();
 
 		Assertions.assertEquals(
-			"Project PRJCT-005 has no production DXP installation left to " +
-				"activate",
+			"There are no production DXP installations left to activate",
 			problemDetail.getDetail());
 
 		_verifyNotDeactivated();
@@ -956,6 +958,8 @@ public class DXPEnvironmentsRestControllerTest {
 			).claim(
 				"activationCode", _ACTIVATION_CODE
 			).claim(
+				"bootId", "BOOT-1"
+			).claim(
 				"installationId", _installationId
 			).claim(
 				"publicKey", _getPublicKey(_keyPair)
@@ -1050,6 +1054,8 @@ public class DXPEnvironmentsRestControllerTest {
 								).claim(
 									"activationCode", _ACTIVATION_CODE
 								).claim(
+									"bootId", "BOOT-1"
+								).claim(
 									"installationId", installationId
 								).claim(
 									"publicKey", _getPublicKey(_keyPair)
@@ -1129,6 +1135,43 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertEquals(
 			"The request is missing a required value",
 			invalidDXPRequestException.getMessage());
+
+		_verifyNotActivated();
+	}
+
+	@Test
+	public void testPostDXPInstallationsActivationWithoutBootId()
+		throws Exception {
+
+		_mockEnvironmentByActivationCode(_createPendingEnvironment());
+
+		for (String bootId : new String[] {null, StringPool.BLANK}) {
+			InvalidDXPRequestException invalidDXPRequestException =
+				Assertions.assertThrows(
+					InvalidDXPRequestException.class,
+					() ->
+						_dxpEnvironmentsRestController.
+							postDXPInstallationsActivation(
+								_installationId,
+								_createSignedJWT(
+									_keyPair,
+									new JWTClaimsSet.Builder(
+									).claim(
+										"activationCode", _ACTIVATION_CODE
+									).claim(
+										"bootId", bootId
+									).claim(
+										"installationId", _installationId
+									).claim(
+										"publicKey", _getPublicKey(_keyPair)
+									).expirationTime(
+										_getExpirationDate()
+									).build())));
+
+			Assertions.assertEquals(
+				"The request is missing a required value",
+				invalidDXPRequestException.getMessage());
+		}
 
 		_verifyNotActivated();
 	}
@@ -2317,6 +2360,12 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
+		JSONObject jsonObject = new JSONObject(
+			(String)responseEntity.getBody());
+
+		Assertions.assertEquals(
+			EnvironmentConstants.TYPE_PRODUCTION, jsonObject.getString("type"));
+
 		Mockito.when(
 			_environmentService.getDXPEnvironments(
 				_PROJECT_EXTERNAL_REFERENCE_CODE)
@@ -2390,6 +2439,8 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(
 			_ACTIVATION_CODE, jsonObject.getString("activationCode"));
+		Assertions.assertEquals(
+			EnvironmentConstants.TYPE_DEVELOPER, jsonObject.getString("type"));
 	}
 
 	@Test
@@ -2778,6 +2829,8 @@ public class DXPEnvironmentsRestControllerTest {
 			new JWTClaimsSet.Builder(
 			).claim(
 				"activationCode", _ACTIVATION_CODE
+			).claim(
+				"bootId", "BOOT-1"
 			).claim(
 				"installationId", _getInstallationId(publicKeyPair)
 			).claim(
@@ -3216,6 +3269,21 @@ public class DXPEnvironmentsRestControllerTest {
 		).thenReturn(
 			List.of(_createDXPEntitlement(type))
 		);
+
+		Mockito.when(
+			_entitlementService.hasActiveDXPEntitlement(
+				Mockito.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
+				Mockito.anyString())
+		).thenReturn(
+			false
+		);
+
+		Mockito.when(
+			_entitlementService.hasActiveDXPEntitlement(
+				_PROJECT_EXTERNAL_REFERENCE_CODE, type)
+		).thenReturn(
+			true
+		);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -3355,10 +3423,15 @@ public class DXPEnvironmentsRestControllerTest {
 
 		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_DEVELOPER);
 		_mockDXPEntitlement(EnvironmentConstants.TYPE_DEVELOPER);
-		_mockEnvironmentByActivationCode(environments[0]);
-
 		Mockito.when(
 			_environmentService.getDXPDeveloperEnvironments(_ACTIVATION_CODE)
+		).thenReturn(
+			List.of(environments)
+		);
+
+		Mockito.when(
+			_environmentService.getDXPEnvironmentsByActivationCode(
+				_ACTIVATION_CODE)
 		).thenReturn(
 			List.of(environments)
 		);
@@ -3368,10 +3441,10 @@ public class DXPEnvironmentsRestControllerTest {
 		throws Exception {
 
 		Mockito.when(
-			_environmentService.fetchDXPEnvironmentByActivationCode(
+			_environmentService.getDXPEnvironmentsByActivationCode(
 				_ACTIVATION_CODE)
 		).thenReturn(
-			environment
+			List.of(environment)
 		);
 	}
 

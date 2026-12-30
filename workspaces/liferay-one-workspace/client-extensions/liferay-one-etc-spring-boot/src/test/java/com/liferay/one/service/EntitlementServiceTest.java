@@ -13,11 +13,14 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.one.constants.CommerceOrderConstants;
 import com.liferay.one.constants.CommerceOrderItemConstants;
 import com.liferay.one.constants.EntitlementConstants;
+import com.liferay.one.constants.EnvironmentConstants;
+import com.liferay.one.constants.LicenseKeyGenerationConstants;
 import com.liferay.one.model.ActivationKeyScope;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.EntitlementDefinition;
 import com.liferay.one.model.OveragePricing;
 import com.liferay.one.util.KeyedLock;
+import com.liferay.petra.string.StringBundler;
 
 import java.math.BigDecimal;
 
@@ -1799,6 +1802,51 @@ public class EntitlementServiceTest {
 						"(startDate eq null or startDate lt " +
 							"2026-12-01T00:00:00Z)"
 		);
+	}
+
+	@Test
+	public void testHasActiveDXPEntitlement() throws Exception {
+		ArgumentCaptor<String> filterCaptor = ArgumentCaptor.forClass(
+			String.class);
+
+		Mockito.doReturn(
+			Collections.emptyList()
+		).when(
+			_entitlementService
+		).getEntitlements(
+			filterCaptor.capture()
+		);
+
+		Assertions.assertFalse(
+			_entitlementService.hasActiveDXPEntitlement(
+				"x'y", EnvironmentConstants.TYPE_DEVELOPER));
+
+		String filterString = filterCaptor.getValue();
+
+		Assertions.assertTrue(
+			filterString.contains(
+				StringBundler.concat(
+					"(licenseKeyFamily eq '",
+					LicenseKeyGenerationConstants.LICENSE_KEY_FAMILY_DXP,
+					"') and (licenseKeyType eq '",
+					EnvironmentConstants.TYPE_DEVELOPER,
+					"') and (r_projectToEntitlement_c_projectERC eq 'x''y')")),
+			filterString);
+		Assertions.assertTrue(
+			filterString.contains(_FILTER_STRING_TERMINATION_STATUS),
+			filterString);
+
+		Mockito.doReturn(
+			List.of(Mockito.mock(Entitlement.class))
+		).when(
+			_entitlementService
+		).getEntitlements(
+			Mockito.anyString()
+		);
+
+		Assertions.assertTrue(
+			_entitlementService.hasActiveDXPEntitlement(
+				"x'y", EnvironmentConstants.TYPE_DEVELOPER));
 	}
 
 	@Test

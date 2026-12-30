@@ -171,17 +171,6 @@ public class EnvironmentService extends OneBaseService {
 				"')"));
 	}
 
-	public Environment fetchDXPEnvironmentByActivationCode(
-			String activationCode)
-		throws Exception {
-
-		return fetchEnvironment(
-			StringBundler.concat(
-				"(activationCode eq '", escapeODataString(activationCode),
-				"') and (offering eq '", EnvironmentConstants.OFFERING_DXP,
-				"')"));
-	}
-
 	public Environment fetchEnvironment(String filterString) throws Exception {
 		String response = get(
 			getAuthorization(),
@@ -256,6 +245,17 @@ public class EnvironmentService extends OneBaseService {
 				"(offering eq '", EnvironmentConstants.OFFERING_DXP,
 				"') and (r_projectToEnvironment_c_projectERC eq '",
 				escapeODataString(projectExternalReferenceCode), "')"));
+	}
+
+	public List<Environment> getDXPEnvironmentsByActivationCode(
+			String activationCode)
+		throws Exception {
+
+		return getEnvironments(
+			StringBundler.concat(
+				"(activationCode eq '", escapeODataString(activationCode),
+				"') and (offering eq '", EnvironmentConstants.OFFERING_DXP,
+				"')"));
 	}
 
 	public List<Environment> getDXPEnvironmentsByInstallationId(
@@ -335,15 +335,15 @@ public class EnvironmentService extends OneBaseService {
 	}
 
 	public void updateDXPEnvironmentCheckIn(
-			long id, Instant lastHeartbeatAtInstant, String productVersion)
+			long id, Instant lastCheckInDateInstant, String productVersion)
 		throws Exception {
 
 		_patchEnvironment(
 			id,
 			new JSONObject(
 			).put(
-				"lastHeartbeatAt",
-				lastHeartbeatAtInstant.truncatedTo(
+				"lastCheckInDate",
+				lastCheckInDateInstant.truncatedTo(
 					ChronoUnit.SECONDS
 				).toString()
 			).put(

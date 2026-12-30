@@ -479,7 +479,7 @@ Not account restricted: `accountEntryToEnvironment` is `disassociate`, and Lifer
 | `requestedVersion` | string | Product version the environment asked for |
 | `productVersion` | string | Product version the environment last reported on check-in, such as the DXP version from the manifest request |
 | `bundledEntitlementIds` | longtext | Entitlement IDs the environment consumes, set by `CloudRestController` |
-| `lastHeartbeatAt` | datetime | Cloud only |
+| `lastCheckInDate` | datetime | Cloud only |
 | `currentEntitlementHash` | string | Identity hash; enables change detection on heartbeat |
 | `hostName` | string | On-prem only |
 | `domains` | string | On-prem only; allowed domain list |

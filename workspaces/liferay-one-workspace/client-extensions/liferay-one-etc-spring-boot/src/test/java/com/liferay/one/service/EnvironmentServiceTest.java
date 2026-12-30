@@ -305,6 +305,27 @@ public class EnvironmentServiceTest {
 	}
 
 	@Test
+	public void testGetDXPEnvironmentsByActivationCode() throws Exception {
+		Mockito.doReturn(
+			List.of()
+		).when(
+			_environmentService
+		).getEnvironments(
+			Mockito.anyString()
+		);
+
+		_environmentService.getDXPEnvironmentsByActivationCode("x'y");
+
+		Mockito.verify(
+			_environmentService
+		).getEnvironments(
+			StringBundler.concat(
+				"(activationCode eq 'x''y') and (offering eq '",
+				EnvironmentConstants.OFFERING_DXP, "')")
+		);
+	}
+
+	@Test
 	public void testGetDXPEnvironmentsByInstallationId() throws Exception {
 		Mockito.doReturn(
 			List.of()
@@ -373,7 +394,7 @@ public class EnvironmentServiceTest {
 
 		Assertions.assertEquals(
 			"2027-01-02T03:04:05Z",
-			bodyJSONObject.getString("lastHeartbeatAt"));
+			bodyJSONObject.getString("lastCheckInDate"));
 		Assertions.assertEquals(
 			"2027.q1.0", bodyJSONObject.getString("productVersion"));
 

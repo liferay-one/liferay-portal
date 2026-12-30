@@ -149,7 +149,7 @@ function toDXPActivationKey(
 		expirationDate: toActivationKeyDate(environmentType.endDate),
 		expirationDateValue: toActivationKeyDateValue(environmentType.endDate),
 		id: activationCode.environmentId,
-		lastHeartbeatAt: activationCode.lastHeartbeatAt,
+		lastCheckInDate: activationCode.lastCheckInDate,
 		licenseKeyFamily: DXP_LICENSE_KEY_FAMILY,
 		name: activationCode.installationId,
 		offlineActivated:
@@ -174,9 +174,9 @@ function getCheckIn(row: ProjectActivationKey): string {
 		checkIn.push(row.dxpVersion);
 	}
 
-	if (row.lastHeartbeatAt) {
+	if (row.lastCheckInDate) {
 		checkIn.push(
-			sub('last-check-in-x', formatDateTime(row.lastHeartbeatAt))
+			sub('last-check-in-x', formatDateTime(row.lastCheckInDate))
 		);
 	}
 
