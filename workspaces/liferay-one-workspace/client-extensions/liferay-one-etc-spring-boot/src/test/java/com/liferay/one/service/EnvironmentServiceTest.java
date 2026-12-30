@@ -73,6 +73,79 @@ public class EnvironmentServiceTest {
 	}
 
 	@Test
+	public void testAddActiveEnvironment() throws Exception {
+		TestEnvironmentService testEnvironmentService =
+			new TestEnvironmentService();
+
+		testEnvironmentService.addActiveEnvironment(
+			_ACCOUNT_ENTRY_ID, "CODE-1",
+			EnvironmentConstants.ACTIVATION_MODE_OFFLINE, null,
+			"INSTALLATION-1", EnvironmentConstants.OFFERING_DXP, _PROJECT_ERC,
+			_PEM_PUBLIC_KEY, EnvironmentConstants.TYPE_DEVELOPER, _USER_ID);
+
+		JSONObject bodyJSONObject = new JSONObject(
+			testEnvironmentService._body);
+
+		Assertions.assertEquals(
+			"CODE-1", bodyJSONObject.getString("activationCode"));
+		Assertions.assertEquals(
+			EnvironmentConstants.ACTIVATION_MODE_OFFLINE,
+			bodyJSONObject.getString("activationMode"));
+		Assertions.assertEquals(
+			EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+			bodyJSONObject.getString("activationStatus"));
+		Assertions.assertEquals(
+			"INSTALLATION-1",
+			bodyJSONObject.getString("externalEnvironmentId"));
+		Assertions.assertEquals(
+			EnvironmentConstants.OFFERING_DXP,
+			bodyJSONObject.getString("offering"));
+		Assertions.assertEquals(
+			"publickey", bodyJSONObject.getString("publicKey"));
+		Assertions.assertEquals(
+			_ACCOUNT_ENTRY_ID,
+			bodyJSONObject.getLong(
+				"r_accountEntryToEnvironment_accountEntryId"));
+		Assertions.assertEquals(
+			_PROJECT_ERC,
+			bodyJSONObject.getString("r_projectToEnvironment_c_projectERC"));
+		Assertions.assertEquals(
+			_USER_ID, bodyJSONObject.getLong("r_userToEnvironment_userId"));
+		Assertions.assertEquals(
+			EnvironmentConstants.TYPE_DEVELOPER,
+			bodyJSONObject.getString("type"));
+	}
+
+	@Test
+	public void testAddPendingEnvironment() throws Exception {
+		TestEnvironmentService testEnvironmentService =
+			new TestEnvironmentService();
+
+		testEnvironmentService.addPendingEnvironment(
+			_ACCOUNT_ENTRY_ID, "CODE-1", null,
+			EnvironmentConstants.OFFERING_DXP, _PROJECT_ERC,
+			EnvironmentConstants.TYPE_DEVELOPER, _USER_ID);
+
+		JSONObject bodyJSONObject = new JSONObject(
+			testEnvironmentService._body);
+
+		Assertions.assertEquals(
+			"CODE-1", bodyJSONObject.getString("activationCode"));
+		Assertions.assertEquals(
+			EnvironmentConstants.ACTIVATION_STATUS_PENDING,
+			bodyJSONObject.getString("activationStatus"));
+		Assertions.assertFalse(bodyJSONObject.has("externalEnvironmentId"));
+		Assertions.assertEquals(
+			_USER_ID, bodyJSONObject.getLong("r_userToEnvironment_userId"));
+		Assertions.assertEquals(
+			EnvironmentConstants.TYPE_DEVELOPER,
+			bodyJSONObject.getString("type"));
+
+		Assertions.assertEquals(
+			"/o/c/environments", testEnvironmentService._uri.getPath());
+	}
+
+	@Test
 	public void testFetchCloudNativeEnvironmentByActivationCodeEscapesQuotes()
 		throws Exception {
 
@@ -184,6 +257,51 @@ public class EnvironmentServiceTest {
 		Assertions.assertNull(
 			_environmentService.fetchCloudNativeEnvironmentByEnvironmentId(
 				"CNE-1"));
+	}
+
+	@Test
+	public void testFetchDXPDeveloperEnvironment() throws Exception {
+		Mockito.doReturn(
+			null
+		).when(
+			_environmentService
+		).fetchEnvironment(
+			Mockito.anyString()
+		);
+
+		_environmentService.fetchDXPDeveloperEnvironment("x'y", _USER_ID);
+
+		Mockito.verify(
+			_environmentService
+		).fetchEnvironment(
+			StringBundler.concat(
+				"(offering eq '", EnvironmentConstants.OFFERING_DXP,
+				"') and (r_projectToEnvironment_c_projectERC eq 'x''y') and ",
+				"(r_userToEnvironment_userId eq '", _USER_ID,
+				"') and (type eq '", EnvironmentConstants.TYPE_DEVELOPER, "')")
+		);
+	}
+
+	@Test
+	public void testGetDXPDeveloperEnvironments() throws Exception {
+		Mockito.doReturn(
+			List.of()
+		).when(
+			_environmentService
+		).getEnvironments(
+			Mockito.anyString()
+		);
+
+		_environmentService.getDXPDeveloperEnvironments("x'y");
+
+		Mockito.verify(
+			_environmentService
+		).getEnvironments(
+			StringBundler.concat(
+				"(activationCode eq 'x''y') and (offering eq '",
+				EnvironmentConstants.OFFERING_DXP, "') and (type eq '",
+				EnvironmentConstants.TYPE_DEVELOPER, "')")
+		);
 	}
 
 	@Test
@@ -334,6 +452,8 @@ public class EnvironmentServiceTest {
 
 	private static final String _PROJECT_ERC = "PRJCT-001";
 
+	private static final long _USER_ID = 60001;
+
 	private EnvironmentService _environmentService;
 
 	private static class TestEnvironmentService extends EnvironmentService {
@@ -349,6 +469,14 @@ public class EnvironmentServiceTest {
 			_uri = uri;
 
 			return "{}";
+		}
+
+		@Override
+		protected String post(String authorization, String body, URI uri) {
+			_body = body;
+			_uri = uri;
+
+			return "{\"id\": 7}";
 		}
 
 		@Override

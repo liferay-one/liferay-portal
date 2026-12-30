@@ -49,6 +49,7 @@ public final class Environment {
 		_region = jsonObject.optString("region");
 		_requestedVersion = jsonObject.optString("requestedVersion");
 		_type = jsonObject.optString("type");
+		_userId = jsonObject.optLong("r_userToEnvironment_userId");
 
 		String lastHeartbeatAt = jsonObject.optString("lastHeartbeatAt");
 
@@ -136,6 +137,10 @@ public final class Environment {
 		return _type;
 	}
 
+	public long getUserId() {
+		return _userId;
+	}
+
 	private List<Long> _toLongs(String json) {
 		if (Validator.isNull(json)) {
 			return Collections.emptyList();
@@ -187,5 +192,6 @@ public final class Environment {
 	private final String _region;
 	private final String _requestedVersion;
 	private final String _type;
+	private final long _userId;
 
 }

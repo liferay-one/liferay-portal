@@ -163,9 +163,7 @@ public class EnvironmentService extends OneBaseService {
 
 		return fetchEnvironment(
 			StringBundler.concat(
-				"(activationStatus ne '",
-				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
-				"') and (offering eq '", EnvironmentConstants.OFFERING_DXP,
+				"(offering eq '", EnvironmentConstants.OFFERING_DXP,
 				"') and (r_projectToEnvironment_c_projectERC eq '",
 				escapeODataString(projectExternalReferenceCode),
 				"') and (r_userToEnvironment_userId eq '", userId,
@@ -236,6 +234,17 @@ public class EnvironmentService extends OneBaseService {
 				"(offering eq '", EnvironmentConstants.OFFERING_CLOUD_NATIVE,
 				"') and (r_projectToEnvironment_c_projectERC eq '",
 				escapeODataString(projectExternalReferenceCode), "')"));
+	}
+
+	public List<Environment> getDXPDeveloperEnvironments(String activationCode)
+		throws Exception {
+
+		return getEnvironments(
+			StringBundler.concat(
+				"(activationCode eq '", escapeODataString(activationCode),
+				"') and (offering eq '", EnvironmentConstants.OFFERING_DXP,
+				"') and (type eq '", EnvironmentConstants.TYPE_DEVELOPER,
+				"')"));
 	}
 
 	public List<Environment> getDXPEnvironments(
@@ -426,14 +435,7 @@ public class EnvironmentService extends OneBaseService {
 				fieldName, fieldsJSONObject.optString(fieldName));
 		}
 
-		String response = post(
-			getAuthorization(), environmentJSONObject.toString(),
-			UriComponentsBuilder.fromPath(
-				"/o/c/environments"
-			).build(
-			).toUri());
-
-		return new Environment(new JSONObject(response));
+		return _addEnvironment(environmentJSONObject);
 	}
 
 	private Environment _addEnvironment(JSONObject environmentJSONObject)

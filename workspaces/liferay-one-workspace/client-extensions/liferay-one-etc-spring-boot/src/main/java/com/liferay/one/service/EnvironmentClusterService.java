@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.apache.commons.logging.Log;
@@ -51,21 +52,41 @@ public class EnvironmentClusterService extends OneBaseService {
 		}
 	}
 
-	public Set<String> getRunningBootIds(Environment environment)
+	public Set<String> getRunningBootIds(List<Environment> environments)
 		throws Exception {
 
-		Instant instant = Instant.now(
-		).minusMillis(
-			RUNNING_TIME
-		);
+		if (environments.isEmpty()) {
+			return new HashSet<>();
+		}
+
+		StringBundler sb = new StringBundler((environments.size() * 4) + 3);
+
+		sb.append("(lastHeartbeatAt ge ");
+		sb.append(
+			_toString(
+				Instant.now(
+				).minusMillis(
+					RUNNING_TIME
+				)));
+		sb.append(") and (");
+
+		for (int i = 0; i < environments.size(); i++) {
+			if (i > 0) {
+				sb.append(" or ");
+			}
+
+			Environment environment = environments.get(i);
+
+			sb.append("r_environmentToEnvironmentCluster_c_environmentId eq '");
+			sb.append(environment.getId());
+			sb.append("'");
+		}
+
+		sb.append(")");
 
 		return new HashSet<>(
 			getAllProjectedItems(
-				"/o/c/environmentclusters", "bootId",
-				StringBundler.concat(
-					"(lastHeartbeatAt ge ", _toString(instant),
-					") and (r_environmentToEnvironmentCluster_c_environmentId ",
-					"eq '", environment.getId(), "')"),
+				"/o/c/environmentclusters", "bootId", sb.toString(),
 				jsonObject -> jsonObject.getString("bootId")));
 	}
 

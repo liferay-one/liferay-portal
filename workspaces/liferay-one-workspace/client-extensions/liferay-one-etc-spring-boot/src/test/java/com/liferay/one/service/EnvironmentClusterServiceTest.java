@@ -102,7 +102,10 @@ public class EnvironmentClusterServiceTest {
 
 		Assertions.assertEquals(
 			Set.of("BOOT-1", "BOOT-2"),
-			_environmentClusterService.getRunningBootIds(_createEnvironment()));
+			_environmentClusterService.getRunningBootIds(
+				List.of(
+					_createEnvironment(),
+					_createEnvironment("DXPE-2", 2001L))));
 
 		Instant endInstant = Instant.now();
 
@@ -110,8 +113,9 @@ public class EnvironmentClusterServiceTest {
 
 		Assertions.assertTrue(
 			filterString.endsWith(
-				"and (r_environmentToEnvironmentCluster_c_environmentId eq " +
-					"'2000')"));
+				") and (r_environmentToEnvironmentCluster_c_environmentId eq " +
+					"'2000' or r_environmentToEnvironmentCluster_c_" +
+						"environmentId eq '2001')"));
 
 		Instant lastHeartbeatAtInstant = Instant.parse(
 			filterString.substring(
@@ -128,6 +132,14 @@ public class EnvironmentClusterServiceTest {
 		Assertions.assertFalse(
 			lastHeartbeatAtInstant.isAfter(
 				endInstant.minus(Duration.ofHours(7))));
+	}
+
+	@Test
+	public void testGetRunningBootIdsWithoutEnvironments() throws Exception {
+		Assertions.assertEquals(
+			Set.of(), _environmentClusterService.getRunningBootIds(List.of()));
+
+		Assertions.assertNull(_environmentClusterService.filterString);
 	}
 
 	@Test
@@ -181,12 +193,18 @@ public class EnvironmentClusterServiceTest {
 	}
 
 	private Environment _createEnvironment() {
+		return _createEnvironment("DXPE-1", 2000L);
+	}
+
+	private Environment _createEnvironment(
+		String externalReferenceCode, long id) {
+
 		return new Environment(
 			new JSONObject(
 			).put(
-				"externalReferenceCode", "DXPE-1"
+				"externalReferenceCode", externalReferenceCode
 			).put(
-				"id", 2000L
+				"id", id
 			));
 	}
 

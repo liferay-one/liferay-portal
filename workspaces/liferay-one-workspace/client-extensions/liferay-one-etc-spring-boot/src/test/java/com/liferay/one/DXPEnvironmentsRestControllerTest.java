@@ -39,6 +39,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.KeyGenerator;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import com.nimbusds.jose.JWSAlgorithm;
@@ -598,15 +599,14 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
 		Mockito.verify(
-			_environmentClusterService
-		).updateCheckIn(
-			ArgumentMatchers.eq("BOOT-1"), ArgumentMatchers.isNull(),
-			ArgumentMatchers.any(), ArgumentMatchers.isNull(),
-			ArgumentMatchers.eq(_installationId), ArgumentMatchers.any(),
-			ArgumentMatchers.isNull(), ArgumentMatchers.isNull()
+			_environmentService
+		).updateDXPEnvironmentActivation(
+			EnvironmentConstants.ACTIVATION_MODE_ONLINE, _ENVIRONMENT_ID,
+			_installationId, _getPublicKey(_keyPair)
 		);
 
-		_verifyNotActivated();
+		_verifyDeveloperEnvironmentCluster(_ENVIRONMENT_ID, null);
+		_verifyNoDeveloperEnvironmentAdded();
 	}
 
 	@Test
@@ -627,6 +627,70 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	@Test
+	public void testPostDXPInstallationsActivationWithDeveloperActivationCodeOfADeactivatedInstallation()
+		throws Exception {
+
+		_mockDeveloperEnvironments(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				_ENVIRONMENT_ID, _keyPair));
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
+				_installationId, _createDeveloperActivationBody("BOOT-1"));
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+
+		ProblemDetail problemDetail = (ProblemDetail)responseEntity.getBody();
+
+		Assertions.assertEquals(
+			"The installation is deactivated", problemDetail.getDetail());
+
+		_verifyNoDeveloperEnvironmentAdded();
+		_verifyNoEnvironmentCluster();
+		_verifyNotActivated();
+	}
+
+	@Test
+	public void testPostDXPInstallationsActivationWithDeveloperActivationCodeOfADeactivatedPendingEnvironment()
+		throws Exception {
+
+		_mockDeveloperEnvironments(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				_ENVIRONMENT_ID, null));
+		_mockDeveloperEnvironmentAdded(
+			EnvironmentConstants.ACTIVATION_MODE_ONLINE);
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
+				_installationId, _createDeveloperActivationBody("BOOT-1"));
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		_verifyDeveloperEnvironmentCluster(_ADDED_ENVIRONMENT_ID, null);
+		_verifyNotActivated();
+	}
+
+	@Test
+	public void testPostDXPInstallationsActivationWithDeveloperActivationCodeOfARegisteredInstallation()
+		throws Exception {
+
+		_mockRegisteredDeveloperEnvironment();
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
+				_installationId, _createDeveloperActivationBody("BOOT-1"));
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		_verifyDeveloperEnvironmentCluster(_ENVIRONMENT_ID, null);
+		_verifyNoDeveloperEnvironmentAdded();
+		_verifyNotActivated();
+	}
+
+	@Test
 	public void testPostDXPInstallationsActivationWithDeveloperActivationCodeOfARunningServer()
 		throws Exception {
 
@@ -639,6 +703,77 @@ public class DXPEnvironmentsRestControllerTest {
 				_installationId, _createDeveloperActivationBody("BOOT-0"));
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+	}
+
+	@Test
+	public void testPostDXPInstallationsActivationWithDeveloperActivationCodeOfAnOfflineInstallation()
+		throws Exception {
+
+		_mockDeveloperEnvironments(
+			new Environment(
+				_createEnvironmentJSONObject(
+				).put(
+					"activationMode",
+					EnvironmentConstants.ACTIVATION_MODE_OFFLINE
+				).put(
+					"activationStatus",
+					EnvironmentConstants.ACTIVATION_STATUS_ACTIVE
+				).put(
+					"externalEnvironmentId", _installationId
+				).put(
+					"publicKey", _getPublicKey(_keyPair)
+				).put(
+					"type", EnvironmentConstants.TYPE_DEVELOPER
+				)));
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
+				_installationId, _createDeveloperActivationBody("BOOT-1"));
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		Mockito.verify(
+			_environmentService
+		).updateDXPEnvironmentActivation(
+			EnvironmentConstants.ACTIVATION_MODE_ONLINE, _ENVIRONMENT_ID,
+			_installationId, _getPublicKey(_keyPair)
+		);
+
+		_verifyDeveloperEnvironmentCluster(_ENVIRONMENT_ID, null);
+		_verifyNoDeveloperEnvironmentAdded();
+	}
+
+	@Test
+	public void testPostDXPInstallationsActivationWithDeveloperActivationCodeOfAnotherInstallation()
+		throws Exception {
+
+		_mockDeveloperEnvironments(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _ENVIRONMENT_ID,
+				_generateKeyPair()),
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE, 2001L,
+				_generateKeyPair()));
+		_mockDeveloperEnvironmentAdded(
+			EnvironmentConstants.ACTIVATION_MODE_ONLINE);
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
+				_installationId, _createDeveloperActivationBody("BOOT-1"));
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		Mockito.verify(
+			_environmentClusterService
+		).getRunningBootIds(
+			ArgumentMatchers.argThat(
+				environments -> Objects.equals(
+					List.of(_ENVIRONMENT_ID),
+					ListUtil.toList(environments, Environment::getId)))
+		);
+
+		_verifyDeveloperEnvironmentCluster(_ADDED_ENVIRONMENT_ID, null);
+		_verifyNotActivated();
 	}
 
 	@Test
@@ -668,6 +803,7 @@ public class DXPEnvironmentsRestControllerTest {
 			"SERVER_LIMIT_EXCEEDED", properties.get("errorCode"));
 
 		_verifyNoEnvironmentCluster();
+		_verifyNotActivated();
 	}
 
 	@Test
@@ -722,6 +858,37 @@ public class DXPEnvironmentsRestControllerTest {
 			HttpStatus.CONFLICT, responseEntity.getStatusCode());
 
 		_verifyNotActivated();
+	}
+
+	@Test
+	public void testPostDXPInstallationsActivationWithInstallationActivatedWithDeveloperActivationCode()
+		throws Exception {
+
+		_mockEnvironmentByActivationCode(_createPendingEnvironment());
+
+		Mockito.when(
+			_environmentService.getDXPEnvironmentsByInstallationId(
+				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _installationId)
+		).thenReturn(
+			List.of(
+				_createDeveloperEnvironment(
+					EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, 2001L,
+					_keyPair))
+		);
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
+				_installationId, _createActivationBody(_keyPair, _keyPair));
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		Mockito.verify(
+			_environmentService
+		).updateDXPEnvironmentActivation(
+			EnvironmentConstants.ACTIVATION_MODE_ONLINE, _ENVIRONMENT_ID,
+			_installationId, _getPublicKey(_keyPair)
+		);
 	}
 
 	@Test
@@ -1236,7 +1403,7 @@ public class DXPEnvironmentsRestControllerTest {
 	public void testPostDXPInstallationsManifestWithDeveloperActivationCode()
 		throws Exception {
 
-		_mockDeveloperEnvironment();
+		_mockRegisteredDeveloperEnvironment();
 
 		Instant startInstant = Instant.now(
 		).truncatedTo(
@@ -1294,10 +1461,59 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	@Test
+	public void testPostDXPInstallationsManifestWithDeveloperActivationCodeAndAnotherKeyPair()
+		throws Exception {
+
+		_mockRegisteredDeveloperEnvironment();
+
+		String body = _createDeveloperManifestBody(
+			"BOOT-1", _generateKeyPair());
+
+		Assertions.assertThrows(
+			InvalidSignatureException.class,
+			() -> _dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId, body, _mockHttpServletRequest));
+
+		_verifyNoEnvironmentCluster();
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithDeveloperActivationCodeOfADeactivatedInstallation()
+		throws Exception {
+
+		_mockDeveloperEnvironments(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				_ENVIRONMENT_ID, _keyPair));
+		_mockBootIds(_getBootIds(20));
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId, _createDeveloperManifestBody("BOOT-20"),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		JSONObject jsonObject = new JSONObject(
+			(String)responseEntity.getBody());
+
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_DEACTIVATED,
+			_getLicenseStatus(
+				_getPortalLicenseXML(
+					new String(
+						Base64.getDecoder(
+						).decode(
+							jsonObject.getString("licenseXML")
+						),
+						StandardCharsets.UTF_8))));
+	}
+
+	@Test
 	public void testPostDXPInstallationsManifestWithDeveloperActivationCodeOfARunningServer()
 		throws Exception {
 
-		_mockDeveloperEnvironment();
+		_mockRegisteredDeveloperEnvironment();
 
 		_mockBootIds(_getBootIds(20));
 
@@ -1310,10 +1526,28 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	@Test
+	public void testPostDXPInstallationsManifestWithDeveloperActivationCodeOfAnUnregisteredInstallation()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+		_mockDeveloperEnvironment();
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId, _createDeveloperManifestBody("BOOT-1"),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+
+		_verifyNoEnvironmentCluster();
+	}
+
+	@Test
 	public void testPostDXPInstallationsManifestWithDeveloperActivationCodeOverTheBootIdLimit()
 		throws Exception {
 
-		_mockDeveloperEnvironment();
+		_mockRegisteredDeveloperEnvironment();
 
 		_mockBootIds(_getBootIds(20));
 
@@ -1343,6 +1577,47 @@ public class DXPEnvironmentsRestControllerTest {
 			_environmentService, Mockito.never()
 		).updateDXPEnvironmentCheckIn(
 			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
+		);
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithDeveloperEnvironmentOfTheSameInstallation()
+		throws Exception {
+
+		_mockDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
+
+		Mockito.when(
+			_environmentService.getDXPEnvironmentsByInstallationId(
+				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _installationId)
+		).thenReturn(
+			List.of(
+				_createDeveloperEnvironment(
+					EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, 2001L,
+					_keyPair),
+				_createActiveEnvironment(
+					EnvironmentConstants.ACTIVATION_MODE_ONLINE, _keyPair))
+		);
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId, _createSignedBody(_keyPair, "2027.q1.0"),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		Mockito.verify(
+			_environmentService
+		).updateDXPEnvironmentCheckIn(
+			ArgumentMatchers.eq(_ENVIRONMENT_ID), ArgumentMatchers.any(),
+			ArgumentMatchers.eq("2027.q1.0")
+		);
+
+		Mockito.verify(
+			_environmentService, Mockito.never()
+		).updateDXPEnvironmentCheckIn(
+			ArgumentMatchers.eq(2001L), ArgumentMatchers.any(),
 			ArgumentMatchers.any()
 		);
 	}
@@ -1857,6 +2132,31 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	@Test
+	public void testPostDXPProductsVirtualEntryDownloadWithDeveloperEnvironment()
+		throws Exception {
+
+		_mockApp();
+
+		Mockito.when(
+			_environmentService.getDXPEnvironmentsByInstallationId(
+				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _installationId)
+		).thenReturn(
+			List.of(
+				_createDeveloperEnvironment(
+					EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+					_ENVIRONMENT_ID, _keyPair))
+		);
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPProductsVirtualEntryDownload(
+				_PRODUCT_EXTERNAL_REFERENCE_CODE, _VIRTUAL_ENTRY_ID,
+				_createSignedBody(_keyPair, null));
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+	}
+
+	@Test
 	public void testPostProjectsDXPActivationCodes() throws Exception {
 		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
 
@@ -1924,16 +2224,16 @@ public class DXPEnvironmentsRestControllerTest {
 	public void testPostProjectsDXPDeveloperActivationCode() throws Exception {
 		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_DEVELOPER);
 
-		Environment environment = _createDeveloperEnvironment();
+		Environment environment = _createDeveloperEnvironment(
+			EnvironmentConstants.ACTIVATION_STATUS_PENDING, _ENVIRONMENT_ID,
+			null);
 
 		Mockito.when(
-			_environmentService.addActiveEnvironment(
+			_environmentService.addPendingEnvironment(
 				ArgumentMatchers.eq(_ACCOUNT_ID), ArgumentMatchers.anyString(),
-				ArgumentMatchers.isNull(), ArgumentMatchers.isNull(),
 				ArgumentMatchers.isNull(),
 				ArgumentMatchers.eq(EnvironmentConstants.OFFERING_DXP),
 				ArgumentMatchers.eq(_PROJECT_EXTERNAL_REFERENCE_CODE),
-				ArgumentMatchers.isNull(),
 				ArgumentMatchers.eq(EnvironmentConstants.TYPE_DEVELOPER),
 				ArgumentMatchers.eq(_USER_ID))
 		).thenReturn(
@@ -1964,7 +2264,9 @@ public class DXPEnvironmentsRestControllerTest {
 			_environmentService.fetchDXPDeveloperEnvironment(
 				_PROJECT_EXTERNAL_REFERENCE_CODE, _USER_ID)
 		).thenReturn(
-			_createDeveloperEnvironment()
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				_ENVIRONMENT_ID, _keyPair)
 		);
 
 		ResponseEntity<?> responseEntity =
@@ -1982,12 +2284,11 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.never()
-		).addActiveEnvironment(
+		).addPendingEnvironment(
 			ArgumentMatchers.anyLong(), ArgumentMatchers.anyString(),
-			ArgumentMatchers.any(), ArgumentMatchers.any(),
 			ArgumentMatchers.any(), ArgumentMatchers.anyString(),
-			ArgumentMatchers.anyString(), ArgumentMatchers.any(),
-			ArgumentMatchers.anyString(), ArgumentMatchers.anyLong()
+			ArgumentMatchers.anyString(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.anyLong()
 		);
 	}
 
@@ -2007,12 +2308,11 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Mockito.verify(
 			_environmentService, Mockito.never()
-		).addActiveEnvironment(
+		).addPendingEnvironment(
 			ArgumentMatchers.anyLong(), ArgumentMatchers.anyString(),
-			ArgumentMatchers.any(), ArgumentMatchers.any(),
 			ArgumentMatchers.any(), ArgumentMatchers.anyString(),
-			ArgumentMatchers.anyString(), ArgumentMatchers.any(),
-			ArgumentMatchers.anyString(), ArgumentMatchers.anyLong()
+			ArgumentMatchers.anyString(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.anyLong()
 		);
 	}
 
@@ -2134,7 +2434,14 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
-		_verifyNotActivated();
+		Mockito.verify(
+			_environmentService
+		).updateDXPEnvironmentActivation(
+			EnvironmentConstants.ACTIVATION_MODE_OFFLINE, _ENVIRONMENT_ID,
+			_installationId, _getPublicKey(_keyPair)
+		);
+
+		_verifyNoDeveloperEnvironmentAdded();
 
 		Map<String, String> zipEntries = _readZipEntries(responseEntity);
 
@@ -2172,6 +2479,60 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(
 			HttpStatus.UNPROCESSABLE_ENTITY, responseEntity.getStatusCode());
+	}
+
+	@Test
+	public void testPostProjectsDXPOfflineActivationBundleWithDeveloperActivationCodeOfADeactivatedInstallation()
+		throws Exception {
+
+		_mockDeveloperEnvironments(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, 2001L,
+				_generateKeyPair()),
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				_ENVIRONMENT_ID, _keyPair));
+
+		ResponseEntity<?> responseEntity =
+			_postProjectsDXPOfflineActivationBundle(
+				_createActivationToken(_keyPair, _keyPair));
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+
+		_verifyNoDeveloperEnvironmentAdded();
+		_verifyNotActivated();
+	}
+
+	@Test
+	public void testPostProjectsDXPOfflineActivationBundleWithDeveloperActivationCodeOfAnotherInstallation()
+		throws Exception {
+
+		_mockApp();
+		_mockDeveloperEnvironments(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _ENVIRONMENT_ID,
+				_generateKeyPair()));
+		_mockDeveloperEnvironmentAdded(
+			EnvironmentConstants.ACTIVATION_MODE_OFFLINE);
+
+		ResponseEntity<?> responseEntity =
+			_postProjectsDXPOfflineActivationBundle(
+				_createActivationToken(_keyPair, _keyPair));
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		Mockito.verify(
+			_environmentService
+		).addActiveEnvironment(
+			_ACCOUNT_ID, _ACTIVATION_CODE,
+			EnvironmentConstants.ACTIVATION_MODE_OFFLINE, null, _installationId,
+			EnvironmentConstants.OFFERING_DXP, _PROJECT_EXTERNAL_REFERENCE_CODE,
+			_getPublicKey(_keyPair), EnvironmentConstants.TYPE_DEVELOPER,
+			_USER_ID
+		);
+
+		_verifyNotActivated();
 	}
 
 	@Test
@@ -2424,24 +2785,46 @@ public class DXPEnvironmentsRestControllerTest {
 			).build());
 	}
 
-	private Environment _createDeveloperEnvironment() {
-		return new Environment(
-			_createEnvironmentJSONObject(
-			).put(
+	private Environment _createDeveloperEnvironment(
+		String activationStatus, long id, KeyPair keyPair) {
+
+		JSONObject jsonObject = _createEnvironmentJSONObject(
+		).put(
+			"activationStatus", activationStatus
+		).put(
+			"externalReferenceCode", "DXPE-" + id
+		).put(
+			"id", id
+		).put(
+			"r_userToEnvironment_userId", _USER_ID
+		).put(
+			"type", EnvironmentConstants.TYPE_DEVELOPER
+		);
+
+		if (keyPair != null) {
+			jsonObject.put(
 				"activationMode", EnvironmentConstants.ACTIVATION_MODE_ONLINE
 			).put(
-				"activationStatus",
-				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE
+				"externalEnvironmentId", _getInstallationId(keyPair)
 			).put(
-				"type", EnvironmentConstants.TYPE_DEVELOPER
-			));
+				"publicKey", _getPublicKey(keyPair)
+			);
+		}
+
+		return new Environment(jsonObject);
 	}
 
 	private String _createDeveloperManifestBody(String bootId)
 		throws Exception {
 
+		return _createDeveloperManifestBody(bootId, _keyPair);
+	}
+
+	private String _createDeveloperManifestBody(String bootId, KeyPair keyPair)
+		throws Exception {
+
 		return _createSignedJWT(
-			_generateKeyPair(),
+			keyPair,
 			new JWTClaimsSet.Builder(
 			).claim(
 				"activationCode", _ACTIVATION_CODE
@@ -2807,9 +3190,40 @@ public class DXPEnvironmentsRestControllerTest {
 	}
 
 	private void _mockDeveloperEnvironment() throws Exception {
+		_mockDeveloperEnvironments(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_PENDING, _ENVIRONMENT_ID,
+				null));
+	}
+
+	private void _mockDeveloperEnvironmentAdded(String activationMode)
+		throws Exception {
+
+		Mockito.when(
+			_environmentService.addActiveEnvironment(
+				_ACCOUNT_ID, _ACTIVATION_CODE, activationMode, null,
+				_installationId, EnvironmentConstants.OFFERING_DXP,
+				_PROJECT_EXTERNAL_REFERENCE_CODE, _getPublicKey(_keyPair),
+				EnvironmentConstants.TYPE_DEVELOPER, _USER_ID)
+		).thenReturn(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
+				_ADDED_ENVIRONMENT_ID, _keyPair)
+		);
+	}
+
+	private void _mockDeveloperEnvironments(Environment... environments)
+		throws Exception {
+
 		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_DEVELOPER);
 		_mockDXPEntitlement(EnvironmentConstants.TYPE_DEVELOPER);
-		_mockEnvironmentByActivationCode(_createDeveloperEnvironment());
+		_mockEnvironmentByActivationCode(environments[0]);
+
+		Mockito.when(
+			_environmentService.getDXPDeveloperEnvironments(_ACTIVATION_CODE)
+		).thenReturn(
+			List.of(environments)
+		);
 	}
 
 	private void _mockEnvironmentByActivationCode(Environment environment)
@@ -2833,6 +3247,13 @@ public class DXPEnvironmentsRestControllerTest {
 		).thenReturn(
 			environment
 		);
+	}
+
+	private void _mockRegisteredDeveloperEnvironment() throws Exception {
+		_mockDeveloperEnvironments(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _ENVIRONMENT_ID,
+				_keyPair));
 	}
 
 	private ResponseEntity<?> _postProjectsDXPOfflineActivationBundle(
@@ -2885,6 +3306,22 @@ public class DXPEnvironmentsRestControllerTest {
 		return zipEntries;
 	}
 
+	private void _verifyDeveloperEnvironmentCluster(
+			long environmentId, String dxpVersion)
+		throws Exception {
+
+		Mockito.verify(
+			_environmentClusterService
+		).updateCheckIn(
+			ArgumentMatchers.eq("BOOT-1"), ArgumentMatchers.isNull(),
+			ArgumentMatchers.argThat(
+				environment -> environment.getId() == environmentId),
+			ArgumentMatchers.isNull(), ArgumentMatchers.eq(_installationId),
+			ArgumentMatchers.any(), ArgumentMatchers.eq(dxpVersion),
+			ArgumentMatchers.isNull()
+		);
+	}
+
 	private void _verifyEnvironmentCluster(String dxpVersion) throws Exception {
 		Mockito.verify(
 			_environmentClusterService
@@ -2896,6 +3333,18 @@ public class DXPEnvironmentsRestControllerTest {
 			ArgumentMatchers.eq(_installationId), ArgumentMatchers.any(),
 			ArgumentMatchers.eq(dxpVersion),
 			ArgumentMatchers.eq(Instant.ofEpochMilli(_START_TIME))
+		);
+	}
+
+	private void _verifyNoDeveloperEnvironmentAdded() throws Exception {
+		Mockito.verify(
+			_environmentService, Mockito.never()
+		).addActiveEnvironment(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.anyString(), ArgumentMatchers.any(),
+			ArgumentMatchers.anyString(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.anyString(), ArgumentMatchers.anyString(),
+			ArgumentMatchers.anyString(), ArgumentMatchers.anyLong()
 		);
 	}
 
@@ -2931,6 +3380,8 @@ public class DXPEnvironmentsRestControllerTest {
 	private static final long _ACCOUNT_ID = 1000L;
 
 	private static final String _ACTIVATION_CODE = "e9e3f0ef8e4d4a2e";
+
+	private static final long _ADDED_ENVIRONMENT_ID = 2002L;
 
 	private static final String _APP_ENTRY_UUID = "app-entry-uuid-1";
 
