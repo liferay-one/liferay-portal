@@ -8,6 +8,7 @@ package com.liferay.one;
 import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.constants.RoleConstants;
+import com.liferay.one.exception.NoSuchAccountException;
 import com.liferay.one.jira.exception.OrganizationNotFoundException;
 import com.liferay.one.jira.model.JiraOrganization;
 import com.liferay.one.jira.model.JiraSupportIssue;
@@ -170,8 +171,17 @@ public class TicketsTicketAttachmentsRestController
 			}
 		}
 
-		return _projectPermission.contains(
-			actionId, jwt, projectExternalReferenceCode, userAccount);
+		try {
+			return _projectPermission.contains(
+				actionId, jwt, projectExternalReferenceCode, userAccount);
+		}
+		catch (NoSuchAccountException noSuchAccountException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchAccountException);
+			}
+
+			return false;
+		}
 	}
 
 	private static final Log _log = LogFactory.getLog(

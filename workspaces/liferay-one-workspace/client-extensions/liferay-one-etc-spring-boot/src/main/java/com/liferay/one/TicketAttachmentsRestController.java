@@ -12,6 +12,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.constants.RoleConstants;
 import com.liferay.one.exception.FileServerUnavailableException;
+import com.liferay.one.exception.NoSuchAccountException;
 import com.liferay.one.exception.TicketAttachmentAlreadyApprovedException;
 import com.liferay.one.exception.TicketAttachmentNotFoundException;
 import com.liferay.one.jira.constants.IssueConstants;
@@ -945,8 +946,17 @@ public class TicketAttachmentsRestController extends OneBaseRestController {
 			}
 		}
 
-		return _projectPermission.contains(
-			actionId, jwt, projectExternalReferenceCode, userAccount);
+		try {
+			return _projectPermission.contains(
+				actionId, jwt, projectExternalReferenceCode, userAccount);
+		}
+		catch (NoSuchAccountException noSuchAccountException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchAccountException);
+			}
+
+			return false;
+		}
 	}
 
 	private static final String _URL_REGEX =
