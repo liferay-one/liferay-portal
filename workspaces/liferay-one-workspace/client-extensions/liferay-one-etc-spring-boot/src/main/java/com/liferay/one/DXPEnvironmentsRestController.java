@@ -236,12 +236,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		_checkProject(jwt, projectExternalReferenceCode);
 
-		if (getRequiredBoolean(new JSONObject(json), "active")) {
-			return _toResponseEntity(
-				HttpStatus.BAD_REQUEST,
-				"A deactivated DXP environment cannot be reactivated");
-		}
-
 		Environment environment =
 			_environmentService.fetchEnvironmentByExternalReferenceCode(
 				environmentExternalReferenceCode);
@@ -257,9 +251,22 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				HttpStatus.NOT_FOUND, "The DXP environment was not found");
 		}
 
+		if (!getRequiredBoolean(new JSONObject(json), "active")) {
+			return _keyedLock.withLock(
+				_getActivationCodeLockKey(environment.getActivationCode()),
+				() -> _deactivate(environmentExternalReferenceCode));
+		}
+
+		if (_isDeveloper(environment)) {
+			return _keyedLock.withLock(
+				_getActivationCodeLockKey(environment.getActivationCode()),
+				() -> _reactivate(environmentExternalReferenceCode));
+		}
+
 		return _keyedLock.withLock(
-			_getActivationCodeLockKey(environment.getActivationCode()),
-			() -> _deactivate(environmentExternalReferenceCode));
+			_getEnvironmentTypeLockKey(
+				projectExternalReferenceCode, environment.getType()),
+			() -> _reactivate(environmentExternalReferenceCode));
 	}
 
 	@PostMapping("/dxp/installations/{installationId}/activation")
@@ -499,9 +506,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		Project project = _checkProject(jwt, projectExternalReferenceCode);
 
 		Environment environment = _keyedLock.withLock(
-			StringBundler.concat(
-				projectExternalReferenceCode, StringPool.POUND,
-				EnvironmentConstants.OFFERING_DXP, StringPool.POUND, type),
+			_getEnvironmentTypeLockKey(projectExternalReferenceCode, type),
 			() -> {
 				EnvironmentQuota environmentQuota =
 					_environmentQuotaService.getDXPEnvironmentQuota(
@@ -1328,6 +1333,14 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			projectExternalReferenceCode);
 	}
 
+	private String _getEnvironmentTypeLockKey(
+		String projectExternalReferenceCode, String type) {
+
+		return StringBundler.concat(
+			projectExternalReferenceCode, StringPool.POUND,
+			EnvironmentConstants.OFFERING_DXP, StringPool.POUND, type);
+	}
+
 	private int _getLicenseRank(Entitlement entitlement) {
 		if (!Objects.equals(
 				entitlement.getTerminationStatus(),
@@ -1722,6 +1735,74 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 					" with installation ID ", installationId, " for project ",
 					environment.getProjectExternalReferenceCode()));
 		}
+	}
+
+	private ResponseEntity<?> _reactivate(
+			String environmentExternalReferenceCode)
+		throws Exception {
+
+		Environment environment =
+			_environmentService.fetchEnvironmentByExternalReferenceCode(
+				environmentExternalReferenceCode);
+
+		if (!_isDeactivated(environment)) {
+			return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+		}
+
+		String projectExternalReferenceCode =
+			environment.getProjectExternalReferenceCode();
+
+		if (_isDeveloper(environment)) {
+			if (!_hasActiveDeveloperEntitlement(projectExternalReferenceCode)) {
+				return _toResponseEntity(
+					HttpStatus.UNPROCESSABLE_ENTITY,
+					"The developer entitlement of the environment has ended");
+			}
+		}
+		else {
+			EnvironmentQuota environmentQuota =
+				_environmentQuotaService.getDXPEnvironmentQuota(
+					projectExternalReferenceCode, environment.getType());
+
+			if (!environmentQuota.isAvailable()) {
+				return _toResponseEntity(
+					HttpStatus.CONFLICT,
+					StringBundler.concat(
+						"Project ", projectExternalReferenceCode, " has no ",
+						environment.getType(),
+						" DXP installation left to activate"));
+			}
+		}
+
+		String activationStatus =
+			EnvironmentConstants.ACTIVATION_STATUS_PENDING;
+		String installationId = environment.getExternalEnvironmentId();
+
+		if (Validator.isNotNull(installationId)) {
+			activationStatus = EnvironmentConstants.ACTIVATION_STATUS_ACTIVE;
+
+			if (!_isDeveloper(environment) &&
+				_isActivated(installationId, environment.getPublicKey())) {
+
+				return _toResponseEntity(
+					HttpStatus.CONFLICT,
+					"The installation is already activated with another " +
+						"activation code");
+			}
+		}
+
+		_environmentService.updateEnvironmentActivationStatus(
+			activationStatus, null, environment.getId());
+
+		if (_log.isInfoEnabled()) {
+			_log.info(
+				StringBundler.concat(
+					"Reactivated DXP environment ",
+					environmentExternalReferenceCode, " with installation ID ",
+					installationId));
+		}
+
+		return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 	}
 
 	private JSONObject _toActivationCodeJSONObject(Environment environment) {

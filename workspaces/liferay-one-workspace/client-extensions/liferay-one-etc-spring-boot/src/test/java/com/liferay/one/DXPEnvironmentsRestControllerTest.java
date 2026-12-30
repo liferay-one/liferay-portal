@@ -463,18 +463,156 @@ public class DXPEnvironmentsRestControllerTest {
 	public void testPatchProjectsDXPEnvironmentsActiveWithActiveTrue()
 		throws Exception {
 
+		Environment environment = _createDeactivatedEnvironment(
+			EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+			_getPublicKey(_keyPair));
+
+		_mockReactivation(environment);
+
+		Assertions.assertEquals(
+			HttpStatus.NO_CONTENT, _reactivate().getStatusCode());
+
+		Mockito.verify(
+			_environmentService
+		).updateEnvironmentActivationStatus(
+			EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, null, _ENVIRONMENT_ID
+		);
+	}
+
+	@Test
+	public void testPatchProjectsDXPEnvironmentsActiveWithActiveTrueAndADeveloperEnvironment()
+		throws Exception {
+
+		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_DEVELOPER);
 		_mockEnvironmentByExternalReferenceCode(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				_ENVIRONMENT_ID, _keyPair));
+
+		Assertions.assertEquals(
+			HttpStatus.NO_CONTENT, _reactivate().getStatusCode());
+
+		Mockito.verify(
+			_environmentService
+		).updateEnvironmentActivationStatus(
+			EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, null, _ENVIRONMENT_ID
+		);
+	}
+
+	@Test
+	public void testPatchProjectsDXPEnvironmentsActiveWithActiveTrueAndADeveloperEnvironmentAfterTheEntitlementEnds()
+		throws Exception {
+
+		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_NONPRODUCTION);
+		_mockEnvironmentByExternalReferenceCode(
+			_createDeveloperEnvironment(
+				EnvironmentConstants.ACTIVATION_STATUS_INACTIVE,
+				_ENVIRONMENT_ID, _keyPair));
+
+		Assertions.assertEquals(
+			HttpStatus.UNPROCESSABLE_ENTITY, _reactivate().getStatusCode());
+
+		_verifyNotDeactivated();
+	}
+
+	@Test
+	public void testPatchProjectsDXPEnvironmentsActiveWithActiveTrueAndAPendingEnvironment()
+		throws Exception {
+
+		_mockReactivation(
+			new Environment(
+				_createEnvironmentJSONObject().put(
+					"activationStatus",
+					EnvironmentConstants.ACTIVATION_STATUS_INACTIVE)));
+
+		Assertions.assertEquals(
+			HttpStatus.NO_CONTENT, _reactivate().getStatusCode());
+
+		Mockito.verify(
+			_environmentService
+		).updateEnvironmentActivationStatus(
+			EnvironmentConstants.ACTIVATION_STATUS_PENDING, null,
+			_ENVIRONMENT_ID
+		);
+	}
+
+	@Test
+	public void testPatchProjectsDXPEnvironmentsActiveWithActiveTrueAndAnActiveEnvironment()
+		throws Exception {
+
+		_mockReactivation(
+			_createActiveEnvironment(
+				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+				_getPublicKey(_keyPair)));
+
+		Assertions.assertEquals(
+			HttpStatus.NO_CONTENT, _reactivate().getStatusCode());
+
+		_verifyNotDeactivated();
+	}
+
+	@Test
+	public void testPatchProjectsDXPEnvironmentsActiveWithActiveTrueAndInstallationActivated()
+		throws Exception {
+
+		_mockReactivation(
 			_createDeactivatedEnvironment(
 				EnvironmentConstants.ACTIVATION_MODE_ONLINE,
 				_getPublicKey(_keyPair)));
 
-		ResponseEntity<?> responseEntity =
-			_dxpEnvironmentsRestController.patchProjectsDXPEnvironmentsActive(
-				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
-				_PROJECT_EXTERNAL_REFERENCE_CODE, "{\"active\": true}");
+		Mockito.when(
+			_environmentService.getDXPEnvironmentsByInstallationId(
+				EnvironmentConstants.ACTIVATION_MODE_OFFLINE,
+				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, _installationId)
+		).thenReturn(
+			List.of(
+				_createActiveEnvironment(
+					EnvironmentConstants.ACTIVATION_MODE_OFFLINE, _keyPair))
+		);
+
+		ResponseEntity<?> responseEntity = _reactivate();
 
 		Assertions.assertEquals(
-			HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+			HttpStatus.CONFLICT, responseEntity.getStatusCode());
+
+		ProblemDetail problemDetail = (ProblemDetail)responseEntity.getBody();
+
+		Assertions.assertEquals(
+			"The installation is already activated with another activation " +
+				"code",
+			problemDetail.getDetail());
+
+		_verifyNotDeactivated();
+	}
+
+	@Test
+	public void testPatchProjectsDXPEnvironmentsActiveWithActiveTrueAndNoQuotaLeft()
+		throws Exception {
+
+		Environment environment = _createDeactivatedEnvironment(
+			EnvironmentConstants.ACTIVATION_MODE_ONLINE,
+			_getPublicKey(_keyPair));
+
+		_mockReactivation(environment);
+
+		Mockito.when(
+			_environmentService.getDXPEnvironments(
+				_PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			List.of(environment, _createPendingEnvironment())
+		);
+
+		ResponseEntity<?> responseEntity = _reactivate();
+
+		Assertions.assertEquals(
+			HttpStatus.CONFLICT, responseEntity.getStatusCode());
+
+		ProblemDetail problemDetail = (ProblemDetail)responseEntity.getBody();
+
+		Assertions.assertEquals(
+			"Project PRJCT-005 has no production DXP installation left to " +
+				"activate",
+			problemDetail.getDetail());
 
 		_verifyNotDeactivated();
 	}
@@ -3249,6 +3387,18 @@ public class DXPEnvironmentsRestControllerTest {
 		);
 	}
 
+	private void _mockReactivation(Environment environment) throws Exception {
+		_mockActiveDXPEntitlement(EnvironmentConstants.TYPE_PRODUCTION);
+		_mockEnvironmentByExternalReferenceCode(environment);
+
+		Mockito.when(
+			_environmentService.getDXPEnvironments(
+				_PROJECT_EXTERNAL_REFERENCE_CODE)
+		).thenReturn(
+			List.of(environment)
+		);
+	}
+
 	private void _mockRegisteredDeveloperEnvironment() throws Exception {
 		_mockDeveloperEnvironments(
 			_createDeveloperEnvironment(
@@ -3271,6 +3421,13 @@ public class DXPEnvironmentsRestControllerTest {
 				).put(
 					"dxpVersion", "2027.Q1.0"
 				).toString());
+	}
+
+	private ResponseEntity<?> _reactivate() throws Exception {
+		return _dxpEnvironmentsRestController.
+			patchProjectsDXPEnvironmentsActive(
+				null, _ENVIRONMENT_EXTERNAL_REFERENCE_CODE,
+				_PROJECT_EXTERNAL_REFERENCE_CODE, "{\"active\": true}");
 	}
 
 	private Map<String, String> _readZipEntries(
