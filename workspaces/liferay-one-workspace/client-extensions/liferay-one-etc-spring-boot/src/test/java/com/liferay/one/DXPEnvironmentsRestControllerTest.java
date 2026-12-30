@@ -852,12 +852,10 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(
 			_ACCOUNT_ID, logJSONObject.getLong("accountEntryId"));
-		Assertions.assertFalse(logJSONObject.has("bootId"));
+		Assertions.assertEquals("BOOT-1", logJSONObject.getString("bootId"));
 		Assertions.assertFalse(logJSONObject.has("clusterNodeCount"));
 		Assertions.assertFalse(logJSONObject.has("hostName"));
 		Assertions.assertFalse(logJSONObject.has("startTime"));
-
-		_verifyNoEnvironmentCluster();
 		Assertions.assertEquals(
 			"2027.q1.0", logJSONObject.getString("dxpVersion"));
 		Assertions.assertEquals(
@@ -877,6 +875,17 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(
 			responseEntity.getBody(), logJSONObject.getString("manifest"));
+
+		Mockito.verify(
+			_environmentClusterService
+		).updateCheckIn(
+			ArgumentMatchers.eq("BOOT-1"), ArgumentMatchers.isNull(),
+			ArgumentMatchers.argThat(
+				environment -> environment.getId() == _ENVIRONMENT_ID),
+			ArgumentMatchers.isNull(), ArgumentMatchers.eq(_installationId),
+			ArgumentMatchers.any(), ArgumentMatchers.eq("2027.q1.0"),
+			ArgumentMatchers.isNull()
+		);
 
 		JSONObject jsonObject = new JSONObject(
 			(String)responseEntity.getBody());
@@ -1226,7 +1235,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createDeveloperManifestBody("BOOT-1"),
+				_installationId, _createDeveloperManifestBody(),
 				_mockHttpServletRequest);
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
@@ -1263,19 +1272,6 @@ public class DXPEnvironmentsRestControllerTest {
 			ArgumentMatchers.eq(_installationId), ArgumentMatchers.any(),
 			ArgumentMatchers.eq("2027.q1.0"), ArgumentMatchers.isNull()
 		);
-	}
-
-	@Test
-	public void testPostDXPInstallationsManifestWithDeveloperActivationCodeWithoutBootId()
-		throws Exception {
-
-		_mockDeveloperEnvironment();
-
-		Assertions.assertThrows(
-			InvalidDXPRequestException.class,
-			() -> _dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createDeveloperManifestBody(null),
-				_mockHttpServletRequest));
 	}
 
 	@Test
@@ -1559,7 +1555,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createDeveloperManifestBody("BOOT-1"),
+				_installationId, _createDeveloperManifestBody(),
 				_mockHttpServletRequest);
 
 		Assertions.assertEquals(
@@ -1700,6 +1696,30 @@ public class DXPEnvironmentsRestControllerTest {
 
 			Assertions.assertEquals(
 				"DXP version " + dxpVersion + " is not supported",
+				invalidDXPRequestException.getMessage());
+		}
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithoutBootId()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+
+		for (String bootId : new String[] {null, StringPool.BLANK}) {
+			InvalidDXPRequestException invalidDXPRequestException =
+				Assertions.assertThrows(
+					InvalidDXPRequestException.class,
+					() ->
+						_dxpEnvironmentsRestController.
+							postDXPInstallationsManifest(
+								_installationId,
+								_createSignedBody(
+									bootId, _keyPair, "2027.q1.0"),
+								_mockHttpServletRequest));
+
+			Assertions.assertEquals(
+				"The request is missing a required value",
 				invalidDXPRequestException.getMessage());
 		}
 	}
@@ -2344,25 +2364,21 @@ public class DXPEnvironmentsRestControllerTest {
 			));
 	}
 
-	private String _createDeveloperManifestBody(String bootId)
-		throws Exception {
-
-		JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder(
-		).claim(
-			"activationCode", _ACTIVATION_CODE
-		).claim(
-			"dxpVersion", "2027.q1.0"
-		).claim(
-			"installationId", _installationId
-		).expirationTime(
-			_getExpirationDate()
-		);
-
-		if (bootId != null) {
-			builder.claim("bootId", bootId);
-		}
-
-		return _createSignedJWT(_generateKeyPair(), builder.build());
+	private String _createDeveloperManifestBody() throws Exception {
+		return _createSignedJWT(
+			_generateKeyPair(),
+			new JWTClaimsSet.Builder(
+			).claim(
+				"activationCode", _ACTIVATION_CODE
+			).claim(
+				"bootId", "BOOT-1"
+			).claim(
+				"dxpVersion", "2027.q1.0"
+			).claim(
+				"installationId", _installationId
+			).expirationTime(
+				_getExpirationDate()
+			).build());
 	}
 
 	private JSONObject _createEnvironmentJSONObject() {
@@ -2395,9 +2411,18 @@ public class DXPEnvironmentsRestControllerTest {
 	private String _createSignedBody(KeyPair keyPair, String dxpVersion)
 		throws Exception {
 
+		return _createSignedBody("BOOT-1", keyPair, dxpVersion);
+	}
+
+	private String _createSignedBody(
+			String bootId, KeyPair keyPair, String dxpVersion)
+		throws Exception {
+
 		return _createSignedJWT(
 			keyPair,
 			new JWTClaimsSet.Builder(
+			).claim(
+				"bootId", bootId
 			).claim(
 				"dxpVersion", dxpVersion
 			).claim(
@@ -2416,6 +2441,8 @@ public class DXPEnvironmentsRestControllerTest {
 			new JWTClaimsSet.Builder(
 			).claim(
 				"additionalData", additionalData
+			).claim(
+				"bootId", "BOOT-1"
 			).claim(
 				"dxpVersion", "2027.q1.0"
 			).claim(

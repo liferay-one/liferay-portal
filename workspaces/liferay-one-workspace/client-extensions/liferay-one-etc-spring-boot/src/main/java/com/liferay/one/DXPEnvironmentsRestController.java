@@ -313,12 +313,20 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
 
+		String bootId = jwtClaimsSet.getStringClaim("bootId");
 		String dxpVersion = jwtClaimsSet.getStringClaim("dxpVersion");
+
+		if (Validator.isNull(bootId) || Validator.isNull(dxpVersion) ||
+			Validator.isNull(installationId)) {
+
+			throw new InvalidDXPRequestException(
+				"The request is missing a required value");
+		}
 
 		logJSONObject.put(
 			"additionalData", _getAdditionalData(jwtClaimsSet)
 		).put(
-			"bootId", jwtClaimsSet.getStringClaim("bootId")
+			"bootId", bootId
 		).put(
 			"clusterNodeCount", jwtClaimsSet.getIntegerClaim("clusterNodeCount")
 		).put(
@@ -332,11 +340,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		if (startTime != null) {
 			logJSONObject.put(
 				"startTime", TimeUnit.MILLISECONDS.toMicros(startTime));
-		}
-
-		if (Validator.isNull(dxpVersion) || Validator.isNull(installationId)) {
-			throw new InvalidDXPRequestException(
-				"The request is missing a required value");
 		}
 
 		_validateInstallationId(installationId, jwtClaimsSet);
@@ -366,13 +369,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			"projectExternalReferenceCode",
 			environment.getProjectExternalReferenceCode()
 		);
-
-		if (_isDeveloper(environment) &&
-			Validator.isNull(jwtClaimsSet.getStringClaim("bootId"))) {
-
-			throw new InvalidDXPRequestException(
-				"The request is missing a required value");
-		}
 
 		_updateCheckIn(dxpVersion, environment);
 		_updateEnvironmentCluster(environment, installationId, jwtClaimsSet);
