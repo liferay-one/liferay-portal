@@ -1277,12 +1277,17 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			dxpEntitlement.getEffectiveEndDateInstant(),
 			nowInstant.plusMillis(Time.YEAR));
 
-		if (_isDeveloper(environment) &&
-			Objects.equals(
-				activationMode, EnvironmentConstants.ACTIVATION_MODE_OFFLINE)) {
+		if (_isDeveloper(environment)) {
+			long duration = _DEVELOPER_ONLINE_LICENSE_DURATION;
 
-			Date maxExpirationDate = Date.from(
-				nowInstant.plusMillis(_DEVELOPER_OFFLINE_LICENSE_DURATION));
+			if (Objects.equals(
+					activationMode,
+					EnvironmentConstants.ACTIVATION_MODE_OFFLINE)) {
+
+				duration = _DEVELOPER_OFFLINE_LICENSE_DURATION;
+			}
+
+			Date maxExpirationDate = Date.from(nowInstant.plusMillis(duration));
 
 			if (expirationDate.after(maxExpirationDate)) {
 				expirationDate = maxExpirationDate;
@@ -1734,10 +1739,12 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		zipOutputStream.closeEntry();
 	}
 
-	private static final int _DEVELOPER_MAX_BOOT_IDS = 10;
+	private static final int _DEVELOPER_MAX_BOOT_IDS = 20;
 
 	private static final long _DEVELOPER_OFFLINE_LICENSE_DURATION =
 		30 * Time.DAY;
+
+	private static final long _DEVELOPER_ONLINE_LICENSE_DURATION = 7 * Time.DAY;
 
 	private static final int _ENTITLEMENT_YEAR = 2027;
 

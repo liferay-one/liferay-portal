@@ -34,6 +34,7 @@ import com.liferay.one.service.ProjectService;
 import com.liferay.one.service.UserAccountService;
 import com.liferay.one.util.JWTSignatureValidator;
 import com.liferay.one.util.KeyedLock;
+import com.liferay.one.util.LocaleUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.ee.license.shared.KeyGenerator;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -59,6 +60,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
@@ -627,7 +632,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		_mockDeveloperEnvironment();
 
-		_mockBootIds(_getBootIds(10));
+		_mockBootIds(_getBootIds(20));
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
@@ -641,11 +646,11 @@ public class DXPEnvironmentsRestControllerTest {
 		throws Exception {
 
 		_mockDeveloperEnvironment();
-		_mockBootIds(_getBootIds(10));
+		_mockBootIds(_getBootIds(20));
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsActivation(
-				_installationId, _createDeveloperActivationBody("BOOT-10"));
+				_installationId, _createDeveloperActivationBody("BOOT-20"));
 
 		Assertions.assertEquals(
 			HttpStatus.FORBIDDEN, responseEntity.getStatusCode());
@@ -653,7 +658,7 @@ public class DXPEnvironmentsRestControllerTest {
 		ProblemDetail problemDetail = (ProblemDetail)responseEntity.getBody();
 
 		Assertions.assertEquals(
-			"The activation code is already used by 10 developer servers " +
+			"The activation code is already used by 20 developer servers " +
 				"that checked in during the last 7 hours",
 			problemDetail.getDetail());
 
@@ -1233,10 +1238,17 @@ public class DXPEnvironmentsRestControllerTest {
 
 		_mockDeveloperEnvironment();
 
+		Instant startInstant = Instant.now(
+		).truncatedTo(
+			ChronoUnit.SECONDS
+		);
+
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
 				_installationId, _createDeveloperManifestBody(),
 				_mockHttpServletRequest);
+
+		Instant endInstant = Instant.now();
 
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
@@ -1263,6 +1275,13 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertTrue(
 			licenseXML.contains(
 				"<product-name>DXP Development</product-name>"));
+
+		Instant expirationInstant = _getLicenseExpirationInstant(licenseXML);
+
+		Assertions.assertFalse(
+			expirationInstant.isBefore(startInstant.plus(Duration.ofDays(7))));
+		Assertions.assertFalse(
+			expirationInstant.isAfter(endInstant.plus(Duration.ofDays(7))));
 
 		Mockito.verify(
 			_environmentClusterService
@@ -2511,6 +2530,21 @@ public class DXPEnvironmentsRestControllerTest {
 		return StringUtil.toUpperCase(uuid.toString());
 	}
 
+	private Instant _getLicenseExpirationInstant(String licenseXML)
+		throws Exception {
+
+		Matcher matcher = _expirationDatePattern.matcher(licenseXML);
+
+		Assertions.assertTrue(matcher.find());
+
+		DateFormat dateFormat = new SimpleDateFormat(
+			"EEEE, MMMM d, yyyy h:mm:ss a z", LocaleUtil.US);
+
+		Date date = dateFormat.parse(matcher.group(1));
+
+		return date.toInstant();
+	}
+
 	private String _getLicenseKey(String licenseXML) {
 		Matcher matcher = _keyPattern.matcher(licenseXML);
 
@@ -2868,6 +2902,8 @@ public class DXPEnvironmentsRestControllerTest {
 	private static final String _VIRTUAL_ENTRY_SRC =
 		"https://cdn.example.com/add-ons/addon-1.0.lpkg?signature=1";
 
+	private static final Pattern _expirationDatePattern = Pattern.compile(
+		"<expiration-date>(.*?)</expiration-date>");
 	private static final Pattern _keyPattern = Pattern.compile(
 		"<key>(.*?)</key>");
 	private static final Pattern _statusPattern = Pattern.compile(
