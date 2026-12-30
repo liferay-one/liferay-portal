@@ -27,7 +27,6 @@ public final class TicketAttachment {
 		_draftCommentBody = jsonObject.optString("draftCommentBody");
 		_fileName = jsonObject.getString("fileName");
 		_fileSize = jsonObject.getString("fileSize");
-		_gcsBucketName = jsonObject.getString("gcsBucketName");
 		_jiraIssueKey = jsonObject.optString("jiraIssueKey");
 		_md5Checksum = jsonObject.optString("md5Checksum");
 		_projectKey = jsonObject.optString("projectKey");
@@ -63,10 +62,6 @@ public final class TicketAttachment {
 
 	public String getFileSize() {
 		return _fileSize;
-	}
-
-	public String getGCSBucketName() {
-		return _gcsBucketName;
 	}
 
 	public String getGCSObjectName() {
@@ -127,7 +122,6 @@ public final class TicketAttachment {
 	private final String _draftCommentBody;
 	private final String _fileName;
 	private final String _fileSize;
-	private final String _gcsBucketName;
 	private final String _jiraIssueKey;
 	private final String _md5Checksum;
 	private final String _projectKey;

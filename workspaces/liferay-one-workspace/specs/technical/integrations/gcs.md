@@ -23,7 +23,7 @@ Terms used in this file:
 
 | ID | Requirement | Priority | Tickets | Verified By |
 | --- | --- | --- | --- | --- |
-| TECH-GCS-010 | A new ticket attachment record stores the bucket name from `liferay.one.gcs.bucket.name` and the storage provider `gcs`. Each later call uses the bucket on the record. A change to the property applies only to new attachments. | P0 | LPD-90456 | `SVC-TICKETATTACHMENTSERVICE`, `CLS-TICKETATTACHMENT` |
+| TECH-GCS-010 | A new ticket attachment record stores the bucket name from `liferay.one.gcs.bucket.name` and the storage provider `gcs`. Each later call uses the bucket from the property, not the bucket on the record. Before a change to the property, move the stored files to the new bucket. | P0 | LPD-90456, LPD-122168 | `SVC-TICKETATTACHMENTSERVICE`, `CLS-TICKETATTACHMENT` |
 | TECH-GCS-011 | The object name is `tickets/<ticket key>/<attachment ID>/<file name>`. The service makes the name again from the record for each call, and encodes it as one path value. TECH-SUPPORT-029 records why the name is unique. | P0 | LPD-90456 | `CLS-TICKETATTACHMENT` |
 
 ## Upload

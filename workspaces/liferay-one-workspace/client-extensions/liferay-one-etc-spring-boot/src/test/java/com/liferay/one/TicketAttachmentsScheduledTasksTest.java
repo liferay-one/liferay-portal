@@ -134,6 +134,8 @@ public class TicketAttachmentsScheduledTasksTest {
 			};
 
 		ReflectionTestUtils.setField(
+			_ticketAttachmentsRestController, "_gcsBucketName", _BUCKET_NAME);
+		ReflectionTestUtils.setField(
 			_ticketAttachmentsRestController, "_googleCloudStorageService",
 			_googleCloudStorageService);
 		ReflectionTestUtils.setField(
@@ -790,7 +792,7 @@ public class TicketAttachmentsScheduledTasksTest {
 			).put(
 				"fileSize", "1024"
 			).put(
-				"gcsBucketName", _BUCKET_NAME
+				"gcsBucketName", _STORED_BUCKET_NAME
 			).put(
 				"id", ticketAttachmentId
 			).put(
@@ -860,6 +862,8 @@ public class TicketAttachmentsScheduledTasksTest {
 			"or state eq null) and status/any(s:s eq 0)";
 
 	private static final String _PROJECT_EXTERNAL_REFERENCE_CODE = "PRJCT-001";
+
+	private static final String _STORED_BUCKET_NAME = "stored-bucket";
 
 	private String _commentAuthorAuthorization;
 	private GoogleCloudStorageService _googleCloudStorageService;
