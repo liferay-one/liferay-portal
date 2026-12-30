@@ -1245,7 +1245,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createDeveloperManifestBody(),
+				_installationId, _createDeveloperManifestBody("BOOT-1"),
 				_mockHttpServletRequest);
 
 		Instant endInstant = Instant.now();
@@ -1290,6 +1290,60 @@ public class DXPEnvironmentsRestControllerTest {
 			ArgumentMatchers.any(), ArgumentMatchers.isNull(),
 			ArgumentMatchers.eq(_installationId), ArgumentMatchers.any(),
 			ArgumentMatchers.eq("2027.q1.0"), ArgumentMatchers.isNull()
+		);
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithDeveloperActivationCodeOfARunningServer()
+		throws Exception {
+
+		_mockDeveloperEnvironment();
+
+		_mockBootIds(_getBootIds(20));
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId, _createDeveloperManifestBody("BOOT-0"),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithDeveloperActivationCodeOverTheBootIdLimit()
+		throws Exception {
+
+		_mockDeveloperEnvironment();
+
+		_mockBootIds(_getBootIds(20));
+
+		ResponseEntity<?> responseEntity =
+			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
+				_installationId, _createDeveloperManifestBody("BOOT-20"),
+				_mockHttpServletRequest);
+
+		Assertions.assertEquals(
+			HttpStatus.FORBIDDEN, responseEntity.getStatusCode());
+
+		ProblemDetail problemDetail = (ProblemDetail)responseEntity.getBody();
+
+		Assertions.assertEquals(
+			"The activation code is already used by 20 developer servers " +
+				"that checked in during the last 7 hours",
+			problemDetail.getDetail());
+
+		Map<String, Object> properties = problemDetail.getProperties();
+
+		Assertions.assertEquals(
+			"SERVER_LIMIT_EXCEEDED", properties.get("errorCode"));
+
+		_verifyNoEnvironmentCluster();
+
+		Mockito.verify(
+			_environmentService, Mockito.never()
+		).updateDXPEnvironmentCheckIn(
+			ArgumentMatchers.anyLong(), ArgumentMatchers.any(),
+			ArgumentMatchers.any()
 		);
 	}
 
@@ -1574,7 +1628,7 @@ public class DXPEnvironmentsRestControllerTest {
 
 		ResponseEntity<?> responseEntity =
 			_dxpEnvironmentsRestController.postDXPInstallationsManifest(
-				_installationId, _createDeveloperManifestBody(),
+				_installationId, _createDeveloperManifestBody("BOOT-1"),
 				_mockHttpServletRequest);
 
 		Assertions.assertEquals(
@@ -2383,14 +2437,16 @@ public class DXPEnvironmentsRestControllerTest {
 			));
 	}
 
-	private String _createDeveloperManifestBody() throws Exception {
+	private String _createDeveloperManifestBody(String bootId)
+		throws Exception {
+
 		return _createSignedJWT(
 			_generateKeyPair(),
 			new JWTClaimsSet.Builder(
 			).claim(
 				"activationCode", _ACTIVATION_CODE
 			).claim(
-				"bootId", "BOOT-1"
+				"bootId", bootId
 			).claim(
 				"dxpVersion", "2027.q1.0"
 			).claim(

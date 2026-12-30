@@ -370,6 +370,12 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			environment.getProjectExternalReferenceCode()
 		);
 
+		if (_isDeveloper(environment) &&
+			_hasTooManyDeveloperServers(bootId, environment)) {
+
+			return _toTooManyDeveloperServersResponseEntity();
+		}
+
 		_updateCheckIn(dxpVersion, environment);
 		_updateEnvironmentCluster(environment, installationId, jwtClaimsSet);
 
@@ -670,25 +676,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				"The developer entitlement of the activation code has ended");
 		}
 
-		Set<String> bootIds = _environmentClusterService.getRunningBootIds(
-			environment);
-
-		if (!bootIds.contains(bootId) &&
-			(bootIds.size() >= _DEVELOPER_MAX_BOOT_IDS)) {
-
-			ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-				HttpStatus.FORBIDDEN,
-				StringBundler.concat(
-					"The activation code is already used by ",
-					_DEVELOPER_MAX_BOOT_IDS,
-					" developer servers that checked in during the last ",
-					EnvironmentClusterService.RUNNING_TIME / Time.HOUR,
-					" hours"));
-
-			problemDetail.setProperty(
-				"errorCode", _ERROR_CODE_SERVER_LIMIT_EXCEEDED);
-
-			return new ResponseEntity<>(problemDetail, HttpStatus.FORBIDDEN);
+		if (_hasTooManyDeveloperServers(bootId, environment)) {
+			return _toTooManyDeveloperServersResponseEntity();
 		}
 
 		_updateEnvironmentCluster(environment, installationId, jwtClaimsSet);
@@ -1471,6 +1460,22 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return false;
 	}
 
+	private boolean _hasTooManyDeveloperServers(
+			String bootId, Environment environment)
+		throws Exception {
+
+		Set<String> bootIds = _environmentClusterService.getRunningBootIds(
+			environment);
+
+		if (!bootIds.contains(bootId) &&
+			(bootIds.size() >= _DEVELOPER_MAX_BOOT_IDS)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private boolean _isActivated(String installationId, String publicKey)
 		throws Exception {
 
@@ -1599,6 +1604,23 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 
 		return _toResponseEntity(httpStatus, detail);
+	}
+
+	private ResponseEntity<ProblemDetail>
+		_toTooManyDeveloperServersResponseEntity() {
+
+		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+			HttpStatus.FORBIDDEN,
+			StringBundler.concat(
+				"The activation code is already used by ",
+				_DEVELOPER_MAX_BOOT_IDS,
+				" developer servers that checked in during the last ",
+				EnvironmentClusterService.RUNNING_TIME / Time.HOUR, " hours"));
+
+		problemDetail.setProperty(
+			"errorCode", _ERROR_CODE_SERVER_LIMIT_EXCEEDED);
+
+		return new ResponseEntity<>(problemDetail, HttpStatus.FORBIDDEN);
 	}
 
 	private void _updateCheckIn(String dxpVersion, Environment environment) {
