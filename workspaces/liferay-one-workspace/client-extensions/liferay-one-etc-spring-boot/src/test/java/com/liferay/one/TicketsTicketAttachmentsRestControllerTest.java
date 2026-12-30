@@ -8,6 +8,7 @@ package com.liferay.one;
 import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.constants.RoleConstants;
+import com.liferay.one.exception.NoSuchAccountException;
 import com.liferay.one.jira.constants.IssueConstants;
 import com.liferay.one.jira.exception.OrganizationNotFoundException;
 import com.liferay.one.jira.model.JiraOrganization;
@@ -175,6 +176,22 @@ public class TicketsTicketAttachmentsRestControllerTest {
 	}
 
 	@Test
+	public void testGetUploadAccessCheckReturnsNotFoundWhenAccountIsNotVisible()
+		throws Exception {
+
+		_mockNoSuchAccount();
+
+		ResponseEntity<String> responseEntity =
+			_ticketsTicketAttachmentsRestController.getUploadAccessCheck(
+				_jwt, _TICKET_ID);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+	}
+
+	@Test
 	public void testGetUploadAccessCheckReturnsNotFoundWhenOrganizationIsUnknown()
 		throws Exception {
 
@@ -294,6 +311,16 @@ public class TicketsTicketAttachmentsRestControllerTest {
 			PrincipalException.class,
 			() -> _ticketsTicketAttachmentsRestController.getUploadAccessCheck(
 				_jwt, _TICKET_ID));
+	}
+
+	private void _mockNoSuchAccount() throws Exception {
+		Mockito.when(
+			_projectPermission.contains(
+				ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+				_userAccount)
+		).thenThrow(
+			new NoSuchAccountException("No account exists")
+		);
 	}
 
 	private void _mockPermissionDenied(String actionId) throws Exception {

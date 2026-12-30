@@ -10,6 +10,7 @@ import com.google.cloud.storage.StorageException;
 import com.liferay.headless.admin.user.client.dto.v1_0.RoleBrief;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.one.constants.RoleConstants;
+import com.liferay.one.exception.NoSuchAccountException;
 import com.liferay.one.exception.TicketAttachmentAlreadyApprovedException;
 import com.liferay.one.jira.constants.IssueConstants;
 import com.liferay.one.jira.exception.OrganizationNotFoundException;
@@ -709,6 +710,25 @@ public class TicketAttachmentsRestControllerTest {
 	}
 
 	@Test
+	public void testPostInitiateUploadReturnsNotFoundWhenAccountIsNotVisible()
+		throws Exception {
+
+		_mockNoSuchAccount();
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.postInitiateUpload(
+				_jwt, _createJSONObject().toString(), _ORIGIN);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+
+		Mockito.verifyNoInteractions(
+			_googleCloudStorageService, _ticketAttachmentService);
+	}
+
+	@Test
 	public void testPostInitiateUploadReturnsNotFoundWhenOrganizationIsUnknown()
 		throws Exception {
 
@@ -1038,6 +1058,16 @@ public class TicketAttachmentsRestControllerTest {
 			_jiraIssueService.getJiraSupportIssue(_TICKET_ID)
 		).thenReturn(
 			jiraSupportIssue
+		);
+	}
+
+	private void _mockNoSuchAccount() throws Exception {
+		Mockito.when(
+			_projectPermission.contains(
+				ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
+				_userAccount)
+		).thenThrow(
+			new NoSuchAccountException("No account exists")
 		);
 	}
 
