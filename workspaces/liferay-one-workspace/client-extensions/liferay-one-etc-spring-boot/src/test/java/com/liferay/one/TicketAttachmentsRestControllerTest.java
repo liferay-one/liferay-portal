@@ -198,6 +198,66 @@ public class TicketAttachmentsRestControllerTest {
 	}
 
 	@Test
+	public void testDeleteReturnsOKWhenJiraIssueIsUnavailable()
+		throws Exception {
+
+		TicketAttachment ticketAttachment = _mockGetTicketAttachment();
+
+		Mockito.when(
+			_jiraIssueService.fetchJiraSupportIssue(_TICKET_ID)
+		).thenThrow(
+			new RuntimeException()
+		);
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.delete(
+				_jwt, _TICKET_ATTACHMENT_ID);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		Mockito.verify(
+			_googleCloudStorageService
+		).deleteObject(
+			_BUCKET_NAME, ticketAttachment.getGCSObjectName()
+		);
+
+		Mockito.verify(
+			_ticketAttachmentService
+		).deleteTicketAttachment(
+			_AUTHORIZATION, _TICKET_ATTACHMENT_ID
+		);
+	}
+
+	@Test
+	public void testDeleteReturnsOKWhenTicketDoesNotExist() throws Exception {
+		TicketAttachment ticketAttachment = _mockGetTicketAttachment();
+
+		Mockito.when(
+			_jiraIssueService.fetchJiraSupportIssue(_TICKET_ID)
+		).thenReturn(
+			null
+		);
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.delete(
+				_jwt, _TICKET_ATTACHMENT_ID);
+
+		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+		Mockito.verify(
+			_googleCloudStorageService
+		).deleteObject(
+			_BUCKET_NAME, ticketAttachment.getGCSObjectName()
+		);
+
+		Mockito.verify(
+			_ticketAttachmentService
+		).deleteTicketAttachment(
+			_AUTHORIZATION, _TICKET_ATTACHMENT_ID
+		);
+	}
+
+	@Test
 	public void testDeleteThrowsForbiddenWithoutProjectPermission()
 		throws Exception {
 
@@ -379,6 +439,30 @@ public class TicketAttachmentsRestControllerTest {
 			ActionKeys.VIEW, _jwt, _PROJECT_EXTERNAL_REFERENCE_CODE,
 			_userAccount
 		);
+	}
+
+	@Test
+	public void testGetByIdDownloadReturnsNotFoundWhenTicketDoesNotExist()
+		throws Exception {
+
+		_mockGetTicketAttachment();
+
+		Mockito.when(
+			_jiraIssueService.fetchJiraSupportIssue(_TICKET_ID)
+		).thenReturn(
+			null
+		);
+
+		ResponseEntity<String> responseEntity =
+			_ticketAttachmentsRestController.getByIdDownload(
+				_jwt, _TICKET_ATTACHMENT_ID);
+
+		Assertions.assertEquals(
+			HttpStatus.NOT_FOUND, responseEntity.getStatusCode());
+		Assertions.assertEquals(
+			"INVALID_TICKET_NUMBER", responseEntity.getBody());
+
+		Mockito.verifyNoInteractions(_googleCloudStorageService);
 	}
 
 	@Test
