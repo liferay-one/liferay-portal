@@ -78,6 +78,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -319,8 +320,19 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		).put(
 			"bootId", jwtClaimsSet.getStringClaim("bootId")
 		).put(
+			"clusterNodeCount", jwtClaimsSet.getIntegerClaim("clusterNodeCount")
+		).put(
 			"dxpVersion", dxpVersion
+		).put(
+			"hostName", jwtClaimsSet.getStringClaim("hostName")
 		);
+
+		Long startTime = jwtClaimsSet.getLongClaim("startTime");
+
+		if (startTime != null) {
+			logJSONObject.put(
+				"startTime", TimeUnit.MILLISECONDS.toMicros(startTime));
+		}
 
 		if (Validator.isNull(dxpVersion) || Validator.isNull(installationId)) {
 			throw new InvalidDXPRequestException(

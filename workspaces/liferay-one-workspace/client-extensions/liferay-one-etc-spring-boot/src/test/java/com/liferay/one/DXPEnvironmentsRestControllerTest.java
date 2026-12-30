@@ -853,6 +853,9 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertEquals(
 			_ACCOUNT_ID, logJSONObject.getLong("accountEntryId"));
 		Assertions.assertFalse(logJSONObject.has("bootId"));
+		Assertions.assertFalse(logJSONObject.has("clusterNodeCount"));
+		Assertions.assertFalse(logJSONObject.has("hostName"));
+		Assertions.assertFalse(logJSONObject.has("startTime"));
 
 		_verifyNoEnvironmentCluster();
 		Assertions.assertEquals(
@@ -1300,6 +1303,15 @@ public class DXPEnvironmentsRestControllerTest {
 		Assertions.assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
 		_verifyEnvironmentCluster("2027.q1.0");
+
+		JSONObject logJSONObject = _getLogJSONObject();
+
+		Assertions.assertEquals("BOOT-1", logJSONObject.getString("bootId"));
+		Assertions.assertEquals(2, logJSONObject.getInt("clusterNodeCount"));
+		Assertions.assertEquals(
+			"dxp-prod-01.example.com", logJSONObject.getString("hostName"));
+		Assertions.assertEquals(
+			_START_TIME * 1000, logJSONObject.getLong("startTime"));
 	}
 
 	@Test
