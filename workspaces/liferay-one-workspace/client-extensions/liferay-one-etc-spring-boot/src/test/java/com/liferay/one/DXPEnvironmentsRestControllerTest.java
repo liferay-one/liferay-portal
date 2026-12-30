@@ -1345,14 +1345,6 @@ public class DXPEnvironmentsRestControllerTest {
 		_mockActivatedInstallation(_keyPair);
 
 		Assertions.assertEquals(
-			EnvironmentConstants.LICENSE_STATUS_EXPIRED,
-			_getPortalLicenseStatus(
-				_createDXPEntitlement(
-					"2026-06-01T00:00:00Z", "DXP Self-Hosted Production",
-					"2026-01-01T00:00:00Z",
-					EntitlementConstants.TERMINATION_STATUS_ACTIVE,
-					EnvironmentConstants.TYPE_PRODUCTION)));
-		Assertions.assertEquals(
 			EnvironmentConstants.LICENSE_STATUS_SUSPENDED,
 			_getPortalLicenseStatus(
 				_createDXPEntitlement(
@@ -1367,14 +1359,6 @@ public class DXPEnvironmentsRestControllerTest {
 					"2030-01-01T00:00:00Z", "DXP Self-Hosted Production",
 					"2026-01-01T00:00:00Z",
 					EntitlementConstants.TERMINATION_STATUS_TERMINATED,
-					EnvironmentConstants.TYPE_PRODUCTION)));
-		Assertions.assertEquals(
-			EnvironmentConstants.LICENSE_STATUS_UNACTIVATED,
-			_getPortalLicenseStatus(
-				_createDXPEntitlement(
-					"2031-01-01T00:00:00Z", "DXP Self-Hosted Production",
-					"2030-01-01T00:00:00Z",
-					EntitlementConstants.TERMINATION_STATUS_ACTIVE,
 					EnvironmentConstants.TYPE_PRODUCTION)));
 	}
 
@@ -1402,7 +1386,7 @@ public class DXPEnvironmentsRestControllerTest {
 			_getPortalLicenseStatus(
 				terminatedEntitlement, expiredEntitlement, activeEntitlement));
 		Assertions.assertEquals(
-			EnvironmentConstants.LICENSE_STATUS_EXPIRED,
+			EnvironmentConstants.LICENSE_STATUS_ACTIVE,
 			_getPortalLicenseStatus(terminatedEntitlement, expiredEntitlement));
 	}
 
@@ -1526,6 +1510,30 @@ public class DXPEnvironmentsRestControllerTest {
 
 		Assertions.assertEquals(
 			HttpStatus.INTERNAL_SERVER_ERROR, responseEntity.getStatusCode());
+	}
+
+	@Test
+	public void testPostDXPInstallationsManifestWithOutOfTermDXPEntitlement()
+		throws Exception {
+
+		_mockActivatedInstallation(_keyPair);
+
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_ACTIVE,
+			_getPortalLicenseStatus(
+				_createDXPEntitlement(
+					"2026-06-01T00:00:00Z", "DXP Self-Hosted Production",
+					"2026-01-01T00:00:00Z",
+					EntitlementConstants.TERMINATION_STATUS_ACTIVE,
+					EnvironmentConstants.TYPE_PRODUCTION)));
+		Assertions.assertEquals(
+			EnvironmentConstants.LICENSE_STATUS_ACTIVE,
+			_getPortalLicenseStatus(
+				_createDXPEntitlement(
+					"2031-01-01T00:00:00Z", "DXP Self-Hosted Production",
+					"2030-01-01T00:00:00Z",
+					EntitlementConstants.TERMINATION_STATUS_ACTIVE,
+					EnvironmentConstants.TYPE_PRODUCTION)));
 	}
 
 	@Test

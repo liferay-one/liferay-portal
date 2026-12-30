@@ -1238,14 +1238,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			return EnvironmentConstants.LICENSE_STATUS_SUSPENDED;
 		}
 
-		if (entitlement.isExpired()) {
-			return EnvironmentConstants.LICENSE_STATUS_EXPIRED;
-		}
-
-		if (!entitlement.isInTerm()) {
-			return EnvironmentConstants.LICENSE_STATUS_UNACTIVATED;
-		}
-
 		return EnvironmentConstants.LICENSE_STATUS_ACTIVE;
 	}
 
