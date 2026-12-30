@@ -15,6 +15,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import java.util.Collection;
 import java.util.List;
@@ -332,7 +333,10 @@ public class EnvironmentService extends OneBaseService {
 			id,
 			new JSONObject(
 			).put(
-				"lastHeartbeatAt", lastHeartbeatAtInstant.toString()
+				"lastHeartbeatAt",
+				lastHeartbeatAtInstant.truncatedTo(
+					ChronoUnit.SECONDS
+				).toString()
 			).put(
 				"productVersion", productVersion
 			));

@@ -13,6 +13,8 @@ import com.liferay.petra.string.StringBundler;
 
 import java.net.URI;
 
+import java.time.Instant;
+
 import java.util.List;
 
 import org.json.JSONObject;
@@ -236,6 +238,29 @@ public class EnvironmentServiceTest {
 		Assertions.assertEquals(
 			"/o/c/environments/by-external-reference-code/DSR-PRJCT-001",
 			testEnvironmentService._uri.getPath());
+	}
+
+	@Test
+	public void testUpdateDXPEnvironmentCheckInDropsFractionalSeconds()
+		throws Exception {
+
+		TestEnvironmentService testEnvironmentService =
+			new TestEnvironmentService();
+
+		testEnvironmentService.updateDXPEnvironmentCheckIn(
+			7, Instant.parse("2027-01-02T03:04:05.123456789Z"), "2027.q1.0");
+
+		JSONObject bodyJSONObject = new JSONObject(
+			testEnvironmentService._body);
+
+		Assertions.assertEquals(
+			"2027-01-02T03:04:05Z",
+			bodyJSONObject.getString("lastHeartbeatAt"));
+		Assertions.assertEquals(
+			"2027.q1.0", bodyJSONObject.getString("productVersion"));
+
+		Assertions.assertEquals(
+			"/o/c/environments/7", testEnvironmentService._uri.getPath());
 	}
 
 	@Test
