@@ -8,15 +8,11 @@ package com.liferay.one;
 import com.liferay.headless.admin.user.client.dto.v1_0.UserAccount;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.Product;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductVirtualSettingsFileEntry;
-import com.liferay.one.constants.EntitlementConstants;
 import com.liferay.one.constants.EnvironmentConstants;
-import com.liferay.one.constants.LicenseKeyGenerationConstants;
-import com.liferay.one.constants.LicenseVersion;
 import com.liferay.one.constants.ProductVersion;
 import com.liferay.one.exception.ExpiredActivationTokenException;
 import com.liferay.one.exception.InvalidDXPRequestException;
 import com.liferay.one.exception.InvalidSignatureException;
-import com.liferay.one.license.LicenseKeyExporter;
 import com.liferay.one.model.Entitlement;
 import com.liferay.one.model.Environment;
 import com.liferay.one.model.EnvironmentQuota;
@@ -25,33 +21,23 @@ import com.liferay.one.permission.AdminPermission;
 import com.liferay.one.permission.EnvironmentActivationPermission;
 import com.liferay.one.service.CommerceProductService;
 import com.liferay.one.service.CommerceProductVirtualSettingsService;
-import com.liferay.one.service.CommerceSkuService;
+import com.liferay.one.service.DXPActivationService;
+import com.liferay.one.service.DXPManifestService;
 import com.liferay.one.service.EntitlementService;
-import com.liferay.one.service.EnvironmentClusterService;
 import com.liferay.one.service.EnvironmentQuotaService;
 import com.liferay.one.service.EnvironmentService;
-import com.liferay.one.service.LicenseKeyGenerateFormService;
-import com.liferay.one.service.ProjectService;
 import com.liferay.one.util.ActivationCodeUtil;
-import com.liferay.one.util.CommerceProductUtil;
 import com.liferay.one.util.JWTSignatureValidator;
 import com.liferay.one.util.KeyedLock;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.ee.license.shared.LicenseConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Validator;
 
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.InputStream;
 
@@ -64,22 +50,8 @@ import java.nio.file.StandardOpenOption;
 
 import java.text.ParseException;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -106,7 +78,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
  * @author Amos Fong
@@ -168,7 +139,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				"usedCount", environmentQuota.getUsedCount()
 			);
 
-			Entitlement dxpEntitlement = _getDXPEntitlement(
+			Entitlement dxpEntitlement = _dxpManifestService.getDXPEntitlement(
 				entitlements, environmentQuota.getType());
 
 			if (dxpEntitlement != null) {
@@ -253,13 +224,15 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		if (!getRequiredBoolean(new JSONObject(json), "active")) {
 			return _keyedLock.withLock(
-				_getActivationCodeLockKey(environment.getActivationCode()),
+				_dxpActivationService.getActivationCodeLockKey(
+					environment.getActivationCode()),
 				() -> _deactivate(environmentExternalReferenceCode));
 		}
 
 		if (environment.isDeveloper()) {
 			return _keyedLock.withLock(
-				_getActivationCodeLockKey(environment.getActivationCode()),
+				_dxpActivationService.getActivationCodeLockKey(
+					environment.getActivationCode()),
 				() -> _reactivate(environmentExternalReferenceCode));
 		}
 
@@ -267,238 +240,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			_getEnvironmentTypeLockKey(
 				projectExternalReferenceCode, environment.getType()),
 			() -> _reactivate(environmentExternalReferenceCode));
-	}
-
-	@PostMapping("/dxp/installations/{installationId}/activation")
-	public ResponseEntity<?> postDXPInstallationsActivation(
-			@PathVariable String installationId, @RequestBody String body)
-		throws Exception {
-
-		SignedJWT signedJWT = SignedJWT.parse(body);
-
-		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
-
-		String activationCode = jwtClaimsSet.getStringClaim("activationCode");
-		String bootId = jwtClaimsSet.getStringClaim("bootId");
-		String publicKey = jwtClaimsSet.getStringClaim("publicKey");
-
-		if (Validator.isNull(activationCode) || Validator.isNull(bootId) ||
-			Validator.isNull(installationId) || Validator.isNull(publicKey)) {
-
-			throw new InvalidDXPRequestException(
-				"The request is missing a required value");
-		}
-
-		_jwtSignatureValidator.validateSignature(signedJWT);
-
-		_validateInstallationId(
-			installationId, jwtClaimsSet.getStringClaim("installationId"));
-		_validateInstallationPublicKey(installationId, publicKey);
-
-		Integer clusterNodeCount = jwtClaimsSet.getIntegerClaim(
-			"clusterNodeCount");
-		String dxpVersion = jwtClaimsSet.getStringClaim("dxpVersion");
-		String hostName = jwtClaimsSet.getStringClaim("hostName");
-		Long startTime = jwtClaimsSet.getLongClaim("startTime");
-
-		return _keyedLock.withLock(
-			_getActivationCodeLockKey(activationCode),
-			() -> _activateOnline(
-				activationCode, bootId, clusterNodeCount, dxpVersion, hostName,
-				installationId, publicKey, startTime));
-	}
-
-	@PostMapping("/dxp/installations/{installationId}/manifest")
-	public ResponseEntity<?> postDXPInstallationsManifest(
-			@PathVariable String installationId, @RequestBody String body,
-			HttpServletRequest httpServletRequest)
-		throws Exception {
-
-		JSONObject logJSONObject = new JSONObject(
-		).put(
-			"installationId", installationId
-		).put(
-			"requestDate",
-			ChronoUnit.MICROS.between(Instant.EPOCH, Instant.now())
-		);
-
-		httpServletRequest.setAttribute(
-			DXPManifestAPILogInterceptor.LOG_JSON_OBJECT, logJSONObject);
-
-		SignedJWT signedJWT = SignedJWT.parse(body);
-
-		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
-
-		String bootId = jwtClaimsSet.getStringClaim("bootId");
-		String dxpVersion = jwtClaimsSet.getStringClaim("dxpVersion");
-
-		if (Validator.isNull(bootId) || Validator.isNull(dxpVersion) ||
-			Validator.isNull(installationId)) {
-
-			throw new InvalidDXPRequestException(
-				"The request is missing a required value");
-		}
-
-		Integer clusterNodeCount = jwtClaimsSet.getIntegerClaim(
-			"clusterNodeCount");
-		String hostName = jwtClaimsSet.getStringClaim("hostName");
-
-		logJSONObject.put(
-			"additionalData",
-			_getAdditionalData(jwtClaimsSet.getClaim("additionalData"))
-		).put(
-			"bootId", bootId
-		).put(
-			"clusterNodeCount", clusterNodeCount
-		).put(
-			"dxpVersion", dxpVersion
-		).put(
-			"hostName", hostName
-		);
-
-		Long startTime = jwtClaimsSet.getLongClaim("startTime");
-
-		if (startTime != null) {
-			logJSONObject.put(
-				"startTime", TimeUnit.MILLISECONDS.toMicros(startTime));
-		}
-
-		_validateInstallationId(
-			installationId, jwtClaimsSet.getStringClaim("installationId"));
-
-		_validateDXPVersion(dxpVersion);
-
-		Environment environment = null;
-
-		List<Environment> developerEnvironments = _getDeveloperEnvironments(
-			jwtClaimsSet.getStringClaim("activationCode"));
-
-		if (developerEnvironments.isEmpty()) {
-			environment = _getSigningEnvironment(
-				false, installationId, signedJWT);
-		}
-		else {
-			environment = _getInstallationEnvironment(
-				developerEnvironments, installationId, signedJWT);
-		}
-
-		if (environment == null) {
-			return _toResponseEntity(
-				HttpStatus.NOT_FOUND, "The installation is not registered");
-		}
-
-		logJSONObject.put(
-			"accountEntryId", environment.getAccountEntryId()
-		).put(
-			"environmentExternalReferenceCode",
-			environment.getExternalReferenceCode()
-		).put(
-			"environmentType", environment.getType()
-		).put(
-			"projectExternalReferenceCode",
-			environment.getProjectExternalReferenceCode()
-		);
-
-		if (environment.isDeveloper() && !environment.isDeactivated() &&
-			_exceedsDeveloperLimit(bootId, developerEnvironments)) {
-
-			return _exceedsDeveloperLimitResponseEntity();
-		}
-
-		_updateCheckIn(dxpVersion, environment);
-		_updateEnvironmentCluster(
-			bootId, clusterNodeCount, dxpVersion, environment, hostName,
-			installationId, startTime);
-
-		JSONObject manifestJSONObject = _getManifestJSONObject(
-			EnvironmentConstants.ACTIVATION_MODE_ONLINE, dxpVersion,
-			environment, installationId, logJSONObject);
-
-		if (manifestJSONObject == null) {
-			return _toResponseEntity(
-				HttpStatus.INTERNAL_SERVER_ERROR,
-				"The project does not have a DXP entitlement");
-		}
-
-		String manifestJSON = manifestJSONObject.toString();
-
-		logJSONObject.put("manifest", manifestJSON);
-
-		return ResponseEntity.ok(manifestJSON);
-	}
-
-	@PostMapping(
-		"/dxp/products/{externalReferenceCode}/virtual-entry/{virtualEntryId}/download"
-	)
-	public ResponseEntity<?> postDXPProductsVirtualEntryDownload(
-			@PathVariable String externalReferenceCode,
-			@PathVariable long virtualEntryId, @RequestBody String body)
-		throws Exception {
-
-		SignedJWT signedJWT = SignedJWT.parse(body);
-
-		JWTClaimsSet jwtClaimsSet = signedJWT.getJWTClaimsSet();
-
-		String installationId = jwtClaimsSet.getStringClaim("installationId");
-
-		if (Validator.isNull(installationId)) {
-			throw new InvalidDXPRequestException(
-				"The request is missing a required value");
-		}
-
-		Environment environment = _getSigningEnvironment(
-			true, installationId, signedJWT);
-
-		if (environment == null) {
-			return _toResponseEntity(
-				HttpStatus.NOT_FOUND, "The installation is not registered");
-		}
-
-		Product product = _commerceProductService.fetchProduct(
-			externalReferenceCode);
-
-		if (product == null) {
-			return _toResponseEntity(
-				HttpStatus.NOT_FOUND, "The product was not found");
-		}
-
-		if (!_hasApp(environment, product)) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"Environment ", environment.getExternalReferenceCode(),
-						" is not entitled to product ", externalReferenceCode));
-			}
-
-			return _toResponseEntity(
-				HttpStatus.FORBIDDEN,
-				"The installation is not entitled to the product");
-		}
-
-		ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
-			_commerceProductVirtualSettingsService.
-				fetchProductVirtualSettingsFileEntry(
-					product.getProductId(), virtualEntryId);
-
-		if (productVirtualSettingsFileEntry == null) {
-			return _toResponseEntity(
-				HttpStatus.NOT_FOUND,
-				"The product virtual settings file entry was not found");
-		}
-
-		HttpResponse<InputStream> httpResponse =
-			_commerceProductVirtualSettingsService.getAssetHttpResponse(
-				productVirtualSettingsFileEntry.getSrc());
-
-		HttpHeaders httpHeaders = new HttpHeaders();
-
-		httpHeaders.setContentDispositionFormData(
-			"attachment", externalReferenceCode + ".lpkg");
-		httpHeaders.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-
-		return new ResponseEntity<>(
-			new InputStreamResource(httpResponse.body()), httpHeaders,
-			HttpStatus.OK);
 	}
 
 	@PostMapping(
@@ -641,7 +382,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 				"The request is missing a required value");
 		}
 
-		_validateDXPVersion(dxpVersion);
+		_dxpActivationService.validateDXPVersion(dxpVersion);
 
 		SignedJWT signedJWT = null;
 
@@ -669,56 +410,14 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		_jwtSignatureValidator.validateOfflineSignature(signedJWT);
 
-		_validateInstallationPublicKey(installationId, publicKey);
+		_dxpActivationService.validateInstallationPublicKey(
+			installationId, publicKey);
 
 		return _keyedLock.withLock(
-			_getActivationCodeLockKey(activationCode),
+			_dxpActivationService.getActivationCodeLockKey(activationCode),
 			() -> _activateOffline(
 				activationCode, dxpVersion, installationId,
 				projectExternalReferenceCode, publicKey));
-	}
-
-	private Environment _activateDeveloperInstallation(
-			String activationMode, Environment environment,
-			List<Environment> activationCodeEnvironments, String installationId,
-			String publicKey)
-		throws Exception {
-
-		if (environment != null) {
-			if (!Objects.equals(
-					activationMode, environment.getActivationMode())) {
-
-				_environmentService.updateDXPEnvironmentActivation(
-					activationMode, environment.getId(), installationId,
-					publicKey);
-			}
-
-			return environment;
-		}
-
-		for (Environment curEnvironment : activationCodeEnvironments) {
-			if (!Objects.equals(
-					curEnvironment.getActivationStatus(),
-					EnvironmentConstants.ACTIVATION_STATUS_PENDING)) {
-
-				continue;
-			}
-
-			_environmentService.updateDXPEnvironmentActivation(
-				activationMode, curEnvironment.getId(), installationId,
-				publicKey);
-
-			return curEnvironment;
-		}
-
-		Environment firstEnvironment = activationCodeEnvironments.get(0);
-
-		return _environmentService.addActiveEnvironment(
-			firstEnvironment.getAccountEntryId(),
-			firstEnvironment.getActivationCode(), activationMode, null,
-			installationId, EnvironmentConstants.OFFERING_DXP,
-			firstEnvironment.getProjectExternalReferenceCode(), publicKey,
-			EnvironmentConstants.TYPE_DEVELOPER, firstEnvironment.getUserId());
 	}
 
 	private ResponseEntity<?> _activateOffline(
@@ -751,8 +450,9 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			EnvironmentConstants.ACTIVATION_STATUS_PENDING);
 
 		if (environment.isDeveloper()) {
-			developerEnvironment = _getInstallationEnvironment(
-				activationCodeEnvironments, installationId);
+			developerEnvironment =
+				_dxpActivationService.getInstallationEnvironment(
+					activationCodeEnvironments, installationId);
 
 			if (developerEnvironment != null) {
 				if (developerEnvironment.isDeactivated()) {
@@ -790,9 +490,10 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 					"activation code");
 		}
 
-		JSONObject manifestJSONObject = _getManifestJSONObject(
-			EnvironmentConstants.ACTIVATION_MODE_OFFLINE, dxpVersion,
-			environment, installationId, new JSONObject());
+		JSONObject manifestJSONObject =
+			_dxpManifestService.getManifestJSONObject(
+				EnvironmentConstants.ACTIVATION_MODE_OFFLINE, dxpVersion,
+				environment, installationId, new JSONObject());
 
 		if (manifestJSONObject == null) {
 			return _toResponseEntity(
@@ -804,7 +505,7 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 		try {
 			if (environment.isDeveloper()) {
-				_activateDeveloperInstallation(
+				_dxpActivationService.activateDeveloperInstallation(
 					EnvironmentConstants.ACTIVATION_MODE_OFFLINE,
 					developerEnvironment, activationCodeEnvironments,
 					installationId, publicKey);
@@ -847,136 +548,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 			new InputStreamResource(
 				Files.newInputStream(path, StandardOpenOption.DELETE_ON_CLOSE)),
 			httpHeaders, HttpStatus.OK);
-	}
-
-	private ResponseEntity<?> _activateOnline(
-			String activationCode, String bootId, Integer clusterNodeCount,
-			String dxpVersion, String hostName, String installationId,
-			String publicKey, Long startTime)
-		throws Exception {
-
-		List<Environment> activationCodeEnvironments =
-			_environmentService.getDXPEnvironmentsByActivationCode(
-				activationCode);
-
-		if (activationCodeEnvironments.isEmpty()) {
-			return _toResponseEntity(
-				HttpStatus.NOT_FOUND, "The activation code was not found");
-		}
-
-		Environment environment = activationCodeEnvironments.get(0);
-
-		if (environment.isDeveloper()) {
-			return _activateOnlineDeveloper(
-				activationCodeEnvironments, bootId, clusterNodeCount,
-				dxpVersion, hostName, installationId, publicKey, startTime);
-		}
-
-		if (environment.isDeactivated()) {
-			return _toResponseEntity(
-				HttpStatus.NOT_FOUND, "The activation code is deactivated");
-		}
-
-		if (!Objects.equals(
-				environment.getActivationStatus(),
-				EnvironmentConstants.ACTIVATION_STATUS_PENDING)) {
-
-			if (_isActivatedOnline(environment, installationId, publicKey)) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(
-						StringBundler.concat(
-							"DXP environment ",
-							environment.getExternalReferenceCode(),
-							" is already activated with the same installation ",
-							"ID and public key"));
-				}
-
-				_updateEnvironmentCluster(
-					bootId, clusterNodeCount, dxpVersion, environment, hostName,
-					installationId, startTime);
-
-				return new ResponseEntity<>(HttpStatus.OK);
-			}
-
-			return _toResponseEntity(
-				HttpStatus.CONFLICT, "The activation code is already used");
-		}
-
-		for (Environment activatedEnvironment :
-				_environmentService.getDXPEnvironmentsByInstallationId(
-					EnvironmentConstants.ACTIVATION_MODE_ONLINE,
-					EnvironmentConstants.ACTIVATION_STATUS_ACTIVE,
-					installationId)) {
-
-			if (!activatedEnvironment.isDeveloper() &&
-				JWTSignatureValidator.equalsPublicKey(
-					activatedEnvironment.getPublicKey(), publicKey)) {
-
-				return _toResponseEntity(
-					HttpStatus.CONFLICT,
-					"The installation is already activated with another " +
-						"activation code");
-			}
-		}
-
-		_environmentService.updateDXPEnvironmentActivation(
-			EnvironmentConstants.ACTIVATION_MODE_ONLINE, environment.getId(),
-			installationId, publicKey);
-
-		if (_log.isDebugEnabled()) {
-			_log.debug(
-				StringBundler.concat(
-					"Activated online DXP environment ",
-					environment.getExternalReferenceCode(),
-					" with installation ID ", installationId, " for project ",
-					environment.getProjectExternalReferenceCode()));
-		}
-
-		_updateEnvironmentCluster(
-			bootId, clusterNodeCount, dxpVersion, environment, hostName,
-			installationId, startTime);
-
-		return new ResponseEntity<>(HttpStatus.OK);
-	}
-
-	private ResponseEntity<?> _activateOnlineDeveloper(
-			List<Environment> activationCodeEnvironments, String bootId,
-			Integer clusterNodeCount, String dxpVersion, String hostName,
-			String installationId, String publicKey, Long startTime)
-		throws Exception {
-
-		Environment environment = _getInstallationEnvironment(
-			activationCodeEnvironments, installationId);
-
-		if ((environment != null) && environment.isDeactivated()) {
-			return _toResponseEntity(
-				HttpStatus.NOT_FOUND, "The installation is deactivated");
-		}
-
-		Environment firstEnvironment = activationCodeEnvironments.get(0);
-
-		if (!_entitlementService.hasActiveDXPEntitlement(
-				firstEnvironment.getProjectExternalReferenceCode(),
-				EnvironmentConstants.TYPE_DEVELOPER)) {
-
-			return _toResponseEntity(
-				HttpStatus.UNPROCESSABLE_ENTITY,
-				"The project's developer entitlement has ended");
-		}
-
-		if (_exceedsDeveloperLimit(bootId, activationCodeEnvironments)) {
-			return _exceedsDeveloperLimitResponseEntity();
-		}
-
-		environment = _activateDeveloperInstallation(
-			EnvironmentConstants.ACTIVATION_MODE_ONLINE, environment,
-			activationCodeEnvironments, installationId, publicKey);
-
-		_updateEnvironmentCluster(
-			bootId, clusterNodeCount, dxpVersion, environment, hostName,
-			installationId, startTime);
-
-		return new ResponseEntity<>(HttpStatus.OK);
 	}
 
 	private Project _checkProject(Jwt jwt, String projectExternalReferenceCode)
@@ -1053,592 +624,12 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 	}
 
-	private boolean _endsAfter(
-		Entitlement entitlement1, Entitlement entitlement2) {
-
-		Instant effectiveEndDateInstant2 =
-			entitlement2.getEffectiveEndDateInstant();
-
-		if (effectiveEndDateInstant2 == null) {
-			return false;
-		}
-
-		Instant effectiveEndDateInstant1 =
-			entitlement1.getEffectiveEndDateInstant();
-
-		if (effectiveEndDateInstant1 == null) {
-			return true;
-		}
-
-		return effectiveEndDateInstant1.isAfter(effectiveEndDateInstant2);
-	}
-
-	private boolean _exceedsDeveloperLimit(
-			String bootId, List<Environment> environments)
-		throws Exception {
-
-		Set<String> bootIds = _environmentClusterService.getRunningBootIds(
-			ListUtil.filter(
-				environments,
-				environment -> Objects.equals(
-					environment.getActivationStatus(),
-					EnvironmentConstants.ACTIVATION_STATUS_ACTIVE)));
-
-		if (!bootIds.contains(bootId) &&
-			(bootIds.size() >= _DEVELOPER_MAX_BOOT_IDS)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private ResponseEntity<ProblemDetail>
-		_exceedsDeveloperLimitResponseEntity() {
-
-		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-			HttpStatus.FORBIDDEN,
-			StringBundler.concat(
-				"The activation code is already used by ",
-				_DEVELOPER_MAX_BOOT_IDS,
-				" developer servers that checked in during the last ",
-				EnvironmentClusterService.RUNNING_TIME / Time.HOUR, " hours"));
-
-		problemDetail.setProperty(
-			"errorCode", _ERROR_CODE_SERVER_LIMIT_EXCEEDED);
-
-		return new ResponseEntity<>(problemDetail, HttpStatus.FORBIDDEN);
-	}
-
-	private Product _fetchProduct(Entitlement entitlement) throws Exception {
-		Long productId = _commerceSkuService.fetchProductId(
-			entitlement.getSkuExternalReferenceCode());
-
-		if (productId == null) {
-			return null;
-		}
-
-		return _commerceProductService.fetchProduct(productId);
-	}
-
-	private String _generateLicenseXML(
-			String accountName, List<Map<String, String>> appsProperties,
-			String environmentType, Date expirationDate, String installationId,
-			String licenseStatus, int maxClusterNodes, int maxHttpSessions,
-			boolean perpetual, String productVersion, String sizing,
-			Date startDate)
-		throws Exception {
-
-		return _licenseKeyExporter.toXMLVersion7(
-			HashMapBuilder.put(
-				"accountEntryName", accountName
-			).put(
-				"description", "DXP Self-Hosted"
-			).put(
-				"expirationDate", String.valueOf(expirationDate.getTime())
-			).put(
-				"installationId", installationId
-			).put(
-				"instanceSize", sizing
-			).put(
-				"maxClusterNodes", String.valueOf(maxClusterNodes)
-			).put(
-				"maxHttpSessions", String.valueOf(maxHttpSessions)
-			).put(
-				"perpetual", String.valueOf(perpetual)
-			).put(
-				"productEntryName", _productNames.get(environmentType)
-			).put(
-				"productVersion", productVersion
-			).put(
-				"startDate", String.valueOf(startDate.getTime())
-			).put(
-				"status", licenseStatus
-			).put(
-				"version",
-				String.valueOf(LicenseVersion.getInstallationLicenseVersion())
-			).build(),
-			appsProperties);
-	}
-
-	private String _getActivationCodeLockKey(String activationCode) {
-		return StringBundler.concat(
-			EnvironmentConstants.OFFERING_DXP, StringPool.POUND,
-			activationCode);
-	}
-
-	private String _getAdditionalData(Object additionalData) {
-		if (!(additionalData instanceof Map)) {
-			return null;
-		}
-
-		JSONObject jsonObject = new JSONObject((Map<?, ?>)additionalData);
-
-		return jsonObject.toString();
-	}
-
-	private Map<String, String> _getAppProperties(
-		Date expirationDate, String licenseStatus, boolean perpetual,
-		String productId, String productName, Date startDate) {
-
-		return HashMapBuilder.put(
-			"expirationDate", String.valueOf(expirationDate.getTime())
-		).put(
-			"perpetual", String.valueOf(perpetual)
-		).put(
-			"productEntryName", productName
-		).put(
-			"productId", productId
-		).put(
-			"startDate", String.valueOf(startDate.getTime())
-		).put(
-			"status", licenseStatus
-		).build();
-	}
-
-	private List<App> _getApps(List<Entitlement> entitlements)
-		throws Exception {
-
-		Map<String, App> apps = new LinkedHashMap<>();
-
-		for (Entitlement entitlement : entitlements) {
-			if (LicenseKeyGenerateFormService.isLeadingLicenseKeyFamily(
-					entitlement.getLicenseKeyFamily())) {
-
-				continue;
-			}
-
-			Product product = _fetchProduct(entitlement);
-
-			if (product == null) {
-				continue;
-			}
-
-			String productId = LicenseKeyGenerateFormService.getProductId(
-				entitlement, product);
-
-			if (Objects.equals(productId, LicenseConstants.PRODUCT_ID_PORTAL)) {
-				continue;
-			}
-
-			App app = apps.get(product.getExternalReferenceCode());
-
-			if ((app != null) &&
-				!_isPreferredEntitlement(entitlement, app._entitlement)) {
-
-				continue;
-			}
-
-			apps.put(
-				product.getExternalReferenceCode(),
-				new App(entitlement, product, productId));
-		}
-
-		return new ArrayList<>(apps.values());
-	}
-
-	private JSONArray _getAppsJSONArray(
-			List<App> apps, String dxpPatchProductVersion)
-		throws Exception {
-
-		JSONArray jsonArray = new JSONArray();
-
-		for (App app : apps) {
-			Product product = app._product;
-
-			ProductVirtualSettingsFileEntry productVirtualSettingsFileEntry =
-				_commerceProductVirtualSettingsService.
-					fetchProductVirtualSettingsFileEntry(
-						product.getProductId(), dxpPatchProductVersion);
-
-			if (productVirtualSettingsFileEntry == null) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						StringBundler.concat(
-							"No package of product ",
-							product.getExternalReferenceCode(),
-							" is available for DXP ", dxpPatchProductVersion));
-				}
-
-				continue;
-			}
-
-			jsonArray.put(
-				new JSONObject(
-				).put(
-					"downloadURL",
-					ServletUriComponentsBuilder.fromCurrentContextPath(
-					).path(
-						"/dxp/products/{externalReferenceCode}/virtual-entry" +
-							"/{virtualEntryId}/download"
-					).buildAndExpand(
-						product.getExternalReferenceCode(),
-						productVirtualSettingsFileEntry.getId()
-					).toUriString()
-				).put(
-					"productExternalReferenceCode",
-					product.getExternalReferenceCode()
-				).put(
-					"productId", app._productId
-				).put(
-					"productName", CommerceProductUtil.getName(product)
-				).put(
-					"sha256Checksum",
-					_commerceProductVirtualSettingsService.getSHA256Checksum(
-						productVirtualSettingsFileEntry)
-				).put(
-					"version", productVirtualSettingsFileEntry.getVersion()
-				).put(
-					"virtualEntryId", productVirtualSettingsFileEntry.getId()
-				));
-		}
-
-		return jsonArray;
-	}
-
-	private Entitlement _getDXPEntitlement(
-		List<Entitlement> entitlements, String type) {
-
-		Entitlement dxpEntitlement = null;
-
-		for (Entitlement entitlement : entitlements) {
-			if (!EnvironmentQuotaService.isDXPEntitlementType(
-					entitlement, type) ||
-				((dxpEntitlement != null) &&
-				 !_isPreferredEntitlement(entitlement, dxpEntitlement))) {
-
-				continue;
-			}
-
-			dxpEntitlement = entitlement;
-		}
-
-		return dxpEntitlement;
-	}
-
-	private List<Environment> _getDeveloperEnvironments(String activationCode)
-		throws Exception {
-
-		if (Validator.isNull(activationCode)) {
-			return Collections.emptyList();
-		}
-
-		return _environmentService.getDXPDeveloperEnvironments(activationCode);
-	}
-
-	private List<Entitlement> _getEntitlements(Environment environment)
-		throws Exception {
-
-		if (Validator.isNull(environment.getProjectExternalReferenceCode())) {
-			return Collections.emptyList();
-		}
-
-		return _entitlementService.getProjectEntitlements(
-			environment.getProjectExternalReferenceCode());
-	}
-
 	private String _getEnvironmentTypeLockKey(
 		String projectExternalReferenceCode, String type) {
 
 		return StringBundler.concat(
 			projectExternalReferenceCode, StringPool.POUND,
 			EnvironmentConstants.OFFERING_DXP, StringPool.POUND, type);
-	}
-
-	private Environment _getInstallationEnvironment(
-		List<Environment> environments, String installationId) {
-
-		for (Environment environment : environments) {
-			if (Objects.equals(
-					environment.getExternalEnvironmentId(), installationId)) {
-
-				return environment;
-			}
-		}
-
-		return null;
-	}
-
-	private Environment _getInstallationEnvironment(
-			List<Environment> environments, String installationId,
-			SignedJWT signedJWT)
-		throws Exception {
-
-		Environment environment = _getInstallationEnvironment(
-			environments, installationId);
-
-		if (environment == null) {
-			return null;
-		}
-
-		if (!_jwtSignatureValidator.isSignedBy(
-				environment.getPublicKey(), signedJWT)) {
-
-			throw new InvalidSignatureException(
-				"The signature does not match the installation");
-		}
-
-		return environment;
-	}
-
-	private int _getLicenseRank(Entitlement entitlement) {
-		if (!Objects.equals(
-				entitlement.getTerminationStatus(),
-				EntitlementConstants.TERMINATION_STATUS_ACTIVE)) {
-
-			return 2;
-		}
-
-		if (!entitlement.isInTerm()) {
-			return 1;
-		}
-
-		return 0;
-	}
-
-	private String _getLicenseStatus(
-		Entitlement entitlement, Environment environment) {
-
-		if (environment.isDeactivated()) {
-			return EnvironmentConstants.LICENSE_STATUS_DEACTIVATED;
-		}
-
-		if (entitlement.isTerminated()) {
-			return EnvironmentConstants.LICENSE_STATUS_TERMINATED;
-		}
-
-		if (!Objects.equals(
-				entitlement.getTerminationStatus(),
-				EntitlementConstants.TERMINATION_STATUS_ACTIVE)) {
-
-			return EnvironmentConstants.LICENSE_STATUS_SUSPENDED;
-		}
-
-		return EnvironmentConstants.LICENSE_STATUS_ACTIVE;
-	}
-
-	private JSONObject _getManifestJSONObject(
-			String activationMode, String dxpVersion, Environment environment,
-			String installationId, JSONObject logJSONObject)
-		throws Exception {
-
-		List<Entitlement> entitlements = _getEntitlements(environment);
-
-		Entitlement dxpEntitlement = _getDXPEntitlement(
-			entitlements, environment.getType());
-
-		if (dxpEntitlement == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"Environment ", environment.getExternalReferenceCode(),
-						" does not have a ", environment.getType(),
-						" DXP entitlement"));
-			}
-
-			return null;
-		}
-
-		Instant nowInstant = Instant.now();
-
-		Date expirationDate = _toDate(
-			dxpEntitlement.getEffectiveEndDateInstant(),
-			nowInstant.plusMillis(Time.YEAR));
-
-		if (environment.isDeveloper()) {
-			long duration = _DEVELOPER_ONLINE_LICENSE_DURATION;
-
-			if (Objects.equals(
-					activationMode,
-					EnvironmentConstants.ACTIVATION_MODE_OFFLINE)) {
-
-				duration = _DEVELOPER_OFFLINE_LICENSE_DURATION;
-			}
-
-			Date maxExpirationDate = Date.from(nowInstant.plusMillis(duration));
-
-			if (expirationDate.after(maxExpirationDate)) {
-				expirationDate = maxExpirationDate;
-			}
-		}
-
-		Date startDate = _toDate(
-			dxpEntitlement.getStartDateInstant(), nowInstant);
-
-		String projectName = _getProjectName(environment);
-
-		List<App> apps = _getApps(entitlements);
-
-		JSONArray appsJSONArray = _getAppsJSONArray(
-			apps, ProductVersion.extractQuarterlyPatchRelease(dxpVersion));
-
-		Map<String, Entitlement> appEntitlements = new HashMap<>();
-
-		for (App app : apps) {
-			appEntitlements.put(app._productId, app._entitlement);
-		}
-
-		List<Map<String, String>> appsProperties = new ArrayList<>();
-
-		for (int i = 0; i < appsJSONArray.length(); i++) {
-			JSONObject appJSONObject = appsJSONArray.getJSONObject(i);
-
-			String productId = appJSONObject.getString("productId");
-
-			appsProperties.add(
-				_getAppProperties(
-					expirationDate,
-					_getLicenseStatus(
-						appEntitlements.get(productId), environment),
-					false, productId, appJSONObject.getString("productName"),
-					startDate));
-		}
-
-		int licenseRank = _getLicenseRank(dxpEntitlement);
-
-		List<Entitlement> dxpLicenseEntitlements = ListUtil.filter(
-			entitlements,
-			entitlement -> _getLicenseRank(entitlement) == licenseRank);
-
-		int maxClusterNodes = EnvironmentQuotaService.getDXPMaxClusterNodes(
-			dxpLicenseEntitlements, environment.getType());
-
-		int maxHttpSessions = 0;
-
-		if (environment.isDeveloper()) {
-			maxHttpSessions =
-				LicenseKeyGenerationConstants.DEVELOPER_MAX_HTTP_SESSIONS;
-		}
-
-		String licenseStatus = _getLicenseStatus(dxpEntitlement, environment);
-
-		String licenseXML = _generateLicenseXML(
-			projectName, appsProperties, environment.getType(), expirationDate,
-			installationId, licenseStatus, maxClusterNodes, maxHttpSessions,
-			false, ProductVersion.extractQuarterlyRelease(dxpVersion),
-			_getSizing(dxpLicenseEntitlements, environment.getType()),
-			startDate);
-
-		logJSONObject.put("licenseStatus", licenseStatus);
-
-		Base64.Encoder encoder = Base64.getEncoder();
-
-		return new JSONObject(
-		).put(
-			"apps", appsJSONArray
-		).put(
-			"licenseXML",
-			encoder.encodeToString(licenseXML.getBytes(StandardCharsets.UTF_8))
-		).put(
-			"maxClusterNodes", maxClusterNodes
-		);
-	}
-
-	private String _getProjectName(Environment environment) throws Exception {
-		if (Validator.isNull(environment.getProjectExternalReferenceCode())) {
-			return StringPool.BLANK;
-		}
-
-		Project project = _projectService.fetchProject(
-			environment.getProjectExternalReferenceCode());
-
-		if (project == null) {
-			return StringPool.BLANK;
-		}
-
-		return project.getName();
-	}
-
-	private Environment _getSigningEnvironment(
-			boolean includeDeveloper, String installationId,
-			SignedJWT signedJWT)
-		throws Exception {
-
-		List<Environment> activeEnvironments = _getSigningEnvironments(
-			EnvironmentConstants.ACTIVATION_STATUS_ACTIVE, includeDeveloper,
-			installationId);
-
-		for (Environment environment : activeEnvironments) {
-			if (_jwtSignatureValidator.isSignedBy(
-					environment.getPublicKey(), signedJWT)) {
-
-				return environment;
-			}
-		}
-
-		List<Environment> inactiveEnvironments = _getSigningEnvironments(
-			EnvironmentConstants.ACTIVATION_STATUS_INACTIVE, includeDeveloper,
-			installationId);
-
-		for (Environment environment : inactiveEnvironments) {
-			if (_jwtSignatureValidator.isSignedBy(
-					environment.getPublicKey(), signedJWT)) {
-
-				return environment;
-			}
-		}
-
-		if (activeEnvironments.isEmpty() && inactiveEnvironments.isEmpty()) {
-			return null;
-		}
-
-		throw new InvalidSignatureException(
-			"The signature does not match the installation");
-	}
-
-	private List<Environment> _getSigningEnvironments(
-			String activationStatus, boolean includeDeveloper,
-			String installationId)
-		throws Exception {
-
-		List<Environment> environments =
-			_environmentService.getDXPEnvironmentsByInstallationId(
-				EnvironmentConstants.ACTIVATION_MODE_ONLINE, activationStatus,
-				installationId);
-
-		if (includeDeveloper) {
-			return environments;
-		}
-
-		return ListUtil.filter(
-			environments, environment -> !environment.isDeveloper());
-	}
-
-	private String _getSizing(
-		List<Entitlement> entitlements, String environmentType) {
-
-		int instanceSize = 0;
-
-		for (Entitlement entitlement : entitlements) {
-			if (!EnvironmentQuotaService.isDXPEntitlementType(
-					entitlement, environmentType)) {
-
-				continue;
-			}
-
-			instanceSize = Math.max(
-				instanceSize,
-				LicenseKeyGenerateFormService.getInstanceSize(entitlement));
-		}
-
-		return "Sizing " + instanceSize;
-	}
-
-	private boolean _hasApp(Environment environment, Product product)
-		throws Exception {
-
-		for (App app : _getApps(_getEntitlements(environment))) {
-			Product appProduct = app._product;
-
-			if (Objects.equals(
-					appProduct.getExternalReferenceCode(),
-					product.getExternalReferenceCode())) {
-
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	private boolean _isActivated(String installationId, String publicKey)
@@ -1682,43 +673,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 
 		return false;
-	}
-
-	private boolean _isActivatedOnline(
-		Environment environment, String installationId, String publicKey) {
-
-		if (Objects.equals(
-				environment.getActivationMode(),
-				EnvironmentConstants.ACTIVATION_MODE_ONLINE) &&
-			Objects.equals(
-				environment.getActivationStatus(),
-				EnvironmentConstants.ACTIVATION_STATUS_ACTIVE) &&
-			Objects.equals(
-				environment.getExternalEnvironmentId(), installationId) &&
-			JWTSignatureValidator.equalsPublicKey(
-				environment.getPublicKey(), publicKey)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isPreferredEntitlement(
-		Entitlement entitlement1, Entitlement entitlement2) {
-
-		int licenseRank1 = _getLicenseRank(entitlement1);
-		int licenseRank2 = _getLicenseRank(entitlement2);
-
-		if (licenseRank1 != licenseRank2) {
-			if (licenseRank1 < licenseRank2) {
-				return true;
-			}
-
-			return false;
-		}
-
-		return _endsAfter(entitlement1, entitlement2);
 	}
 
 	private ResponseEntity<?> _reactivate(
@@ -1798,14 +752,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		);
 	}
 
-	private Date _toDate(Instant instant, Instant defaultInstant) {
-		if (instant == null) {
-			instant = defaultInstant;
-		}
-
-		return Date.from(instant.truncatedTo(ChronoUnit.SECONDS));
-	}
-
 	private ResponseEntity<ProblemDetail> _toResponseEntity(
 		HttpStatus httpStatus, String detail) {
 
@@ -1821,95 +767,6 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		}
 
 		return _toResponseEntity(httpStatus, detail);
-	}
-
-	private void _updateCheckIn(String dxpVersion, Environment environment) {
-		try {
-			_environmentService.updateDXPEnvironmentCheckIn(
-				environment.getId(), Instant.now(), dxpVersion);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to check in environment " +
-						environment.getExternalReferenceCode(),
-					exception);
-			}
-		}
-	}
-
-	private void _updateEnvironmentCluster(
-		String bootId, Integer clusterNodeCount, String dxpVersion,
-		Environment environment, String hostName, String installationId,
-		Long startTime) {
-
-		Instant startDateInstant = null;
-
-		if (startTime != null) {
-			startDateInstant = Instant.ofEpochMilli(startTime);
-		}
-
-		try {
-			_environmentClusterService.updateCheckIn(
-				bootId, clusterNodeCount, environment, hostName, installationId,
-				Instant.now(), dxpVersion, startDateInstant);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					StringBundler.concat(
-						"Unable to check in the boot ID ", bootId,
-						" for environment ",
-						environment.getExternalReferenceCode()),
-					exception);
-			}
-		}
-	}
-
-	private void _validateDXPVersion(String dxpVersion) throws Exception {
-		String quarterlyPatchRelease =
-			ProductVersion.extractQuarterlyPatchRelease(dxpVersion);
-
-		if (Validator.isNull(quarterlyPatchRelease)) {
-			throw new InvalidDXPRequestException(
-				"DXP version " + dxpVersion + " is not supported");
-		}
-
-		Matcher matcher = ProductVersion.getQuarterlyReleaseMatcher(
-			quarterlyPatchRelease);
-
-		if (!matcher.find() ||
-			(GetterUtil.getInteger(matcher.group(1)) < _ENTITLEMENT_YEAR)) {
-
-			throw new InvalidDXPRequestException(
-				"DXP version " + dxpVersion + " is not supported");
-		}
-	}
-
-	private void _validateInstallationId(
-			String installationId, String signedInstallationId)
-		throws Exception {
-
-		if (!Objects.equals(installationId, signedInstallationId)) {
-			throw new InvalidDXPRequestException(
-				"The installation ID does not match the signed installation " +
-					"ID");
-		}
-	}
-
-	private void _validateInstallationPublicKey(
-			String installationId, String publicKey)
-		throws Exception {
-
-		Base64.Decoder decoder = Base64.getDecoder();
-
-		UUID uuid = UUID.nameUUIDFromBytes(
-			decoder.decode(JWTSignatureValidator.toBase64PublicKey(publicKey)));
-
-		if (!installationId.equalsIgnoreCase(uuid.toString())) {
-			throw new InvalidSignatureException(
-				"The installation ID does not match the public key");
-		}
 	}
 
 	private void _writeApp(
@@ -1952,26 +809,8 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		zipOutputStream.closeEntry();
 	}
 
-	private static final int _DEVELOPER_MAX_BOOT_IDS = 20;
-
-	private static final long _DEVELOPER_OFFLINE_LICENSE_DURATION =
-		30 * Time.DAY;
-
-	private static final long _DEVELOPER_ONLINE_LICENSE_DURATION = 7 * Time.DAY;
-
-	private static final int _ENTITLEMENT_YEAR = 2027;
-
-	private static final String _ERROR_CODE_SERVER_LIMIT_EXCEEDED =
-		"SERVER_LIMIT_EXCEEDED";
-
 	private static final Log _log = LogFactory.getLog(
 		DXPEnvironmentsRestController.class);
-
-	private static final Map<String, String> _productNames = Map.of(
-		EnvironmentConstants.TYPE_BACKUP, "DXP Backup",
-		EnvironmentConstants.TYPE_DEVELOPER, "DXP Development",
-		EnvironmentConstants.TYPE_NONPRODUCTION, "DXP Non-Production",
-		EnvironmentConstants.TYPE_PRODUCTION, "DXP Production");
 
 	@Autowired
 	private AdminPermission _adminPermission;
@@ -1984,16 +823,16 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 		_commerceProductVirtualSettingsService;
 
 	@Autowired
-	private CommerceSkuService _commerceSkuService;
+	private DXPActivationService _dxpActivationService;
+
+	@Autowired
+	private DXPManifestService _dxpManifestService;
 
 	@Autowired
 	private EntitlementService _entitlementService;
 
 	@Autowired
 	private EnvironmentActivationPermission _environmentActivationPermission;
-
-	@Autowired
-	private EnvironmentClusterService _environmentClusterService;
 
 	@Autowired
 	private EnvironmentQuotaService _environmentQuotaService;
@@ -2006,25 +845,5 @@ public class DXPEnvironmentsRestController extends OneBaseRestController {
 
 	@Autowired
 	private KeyedLock _keyedLock;
-
-	@Autowired
-	private LicenseKeyExporter _licenseKeyExporter;
-
-	@Autowired
-	private ProjectService _projectService;
-
-	private static class App {
-
-		public App(Entitlement entitlement, Product product, String productId) {
-			_entitlement = entitlement;
-			_product = product;
-			_productId = productId;
-		}
-
-		private final Entitlement _entitlement;
-		private final Product _product;
-		private final String _productId;
-
-	}
 
 }
